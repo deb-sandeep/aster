@@ -1,0 +1,92 @@
+import { DatePipe } from '@angular/common' ;
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core' ;
+import { Route } from '@angular/router' ;
+import { Alert } from '../components/alerts-display/alert.service' ;
+import { AlertsDisplayComponent } from '../components/alerts-display/alerts-display.component' ;
+import { ModalDialogComponent } from '../components/modal-dialog/modal-dialog.component' ;
+import { PageTitleComponent } from '../components/page-title/page-title.component' ;
+import { PageToolbarComponent } from '../components/page-toolbar/page-toolbar.component' ;
+import { ToolbarActionComponent } from '../components/toolbar-action/toolbar-action.component' ;
+import { DurationPipe } from '../pipes/duration.pipe' ;
+import { JobResult, JobRun } from './job-api.service' ;
+import { countRuns, isRunning, JobsStore } from './jobs.store' ;
+
+const RESULT_ICONS:Record<JobResult, string> = {
+  RUNNING: 'bi-hourglass-split text-primary',
+  SUCCESS: 'bi-check-circle-fill text-success',
+  FAILURE: 'bi-x-circle-fill text-danger',
+} ;
+
+/**
+ * The application's jobs and their history, as a route that any application
+ * can add. The user needs a login.
+ */
+export function jobsRoute( path = 'jobs' ):Route {
+  return {
+    path,
+    title: 'Jobs',
+    component: JobsPageComponent,
+    providers: [ JobsStore, Alert.AlertService ],
+  } ;
+}
+
+@Component( {
+  selector: 'jobs-page',
+  imports: [ AlertsDisplayComponent, DatePipe, DurationPipe, ModalDialogComponent,
+             PageTitleComponent, PageToolbarComponent, ToolbarActionComponent ],
+  templateUrl: './jobs-page.component.html',
+  styleUrl: './jobs-page.component.css'
+} )
+export class JobsPageComponent implements OnInit, OnDestroy {
+
+  protected store = inject( JobsStore ) ;
+  protected isRunning = isRunning ;
+  protected countRuns = countRuns ;
+
+  protected shownRun = signal<JobRun | null>( null ) ;
+  protected deleting = signal<'selected' | 'found' | null>( null ) ;
+
+  protected deleteQuestion = computed( () => {
+    if( this.deleting() === 'selected' ) {
+      return `Delete the selected ${countRuns( this.store.selectedIds().size )}?` ;
+    }
+    const found = countRuns( this.store.runPage().totalRuns ) ;
+    return this.store.isFiltered() ? `Delete what was found, ${found}?`
+                                   : `Delete the whole history, ${found}?` ;
+  } ) ;
+
+  ngOnInit() {
+    this.store.open() ;
+  }
+
+  ngOnDestroy() {
+    this.store.close() ;
+  }
+
+  protected iconOf( result:JobResult ):string {
+    return RESULT_ICONS[ result ] ;
+  }
+
+  protected durationOf( run:JobRun ):number | null {
+    return run.endedAt ? Date.parse( run.endedAt ) - Date.parse( run.startedAt ) : null ;
+  }
+
+  protected firstLine( text:string | null ):string {
+    return text?.split( '\n', 1 )[ 0 ] ?? '' ;
+  }
+
+  protected valueOf( event:Event ):string {
+    return ( event.target as HTMLInputElement | HTMLSelectElement ).value ;
+  }
+
+  protected async confirmDelete() {
+    const what = this.deleting() ;
+    this.deleting.set( null ) ;
+    if( what === 'selected' ) {
+      await this.store.deleteSelected() ;
+    }
+    else {
+      await this.store.deleteAllFound() ;
+    }
+  }
+}

@@ -97,7 +97,7 @@ The header's logo links to the launchpad, and its right side shows the user's na
 | `PageHeader` | User area; Aster logo; text from the shell |
 | `FeatureMenubar` | Selection from the address; labels; roles |
 | `PageTitle`, `PageToolbar`, `CloseableBadge`, `EditableInput` | Signal inputs, same look |
-| `ToolbarAction` | Outputs renamed from `click` and `change`, which clash with browser events of the same name, to `action` and `toggled` |
+| `ToolbarAction` | Outputs renamed from `click` and `change`, which clash with browser events of the same name, to `action` and `toggled`. Input `style` renamed to `bsStyle` |
 | `AlertsDisplay`, `AlertService` | List held in a signal |
 | `ModalDialog` | Closes on Escape and keeps keyboard focus inside |
 | `ModalWait` | Counts open requests. A single flag lets the first of two calls hide the dialog too early |
@@ -116,7 +116,7 @@ The header's logo links to the launchpad, and its right side shows the user's na
 
 - When a request gets 401, the browser goes to the login page and returns to the same address afterwards.
 - An application with unsaved work can register a check, which shows a "session expired" message instead of leaving at once.
-- In development without a gateway, the user comes from an untracked settings file.
+- In development without a gateway, a small stand-in answers for it, so applications contain no code for this.
 
 **Client data:** `ClientDataStoreService` and `ClientDataTree` gain a scope. A tree declares it once, as `shared` or `personal`, so
 settings can't be written to the wrong place by accident:
@@ -172,3 +172,4 @@ Appearance is checked in the browser, side by side with SConsoleNxtUI.
 | 2   | 2026-12-24 | Approved |
 | 3   | 2026-12-24 | Shared jobs page |
 | 4   | 2026-12-24 | Angular's own library builder instead of `ng-packagr` |
+| 5   | 2026-12-24 | `bsStyle`; gateway stand-in for development |

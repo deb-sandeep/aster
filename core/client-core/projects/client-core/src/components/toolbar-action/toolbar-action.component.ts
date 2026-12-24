@@ -14,7 +14,8 @@ export class ToolbarActionComponent {
   icon = input<string | null>( null ) ;
   name = input( '' ) ;
   disabled = input( false, { transform: booleanAttribute } ) ;
-  bsStyle = input<ToolbarActionStyle>( 'secondary', { alias: 'style' } ) ;
+  // Not 'style', which Angular takes for the HTML attribute
+  bsStyle = input<ToolbarActionStyle>( 'secondary' ) ;
 
   // Not 'click' and 'change': the browser's events of those names would
   // reach the parent as well.

@@ -17,8 +17,8 @@ Errors, logging, the current user, database setup, settings, client data, jobs a
 
 ## Client core
 
-The application shell, components, API access, login state and styles.
+The application shell, components, API access, login state, client data, jobs page and styles.
 
 | Date | Enhancement | Files |
 |------|-------------|-------|
-| 2026-12-24 | **Foundation.** `lib-core` moved to the current Angular version, plus the shell. | [feature-design](2026-12-24/client-core-foundation/feature-design.md), [implementation-plan](2026-12-24/client-core-foundation/implementation-plan.md) |
+| 2026-12-24 | **Foundation.** `lib-core` moved to the current Angular version, plus the shell. | [feature-design](2026-12-24/client-core-foundation/feature-design.md), [implementation-plan](2026-12-24/client-core-foundation/implementation-plan.md), [api-changes](2026-12-24/client-core-foundation/api-changes.md) |

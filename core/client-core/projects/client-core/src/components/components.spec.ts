@@ -114,7 +114,14 @@ describe( 'components', () => {
     press( last, 'keydown', 'Tab' ) ;
     expect( document.activeElement ).toBe( buttons[ 0 ] ) ;
 
-    press( find( '#inside' ), 'keydown', 'Escape' ) ;
+    // Where a click beside the dialog puts the focus
+    const backdrop = find( '.modal-backdrop' ) ;
+    expect( backdrop.tabIndex ).toBe( -1 ) ;
+    backdrop.focus() ;
+    press( backdrop, 'keydown', 'Tab', true ) ;
+    expect( document.activeElement ).toBe( last ) ;
+
+    press( backdrop, 'keydown', 'Escape' ) ;
     await fixture.whenStable() ;
     expect( host.events ).toEqual( [ 'hide' ] ) ;
     expect( find( '[role=dialog]' ) ).toBeNull() ;

@@ -66,9 +66,10 @@ export class ModalDialogComponent {
 
     const first = items[ 0 ] ;
     const last = items[ items.length - 1 ] ;
-    const active = document.activeElement ;
+    const active = document.activeElement as HTMLElement ;
+    const isBetween = !items.includes( active ) ;
 
-    if( backwards && ( active === first || active === this.dialog()?.nativeElement ) ) {
+    if( backwards && ( active === first || isBetween ) ) {
       event.preventDefault() ;
       last.focus() ;
     }

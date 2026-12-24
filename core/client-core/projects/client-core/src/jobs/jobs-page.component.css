@@ -1,0 +1,64 @@
+.icon {
+    width: 30px;
+    text-align: center;
+}
+
+.inactive td {
+    color: #9d9d9d;
+}
+
+.actions {
+    text-align: right;
+}
+
+.jobs .btn,
+.filter .btn {
+    padding: 1px 8px;
+    font-size: 12px;
+}
+
+.filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 8px 0;
+}
+
+.paging {
+    margin-left: auto;
+}
+
+.remarks {
+    max-width: 45vw;
+}
+
+.remarks .btn {
+    max-width: 100%;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.details {
+    height: 530px;
+    overflow: auto;
+    color: lightgrey;
+}
+
+.details pre {
+    white-space: pre-wrap;
+    font-size: 13px;
+}
+
+.details .trace {
+    white-space: pre;
+    overflow: visible;
+    color: #ff9d9d;
+}
+
+.question {
+    color: lightgrey;
+    font-size: 16px;
+}

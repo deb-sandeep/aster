@@ -5,7 +5,9 @@
     "ng": "ng",
     "start": "ng serve demo",
     "build": "ng build client-core",
-    "test": "ng test client-core --watch=false"
+    "test": "ng test client-core --watch=false",
+    "release": "npm test && npm run build && mkdir -p releases && npm pack ./dist/client-core --pack-destination releases",
+    "gateway": "node projects/demo/gateway-stand-in.mjs"
   },
   "private": true,
   "packageManager": "npm@11.21.3",

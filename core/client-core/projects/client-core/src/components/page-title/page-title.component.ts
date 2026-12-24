@@ -109,7 +109,7 @@ export class PageTitleComponent {
   // show. Empty: the title takes the free width.
   titleSizes = input<string[]>( [] ) ;
 
-  protected pageTitle = signal( '' ) ;
+  protected pageTitle = signal( this.routeTitle() ) ;
 
   constructor() {
     inject( Router ).events
@@ -120,8 +120,14 @@ export class PageTitleComponent {
             this.pageTitle.set( '' ) ;
           }
           else if( e instanceof NavigationEnd ) {
-            this.pageTitle.set( this.activatedRoute.snapshot.firstChild?.title ?? '' ) ;
+            this.pageTitle.set( this.routeTitle() ) ;
           }
         } ) ;
+  }
+
+  // Of the page inside the feature or, if it has no pages, of the feature
+  private routeTitle():string {
+    const route = this.activatedRoute.snapshot ;
+    return ( route.firstChild ?? route ).title ?? '' ;
   }
 }

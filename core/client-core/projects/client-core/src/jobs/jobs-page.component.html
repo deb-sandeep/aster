@@ -1,0 +1,214 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action name="Delete selected"
+                  icon="trash"
+                  bsStyle="danger"
+                  [disabled]="store.selectedIds().size === 0"
+                  (action)="deleting.set( 'selected' )"></toolbar-action>
+  <toolbar-action name="Delete all found"
+                  icon="trash"
+                  bsStyle="danger"
+                  [disabled]="store.runPage().totalRuns === 0"
+                  (action)="deleting.set( 'found' )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <table class="table table-sm table-hover jobs">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Job</th>
+        <th>Description</th>
+        <th>Schedule</th>
+        <th>Last run</th>
+        <th>Next run</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for( job of store.jobs(); track job.name ) {
+        <tr [class.inactive]="!job.active">
+          <td class="icon">
+            @if( job.lastRun; as run ) {
+              <span class="{{ iconOf( run.result ) }}"
+                    role="img"
+                    [title]="run.result"
+                    [attr.aria-label]="run.result"></span>
+            }
+          </td>
+          <td>{{ job.name }}</td>
+          <td>{{ job.description }}</td>
+          <td>{{ !job.active ? 'Inactive' : job.schedule ?? 'On request' }}</td>
+          <td>{{ job.lastRun?.startedAt | date:'d MMM, HH:mm:ss' }}</td>
+          <td>{{ job.nextRun | date:'d MMM, HH:mm:ss' }}</td>
+          <td class="actions">
+            <button type="button"
+                    class="btn btn-sm btn-primary"
+                    [disabled]="!job.active || isRunning( job )"
+                    (click)="store.runNow( job )">
+              Run now
+            </button>
+          </td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="7">This application has no jobs.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="filter">
+    <select aria-label="Job"
+            [value]="store.filter().job ?? ''"
+            (change)="store.setFilter( { job: valueOf( $event ) } )">
+      <option value="">All jobs</option>
+      @for( job of store.jobs(); track job.name ) {
+        <option [value]="job.name">{{ job.name }}</option>
+      }
+    </select>
+    <select aria-label="Result"
+            [value]="store.filter().result ?? ''"
+            (change)="store.setFilter( { result: valueOf( $event ) } )">
+      <option value="">Any result</option>
+      <option value="SUCCESS">Success</option>
+      <option value="FAILURE">Failure</option>
+      <option value="RUNNING">Running</option>
+    </select>
+    <label>
+      From
+      <input type="date"
+             [value]="store.filter().from ?? ''"
+             (change)="store.setFilter( { from: valueOf( $event ) } )">
+    </label>
+    <label>
+      To
+      <input type="date"
+             [value]="store.filter().to ?? ''"
+             (change)="store.setFilter( { to: valueOf( $event ) } )">
+    </label>
+
+    @if( store.isFiltered() ) {
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              (click)="store.clearFilter()">
+        Clear
+      </button>
+    }
+
+    @let page = store.runPage() ;
+    <span class="paging">
+      {{ countRuns( page.totalRuns ) }}
+      @if( page.totalPages > 1 ) {
+        <button type="button"
+                class="btn btn-sm btn-secondary bi-chevron-left"
+                aria-label="Newer runs"
+                [disabled]="page.page === 0"
+                (click)="store.goToPage( page.page - 1 )"></button>
+        {{ page.page + 1 }} of {{ page.totalPages }}
+        <button type="button"
+                class="btn btn-sm btn-secondary bi-chevron-right"
+                aria-label="Older runs"
+                [disabled]="page.page + 1 >= page.totalPages"
+                (click)="store.goToPage( page.page + 1 )"></button>
+      }
+    </span>
+  </div>
+
+  <table class="table table-sm table-hover runs">
+    <thead>
+      <tr>
+        <th class="icon">
+          <input type="checkbox"
+                 aria-label="Select all on this page"
+                 [checked]="store.allSelected()"
+                 [disabled]="store.deletableIds().length === 0"
+                 (change)="store.toggleAll()">
+        </th>
+        <th class="icon"></th>
+        <th>Started</th>
+        <th>Job</th>
+        <th>Duration</th>
+        <th>Started by</th>
+        <th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for( run of store.runs(); track run.id ) {
+        <tr>
+          <td class="icon">
+            <input type="checkbox"
+                   [attr.aria-label]="'Select run ' + run.id"
+                   [checked]="store.selectedIds().has( run.id )"
+                   [disabled]="run.result === 'RUNNING'"
+                   (change)="store.toggle( run )">
+          </td>
+          <td class="icon">
+            <span class="{{ iconOf( run.result ) }}"
+                  role="img"
+                  [title]="run.result"
+                  [attr.aria-label]="run.result"></span>
+          </td>
+          <td>{{ run.startedAt | date:'d MMM y, HH:mm:ss' }}</td>
+          <td>{{ run.jobName }}</td>
+          <td>
+            @if( durationOf( run ); as millis ) {
+              {{ millis | duration }}
+            }
+          </td>
+          <td>{{ run.trigger === 'MANUAL' ? run.triggeredBy : 'Schedule' }}</td>
+          <td class="remarks">
+            @if( run.result !== 'RUNNING' ) {
+              <button type="button"
+                      class="btn btn-link"
+                      (click)="shownRun.set( run )">
+                {{ firstLine( run.remarks ) || 'Details' }}
+              </button>
+            }
+          </td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="7">No runs found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<modal-dialog [title]="shownRun()?.jobName ?? ''"
+              [width]="900"
+              [height]="600"
+              [hideFooter]="true"
+              [show]="shownRun() !== null"
+              (hide)="shownRun.set( null )">
+  @if( shownRun(); as run ) {
+    <div class="details">
+      <p>
+        {{ run.startedAt | date:'d MMM y, HH:mm:ss' }}, request ID {{ run.requestId }}
+      </p>
+      <pre>{{ run.remarks }}</pre>
+
+      @if( run.stackTrace ) {
+        <pre class="trace">{{ run.stackTrace }}</pre>
+      }
+    </div>
+  }
+</modal-dialog>
+
+<modal-dialog title="Delete history"
+              [width]="420"
+              [height]="170"
+              [show]="deleting() !== null"
+              (hide)="deleting.set( null )"
+              (confirm)="confirmDelete()">
+  <p class="question">{{ deleteQuestion() }}</p>
+  <span confirm-btn-text>Delete</span>
+</modal-dialog>

@@ -21,3 +21,26 @@ only `config.example/` templates are tracked.
 Follow `docs/feature-enhancements-guide.md`. Core, gateway and each application
 keep their own records under `<scope>/docs/feature-enhancements/`. Record a feature
 in the scope it changes, and add it to that scope's `feature-list.md`.
+
+## UI code
+
+- State lives in route-scoped `@Injectable()` stores, as in SConsoleNxtUI, but in signals: anything a template shows is a signal, a `computed` or
+  an input. Signal values are replaced, not changed in place.
+- Use client core's shell, components and `RemoteService`. Don't build your own.
+
+### TypeScript style
+
+- Spaces inside parens, brackets and braces: `if( x )`, `foo( a, b )`, `[ a, b ]`, `{ a: 1 }`. A space before every statement-ending semicolon.
+  No space after `:` in parameter and field types (`name:string`).
+- Wrap at about 90 characters.
+- Object literals and inline types with 2 or more properties: one property per line. Short lists of similar items, such as menus, may stay on one line each.
+- Wrapped parameters align under the first one. Wrapped conditions break after `&&` and `||`, with operands aligned.
+- Wrapped call chains break before `.method(`, indented 4 past the receiver.
+- `if` bodies go in braces on their own line. Only guards (`return`, `continue`, `break`, `throw`) may stay on one line.
+- One space before a trailing comment. A blank line between separate blocks.
+
+### Template style
+
+- An element with 2 or more attributes puts each on its own line, aligned under the first.
+- Never nest elements on one line.
+- A blank line between a static element and a following `@if` or `@for`.

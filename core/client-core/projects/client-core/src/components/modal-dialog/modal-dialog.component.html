@@ -1,5 +1,7 @@
 @if( show() ) {
+  <!-- Focusable, so that a click beside the dialog doesn't take the keyboard away -->
   <div class="modal-backdrop"
+       tabindex="-1"
        (keydown.escape)="cancel( $event )"
        (keydown.tab)="keepFocusInside( $event, false )"
        (keydown.shift.tab)="keepFocusInside( $event, true )">

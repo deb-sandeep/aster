@@ -25,6 +25,9 @@ export { DownloadService, type DownloadOptions } from './services/download.servi
 export * from './services/remote-error' ;
 export * from './services/remote-service' ;
 
+// Jobs
+export { jobsRoute } from './jobs/jobs-page.component' ;
+
 // Pipes
 export * from './pipes/duration.pipe' ;
 

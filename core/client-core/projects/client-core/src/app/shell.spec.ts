@@ -2,7 +2,11 @@ import { TestBed } from '@angular/core/testing' ;
 import { HttpClient } from '@angular/common/http' ;
 import { HttpTestingController } from '@angular/common/http/testing' ;
 import { Title } from '@angular/platform-browser' ;
-import { Router } from '@angular/router' ;
+import { Component } from '@angular/core' ;
+import { Router, RouterOutlet } from '@angular/router' ;
+import { RouterTestingHarness } from '@angular/router/testing' ;
+import { PageTitleComponent } from '../components/page-title/page-title.component' ;
+import { PageTitleService } from '../components/page-title/page-title.service' ;
 import { SessionService } from '../session/session.service' ;
 import { ok, PageComponent, settle, startTestApp, USER } from '../testing' ;
 import { AppShellComponent } from './app-shell.component' ;
@@ -65,6 +69,37 @@ describe( 'session', () => {
     await done ;
     expect( page.visited ).toEqual( [ '/' ] ) ;
   } ) ;
+} ) ;
+
+@Component( {
+  imports: [ PageTitleComponent, RouterOutlet ],
+  template: '<page-title></page-title><router-outlet></router-outlet>'
+} )
+class FeatureComponent {}
+
+it( 'the page title follows the pages inside a feature', async () => {
+  await startTestApp( USER, {
+    routes: [ {
+      path: 'f',
+      title: 'Feature',
+      component: FeatureComponent,
+      children: [
+        { path: 'a', title: 'Page A', component: PageComponent },
+        { path: 'b', title: 'Page B', component: PageComponent },
+      ]
+    } ]
+  } ) ;
+  const harness = await RouterTestingHarness.create( '/f/a' ) ;
+  const title = () => harness.fixture.nativeElement
+                             .querySelector( '.page-title-label' ).textContent.trim() ;
+  expect( title() ).toBe( 'Page A' ) ;
+  TestBed.inject( PageTitleService ).setTitle( ' - more' ) ;
+  await harness.fixture.whenStable() ;
+  expect( title() ).toBe( 'Page A - more' ) ;
+  await harness.navigateByUrl( '/f/b' ) ;
+  expect( title() ).toBe( 'Page B' ) ;
+  await harness.navigateByUrl( '/f' ) ;
+  expect( title() ).toBe( 'Feature' ) ;
 } ) ;
 
 describe( 'shell', () => {
