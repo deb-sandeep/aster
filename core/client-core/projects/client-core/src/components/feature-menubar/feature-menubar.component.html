@@ -1,0 +1,20 @@
+<nav class="feature-menu-bar">
+  @for( item of visibleItems(); track item.routePath ) {
+    @if( item.newTab ) {
+      <a class="bi-{{ item.iconName }}"
+         target="_blank"
+         [routerLink]="item.routePath"
+         [title]="item.label"
+         [attr.aria-label]="item.label"></a>
+    }
+    @else {
+      <a class="bi-{{ item.iconName }}"
+         routerLinkActive="active"
+         ariaCurrentWhenActive="page"
+         [routerLink]="item.routePath"
+         [routerLinkActiveOptions]="{ exact: item.routePath === '/' }"
+         [title]="item.label"
+         [attr.aria-label]="item.label"></a>
+    }
+  }
+</nav>

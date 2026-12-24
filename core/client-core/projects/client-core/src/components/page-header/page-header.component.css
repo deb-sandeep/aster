@@ -1,0 +1,57 @@
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: var( --page-header-height ) ;
+    padding: 0 10px;
+    background: var( --page-header-bgcolor ) ;
+    color: aliceblue;
+    font-weight: bold;
+    font-size: 25px;
+    white-space: nowrap;
+}
+
+.home-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.logo {
+    width: 32px;
+    height: 32px;
+}
+
+.header-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #bdbdbd;
+    font-weight: normal;
+}
+
+.user-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    color: #bdbdbd ;
+    font-weight: normal ;
+    font-size: 15px;
+}
+
+.user-area button {
+    border: none;
+    background: none;
+    color: wheat;
+}
+
+.user-area button:hover {
+    color: white;
+}
+
+.logout-failed {
+    color: orange;
+}

@@ -1,0 +1,78 @@
+<div class="page-header">
+  <a class="home-link"
+     href="/"
+     title="Launchpad">
+    <svg class="logo"
+         viewBox="0 0 32 32"
+         aria-hidden="true">
+      <g fill="#b9a3e3">
+        <ellipse cx="16"
+                 cy="6.5"
+                 rx="3"
+                 ry="5.5"
+                 transform="rotate(0 16 16)"></ellipse>
+        <ellipse cx="16"
+                 cy="6.5"
+                 rx="3"
+                 ry="5.5"
+                 transform="rotate(45 16 16)"></ellipse>
+        <ellipse cx="16"
+                 cy="6.5"
+                 rx="3"
+                 ry="5.5"
+                 transform="rotate(90 16 16)"></ellipse>
+        <ellipse cx="16"
+                 cy="6.5"
+                 rx="3"
+                 ry="5.5"
+                 transform="rotate(135 16 16)"></ellipse>
+        <ellipse cx="16"
+                 cy="6.5"
+                 rx="3"
+                 ry="5.5"
+                 transform="rotate(180 16 16)"></ellipse>
+        <ellipse cx="16"
+                 cy="6.5"
+                 rx="3"
+                 ry="5.5"
+                 transform="rotate(225 16 16)"></ellipse>
+        <ellipse cx="16"
+                 cy="6.5"
+                 rx="3"
+                 ry="5.5"
+                 transform="rotate(270 16 16)"></ellipse>
+        <ellipse cx="16"
+                 cy="6.5"
+                 rx="3"
+                 ry="5.5"
+                 transform="rotate(315 16 16)"></ellipse>
+      </g>
+      <circle cx="16"
+              cy="16"
+              r="4.5"
+              fill="#f5c542"></circle>
+    </svg>
+    Aster
+  </a>
+  <span class="header-title">&gt; {{ title() }}</span>
+  <div class="user-area">
+    @if( logoutFailed() ) {
+      <span class="logout-failed">Logout failed</span>
+    }
+
+    @if( session.user(); as user ) {
+      <span>{{ user.displayName }}</span>
+      <button type="button"
+              class="bi-box-arrow-right"
+              title="Log out"
+              aria-label="Log out"
+              (click)="logout()"></button>
+    }
+    @else {
+      <button type="button"
+              (click)="session.login()">
+        Log in
+      </button>
+    }
+  </div>
+</div>

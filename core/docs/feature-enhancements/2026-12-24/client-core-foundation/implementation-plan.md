@@ -12,11 +12,11 @@ build passing.
 | 1 | Workspace: library, unit tests, demo application | Done 2026-12-24 |
 | 2 | Styles, font | Done 2026-12-24 |
 | 3 | Simple components and the duration pipe, on signals | Done 2026-12-24 |
-| 4 | `RemoteService`, `RemoteError`, `ModalWait`, `DownloadService` | Next |
-| 5 | `SessionService` | |
-| 6 | `bootstrapAsterApp`, page header, menubar | |
-| 7 | `ClientDataStoreService`, `ClientDataTree` | |
-| 8 | Jobs page | |
+| 4 | `RemoteService`, `RemoteError`, `ModalWait`, `DownloadService` | Done 2026-12-24 |
+| 5 | `SessionService` | Done 2026-12-24 |
+| 6 | `bootstrapAsterApp`, page header, menubar | Done 2026-12-24 |
+| 7 | `ClientDataStoreService`, `ClientDataTree` | Done 2026-12-24 |
+| 8 | Jobs page | Next |
 | 9 | Release 1.0.0 | |
 
 ## Commands
@@ -35,6 +35,10 @@ Run in `core/client-core`, through `../scripts/aster-env`:
 - **The wait picture is drawn with CSS.** The licence of SConsole's `modal-wait.gif` isn't known, and this repository is public.
 - **Quicksand** ships in one format, WOFF2, with its licence.
 - The header has a placeholder Aster logo.
+- **Client core expects three things of the gateway:** `GET /api/gateway/Session/Me?app=<id>` returns the user with their roles in that
+  application, or null for a guest; `POST /api/gateway/Session/Logout`; and a login page at `/login?returnTo=<address>`, which must accept only
+  addresses on the same server.
+- A guest who only looks at a page is never sent to the login page by client data. Personal settings are then empty.
 - A text changed in `EditableInput` shows once the parent passes a new target object.
 
 ## Checks
@@ -50,3 +54,4 @@ Run in `core/client-core`, through `../scripts/aster-env`:
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version; layers 1 to 3 done |
+| 2   | 2026-12-24 | Layers 4 to 7 done |

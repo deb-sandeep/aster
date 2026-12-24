@@ -1,0 +1,126 @@
+import { TestBed } from '@angular/core/testing' ;
+import { HttpClient } from '@angular/common/http' ;
+import { HttpTestingController } from '@angular/common/http/testing' ;
+import { Title } from '@angular/platform-browser' ;
+import { Router } from '@angular/router' ;
+import { SessionService } from '../session/session.service' ;
+import { ok, PageComponent, settle, startTestApp, USER } from '../testing' ;
+import { AppShellComponent } from './app-shell.component' ;
+
+const LOGIN = '/login?returnTo=%2Fapps%2Ftest-app%2Fboard%2Fnotes%3Fq%3D1' ;
+
+const refuse = async ( http:HttpTestingController, url = '/api/test-app/Note' ) => {
+  TestBed.inject( HttpClient ).get( url ).subscribe( { error: () => {} } ) ;
+  http.expectOne( url ).flush( null, { status: 401, statusText: 'x' } ) ;
+  await settle() ;
+} ;
+
+describe( 'session', () => {
+
+  it( 'knows the user and their roles', async () => {
+    await startTestApp( USER ) ;
+    const session = TestBed.inject( SessionService ) ;
+    expect( session.user()?.displayName ).toBe( 'Ann' ) ;
+    expect( session.hasRole( 'operator' ) ).toBe( true ) ;
+    expect( session.hasRole( 'viewer' ) ).toBe( false ) ;
+  } ) ;
+
+  it( 'goes to the login page once, and comes back', async () => {
+    const { http, page } = await startTestApp( null ) ;
+    await refuse( http ) ;
+    await refuse( http ) ;
+    expect( page.visited ).toEqual( [ LOGIN ] ) ;
+  } ) ;
+
+  it( 'keeps the page while there is unsaved work', async () => {
+    const { http, page } = await startTestApp( USER ) ;
+    const session = TestBed.inject( SessionService ) ;
+    const remove = session.addUnsavedCheck( () => true ) ;
+    await refuse( http ) ;
+    expect( session.isExpired() ).toBe( true ) ;
+    expect( page.visited ).toEqual( [] ) ;
+
+    session.dismissExpired() ;
+    remove() ;
+    await refuse( http ) ;
+    expect( page.visited ).toEqual( [ LOGIN ] ) ;
+  } ) ;
+
+  it( 'ignores refusals from elsewhere', async () => {
+    const { http, page } = await startTestApp( USER ) ;
+    await refuse( http, 'https://example.org/api/x' ) ;
+    expect( page.visited ).toEqual( [] ) ;
+  } ) ;
+
+  it( 'logs out to the launchpad, but not if that failed', async () => {
+    const { http, page } = await startTestApp( USER ) ;
+    const session = TestBed.inject( SessionService ) ;
+    const failed = session.logout().then( () => 'ok', e => String( e ) ) ;
+    http.expectOne( '/api/gateway/Session/Logout' ).flush( null, { status: 503, statusText: 'x' } ) ;
+    expect( await failed ).toBe( 'The application is down.' ) ;
+    expect( page.visited ).toEqual( [] ) ;
+
+    const done = session.logout() ;
+    http.expectOne( '/api/gateway/Session/Logout' ).flush( ok( null ) ) ;
+    await done ;
+    expect( page.visited ).toEqual( [ '/' ] ) ;
+  } ) ;
+} ) ;
+
+describe( 'shell', () => {
+
+  const config = {
+    title: 'Sample > Board',
+    menu: [
+      { routePath: '/notes', iconName: 'journals', label: 'Notes' },
+      { routePath: '/archive', iconName: 'archive', label: 'Archive' },
+      { routePath: '/control', iconName: 'sliders', label: 'Control', role: 'operator' },
+      { routePath: '/admin', iconName: 'gear', label: 'Admin', role: 'admin' },
+    ],
+    routes: [ { path: '**', component: PageComponent } ],
+  } ;
+
+  it( 'shows the title, the user and the menu their roles allow', async () => {
+    await startTestApp( USER, config ) ;
+    const fixture = TestBed.createComponent( AppShellComponent ) ;
+    await TestBed.inject( Router ).navigateByUrl( '/archive/2026?x=1' ) ;
+    await fixture.whenStable() ;
+    const el:HTMLElement = fixture.nativeElement ;
+    expect( TestBed.inject( Title ).getTitle() ).toBe( 'Sample > Board' ) ;
+    expect( el.querySelector( '.header-title' )!.textContent ).toContain( 'Sample > Board' ) ;
+    expect( el.querySelector( '.user-area' )!.textContent ).toContain( 'Ann' ) ;
+    expect( el.querySelector( '.feature-page-body' )!.textContent ).toContain( 'page' ) ;
+
+    const links = Array.from( el.querySelectorAll<HTMLElement>( '.feature-menu-bar a' ) ) ;
+    expect( links.map( a => a.title ) ).toEqual( [ 'Notes', 'Archive', 'Control' ] ) ;
+    expect( links.filter( a => a.classList.contains( 'active' ) ).map( a => a.title ) )
+      .toEqual( [ 'Archive' ] ) ;
+
+    await TestBed.inject( Router ).navigateByUrl( '/notes' ) ;
+    await fixture.whenStable() ;
+    expect( links[ 0 ].getAttribute( 'aria-current' ) ).toBe( 'page' ) ;
+    expect( links[ 1 ].classList.contains( 'active' ) ).toBe( false ) ;
+  } ) ;
+
+  it( 'offers a guest the login', async () => {
+    const { page } = await startTestApp( null, config ) ;
+    const fixture = TestBed.createComponent( AppShellComponent ) ;
+    await fixture.whenStable() ;
+    const el:HTMLElement = fixture.nativeElement ;
+    expect( el.querySelectorAll( '.feature-menu-bar a' ).length ).toBe( 2 ) ;
+    el.querySelector<HTMLElement>( '.user-area button' )!.click() ;
+    expect( page.visited ).toEqual( [ LOGIN ] ) ;
+  } ) ;
+
+  it( 'explains an expired session', async () => {
+    const { http, page } = await startTestApp( USER, config ) ;
+    const fixture = TestBed.createComponent( AppShellComponent ) ;
+    TestBed.inject( SessionService ).addUnsavedCheck( () => true ) ;
+    await refuse( http ) ;
+    await fixture.whenStable() ;
+    const el:HTMLElement = fixture.nativeElement ;
+    expect( el.querySelector( '[role=dialog]' )!.textContent ).toContain( 'unsaved changes' ) ;
+    el.querySelector<HTMLElement>( '.dialog-footer .btn-info' )!.click() ;
+    expect( page.visited ).toEqual( [ LOGIN ] ) ;
+  } ) ;
+} ) ;
