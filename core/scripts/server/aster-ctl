@@ -1,0 +1,60 @@
+#!/bin/bash
+# =============================================================================
+# aster-ctl
+#
+# Purpose:
+#   Controls Aster's applications, with or without the gateway running. An
+#   application that was stopped stays stopped after a reboot.
+#
+# Usage:
+#   aster-ctl <start|stop|restart|logs> <id>
+#   aster-ctl status [id]
+#
+# Exit codes:
+#   1  no such application, or it doesn't become healthy
+#   2  wrong arguments
+# =============================================================================
+set -euo pipefail
+. "$( dirname "$0" )/server-lib.sh"
+
+usage() {
+    echo "Usage: aster-ctl <start|stop|restart|logs> <id>, or aster-ctl status [id]" >&2
+    exit 2
+}
+
+status() {
+    local id="$1" release="$ASTER_HOME/apps/$1/current" state=stopped pid
+    pid="$( pid_of "$id" )"
+    if is_healthy "$release"; then state=healthy
+    elif [ -n "$pid" ]; then state="not healthy"
+    elif is_loaded "$id"; then state="crashed, starting again"
+    fi
+    printf '%-20s %-8s port %-6s %-24s %s\n' "$id" "$( field "$release" version )" "$( port_of "$release" )" \
+        "$state" "${pid:+pid $pid, $(( $( ps -o rss= -p "$pid" ) / 1024 )) MB}"
+}
+
+start() {
+    load "$1"
+    wait_healthy "$ASTER_HOME/apps/$1/current" || fail "$1 isn't healthy after $HEALTH_WAIT seconds: see aster-ctl logs $1"
+    status "$1"
+}
+
+[ $# -ge 1 ] && [ $# -le 2 ] || usage
+if [ "$1" = status ] && [ $# -eq 1 ]; then
+    for current in "$ASTER_HOME"/apps/*/current; do
+        [ -e "$current" ] && status "$( basename "$( dirname "$current" )" )"
+    done
+    exit 0
+fi
+[ $# -eq 2 ] || usage
+check_id "$2"
+[ -e "$ASTER_HOME/apps/$2/current" ] || fail "$2 isn't deployed"
+
+case "$1" in
+    status)  status "$2" ;;
+    start)   start "$2" ;;
+    restart) unload "$2" ; start "$2" ;;
+    stop)    launchctl disable "$DOMAIN/aster.$2" ; unload "$2" ; status "$2" ;;
+    logs)    tail -n 60 "$ASTER_HOME/logs/$2/launchd.log" "$ASTER_HOME/logs/$2/app.log" ;;
+    *)       usage ;;
+esac

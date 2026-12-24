@@ -1,0 +1,53 @@
+#!/bin/bash
+# =============================================================================
+# aster-deploy
+#
+# Purpose:
+#   Builds one application, or the gateway, from the last commit, tests it on
+#   both databases, copies it to the server and activates it there. If it
+#   doesn't become healthy, the server goes back to the previous release.
+#
+#   The first time, creates Aster's folder on the server, and stops with
+#   instructions if the application has no database yet.
+#
+# Usage:
+#   aster-deploy <id>
+#
+# Reads:
+#   core/scripts/deploy.local.conf
+#
+# Exit codes:
+#   1  not deployed. The server still runs what it ran before.
+#   2  wrong arguments
+# =============================================================================
+set -euo pipefail
+. "$( dirname "$0" )/lib/deploy-lib.sh"
+
+[ $# -eq 1 ] || { echo "Usage: aster-deploy <id>" >&2 ; exit 2 ; }
+ID="$1"
+check_id "$ID"
+load_server
+cd "$REPO"
+DESC="$( source_of "$ID" )/$( descriptor_of "$ID" )"
+[ -f "$DESC" ] || fail "$DESC not found"
+VERSION="$( plutil -extract version raw -o - "$DESC" )"
+RELEASES="$ASTER_SERVER_HOME/apps/$ID/releases"
+
+step "Preparing the server"
+on_server "umask 077 ; mkdir -p '$ASTER_SERVER_HOME'/{apps,backups,bin,config,data,logs,status}"
+rsync -a "$SCRIPTS/server/" "$ASTER_SERVER:$ASTER_SERVER_HOME/bin/"
+on_server "test ! -e '$RELEASES/$VERSION'" ||
+    fail "$ID $VERSION is already on the server. Raise the version in $DESC."
+on_server "test -f '$ASTER_SERVER_HOME/config/$ID/application.properties'" ||
+    fail "$ID has no configuration. Run this on the server: $ASTER_SERVER_HOME/bin/aster-create-db $ID"
+
+"$SCRIPTS/aster-build" "$ID" --server-db
+
+step "Copying"
+INCOMING="$ASTER_SERVER_HOME/apps/$ID/incoming"
+on_server "mkdir -p '$RELEASES' '$INCOMING'"
+rsync -a --delete "$REPO/target/release/$ID/$VERSION/" "$ASTER_SERVER:$INCOMING/"
+on_server "cd '$INCOMING' && shasum -a 256 --quiet -c checksums.txt && mv '$INCOMING' '$RELEASES/$VERSION'"
+
+step "Activating"
+on_server "'$ASTER_SERVER_HOME/bin/aster-activate' '$ID' '$VERSION'"

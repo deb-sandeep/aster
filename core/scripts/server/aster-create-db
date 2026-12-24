@@ -1,0 +1,80 @@
+#!/bin/bash
+# =============================================================================
+# aster-create-db
+#
+# Purpose:
+#   Creates the schema and login of an application on this server, and its
+#   configuration file. The login can only use that schema. The password is
+#   generated, and kept only in the file, which only you can read.
+#
+#   Uses your own database login if it is an administrator, otherwise asks for
+#   the root password. Changes nothing if the login already exists.
+#
+# Usage:
+#   aster-create-db <id> ...
+#   aster-create-db --test      A login for tests, limited to aster_*_test
+#
+# Writes:
+#   config/<id>/application.properties, or config/test-db.properties
+#
+# Exit codes:
+#   1  the file or the login already exists, or the database refused
+#   2  wrong arguments
+# =============================================================================
+set -euo pipefail
+. "$( dirname "$0" )/server-lib.sh"
+umask 077
+PATH="/opt/homebrew/bin:$PATH"
+
+[ $# -ge 1 ] || { echo "Usage: aster-create-db <id> ... | --test" >&2 ; exit 2 ; }
+
+if mariadb -N -e "SHOW GRANTS" 2>/dev/null | grep -q '^GRANT ALL PRIVILEGES ON \*\.\* .*WITH GRANT OPTION'; then
+    admin() { mariadb "$@" ; }
+else
+    echo "Enter the database's root password when asked."
+    admin() { mariadb -h 127.0.0.1 -u root -p "$@" ; }
+fi
+
+for ID in "$@"; do
+    if [ "$ID" = --test ]; then
+        DB_USER=aster_test
+        FILE="$ASTER_HOME/config/test-db.properties"
+        SCHEMA_SQL=""
+        # In GRANT, \_ is a plain underscore and % any text
+        SCOPE='aster\_%\_test'
+    else
+        check_id "$ID"
+        DB_USER="aster_$( echo "$ID" | tr - _ )"
+        FILE="$ASTER_HOME/config/$ID/application.properties"
+        SCHEMA_SQL="CREATE DATABASE $DB_USER CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ;"
+        SCOPE="$( echo "$DB_USER" | sed 's/_/\\_/g' )"
+    fi
+    [ ! -e "$FILE" ] || fail "$FILE already exists. Nothing changed for $ID."
+
+    PASSWORD="$( openssl rand -hex 24 )"
+    # Two hosts: which one applies depends on the database's name lookup
+    admin <<SQL || fail "The database refused. No settings were saved for $ID."
+CREATE USER '$DB_USER'@'localhost' IDENTIFIED BY '$PASSWORD', '$DB_USER'@'127.0.0.1' IDENTIFIED BY '$PASSWORD' ;
+$SCHEMA_SQL
+GRANT ALL PRIVILEGES ON \`$SCOPE\`.* TO '$DB_USER'@'localhost', '$DB_USER'@'127.0.0.1' ;
+SQL
+
+    mkdir -p "$( dirname "$FILE" )"
+    if [ "$ID" = --test ]; then
+        # As seen through the tunnel that the tests use
+        cat > "$FILE" <<PROPS
+aster.dev-db.host=127.0.0.1
+aster.dev-db.port=13306
+aster.dev-db.username=$DB_USER
+aster.dev-db.password=$PASSWORD
+PROPS
+    else
+        cat > "$FILE" <<PROPS
+# External configuration of $ID. Settings here replace the packaged ones.
+spring.datasource.url=jdbc:mariadb://127.0.0.1:3306/$DB_USER
+spring.datasource.username=$DB_USER
+spring.datasource.password=$PASSWORD
+PROPS
+    fi
+    echo "Created the login $DB_USER. Settings saved in $FILE"
+done

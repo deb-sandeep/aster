@@ -1,0 +1,111 @@
+#!/bin/bash
+# =============================================================================
+# aster-build
+#
+# Purpose:
+#   Tests and builds one application, or the gateway, into a release folder.
+#   Works on a separate copy of the last commit, so it contains nothing that
+#   isn't committed, and doesn't disturb servers running from the working copy.
+#
+# Usage:
+#   aster-build <id> [--server-db]
+#
+#   --server-db   Also run the server's tests on the database of the server
+#
+# Writes:
+#   target/release/<id>/<version>/
+#
+# Exit codes:
+#   1  uncommitted changes, a development version of core, or a failed build
+#   2  wrong arguments
+# =============================================================================
+set -euo pipefail
+. "$( dirname "$0" )/lib/deploy-lib.sh"
+
+[ $# -ge 1 ] && [ $# -le 2 ] && [ "${2:---server-db}" = --server-db ] ||
+    { echo "Usage: aster-build <id> [--server-db]" >&2 ; exit 2 ; }
+ID="$1"
+check_id "$ID"
+SRC="$( source_of "$ID" )"
+DESC="$( descriptor_of "$ID" )"
+cd "$REPO"
+
+[ -f "$SRC/$DESC" ] || fail "$SRC/$DESC not found"
+[ -z "$( git status --porcelain -- "$SRC" )" ] || fail "$SRC has changes that aren't committed"
+
+WORK="$REPO/target/build/$ID"
+rm -rf "$WORK"
+mkdir -p "$WORK"
+git archive HEAD | tar -x -C "$WORK"
+# Not tracked: built from client core's release tags
+ln -s "$REPO/core/client-core/releases" "$WORK/core/client-core/releases"
+DIR="$WORK/$SRC"
+
+field() { plutil -extract "$1" raw -o - "$DIR/$DESC" 2>/dev/null || true ; }
+VERSION="$( field version )"
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "'$VERSION' in $DESC is not a version"
+[ "$ID" = gateway ] || [ "$( field id )" = "$ID" ] || fail "$DESC has another ID"
+grep -q -- '-SNAPSHOT' "$DIR/$ID-server/pom.xml" && fail "The server uses a development version of core"
+grep -qE 'client-core.*-dev' "$DIR/$ID-ui/package.json" && fail "The UI uses a development version of core"
+
+build_server() {
+    cd "$DIR/$ID-server"
+    "$AENV" mvn -B package > "$WORK/server.log" 2>&1 || return 1
+    if [ -n "${SERVER_DB:-}" ]; then
+        "$AENV" mvn -B surefire:test "-Daster.test-db=$SERVER_TEST_DB" > "$WORK/server-db.log" 2>&1 || return 2
+    fi
+}
+
+build_ui() {
+    cd "$DIR/$ID-ui"
+    { "$AENV" npm ci --no-audit --no-fund && NG_CLI_ANALYTICS=false "$AENV" npm run build ; } \
+        > "$WORK/ui.log" 2>&1
+}
+
+if [ "${2:-}" = --server-db ]; then
+    load_server
+    open_test_db
+    SERVER_DB=1
+fi
+
+step "Building $ID $VERSION from commit $( git rev-parse --short HEAD )"
+build_server & SERVER_JOB=$!
+build_ui & UI_JOB=$!
+SERVER_RESULT=0 ; wait "$SERVER_JOB" || SERVER_RESULT=$?
+UI_RESULT=0 ; wait "$UI_JOB" || UI_RESULT=$?
+grep -hE '^\[.*Tests run:.*[0-9]$' "$WORK/server.log" | sed 's/^\[[A-Z]*\] /   development database: /' || true
+[ -z "${SERVER_DB:-}" ] || [ ! -f "$WORK/server-db.log" ] ||
+    grep -hE '^\[.*Tests run:.*[0-9]$' "$WORK/server-db.log" | sed 's/^\[[A-Z]*\] /   database of the server: /' || true
+[ "$SERVER_RESULT" -ne 1 ] || fail "The server failed: see $WORK/server.log"
+[ "$SERVER_RESULT" -eq 0 ] || fail "Tests failed on the server's database: see $WORK/server-db.log"
+[ "$UI_RESULT" -eq 0 ] || fail "The UI failed: see $WORK/ui.log"
+
+if [ "$ID" != gateway ]; then
+    mkdir "$WORK/libs"
+    unzip -qj "$DIR/$ID-server/target/app.jar" 'BOOT-INF/lib/*' -d "$WORK/libs"
+    "$AENV" java -cp "$WORK/libs/*" "$SCRIPTS/lib/CheckManifest.java" "$DIR/$DESC" ||
+        fail "The manifest is not valid"
+    COUNT="$( field spas )"
+    for (( i = 0 ; i < COUNT ; i++ )); do
+        SPA="$( field "spas.$i.id" )"
+        [ -f "$DIR/$ID-ui/dist/$SPA/index.html" ] || fail "The build has no SPA '$SPA'"
+    done
+fi
+
+OUT="$REPO/target/release/$ID/$VERSION"
+rm -rf "$OUT"
+mkdir -p "$OUT/server"
+cp "$DIR/$DESC" "$OUT/"
+cp "$DIR/$ID-server/target/app.jar" "$OUT/server/"
+cp -R "$DIR/$ID-ui/dist" "$OUT/ui"
+cat > "$OUT/build.json" <<JSON
+{
+  "id": "$ID",
+  "version": "$VERSION",
+  "commit": "$( git rev-parse HEAD )",
+  "builtAt": "$( date -u +%Y-%m-%dT%H:%M:%SZ )",
+  "jarSha256": "$( shasum -a 256 "$OUT/server/app.jar" | cut -d' ' -f1 )"
+}
+JSON
+( cd "$OUT" && find . -type f ! -name checksums.txt -print0 | sort -z | xargs -0 shasum -a 256 > checksums.txt )
+step "Built $OUT"

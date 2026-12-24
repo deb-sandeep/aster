@@ -1,0 +1,36 @@
+#!/bin/bash
+# =============================================================================
+# pre-commit
+#
+# Purpose:
+#   Refuses a commit that would publish something private. The repository is
+#   public. Finds the common cases, not all of them.
+#
+# Turn on, once per checkout:
+#   git config core.hooksPath core/scripts/hooks
+# =============================================================================
+set -euo pipefail
+
+FILES="$( git diff --cached --name-only --diff-filter=ACMR |
+          grep -E '(^|/)(target|dist|node_modules)/|\.local(\.|$)|\.log$|\.(pem|key|p12|jks|sql\.gz)$|(^|/)\.env($|\.)' || true )"
+if [ -n "$FILES" ]; then
+    echo "These files must not be committed:" >&2
+    echo "$FILES" >&2
+    exit 1
+fi
+
+PRIVATE='(^|[^0-9.])(192\.168|10\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}(\.[0-9]{1,3})?([^0-9.]|$)'
+PRIVATE="$PRIVATE"'|/Users/[a-z]|/home/[a-z]'
+PRIVATE="$PRIVATE"'|[A-Za-z0-9-]+\.local([^a-zA-Z0-9.*-]|$)'
+PRIVATE="$PRIVATE"'|([0-9a-f]{2}:){5}[0-9a-f]{2}'
+PRIVATE="$PRIVATE"'|[A-Za-z0-9._+-]+@(gmail|outlook|hotmail|yahoo|icloud)\.'
+PRIVATE="$PRIVATE"'|password[=:] *[0-9a-zA-Z]{16,}'
+
+# Package locks are full of versions and checksums, and have none of this
+FOUND="$( git diff --cached -U0 -- . ':!*package-lock.json' ':!core/scripts/hooks/pre-commit' |
+          grep -E '^\+[^+]' | grep -Ei "$PRIVATE" || true )"
+if [ -n "$FOUND" ]; then
+    echo "This looks private, and the repository is public:" >&2
+    echo "$FOUND" | cut -c1-160 >&2
+    exit 1
+fi

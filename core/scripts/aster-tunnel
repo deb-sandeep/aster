@@ -1,0 +1,17 @@
+#!/bin/bash
+# =============================================================================
+# aster-tunnel
+#
+# Purpose:
+#   Opens the server's gateway on this machine, until Ctrl+C. Needed as long
+#   as the gateway can't be reached from the network.
+#
+# Usage:
+#   aster-tunnel          then open http://localhost:9200
+# =============================================================================
+set -euo pipefail
+. "$( dirname "$0" )/lib/deploy-lib.sh"
+
+load_server
+echo "The launchpad is at http://localhost:9200 until you press Ctrl+C."
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:9200:127.0.0.1:9000 "$ASTER_SERVER"

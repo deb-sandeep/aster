@@ -4,3 +4,9 @@ aster:
       type: TidyJob
       description: Deletes notes that were finished some time ago
       schedule: 0 30 2 * * ?
+    reach:
+      type: ReachJob
+      description: Checks that another machine on the network can be reached
+      schedule: 0 0 * * * ?
+      # Needs sample.reach-target in the external configuration
+      active: false

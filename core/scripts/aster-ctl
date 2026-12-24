@@ -1,0 +1,18 @@
+#!/bin/bash
+# =============================================================================
+# aster-ctl
+#
+# Purpose:
+#   Controls applications on the server, through ssh. See server/aster-ctl.
+#
+# Usage:
+#   aster-ctl <start|stop|restart|logs> <id>
+#   aster-ctl status [id]
+# =============================================================================
+set -euo pipefail
+. "$( dirname "$0" )/lib/deploy-lib.sh"
+
+[[ "${1:-}" =~ ^[a-z]+$ ]] || { echo "Usage: aster-ctl <start|stop|restart|status|logs> <id>" >&2 ; exit 2 ; }
+[ -z "${2:-}" ] || check_id "$2"
+load_server
+on_server "'$ASTER_SERVER_HOME/bin/aster-ctl' '$1' ${2:-}"

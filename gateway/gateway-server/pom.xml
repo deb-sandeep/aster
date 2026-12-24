@@ -15,6 +15,8 @@
 
     <properties>
         <server-core.version>1.1.0</server-core.version>
+        <!-- The same code gives the same jar, so a UI-only release needs no restart -->
+        <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
     </properties>
 
     <dependencies>

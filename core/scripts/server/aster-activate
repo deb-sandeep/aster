@@ -1,0 +1,120 @@
+#!/bin/bash
+# =============================================================================
+# aster-activate
+#
+# Purpose:
+#   Makes a release of an application the current one, and restarts its server
+#   if that is needed. If the server doesn't become healthy, goes back to the
+#   release before. Called by aster-deploy and aster-rollback.
+#
+#   Saves the application's schema first, in backups/<id>/.
+#
+# Usage:
+#   aster-activate <id> <version>
+#   aster-activate <id> --previous
+#
+# Exit codes:
+#   1  not activated: what ran before still runs
+#   2  wrong arguments
+# =============================================================================
+set -euo pipefail
+. "$( dirname "$0" )/server-lib.sh"
+umask 077
+
+KEEP=5
+
+[ $# -eq 2 ] || { echo "Usage: aster-activate <id> <version|--previous>" >&2 ; exit 2 ; }
+ID="$1"
+check_id "$ID"
+APP="$ASTER_HOME/apps/$ID"
+CONFIG="$ASTER_HOME/config/$ID/application.properties"
+
+LOCK="$APP/activating"
+mkdir -p "$APP"
+mkdir "$LOCK" 2>/dev/null || fail "Another activation of $ID is running. If it isn't, remove the empty folder $LOCK."
+trap 'rmdir "$LOCK"' EXIT
+
+VERSION="$2"
+if [ "$VERSION" = --previous ]; then
+    [ -f "$APP/previous" ] || fail "$ID has no previous release"
+    VERSION="$( cat "$APP/previous" )"
+fi
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "'$VERSION' is not a version"
+NEW="$APP/releases/$VERSION"
+[ -f "$NEW/server/app.jar" ] || fail "$ID $VERSION is not on the server"
+[ -f "$CONFIG" ] || fail "$CONFIG is missing"
+
+OLD=""
+[ -L "$APP/current" ] && OLD="$APP/$( readlink "$APP/current" )"
+[ "$OLD" != "$NEW" ] || fail "$ID $VERSION is already the current release"
+
+# What makes a restart necessary
+runtime_of() {
+    echo "$( shasum -a 256 < "$1/server/app.jar" ) $( port_of "$1" ) $( heap_of "$1" ) $( health_of "$1" )"
+}
+
+switch_to() {
+    ln -sfn "releases/$( basename "$1" )" "$APP/next"
+    # Replaces the link itself in one step, so there is always a current release
+    mv -fh "$APP/next" "$APP/current"
+}
+
+restart_with() {
+    write_agent "$ID" "$1"
+    unload "$ID"
+    load "$ID"
+}
+
+save_schema() {
+    local url schema login password file="$ASTER_HOME/backups/$ID"
+    setting() { sed -n "s/^spring.datasource.$1=//p" "$CONFIG" ; }
+    url="$( setting url )" ; login="$( setting username )" ; password="$( setting password )"
+    schema="$( echo "$url" | sed -E 's|.*/([a-z0-9_]+)(\?.*)?$|\1|' )"
+    mkdir -p "$file"
+    file="$file/$( date +%Y%m%d-%H%M%S )-before-$VERSION.sql.gz"
+    # Through a pipe, so the password isn't in the process list
+    PATH="/opt/homebrew/bin:$PATH" mariadb-dump --defaults-extra-file=<(
+            printf '[client]\nuser=%s\npassword=%s\nhost=127.0.0.1\n' "$login" "$password" ) \
+        --single-transaction "$schema" | gzip > "$file" || { rm -f "$file" ; fail "Can't save the schema $schema" ; }
+    ls -1t "$ASTER_HOME/backups/$ID"/*.sql.gz | tail -n +$(( KEEP + 1 )) | while read -r f; do rm -f "$f" ; done
+}
+
+RESTART=yes
+if [ -n "$OLD" ] && [ "$( runtime_of "$OLD" )" = "$( runtime_of "$NEW" )" ] && is_healthy "$OLD"; then
+    RESTART=no
+fi
+
+if [ "$RESTART" = yes ]; then
+    if [ -z "$OLD" ] || [ "$( port_of "$OLD" )" != "$( port_of "$NEW" )" ] || ! is_loaded "$ID"; then
+        ! nc -z 127.0.0.1 "$( port_of "$NEW" )" 2>/dev/null || fail "Something else uses port $( port_of "$NEW" )"
+    fi
+    save_schema
+fi
+
+switch_to "$NEW"
+if [ "$RESTART" = yes ]; then
+    # In a subshell: a failure here must still lead back to the old release
+    if ! ( restart_with "$NEW" ) || ! wait_healthy "$NEW"; then
+        echo "$ID $VERSION isn't healthy after $HEALTH_WAIT seconds. The end of its log:" >&2
+        tail -n 30 "$ASTER_HOME/logs/$ID/launchd.log" >&2 || true
+        tail -n 30 "$ASTER_HOME/logs/$ID/app.log" >&2 || true
+        if [ -n "$OLD" ]; then
+            switch_to "$OLD"
+            restart_with "$OLD"
+            wait_healthy "$OLD" || fail "The previous release isn't healthy either"
+            fail "Back to $ID $( basename "$OLD" ), which is healthy"
+        fi
+        unload "$ID"
+        rm -f "$APP/current" "$AGENTS/aster.$ID.plist"
+        fail "There is no previous release, so $ID is stopped"
+    fi
+fi
+[ -z "$OLD" ] || basename "$OLD" > "$APP/previous"
+
+# Older releases, but never the current or the previous one
+ls -1t "$APP/releases" | tail -n +$(( KEEP + 1 )) | while read -r v; do
+    [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+    [ "$v" = "$VERSION" ] || [ "$APP/releases/$v" = "$OLD" ] || rm -rf "${APP:?}/releases/$v"
+done
+
+if [ "$RESTART" = yes ]; then echo "$ID $VERSION is live" ; else echo "$ID $VERSION is live, without a restart" ; fi
