@@ -44,6 +44,7 @@ if [ "$1" = status ] && [ $# -eq 1 ]; then
     for current in "$ASTER_HOME"/apps/*/current; do
         [ -e "$current" ] && status "$( basename "$( dirname "$current" )" )"
     done
+    echo "Last backup: $( ls -1 "$ASTER_HOME/backups/nightly" 2>/dev/null | grep -E '^[0-9]{8}-[0-9]{6}$' | tail -1 || true )"
     exit 0
 fi
 [ $# -eq 2 ] || usage

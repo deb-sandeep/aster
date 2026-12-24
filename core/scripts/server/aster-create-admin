@@ -1,0 +1,33 @@
+#!/bin/bash
+# =============================================================================
+# aster-create-admin
+#
+# Purpose:
+#   Creates an admin, and prints a one-time password for the first login. For
+#   an existing user: resets the password, and makes the user an enabled admin
+#   again. That is also the way back in if every admin password is lost.
+#
+# Usage:
+#   aster-create-admin <login name>
+#
+# Exit codes:
+#   1  nothing changed
+#   2  wrong arguments
+# =============================================================================
+set -euo pipefail
+. "$( dirname "$0" )/server-lib.sh"
+
+[ $# -eq 1 ] || { echo "Usage: aster-create-admin <login name>" >&2 ; exit 2 ; }
+[[ "$1" =~ ^[a-z0-9][a-z0-9._-]{1,63}$ ]] ||
+    fail "A login name needs 2 to 64 lowercase letters, digits, '.', '-' or '_'"
+RELEASE="$ASTER_HOME/apps/gateway/current"
+[ -f "$RELEASE/server/app.jar" ] || fail "The gateway isn't deployed"
+is_healthy "$RELEASE" || fail "The gateway isn't running: start it first, since it sets up the database"
+
+LOG="$ASTER_HOME/logs/gateway/create-admin.log"
+JAVA="$( /usr/libexec/java_home -v 25 )/bin/java"
+# The password goes only to this terminal
+"$JAVA" -Xmx256m -jar "$RELEASE/server/app.jar" "--aster.home=$ASTER_HOME" \
+    "--spring.config.additional-location=file:$ASTER_HOME/config/gateway/" "--logging.file.name=$LOG" \
+    --server.port=0 "--aster.gateway.create-admin=$1" | grep -E '^(One-time password|Failed)' ||
+    fail "Failed: see $LOG"

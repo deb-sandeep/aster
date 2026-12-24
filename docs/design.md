@@ -94,7 +94,7 @@ machine paths never appear in it; this document uses placeholders such as
 | Java | 25 |
 | Server | Spring Boot 4.2, Spring MVC |
 | Routing | Spring Cloud Gateway Server WebMVC (Spring Cloud 2026.0) |
-| Login | Spring Security, with sessions stored through Spring Session JDBC |
+| Login | The gateway's own sessions in its database. Only bcrypt comes from Spring Security |
 | Database | MariaDB on the server, MySQL in development, with JPA and Flyway |
 | UI | Angular (current stable version at setup), Bootstrap, ng-bootstrap |
 | Builds | Maven, npm |
@@ -304,8 +304,9 @@ business logic or combines data from several applications.
 - Sessions live in the database and survive a gateway restart. Disabling a user or
   removing a role takes effect immediately.
 - Repeated failed logins are slowed down per user and per address.
-- Session cookies are `Secure`, `HttpOnly` and `SameSite=Lax`. Changes need a CSRF token,
-  which Angular's `HttpClient` handles, and WebSocket origins are checked.
+- Session cookies are `Secure`, `HttpOnly` and `SameSite=Lax`. Changes and WebSockets need an
+  `Origin` header naming Aster's own address, so other web sites can't act for a user.
+- Logins and changes to users are recorded in the history from step 4. Its page comes in step 5.
 - There is no CORS filter. Everything comes from one address.
 
 ### 5.4 Application admin
@@ -345,6 +346,7 @@ Under `/api/gateway`, following SConsoleNxt's naming:
 | Path | Purpose |
 |---|---|
 | `/Session` | Login, logout, current user |
+| `/Account` | Own password and sessions |
 | `/Launchpad` | Sections and tiles for the current user |
 | `/Admin/User`, `/Admin/User/{id}/Role`, `/Admin/User/{id}/Session` | User management |
 | `/Admin/App`, `/Admin/App/{id}/{Start,Stop,Restart}` | Application control |
@@ -508,8 +510,8 @@ Each table arrives with the build step that needs it.
 | `app_user_role` | `user_id`, `app_id`, `role` (unique together) |
 | `app_state` | `app_id`, `desired_state`, `visible`, `sort_order` |
 | `external_link` | `id`, `section`, `name`, `url`, `icon`, `color`, `health_url`, `access`, `sort_order` |
-| `audit_log` | `id`, `at`, `user_id`, `action`, `target`, `result`, `detail` |
-| `SPRING_SESSION`, `SPRING_SESSION_ATTRIBUTES` | Managed by Spring Session |
+| `audit_log` | `id`, `at`, `user_id`, `login_name`, `action`, `target`, `result`, `detail` |
+| `app_session` | `id`, `token_hash` (unique), `user_id`, `device`, `address`, `created_at`, `last_used_at` |
 
 ### Core tables, in each schema that uses them
 
@@ -552,6 +554,7 @@ $ASTER_HOME/
 │   ├── releases/<version>/       app.json, build.json, server/app.jar, ui/<spa>/
 │   └── current -> releases/<version>
 ├── backups/<id>/                 the schema before each deployment, last five
+├── backups/nightly/              every schema and the configuration, last 14 nights
 ├── bin/                          scripts for the server
 ├── config/<id>/                  external configuration
 ├── data/<id>/                    files the application owns
@@ -601,7 +604,8 @@ Old releases are removed after the last five.
 
 ### HTTPS
 
-Caddy serves `https://<server>/` with a certificate from its own local authority.
+Caddy serves `https://<server>/` with a certificate from its own local authority. It never sends
+HSTS: browsers would then use HTTPS for every port of the server, and break its plain HTTP services.
 Each device must trust that authority once. The existing home page stays on plain HTTP
 until it is migrated.
 

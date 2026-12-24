@@ -7,6 +7,8 @@
 #   both databases, copies it to the server and activates it there. If it
 #   doesn't become healthy, the server goes back to the previous release.
 #
+#   Also keeps a copy of the server's latest backup in ~/.aster/server-backups.
+#
 #   The first time, creates Aster's folder on the server, and stops with
 #   instructions if the application has no database yet.
 #
@@ -32,6 +34,8 @@ DESC="$( source_of "$ID" )/$( descriptor_of "$ID" )"
 [ -f "$DESC" ] || fail "$DESC not found"
 VERSION="$( plutil -extract version raw -o - "$DESC" )"
 RELEASES="$ASTER_SERVER_HOME/apps/$ID/releases"
+COPIES="$HOME/.aster/server-backups"
+KEEP_COPIES=5
 
 step "Preparing the server"
 on_server "umask 077 ; mkdir -p '$ASTER_SERVER_HOME'/{apps,backups,bin,config,data,logs,status}"
@@ -48,6 +52,22 @@ INCOMING="$ASTER_SERVER_HOME/apps/$ID/incoming"
 on_server "mkdir -p '$RELEASES' '$INCOMING'"
 rsync -a --delete "$REPO/target/release/$ID/$VERSION/" "$ASTER_SERVER:$INCOMING/"
 on_server "cd '$INCOMING' && shasum -a 256 --quiet -c checksums.txt && mv '$INCOMING' '$RELEASES/$VERSION'"
+
+step "Saving a copy of the server's latest backup"
+SERVER_BIN="$ASTER_SERVER_HOME/bin"
+NIGHTLY="$ASTER_SERVER_HOME/backups/nightly"
+on_server "'$SERVER_BIN/aster-backup' --install"
+latest_backup() { on_server "ls -1 '$NIGHTLY' 2>/dev/null | grep -E '^[0-9]{8}-[0-9]{6}$' | tail -1 || true" ; }
+LATEST="$( latest_backup )"
+if [ -z "$LATEST" ]; then
+    on_server "'$SERVER_BIN/aster-backup'"
+    LATEST="$( latest_backup )"
+fi
+[ -n "$LATEST" ] || fail "The server has no backup"
+( umask 077 ; mkdir -p "$COPIES" )
+rsync -a "$ASTER_SERVER:$NIGHTLY/$LATEST" "$COPIES/"
+ls -1 "$COPIES" | grep -E '^[0-9]{8}-[0-9]{6}$' | sort -r | tail -n +$(( KEEP_COPIES + 1 )) |
+    while read -r old; do rm -rf "${COPIES:?}/$old" ; done
 
 step "Activating"
 on_server "'$ASTER_SERVER_HOME/bin/aster-activate' '$ID' '$VERSION'"

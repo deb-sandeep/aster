@@ -1,0 +1,79 @@
+#!/bin/bash
+# =============================================================================
+# aster-backup
+#
+# Purpose:
+#   Saves the schema and configuration of every application, into a new folder
+#   in backups/nightly/. launchd runs it each night at 01:30. The folder
+#   contains database passwords, so only you can read it.
+#
+#   To restore, load <id>.sql.gz into an empty schema:
+#     gunzip -c <id>.sql.gz | mariadb <schema>
+#
+# Usage:
+#   aster-backup             Now
+#   aster-backup --install   Each night. aster-deploy does this
+#
+# Exit codes:
+#   1  something couldn't be saved. The rest was, in a folder ending in -incomplete
+#   2  wrong arguments
+# =============================================================================
+set -euo pipefail
+. "$( dirname "$0" )/server-lib.sh"
+umask 077
+
+KEEP=14
+LABEL=aster-nightly-backup
+NIGHTLY="$ASTER_HOME/backups/nightly"
+
+install() {
+    local plist="$AGENTS/$LABEL.plist" next
+    next="$( mktemp )"
+    cat > "$next" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Written by aster-backup: changes made here are overwritten -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$LABEL</string>
+  <key>ProgramArguments</key>
+  <array><string>$ASTER_HOME/bin/aster-backup</string></array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>1</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>$ASTER_HOME/logs/backup.log</string>
+  <key>StandardErrorPath</key><string>$ASTER_HOME/logs/backup.log</string>
+</dict>
+</plist>
+PLIST
+    if cmp -s "$next" "$plist" && launchctl print "$DOMAIN/$LABEL" > /dev/null 2>&1; then
+        rm -f "$next"
+        return
+    fi
+    mkdir -p "$AGENTS" "$ASTER_HOME/logs"
+    mv -f "$next" "$plist"
+    launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null && sleep 1
+    launchctl bootstrap "$DOMAIN" "$plist" || fail "launchd doesn't accept $plist"
+    echo "Aster is backed up each night at 01:30"
+}
+
+case "${1:-}" in
+    --install) install ; exit 0 ;;
+    "")        ;;
+    *)         echo "Usage: aster-backup [--install]" >&2 ; exit 2 ;;
+esac
+
+NAME="$( date +%Y%m%d-%H%M%S )"
+mkdir -p "$NIGHTLY/$NAME-incomplete"
+FAILED=""
+for config in "$ASTER_HOME"/config/*/application.properties; do
+    id="$( basename "$( dirname "$config" )" )"
+    dump_schema "$id" "$NIGHTLY/$NAME-incomplete/$id.sql.gz" || FAILED="$FAILED $id"
+done
+tar -czf "$NIGHTLY/$NAME-incomplete/config.tgz" -C "$ASTER_HOME" config || FAILED="$FAILED config"
+[ -z "$FAILED" ] || fail "$( date '+%F %T' ) Not saved:$FAILED"
+mv "$NIGHTLY/$NAME-incomplete" "$NIGHTLY/$NAME"
+
+# Only complete ones count, so failures never push out a good backup
+ls -1 "$NIGHTLY" | grep -E '^[0-9]{8}-[0-9]{6}$' | sort -r | tail -n +$(( KEEP + 1 )) |
+    while read -r old; do rm -rf "${NIGHTLY:?}/$old" ; done
+echo "$( date '+%F %T' ) Saved $NIGHTLY/$NAME"

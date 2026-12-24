@@ -38,6 +38,18 @@ is_healthy() {
     [ "$( curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:$( port_of "$1" )$( health_of "$1" )" )" = 200 ]
 }
 
+# dump_schema <id> <file.sql.gz>
+dump_schema() {
+    local config="$ASTER_HOME/config/$1/application.properties" file="$2" url schema login password
+    setting() { sed -n "s/^spring.datasource.$1=//p" "$config" ; }
+    url="$( setting url )" ; login="$( setting username )" ; password="$( setting password )"
+    schema="$( echo "$url" | sed -E 's|.*/([a-z0-9_]+)(\?.*)?$|\1|' )"
+    # Through a pipe, so the password isn't in the process list
+    PATH="/opt/homebrew/bin:$PATH" mariadb-dump --defaults-extra-file=<(
+            printf '[client]\nuser=%s\npassword=%s\nhost=127.0.0.1\n' "$login" "$password" ) \
+        --single-transaction "$schema" | gzip > "$file" || { rm -f "$file" ; return 1 ; }
+}
+
 # Writes the launchd agent for a release of an application
 write_agent() {
     local id="$1" release="$2" java

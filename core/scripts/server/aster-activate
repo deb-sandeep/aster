@@ -66,17 +66,10 @@ restart_with() {
 }
 
 save_schema() {
-    local url schema login password file="$ASTER_HOME/backups/$ID"
-    setting() { sed -n "s/^spring.datasource.$1=//p" "$CONFIG" ; }
-    url="$( setting url )" ; login="$( setting username )" ; password="$( setting password )"
-    schema="$( echo "$url" | sed -E 's|.*/([a-z0-9_]+)(\?.*)?$|\1|' )"
-    mkdir -p "$file"
-    file="$file/$( date +%Y%m%d-%H%M%S )-before-$VERSION.sql.gz"
-    # Through a pipe, so the password isn't in the process list
-    PATH="/opt/homebrew/bin:$PATH" mariadb-dump --defaults-extra-file=<(
-            printf '[client]\nuser=%s\npassword=%s\nhost=127.0.0.1\n' "$login" "$password" ) \
-        --single-transaction "$schema" | gzip > "$file" || { rm -f "$file" ; fail "Can't save the schema $schema" ; }
-    ls -1t "$ASTER_HOME/backups/$ID"/*.sql.gz | tail -n +$(( KEEP + 1 )) | while read -r f; do rm -f "$f" ; done
+    local folder="$ASTER_HOME/backups/$ID"
+    mkdir -p "$folder"
+    dump_schema "$ID" "$folder/$( date +%Y%m%d-%H%M%S )-before-$VERSION.sql.gz" || fail "Can't save the schema of $ID"
+    ls -1t "$folder"/*.sql.gz | tail -n +$(( KEEP + 1 )) | while read -r f; do rm -f "$f" ; done
 }
 
 RESTART=yes

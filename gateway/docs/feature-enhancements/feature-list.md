@@ -21,4 +21,4 @@ Login, sessions, users, roles and history, and access from the home network.
 
 | Date | Enhancement | Files |
 |------|-------------|-------|
-| 2026-12-24 | **First version.** | [feature-design](2026-12-24/login-and-users/feature-design.md), [api-changes](2026-12-24/login-and-users/api-changes.md) |
+| 2026-12-24 | **First version.** | [feature-design](2026-12-24/login-and-users/feature-design.md), [implementation-plan](2026-12-24/login-and-users/implementation-plan.md), [api-changes](2026-12-24/login-and-users/api-changes.md), [deploy-notes](2026-12-24/login-and-users/deploy-notes.md) |

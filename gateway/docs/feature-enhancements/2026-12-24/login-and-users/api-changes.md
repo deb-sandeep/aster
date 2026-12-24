@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** no
-**Status:** proposed
+**Status:** done
 
 ## Summary
 
