@@ -45,6 +45,8 @@ Run in `core/client-core`, through `../scripts/aster-env`:
 - **`PageTitle` also works in a feature without pages.** In SConsoleNxtUI it shows only the title of a nested page.
 - The browser tab shows the page's title and then the application's.
 - A click beside an open dialog keeps the keyboard focus, so Escape still works.
+- **Unions in public or protected members have a name.** TypeScript writes an unnamed one in varying order into the type definitions, and
+  the packed file then differs between builds.
 - A text changed in `EditableInput` shows once the parent passes a new target object.
 
 ## Checks

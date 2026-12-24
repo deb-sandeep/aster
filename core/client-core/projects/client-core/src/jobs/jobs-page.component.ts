@@ -11,6 +11,8 @@ import { DurationPipe } from '../pipes/duration.pipe' ;
 import { JobResult, JobRun } from './job-api.service' ;
 import { countRuns, isRunning, JobsStore } from './jobs.store' ;
 
+type DeleteChoice = 'selected' | 'found' ;
+
 const RESULT_ICONS:Record<JobResult, string> = {
   RUNNING: 'bi-hourglass-split text-primary',
   SUCCESS: 'bi-check-circle-fill text-success',
@@ -44,7 +46,7 @@ export class JobsPageComponent implements OnInit, OnDestroy {
   protected countRuns = countRuns ;
 
   protected shownRun = signal<JobRun | null>( null ) ;
-  protected deleting = signal<'selected' | 'found' | null>( null ) ;
+  protected deleting = signal<DeleteChoice | null>( null ) ;
 
   protected deleteQuestion = computed( () => {
     if( this.deleting() === 'selected' ) {

@@ -1,5 +1,8 @@
 import { booleanAttribute, Component, input, output } from '@angular/core' ;
 
+// Named, not written out below: TypeScript lists an unnamed union in varying
+// order, and the packed library must come out the same every time.
+export type ToolbarActionType = 'button' | 'checkbox' | 'spacer' ;
 export type ToolbarActionStyle = 'primary' | 'secondary' | 'success' | 'danger' |
                                  'warning' | 'info' | 'light' | 'dark' ;
 
@@ -10,7 +13,7 @@ export type ToolbarActionStyle = 'primary' | 'secondary' | 'success' | 'danger' 
 } )
 export class ToolbarActionComponent {
 
-  type = input<'button' | 'checkbox' | 'spacer'>( 'button' ) ;
+  type = input<ToolbarActionType>( 'button' ) ;
   icon = input<string | null>( null ) ;
   name = input( '' ) ;
   disabled = input( false, { transform: booleanAttribute } ) ;
