@@ -1,6 +1,10 @@
-import { bootstrapAsterApp } from '@aster/client-core' ;
+import { Alert, bootstrapAsterApp } from '@aster/client-core' ;
+import { AccountPageComponent } from './features/account/account-page.component' ;
+import { AccountStore } from './features/account/account.store' ;
 import { LaunchpadPageComponent } from './features/launchpad/launchpad-page.component' ;
 import { LaunchpadStore } from './features/launchpad/launchpad.store' ;
+import { LoginPageComponent } from './features/login/login-page.component' ;
+import { LoginStore } from './features/login/login.store' ;
 
 bootstrapAsterApp( {
   appId: 'gateway',
@@ -8,8 +12,21 @@ bootstrapAsterApp( {
   routes: [
     {
       path: '',
+      pathMatch: 'full',
       component: LaunchpadPageComponent,
       providers: [ LaunchpadStore ],
+    },
+    {
+      path: 'login',
+      title: 'Log in',
+      component: LoginPageComponent,
+      providers: [ LoginStore ],
+    },
+    {
+      path: 'account',
+      title: 'Your account',
+      component: AccountPageComponent,
+      providers: [ AccountStore, Alert.AlertService ],
     },
     { path: '**', redirectTo: '' },
   ],

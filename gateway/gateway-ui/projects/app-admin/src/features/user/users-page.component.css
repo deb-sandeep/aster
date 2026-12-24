@@ -1,0 +1,12 @@
+.disabled td,
+.disabled a {
+    color: #999;
+}
+
+.new-user {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: lightgrey;
+    font-size: 15px;
+}

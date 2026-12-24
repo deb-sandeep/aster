@@ -74,6 +74,75 @@
           "defaultConfiguration": "development"
         }
       }
+    },
+    "app-admin": {
+      "projectType": "application",
+      "root": "projects/app-admin",
+      "sourceRoot": "projects/app-admin/src",
+      "prefix": "",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/app-admin/src/main.ts",
+            "index": "projects/app-admin/src/index.html",
+            "tsConfig": "projects/app-admin/tsconfig.app.json",
+            "baseHref": "/admin/",
+            "outputPath": {
+              "base": "dist/admin",
+              "browser": ""
+            },
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/bootstrap-icons/font/bootstrap-icons.min.css",
+              "node_modules/@aster/client-core/assets/bootstrap-overrides.css",
+              "node_modules/@aster/client-core/assets/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "4MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4203,
+            "proxyConfig": "proxy.admin.json"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "app-admin:build:production"
+            },
+            "development": {
+              "buildTarget": "app-admin:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
     }
   }
 }

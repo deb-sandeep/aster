@@ -1,0 +1,138 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="All users"
+                  icon="arrow-left"
+                  (action)="back()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action name="Reset password"
+                  icon="key"
+                  [disabled]="!store.user()"
+                  (action)="ask( 'reset' )"></toolbar-action>
+  <toolbar-action name="Delete"
+                  icon="trash"
+                  bsStyle="danger"
+                  [disabled]="!store.user()"
+                  (action)="ask( 'delete' )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.user(); as user ) {
+  <div class="user">
+    <h2>{{ user.loginName }}</h2>
+    <p class="dates">
+      Created {{ user.createdAt | date:'d MMM y' }}.
+      Last login: {{ user.lastLoginAt ? ( user.lastLoginAt | date:'d MMM y, HH:mm' ) : 'never' }}.
+
+      @if( user.mustChangePassword ) {
+        Must change the password at the next login.
+      }
+    </p>
+
+    <label>
+      Name
+      <input type="text"
+             class="form-control form-control-sm"
+             autocomplete="off"
+             [value]="displayName()"
+             (input)="displayName.set( valueOf( $event ) )">
+    </label>
+    <label>
+      <input type="checkbox"
+             [checked]="isAdmin()"
+             (change)="isAdmin.set( !isAdmin() )">
+      Admin: manages Aster, and has every role
+    </label>
+    <label>
+      <input type="checkbox"
+             [checked]="enabled()"
+             (change)="enabled.set( !enabled() )">
+      Enabled: can log in
+    </label>
+    <button type="button"
+            class="btn btn-sm btn-primary"
+            (click)="save( user )">
+      Save
+    </button>
+
+    <h3>Roles</h3>
+    @if( user.gatewayRole === 'ADMIN' ) {
+      <p>An admin has all of them. These apply if the user is no longer one.</p>
+    }
+
+    @for( app of store.choices(); track app.appId ) {
+      <fieldset>
+        <legend>
+          {{ app.name }}
+          @if( !app.isDeployed ) {
+            <span class="gone">(not deployed)</span>
+          }
+        </legend>
+        @for( choice of app.roles; track choice.role ) {
+          <label>
+            <input type="checkbox"
+                   [checked]="choice.held"
+                   (change)="toggleRole( $event, user, app, choice )">
+            {{ choice.role }}
+          </label>
+        }
+      </fieldset>
+    }
+    @empty {
+      <p>No application has roles.</p>
+    }
+
+    <h3>Logged in</h3>
+    @for( s of store.sessions(); track s.id ) {
+      <div class="session">
+        <div class="device">{{ s.device }}</div>
+        {{ s.address }}, last used {{ s.lastUsedAt | date:'d MMM y, HH:mm' }}
+      </div>
+    }
+    @empty {
+      <p>Nowhere at the moment.</p>
+    }
+
+    @if( store.sessions().length > 0 ) {
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              (click)="store.endSessions( user )">
+        Log out everywhere
+      </button>
+    }
+  </div>
+
+  <modal-dialog title="Reset password"
+                [width]="400"
+                [height]="190"
+                [show]="question() === 'reset'"
+                (hide)="question.set( null )"
+                (confirm)="reset( user )">
+    <p class="question">
+      {{ user.loginName }} is logged out everywhere, and gets a new one-time password.
+    </p>
+    <span confirm-btn-text>Reset</span>
+  </modal-dialog>
+
+  <modal-dialog title="Delete user"
+                [width]="400"
+                [height]="230"
+                [show]="question() === 'delete'"
+                [(messages)]="messages"
+                (hide)="question.set( null )"
+                (confirm)="delete( user )">
+    <label class="question">
+      This can't be undone. Type <b>{{ user.loginName }}</b> to confirm.
+      <input type="text"
+             class="form-control form-control-sm"
+             autocomplete="off"
+             autocapitalize="none"
+             [value]="typedName()"
+             (input)="typedName.set( valueOf( $event ) )">
+    </label>
+    <span confirm-btn-text>Delete</span>
+  </modal-dialog>
+
+  <one-time-password [loginName]="user.loginName"
+                     [password]="password()"
+                     (closed)="password.set( null )"></one-time-password>
+}

@@ -1,0 +1,23 @@
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 340px;
+    font-size: 15px;
+}
+
+.hint {
+    margin: 0;
+    color: #666;
+    font-size: 13px;
+}
+
+/* Below 16px, an iPhone zooms into the field */
+.form-control {
+    font-size: 16px;
+}
+
+.alert {
+    margin: 0;
+    padding-left: 8px;
+}

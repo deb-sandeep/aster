@@ -1,0 +1,46 @@
+<div class="login">
+  @if( store.mustChangePassword() ) {
+    <h1>Choose your own password</h1>
+    <password-form [loginName]="store.loginName()"
+                   [knownPassword]="store.knownPassword()"
+                   (changed)="store.leave()"></password-form>
+  }
+  @else {
+    <h1>Log in</h1>
+    <form (submit)="submit( $event )">
+      <label>
+        Login name
+        <input type="text"
+               class="form-control"
+               autocomplete="username"
+               required
+               autocapitalize="none"
+               spellcheck="false"
+               autofocus
+               [value]="store.loginName()"
+               (input)="store.loginName.set( valueOf( $event ) )">
+      </label>
+      <label>
+        Password
+        <input type="password"
+               class="form-control"
+               autocomplete="current-password"
+               required
+               [value]="store.password()"
+               (input)="store.password.set( valueOf( $event ) )">
+      </label>
+
+      @if( store.error(); as message ) {
+        <p class="alert alert-danger"
+           role="alert">
+          {{ message }}
+        </p>
+      }
+
+      <button type="submit"
+              class="btn btn-primary">
+        Log in
+      </button>
+    </form>
+  }
+</div>

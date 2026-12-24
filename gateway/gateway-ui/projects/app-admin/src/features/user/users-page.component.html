@@ -1,0 +1,87 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="New user"
+                  icon="person-plus"
+                  bsStyle="primary"
+                  (action)="openNew()"></toolbar-action>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <table class="table table-sm table-hover">
+    <thead>
+      <tr>
+        <th>Login name</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>State</th>
+        <th>Last login</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for( user of store.users(); track user.id ) {
+        <tr [class.disabled]="!user.enabled">
+          <td>
+            <a [routerLink]="[ '/users', user.id ]">{{ user.loginName }}</a>
+          </td>
+          <td>{{ user.displayName }}</td>
+          <td>{{ user.gatewayRole === 'ADMIN' ? 'Admin' : 'User' }}</td>
+          <td>
+            @if( !user.enabled ) {
+              Disabled
+            }
+            @else if( user.mustChangePassword ) {
+              Must change password
+            }
+            @else {
+              Active
+            }
+          </td>
+          <td>{{ user.lastLoginAt ? ( user.lastLoginAt | date:'d MMM y, HH:mm' ) : 'Never' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<modal-dialog title="New user"
+              [width]="400"
+              [height]="290"
+              [show]="creating()"
+              [(messages)]="messages"
+              (hide)="creating.set( false )"
+              (confirm)="create()">
+  <div class="new-user">
+    <label>
+      Login name
+      <input type="text"
+             class="form-control form-control-sm"
+             autocomplete="off"
+             autocapitalize="none"
+             [value]="loginName()"
+             (input)="loginName.set( valueOf( $event ) )">
+    </label>
+    <label>
+      Name
+      <input type="text"
+             class="form-control form-control-sm"
+             autocomplete="off"
+             [value]="displayName()"
+             (input)="displayName.set( valueOf( $event ) )">
+    </label>
+    <label>
+      <input type="checkbox"
+             [checked]="isAdmin()"
+             (change)="isAdmin.set( !isAdmin() )">
+      Admin: manages Aster, and has every role
+    </label>
+  </div>
+  <span confirm-btn-text>Create</span>
+</modal-dialog>
+
+<one-time-password [loginName]="loginName()"
+                   [password]="password()"
+                   (closed)="password.set( null )"></one-time-password>

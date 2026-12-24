@@ -1,0 +1,36 @@
+.account {
+    max-width: 700px;
+    padding: 15px;
+    font-size: 15px;
+}
+
+h2 {
+    font-size: 24px;
+}
+
+h3 {
+    margin-top: 25px;
+    font-size: 18px;
+}
+
+.session {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 8px 0;
+    border-top: 1px solid #ccc;
+}
+
+.device {
+    overflow-wrap: anywhere;
+}
+
+.current {
+    color: green;
+    white-space: nowrap;
+}
+
+.session button {
+    white-space: nowrap;
+}

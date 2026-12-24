@@ -45,7 +45,6 @@ public class SessionService {
 
     private static final Duration TOUCH_AFTER = Duration.ofMinutes( 5 ) ;
     private static final Duration HISTORY = Duration.ofDays( 365 ) ;
-    private static final int MAX_CACHED = 1000 ;
 
     /** @param sessionId The session's ID, which isn't secret */
     public record Active( long sessionId, GatewayUser user, Instant createdAt, Instant lastUsedAt ) {}
@@ -54,33 +53,26 @@ public class SessionService {
     private final UserRepo users ;
     private final UserRoleRepo roles ;
     private final AuditEntryRepo auditEntries ;
+    private final SessionCache cache ;
     private final TransactionTemplate tx ;
 
     private final SecureRandom random = new SecureRandom() ;
-
-    // Both guarded by the cache itself
-    private final Map<String, Active> cache = new HashMap<>() ;
-    private long changes = 0 ;
 
     // ---------------- Finding ------------------------------------------------
 
     public Optional<Active> find( String token ) {
         String hash = hash( token ) ;
-        Active active ;
-        long before ;
-        synchronized( cache ) {
-            active = cache.get( hash ) ;
-            before = changes ;
-        }
+        long version = cache.version() ;
+        Active active = cache.get( hash ).orElse( null ) ;
         if( active == null ) {
             active = read( hash ) ;
             if( active == null ) return Optional.empty() ;
-            remember( hash, active, before ) ;
+            cache.put( hash, active, version ) ;
         }
 
         Instant now = Instant.now() ;
         if( isExpired( active, now ) ) return Optional.empty() ;
-        if( active.lastUsedAt().plus( TOUCH_AFTER ).isBefore( now ) ) touch( hash, active, now, before ) ;
+        if( active.lastUsedAt().plus( TOUCH_AFTER ).isBefore( now ) ) touch( hash, active, now, version ) ;
         return Optional.of( active ) ;
     }
 
@@ -101,18 +93,9 @@ public class SessionService {
                            session.getCreatedAt(), session.getLastUsedAt() ) ;
     }
 
-    // Not if anything was changed since it was read: it could be out of date
-    private void remember( String hash, Active active, long before ) {
-        synchronized( cache ) {
-            if( changes != before ) return ;
-            if( cache.size() >= MAX_CACHED ) cache.clear() ;
-            cache.put( hash, active ) ;
-        }
-    }
-
-    private void touch( String hash, Active active, Instant now, long before ) {
+    private void touch( String hash, Active active, Instant now, long version ) {
         tx.executeWithoutResult( s -> sessions.touch( active.sessionId(), now ) ) ;
-        remember( hash, new Active( active.sessionId(), active.user(), active.createdAt(), now ), before ) ;
+        cache.put( hash, new Active( active.sessionId(), active.user(), active.createdAt(), now ), version ) ;
     }
 
     private boolean isExpired( Active a, Instant now ) {
@@ -121,10 +104,7 @@ public class SessionService {
 
     /** To be called after every change to a user, role or session. */
     public void forgetCached() {
-        synchronized( cache ) {
-            changes++ ;
-            cache.clear() ;
-        }
+        cache.clear() ;
     }
 
     public List<UserSession> getSessions( long userId ) {
