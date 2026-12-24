@@ -5,6 +5,7 @@
 | Feature | What it does |
 |---------|--------------|
 | [Routing and launchpad](#routing-and-launchpad) | One address and one home page for every application |
+| [Login and users](#login-and-users) | One login for every application, managed by admins |
 
 ## Routing and launchpad
 
@@ -13,3 +14,11 @@ Finds applications, checks access, forwards requests, serves SPAs and shows them
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-24 | **First version.** Registry, routing, access rules, status and launchpad. | [feature-design](2026-12-24/routing-and-launchpad/feature-design.md), [implementation-plan](2026-12-24/routing-and-launchpad/implementation-plan.md), [api-changes](2026-12-24/routing-and-launchpad/api-changes.md) |
+
+## Login and users
+
+Login, sessions, users, roles and history, and access from the home network.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-24 | **First version.** | [feature-design](2026-12-24/login-and-users/feature-design.md), [api-changes](2026-12-24/login-and-users/api-changes.md) |

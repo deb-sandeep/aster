@@ -210,6 +210,17 @@ be hosted if it meets the contract.
   silent default. For APIs the first matching rule wins, then `api.access` applies.
 - Hiding an SPA doesn't protect its data. The API rules do.
 
+An application can export features as launchpad tiles of their own (from step 5):
+
+```json
+"tiles": [
+  { "spa": "control", "path": "/jobs", "name": "Jobs", "icon": "clock-history", "color": "#fde9c7", "access": "role:operator" }
+]
+```
+
+- Every SPA has a tile anyway, unless it says `"tile": false`. `tiles` adds more, each opening one page inside an SPA.
+- `access` is optional and can only narrow the SPA's own access: the user needs both.
+
 ### Requests
 
 The gateway strips `/api/<id>`, so `/api/sample-app/Board/Note` reaches the application as
@@ -267,6 +278,9 @@ business logic or combines data from several applications.
 ### 5.2 Launchpad
 
 - Tiles grouped in sections, in the style of `app-home`, built from the manifests.
+- An application that exposes more than one tile gets a group of its own within its section, with its name as the heading and one health
+  marker for the group. It stays a group for a user who may see only one of the tiles. An application with a single tile has no group.
+- Applications propose tiles. An admin can hide and reorder them, but nobody registers them by hand.
 - Tiles for external links, such as other services on the server, with an
   optional health address.
 - Shows only what the current user may open. Open applications appear without login.
@@ -632,7 +646,7 @@ It proves each part of the contract, and `aster-new-app` generates from the same
 | 2. Gateway routing, registry and launchpad | Sample application opens from the launchpad |
 | 3. Deploy scripts and first deployment | Runs on the server, reachable only from the server itself |
 | 4. Login, user management and HTTPS | Open to the home network |
-| 5. Admin pages | Applications managed from the browser |
+| 5. Admin pages, exported and grouped tiles, external links | Applications and the launchpad managed from the browser |
 | 6. Rest of the sample application, and `aster-new-app` | Ready for home-backup |
 
 Deployment comes third so that `launchd` and network surprises show up early. Until step 4
@@ -678,3 +692,4 @@ the gateway has no login, so Caddy doesn't forward to it; testing uses an SSH tu
 | UI state in signals | Current Angular refreshes on signals, not on plain field changes | Plain fields with `zone.js` |
 | One Git repository | A core change and its first use fit in one commit | One repository per application |
 | Status files for jobs | A job never depends on the gateway | Jobs calling the gateway |
+| Tiles exported by the application's manifest | They always match what is deployed | A registration page in the gateway |
