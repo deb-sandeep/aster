@@ -48,6 +48,12 @@
     color: wheat;
 }
 
+.account-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.account-link:hover,
 .user-area button:hover {
     color: white;
 }

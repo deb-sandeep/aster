@@ -7,7 +7,7 @@ Each layer is tested, committed and pushed before the next one. Server tests run
 | # | Layer | Main parts | Status |
 |---|-------|------------|--------|
 | 1 | Gateway server | Tables, users, sessions, throttling, `Origin` check, history, APIs, create-admin command | Done |
-| 2 | Client core 1.3.0 | Name in the header leads to `/account`; `mustChangePassword` | |
+| 2 | Client core 1.3.0 | Name in the header leads to `/account`; `mustChangePassword` | Done |
 | 3 | Gateway UI | `/login` and `/account` in `app-home`; new `app-admin` with the Users page | |
 | 4 | Scripts | `aster-create-admin`, `aster-backup`, copy of the latest backup at each deployment | |
 | 5 | Records | `docs/design.md`, feature list, certificate steps in `deploy-notes.md` | |

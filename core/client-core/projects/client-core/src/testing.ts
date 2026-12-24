@@ -14,6 +14,7 @@ export const USER:SessionUser = {
   loginName: 'ann',
   displayName: 'Ann',
   roles: [ 'operator' ],
+  mustChangePassword: false,
 } ;
 
 export const ok = ( data:unknown ) => ( {
@@ -28,7 +29,8 @@ export const refusal = ( message:string, errorId = 'e1', data:unknown = null ) =
 
 export class FakePage extends BrowserPage {
   visited:string[] = [] ;
-  override address() { return '/apps/test-app/board/notes?q=1' ; }
+  current = '/apps/test-app/board/notes?q=1' ;
+  override address() { return this.current ; }
   override goTo( address:string ) { this.visited.push( address ) ; }
 }
 

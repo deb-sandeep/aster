@@ -12,6 +12,8 @@ export interface SessionUser {
   displayName:string ;
   // In this application
   roles:string[] ;
+  // Until then, the server treats the user as a guest
+  mustChangePassword:boolean ;
 }
 
 const SESSION_API = '/api/gateway/Session' ;
@@ -66,8 +68,11 @@ export class SessionService {
   login() {
     // Several calls can fail at once, but the page is left only once
     if( this.isLeaving ) return ;
+    const address = this.page.address() ;
+    // Already there
+    if( address.split( /[?#]/ )[ 0 ] === LOGIN_PAGE ) return ;
     this.isLeaving = true ;
-    this.page.goTo( `${LOGIN_PAGE}?returnTo=${encodeURIComponent( this.page.address() )}` ) ;
+    this.page.goTo( `${LOGIN_PAGE}?returnTo=${encodeURIComponent( address )}` ) ;
   }
 
   /** Rejects with a RemoteError if the user is still logged in. */

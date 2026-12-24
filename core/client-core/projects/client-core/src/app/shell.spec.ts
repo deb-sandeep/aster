@@ -21,6 +21,23 @@ const refuse = async ( http:HttpTestingController, url = '/api/test-app/Note' ) 
 
 describe( 'session', () => {
 
+  it( 'leads from the name to the account', async () => {
+    await startTestApp( USER ) ;
+    const fixture = TestBed.createComponent( AppShellComponent ) ;
+    fixture.detectChanges() ;
+    const link = fixture.nativeElement.querySelector( '.account-link' ) as HTMLAnchorElement ;
+    expect( link.textContent?.trim() ).toBe( 'Ann' ) ;
+    expect( link.getAttribute( 'href' ) ).toBe( '/account' ) ;
+  } ) ;
+
+  it( 'does not leave the login page for the login page', async () => {
+    const { page } = await startTestApp( null ) ;
+    const session = TestBed.inject( SessionService ) ;
+    page.current = '/login?returnTo=%2Fx' ;
+    session.login() ;
+    expect( page.visited ).toEqual( [] ) ;
+  } ) ;
+
   it( 'knows the user and their roles', async () => {
     await startTestApp( USER ) ;
     const session = TestBed.inject( SessionService ) ;

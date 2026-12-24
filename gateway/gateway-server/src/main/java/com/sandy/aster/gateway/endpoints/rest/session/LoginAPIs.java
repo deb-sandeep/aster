@@ -1,11 +1,16 @@
 package com.sandy.aster.gateway.endpoints.rest.session;
 
 import com.sandy.aster.core.api.AR;
+import com.sandy.aster.core.api.NotLoggedInException;
+import com.sandy.aster.gateway.endpoints.rest.session.vo.SessionUserVO;
 import com.sandy.aster.gateway.endpoints.rest.session.vo.reqres.LoginReq;
 import com.sandy.aster.gateway.service.session.DbSessionUsers;
 import com.sandy.aster.gateway.service.session.DevLogin;
+import com.sandy.aster.gateway.service.session.GatewayUser;
 import com.sandy.aster.gateway.service.session.LoginService;
+import com.sandy.aster.gateway.service.session.SessionService;
 import com.sandy.aster.gateway.service.session.TooManyAttemptsException;
+import com.sandy.aster.gateway.service.session.UserRoles;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -28,11 +33,13 @@ public class LoginAPIs {
 
     private final LoginService loginService ;
     private final DbSessionUsers sessionUsers ;
+    private final SessionService sessions ;
+    private final UserRoles userRoles ;
 
-    /** Afterwards, /Session/Me tells who it is. */
+    /** Answers like /Session/Me, with the roles in the gateway. */
     @PostMapping
-    public ResponseEntity<AR<String>> login( @Valid @RequestBody LoginReq req, HttpServletRequest request,
-                                             HttpServletResponse response ) {
+    public ResponseEntity<AR<SessionUserVO>> login( @Valid @RequestBody LoginReq req, HttpServletRequest request,
+                                                    HttpServletResponse response ) {
         try {
             String token = loginService.login( req.loginName().strip(), req.password(),
                                                shorten( request.getHeader( "User-Agent" ), MAX_DEVICE ),
@@ -40,7 +47,9 @@ public class LoginAPIs {
             // A new login replaces the browser's old session
             sessionUsers.logout( request, response ) ;
             sessionUsers.setCookie( response, token ) ;
-            return AR.success() ;
+            // Empty only if an admin has ended the session in this moment
+            GatewayUser user = sessions.find( token ).orElseThrow( NotLoggedInException::new ).user() ;
+            return AR.success( SessionUserVO.of( user, UserRoles.GATEWAY, userRoles ) ) ;
         }
         catch( TooManyAttemptsException e ) {
             response.setHeader( "Retry-After", Long.toString( e.getSeconds() ) ) ;

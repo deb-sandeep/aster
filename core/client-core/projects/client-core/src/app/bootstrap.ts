@@ -33,7 +33,6 @@ export function asterAppConfig( config:AsterAppConfig ):ApplicationConfig {
       { provide: ASTER_APP, useValue: config },
       provideBrowserGlobalErrorListeners(),
       provideRouter( config.routes ),
-      // Adds the CSRF token to changes by itself
       provideHttpClient( withInterceptors( [ sessionInterceptor ] ) ),
       { provide: TitleStrategy, useClass: AppTitleStrategy },
       provideAppInitializer( () => inject( SessionService ).load() ),

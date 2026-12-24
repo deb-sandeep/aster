@@ -3,6 +3,7 @@ export * from './app/app-config' ;
 export * from './app/bootstrap' ;
 
 // Session
+export { BrowserPage } from './session/browser-page' ;
 export * from './session/session.service' ;
 
 // Components

@@ -105,6 +105,11 @@ class LoginTest {
         String first = created.at( "/oneTimePassword" ).asString() ;
         assertThat( first ).matches( "([a-z2-9]{4}-){3}[a-z2-9]{4}" ) ;
 
+        assertThat( json( tryLogin( "asha", first ) ).at( "/data/mustChangePassword" ).asBoolean() ).isTrue() ;
+        JsonNode adminLogin = json( tryLogin( "boss", PASSWORD ) ).at( "/data" ) ;
+        assertThat( adminLogin.at( "/loginName" ).asString() ).isEqualTo( "boss" ) ;
+        assertThat( adminLogin.at( "/roles/0" ).asString() ).isEqualTo( "admin" ) ;
+
         String cookie = login( "asha", first ) ;
         assertThat( me( cookie ).at( "/mustChangePassword" ).asBoolean() ).isTrue() ;
         assertThat( get( cookie, "/api/demo/Login/x" ).statusCode() ).isEqualTo( 401 ) ;
