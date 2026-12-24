@@ -6,6 +6,7 @@
 |---------|--------------|
 | [Server core](#server-core) | What every Aster server shares |
 | [Client core](#client-core) | What every Aster SPA shares |
+| [Deployment](#deployment) | How a release gets to the server and runs there |
 
 ## Server core
 
@@ -22,3 +23,11 @@ The application shell, components, API access, login state, client data, jobs pa
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-24 | **Foundation.** `lib-core` moved to the current Angular version, plus the shell. | [feature-design](2026-12-24/client-core-foundation/feature-design.md), [implementation-plan](2026-12-24/client-core-foundation/implementation-plan.md), [api-changes](2026-12-24/client-core-foundation/api-changes.md) |
+
+## Deployment
+
+Scripts to build, deploy, roll back and control applications.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-24 | **First version.** Deploy scripts, `launchd` agents and database logins. | [feature-design](2026-12-24/deployment/feature-design.md) |
