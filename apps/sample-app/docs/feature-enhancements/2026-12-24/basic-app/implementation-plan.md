@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** done, except memory use after an hour
+**Status:** done
 
 Implements [feature-design.md](feature-design.md).
 
@@ -58,7 +58,7 @@ must be running. In IntelliJ, the shared run configurations in `.run/` start all
 | 5 | A run cut off by a killed server is marked as interrupted | Passed |
 | 6 | An `errorId` finds its line in the log | Passed |
 | 7 | An API class that uses a repository fails the build | Passed |
-| 8 | Memory use after an hour | Being measured |
+| 8 | Memory use after an hour | 287 MB, and 317 MB at most, idle with a 256 MB heap limit |
 
 All of it on MySQL. MariaDB is tested before the first deployment.
 
@@ -68,3 +68,4 @@ All of it on MySQL. MariaDB is tested before the first deployment.
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
 | 2   | 2026-12-24 | Dev servers work with the real gateway |
+| 3   | 2026-12-24 | Memory use |
