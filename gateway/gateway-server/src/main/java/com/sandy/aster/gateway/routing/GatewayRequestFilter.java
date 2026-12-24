@@ -23,7 +23,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Comes before everything else. Refuses odd paths, and replaces whatever the
+ * Comes before everything else. Refuses odd paths and
+ * changes asked for by other web sites, and replaces whatever the
  * browser sent as X-Aster-* headers with the truth. So both the gateway's own
  * code and the applications can trust these headers.
  */
@@ -44,9 +45,16 @@ public class GatewayRequestFilter extends OncePerRequestFilter {
         String path = request.getRequestURI() ;
         if( !PathCheck.isPlain( path ) ) {
             log.warn( "Refused path, request {}", requestId ) ;
-            refuse( response, requestId ) ;
+            refuse( response, HttpServletResponse.SC_BAD_REQUEST, "Invalid path", requestId ) ;
             return ;
         }
+        if( !OriginCheck.passes( request ) ) {
+            log.warn( "Refused a {} from another site, request {}", request.getMethod(), requestId ) ;
+            refuse( response, HttpServletResponse.SC_FORBIDDEN, "You are not allowed to do this", requestId ) ;
+            return ;
+        }
+        // Another site must not show our pages inside its own
+        response.setHeader( "Content-Security-Policy", "frame-ancestors 'self'" ) ;
 
         Map<String, String> headers = new TreeMap<>( String.CASE_INSENSITIVE_ORDER ) ;
         headers.put( RequestId.HEADER, requestId ) ;
@@ -67,11 +75,12 @@ public class GatewayRequestFilter extends OncePerRequestFilter {
     }
 
     // Too early for core's exception handler
-    private void refuse( HttpServletResponse response, String requestId ) throws IOException {
-        response.setStatus( HttpServletResponse.SC_BAD_REQUEST ) ;
+    private void refuse( HttpServletResponse response, int status, String message, String requestId )
+            throws IOException {
+        response.setStatus( status ) ;
         response.setHeader( RequestId.HEADER, requestId ) ;
         response.setContentType( "application/json" ) ;
         response.getOutputStream().write(
-                mapper.writeValueAsBytes( AR.error( "Invalid path", requestId, null ) ) ) ;
+                mapper.writeValueAsBytes( AR.error( message, requestId, null ) ) ) ;
     }
 }

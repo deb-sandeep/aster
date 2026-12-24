@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Properties;
@@ -53,6 +54,30 @@ final class TestDb {
         try( Connection c = connect( schema ) ; Statement s = c.createStatement() ) {
             s.execute( sql ) ;
         }
+    }
+
+    /** @return The first column of the first row */
+    String value( String sql ) throws SQLException {
+        try( Connection c = connect( schema ) ; Statement s = c.createStatement() ;
+             ResultSet r = s.executeQuery( sql ) ) {
+            r.next() ;
+            return r.getString( 1 ) ;
+        }
+    }
+
+    /** @return Every column of every row, in the order of their IDs */
+    String dump( String table ) throws SQLException {
+        StringBuilder all = new StringBuilder() ;
+        try( Connection c = connect( schema ) ; Statement s = c.createStatement() ;
+             ResultSet r = s.executeQuery( "SELECT * FROM " + table + " ORDER BY id" ) ) {
+            while( r.next() ) {
+                for( int i = 1; i <= r.getMetaData().getColumnCount(); i++ ) {
+                    all.append( r.getString( i ) ).append( '|' ) ;
+                }
+                all.append( '\n' ) ;
+            }
+        }
+        return all.toString() ;
     }
 
     private Connection connect( String db ) throws SQLException {

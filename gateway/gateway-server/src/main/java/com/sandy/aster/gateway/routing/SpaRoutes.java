@@ -35,17 +35,17 @@ import static org.springframework.web.servlet.function.RequestPredicates.path;
 @Configuration
 public class SpaRoutes {
 
+    private static final String ADMIN = "/admin" ;
     private static final RequestPredicate READS = methods( HttpMethod.GET, HttpMethod.HEAD ) ;
 
     private final AppRegistry registry ;
     private final CurrentUser currentUser ;
-    private final Path launchpad ;
+    private final Path ownSpas ;
 
     public SpaRoutes( AppRegistry registry, CurrentUser currentUser, AsterProperties aster ) {
         this.registry = registry ;
         this.currentUser = currentUser ;
-        this.launchpad = aster.home().resolve( "apps" ).resolve( UserRoles.GATEWAY )
-                              .resolve( "current/ui/home" ) ;
+        this.ownSpas = aster.home().resolve( "apps" ).resolve( UserRoles.GATEWAY ).resolve( "current/ui" ) ;
     }
 
     @Bean
@@ -54,13 +54,19 @@ public class SpaRoutes {
         return RouterFunctions.route( READS.and( path( "/apps/{app}/{spa}/**" ) ), this::serveApp ) ;
     }
 
+    @Bean
+    @Order( 20 )
+    RouterFunction<ServerResponse> adminSpa() {
+        return RouterFunctions.route( READS.and( path( ADMIN + "/**" ) ), this::serveAdmin ) ;
+    }
+
     /** Last, since it answers every address that nothing else wants. */
     @Bean
     @Order( 100 )
     RouterFunction<ServerResponse> gatewaySpa() {
         RequestPredicate reserved = path( "/api/**" ).or( path( "/apps/**" ) ).or( path( "/actuator/**" ) ) ;
         return RouterFunctions.route( READS.and( reserved.negate() ),
-                r -> SpaFiles.serve( r, launchpad, r.uri().getRawPath() ) ) ;
+                r -> SpaFiles.serve( r, ownSpas.resolve( "home" ), r.uri().getRawPath() ) ) ;
     }
 
     private ServerResponse serveApp( ServerRequest request ) throws IOException {
@@ -70,15 +76,22 @@ public class SpaRoutes {
                 .orElseThrow( () -> new NotFoundException( "Not found" ) ) ;
         Manifest.Spa spa = app.spa( spaId ).orElseThrow( () -> new NotFoundException( "Not found" ) ) ;
 
+        return serve( request, spa.access(), app.spaFolder( spaId ), target.rest().substring( 1 + spaId.length() ) ) ;
+    }
+
+    private ServerResponse serveAdmin( ServerRequest request ) throws IOException {
+        return serve( request, Access.ROLE + UserRoles.ADMIN, ownSpas.resolve( "admin" ),
+                      request.uri().getRawPath().substring( ADMIN.length() ) ) ;
+    }
+
+    private ServerResponse serve( ServerRequest request, String access, Path folder, String path ) throws IOException {
         Set<String> roles = currentUser.get().map( AsterUser::roles ).orElse( null ) ;
-        if( !Access.allows( spa.access(), roles ) ) {
+        if( !Access.allows( access, roles ) ) {
             return roles == null ? toLogin( request ) : notAllowed() ;
         }
-
-        String path = target.rest().substring( 1 + spaId.length() ) ;
         // Without the final '/', the page's relative addresses would be wrong
         if( path.isEmpty() ) return redirect( request.uri().getRawPath() + "/" + queryOf( request ) ) ;
-        return SpaFiles.serve( request, app.spaFolder( spaId ), path ) ;
+        return SpaFiles.serve( request, folder, path ) ;
     }
 
     private ServerResponse toLogin( ServerRequest request ) {

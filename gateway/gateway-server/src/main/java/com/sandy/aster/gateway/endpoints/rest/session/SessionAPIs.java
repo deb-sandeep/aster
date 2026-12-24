@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Set;
+
 @RestController
 @RequestMapping( "/Session" )
 @RequiredArgsConstructor
@@ -25,15 +27,15 @@ public class SessionAPIs {
     /** The data is null for a guest. The roles are those in the given application. */
     @GetMapping( "/Me" )
     public ResponseEntity<AR<SessionUserVO>> getMe( @RequestParam String app, HttpServletRequest request ) {
-        return AR.success( sessionUsers.get( request )
-                .map( u -> new SessionUserVO( u.id(), u.loginName(), u.displayName(),
-                                              userRoles.rolesIn( app, u ) ) )
+        // Until the password is changed, the user is known but has no roles
+        return AR.success( sessionUsers.find( request )
+                .map( u -> new SessionUserVO( u, u.mustChangePassword() ? Set.of() : userRoles.rolesIn( app, u ) ) )
                 .orElse( null ) ) ;
     }
 
     @PostMapping( "/Logout" )
-    public ResponseEntity<AR<String>> logout( HttpServletResponse response ) {
-        sessionUsers.logout( response ) ;
+    public ResponseEntity<AR<String>> logout( HttpServletRequest request, HttpServletResponse response ) {
+        sessionUsers.logout( request, response ) ;
         return AR.success() ;
     }
 }

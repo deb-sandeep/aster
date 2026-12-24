@@ -23,8 +23,11 @@ import java.util.TreeMap;
 @RequiredArgsConstructor
 public class LaunchpadService {
 
+    private static final String OWN_SECTION = "Aster" ;
+    private static final Tile ADMIN = new Tile( UserRoles.GATEWAY, "Admin", "people", "#e4d9fa", "/admin/", null ) ;
+
     /** @param problem Null if there is none */
-    public record Tile( String appId, Manifest.Spa spa, Problem problem ) {}
+    public record Tile( String appId, String name, String icon, String color, String url, Problem problem ) {}
 
     private final AppRegistry registry ;
     private final UserRoles userRoles ;
@@ -46,10 +49,14 @@ public class LaunchpadService {
 
             Problem problem = findProblem( app.id() ) ;
             List<Tile> tiles = sections.computeIfAbsent( app.manifest().section(), s -> new ArrayList<>() ) ;
-            spas.forEach( s -> tiles.add( new Tile( app.id(), s, problem ) ) ) ;
+            spas.forEach( s -> tiles.add( new Tile( app.id(), s.name(), s.icon(), s.color(),
+                                                   "/apps/" + app.id() + "/" + s.id() + "/", problem ) ) ) ;
+        }
+        if( user != null && user.isAdmin() ) {
+            sections.computeIfAbsent( OWN_SECTION, s -> new ArrayList<>() ).add( ADMIN ) ;
         }
         sections.values().forEach( tiles -> tiles.sort(
-                Comparator.comparing( t -> t.spa().name(), String.CASE_INSENSITIVE_ORDER ) ) ) ;
+                Comparator.comparing( Tile::name, String.CASE_INSENSITIVE_ORDER ) ) ) ;
         return sections ;
     }
 

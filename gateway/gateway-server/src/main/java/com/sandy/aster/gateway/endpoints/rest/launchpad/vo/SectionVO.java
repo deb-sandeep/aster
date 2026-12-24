@@ -12,8 +12,7 @@ public record SectionVO( String section, List<TileVO> tiles ) {
                           String url, Problem problem ) {
 
         TileVO( Tile tile ) {
-            this( tile.appId(), tile.spa().name(), tile.spa().icon(), tile.spa().color(),
-                  "/apps/" + tile.appId() + "/" + tile.spa().id() + "/", tile.problem() ) ;
+            this( tile.appId(), tile.name(), tile.icon(), tile.color(), tile.url(), tile.problem() ) ;
         }
     }
 

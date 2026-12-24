@@ -1,9 +1,10 @@
 package com.sandy.aster.gateway.routing;
 
+import com.sandy.aster.gateway.service.session.DevLogin;
 import com.sandy.aster.gateway.service.session.DevSessionUsers;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -21,7 +22,7 @@ import java.util.stream.Collectors;
 
 /** In place of the login page, a choice of who to be. For development only. */
 @Configuration
-@Profile( "dev" )
+@Conditional( DevLogin.On.class )
 public class DevLoginRoute {
 
     private static final List<String> NAMES =

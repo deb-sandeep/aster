@@ -11,6 +11,7 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -22,6 +23,7 @@ class TrustedRequest extends HttpServletRequestWrapper {
 
     private static final String PREFIX = "x-aster-" ;
     private static final String COOKIE = "cookie" ;
+    private static final Pattern SESSION = Pattern.compile( "(__Host-)?" + SessionUsers.COOKIE + "=" ) ;
 
     private final Map<String, String> trusted ;
 
@@ -68,7 +70,7 @@ class TrustedRequest extends HttpServletRequestWrapper {
     private String withoutSession( String cookies ) {
         return Arrays.stream( cookies.split( ";" ) )
                 .map( String::trim )
-                .filter( c -> !c.startsWith( SessionUsers.COOKIE + "=" ) )
+                .filter( c -> !SESSION.matcher( c ).lookingAt() )
                 .collect( Collectors.joining( "; " ) ) ;
     }
 }

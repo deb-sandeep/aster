@@ -293,17 +293,22 @@ class GatewayServerTest {
 
     private List<String> tiles( String user ) throws Exception {
         JsonNode sections = json( get( user, "/api/gateway/Launchpad" ) ).at( "/data" ) ;
-        assertThat( sections.size() ).isEqualTo( 1 ) ;
-        assertThat( sections.at( "/0/section" ).asString() ).isEqualTo( "Tests" ) ;
-        return sections.at( "/0/tiles" ).valueStream()
+        // Only an admin also gets the gateway's own section
+        assertThat( sections.valueStream().map( s -> s.at( "/section" ).asString() ).toList() )
+                .isEqualTo( user.equals( "operator" ) ? List.of( "Aster", "Tests" ) : List.of( "Tests" ) ) ;
+        return sections.at( "/" + ( sections.size() - 1 ) + "/tiles" ).valueStream()
                 .map( t -> t.at( "/url" ).asString() + " " +
                            ( t.at( "/problem" ).isNull() ? null : t.at( "/problem" ).asString() ) )
                 .sorted().toList() ;
     }
 
+    private String origin() {
+        return "http://127.0.0.1:" + port ;
+    }
+
     private HttpRequest.Builder request( String user, String path, String... headers ) {
         HttpRequest.Builder b = HttpRequest.newBuilder( URI.create( "http://127.0.0.1:" + port + path ) ) ;
-        if( user != null ) b.header( "Cookie", "ASTER_SESSION=" + user ) ;
+        if( user != null ) b.header( "Cookie", "ASTER_SESSION=" + user ).header( "Origin", origin() ) ;
         return headers.length > 0 ? b.headers( headers ) : b ;
     }
 

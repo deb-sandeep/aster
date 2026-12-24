@@ -24,6 +24,9 @@ public class GatewayApiInterceptor implements HandlerInterceptor {
             Access.ROLE + UserRoles.ADMIN,
             List.of( new Manifest.Rule( List.of( "GET" ), "/Launchpad", Access.OPEN ),
                      new Manifest.Rule( null, "/Session/**", Access.OPEN ),
+                     // Checks the session itself: a user who must do this counts as a guest
+                     new Manifest.Rule( List.of( "PUT" ), "/Account/Password", Access.OPEN ),
+                     new Manifest.Rule( null, "/Account/**", Access.LOGIN ),
                      new Manifest.Rule( null, "/ClientDataStore/Personal/**", Access.LOGIN ) ) ) ) ;
 
     private final CurrentUser currentUser ;
