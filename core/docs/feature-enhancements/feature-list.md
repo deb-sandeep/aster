@@ -30,4 +30,4 @@ Scripts to build, deploy, roll back and control applications.
 
 | Date | Enhancement | Files |
 |------|-------------|-------|
-| 2026-12-24 | **First version.** Deploy scripts, `launchd` agents and database logins. | [feature-design](2026-12-24/deployment/feature-design.md) |
+| 2026-12-24 | **First version.** Deploy scripts, `launchd` agents and database logins. | [feature-design](2026-12-24/deployment/feature-design.md), [implementation-plan](2026-12-24/deployment/implementation-plan.md) |

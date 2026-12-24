@@ -535,15 +535,17 @@ A Git pre-commit hook in `core/scripts` checks for the common cases.
 ```
 $ASTER_HOME/
 ├── apps/<id>/
-│   ├── releases/<version>/       app.json, server/app.jar, ui/<spa>/
+│   ├── releases/<version>/       app.json, build.json, server/app.jar, ui/<spa>/
 │   └── current -> releases/<version>
+├── backups/<id>/                 the schema before each deployment, last five
+├── bin/                          scripts for the server
 ├── config/<id>/                  external configuration
 ├── data/<id>/                    files the application owns
 ├── logs/<id>/
 └── status/<id>/                  job status files
 ```
 
-The gateway uses the same layout under the ID `gateway`.
+The gateway uses the same layout under the ID `gateway`, with `release.json` instead of `app.json`.
 
 ### Deploy
 
@@ -563,10 +565,14 @@ unavailable for a short time during a restart, and the gateway answers 503 meanw
 |---|---|
 | `aster-env <command>` | Run a command with Aster's Java and Node |
 | `aster-create-dev-db-user` | Create the development MySQL login, limited to `aster_*` schemas |
-| `aster-build <id>` | Build one application |
+| `aster-build <id>` | Test and build one application from the last commit |
+| `aster-test-server-db <folder>` | Run a project's tests on the server's database |
+| `aster-tunnel` | Open the server's gateway on the development machine |
 | `aster-deploy <id>` | The steps above |
 | `aster-rollback <id> [version]` | Switch to an earlier release |
 | `aster-ctl <start\|stop\|restart\|status\|logs> <id>` | Control from a terminal |
+| `aster-create-db <id>` | On the server: create an application's schema, login and configuration |
+| `aster-activate <id> <version>` | On the server: switch to a release, or back if it isn't healthy |
 | `aster-new-app <id>` | Create an application from the template, including its feature records folder, and list its server in the root `pom.xml` |
 | `aster-create-admin` | Create the first admin |
 
