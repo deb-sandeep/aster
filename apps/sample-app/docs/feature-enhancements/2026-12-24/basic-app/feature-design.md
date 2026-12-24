@@ -111,7 +111,7 @@ to be compared side by side with SConsoleNxtUI.
 5. Stopping the server during a run marks that run as interrupted at the next start.
 6. An `errorId` shown in the browser finds the matching line in the log.
 7. The build fails if an API class uses a repository directly.
-8. Memory use after an hour is recorded and compared with the 512 MB planning figure.
+8. Memory use after an hour is recorded and compared with the 768 MB planning figure.
 
 ## Revision log
 
