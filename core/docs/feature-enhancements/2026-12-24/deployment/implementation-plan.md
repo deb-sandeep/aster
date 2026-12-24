@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** in progress. The checks that need a reboot are open.
+**Status:** done
 
 Implements [feature-design.md](feature-design.md).
 
@@ -14,7 +14,7 @@ Implements [feature-design.md](feature-design.md).
 | 4 | Database logins, and all tests on MariaDB | Done 2026-12-24 |
 | 5 | Server core 1.1.1, a fix found by layer 4 | Done 2026-12-24 |
 | 6 | First deployment: gateway 1.0.0 and sample application 1.1.0 | Done 2026-12-24 |
-| 7 | The design's "done when" checks | See below |
+| 7 | The design's "done when" checks | Done 2026-12-24 |
 
 ## Deploying
 
@@ -37,6 +37,8 @@ separate. Section 9 of [design.md](../../../../../docs/design.md) has the rule t
 - **`aster-create-db` uses your own database login if it is an administrator**, and asks for the root password only otherwise.
 - **Deploying an application that was stopped starts it.**
 - **The manifest is checked with the application's own libraries**, taken from its jar. An application without a server will need another way.
+- **LaunchAgents are enough.** The network permission lasts, so LaunchDaemons aren't needed. macOS may ask again after a Java update: if `reach`
+  fails with "No route to host", look at the server's screen or its privacy settings.
 - **Until login exists, `/login` on the server shows the launchpad.**
 
 ## Checks
@@ -49,9 +51,9 @@ separate. Section 9 of [design.md](../../../../../docs/design.md) has the rule t
 | 4 | An unhealthy release is rolled back, an invalid manifest is refused | Passed: the previous release was healthy again after 63 s |
 | 5 | Rollback, also over a migration | Passed. The migration case was run on the development machine |
 | 6 | A killed server comes back | Passed, after 3 s |
-| 7 | After a reboot, a stopped application stays stopped | Open |
+| 7 | After a reboot, a stopped application stays stopped | Passed. The gateway was up 14 s after the reboot |
 | 8 | Ports can't be reached from another device | Passed |
-| 9 | Whether a background server can reach another machine | Blocked at first ("No route to host"), then allowed without a restart. After a reboot: open |
+| 9 | Whether a background server can reach another machine | Blocked at first ("No route to host"). Works since the owner allowed it at the server's screen, also after a reboot |
 | 10 | Everything else on the server works as before | Passed: services, pages, databases and settings compared before and after |
 | 11 | The hook refuses a private address | Passed |
 
@@ -62,3 +64,4 @@ Memory just after starting: about 410 MB for each server.
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
+| 2   | 2026-12-24 | Checks after a reboot |

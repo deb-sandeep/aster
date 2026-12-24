@@ -655,7 +655,7 @@ the gateway has no login, so Caddy doesn't forward to it; testing uses an SSH tu
 
 | Item | Plan |
 |---|---|
-| macOS may block background programs from reaching other machines on the network. Home-backup depends on this | Tested in step 3 with the sample application |
+| macOS may block background programs from reaching other machines on the network. Home-backup depends on this | Tested in step 3: it was blocked until allowed once at the server's screen, and still works after a reboot. The sample's `reach` job checks it every hour |
 | Aster schemas aren't backed up until home-backup takes them on | Include user accounts and external configuration in an interim backup before step 4 |
 | The gateway is a single point of access | Applications and jobs keep running without it; `aster-ctl` works without it |
 | Anything running as the same user on the server can call applications directly and claim to be any user | Accepted for a home server; revisit if untrusted software runs there |
