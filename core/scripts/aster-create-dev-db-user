@@ -1,0 +1,59 @@
+#!/bin/bash
+# =============================================================================
+# aster-create-dev-db-user
+#
+# Purpose:
+#   Creates the MySQL login that Aster uses on a development machine. The
+#   login can only use schemas named aster_*, so it can't read or change any
+#   other project's data. Its password is generated and saved in a file only
+#   you can read, outside the repository.
+#
+#   Asks for the MySQL root password, which isn't stored. Changes nothing if
+#   the login already exists.
+#
+# Usage:
+#   aster-create-dev-db-user
+#
+# Writes:
+#   ~/.aster/dev-db.properties
+#
+# Exit codes:
+#   0  created
+#   1  the settings file or the login already exists, or MySQL refused
+# =============================================================================
+set -euo pipefail
+
+DB_USER=aster_dev
+OUT="$HOME/.aster/dev-db.properties"
+
+if [ -e "$OUT" ]; then
+    echo "$OUT already exists. Nothing changed." >&2
+    exit 1
+fi
+
+umask 077
+mkdir -p "$( dirname "$OUT" )"
+PASSWORD="$( openssl rand -hex 24 )"
+
+echo "Creating MySQL login '$DB_USER', limited to aster_* schemas."
+echo "Enter the MySQL root password when asked."
+
+# The statements go through standard input, so the new password never shows
+# in the process list. In GRANT, \_ is a plain underscore and % any text.
+if ! mysql -h 127.0.0.1 -u root -p <<SQL
+CREATE USER '$DB_USER'@'localhost' IDENTIFIED BY '$PASSWORD' ;
+GRANT ALL PRIVILEGES ON \`aster\\_%\`.* TO '$DB_USER'@'localhost' ;
+SQL
+then
+    echo "MySQL refused. No settings were saved." >&2
+    exit 1
+fi
+
+cat > "$OUT" <<PROPS
+aster.dev-db.host=127.0.0.1
+aster.dev-db.port=3306
+aster.dev-db.username=$DB_USER
+aster.dev-db.password=$PASSWORD
+PROPS
+
+echo "Done. Settings saved in $OUT"

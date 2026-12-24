@@ -4,5 +4,21 @@
 
 | Feature | What it does |
 |---------|--------------|
+| [Server core](#server-core) | What every Aster server shares |
+| [Client core](#client-core) | What every Aster SPA shares |
 
-No features recorded yet.
+## Server core
+
+Errors, logging, the current user, database setup, settings, client data and jobs.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-24 | **Foundation.** `aster-parent`, the first `server-core` and the manifest schema. | [feature-design](2026-12-24/server-core-foundation/feature-design.md), [implementation-plan](2026-12-24/server-core-foundation/implementation-plan.md) |
+
+## Client core
+
+The application shell, components, API access, login state and styles.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-24 | **Foundation.** `lib-core` moved to the current Angular version, plus the shell. | [feature-design](2026-12-24/client-core-foundation/feature-design.md) |

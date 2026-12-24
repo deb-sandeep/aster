@@ -95,7 +95,7 @@ machine paths never appear in it; this document uses placeholders such as
 | Server | Spring Boot 4.2, Spring MVC |
 | Routing | Spring Cloud Gateway Server WebMVC (Spring Cloud 2026.0) |
 | Login | Spring Security, with sessions stored through Spring Session JDBC |
-| Database | MariaDB, with the MariaDB driver, JPA and Flyway |
+| Database | MariaDB on the server, MySQL in development, with JPA and Flyway |
 | UI | Angular (current stable version at setup), Bootstrap, ng-bootstrap |
 | Builds | Maven, npm |
 
@@ -119,7 +119,8 @@ aster/
 ├── core/                       libraries and tooling, never deployed alone
 │   ├── docs/feature-enhancements/
 │   ├── aster-parent/           Maven parent: Java, Spring and plugin versions
-│   ├── server-core/
+│   ├── server-core/            for every server
+│   ├── server-core-db/         adds database features
 │   ├── client-core/
 │   └── scripts/                build, deploy, rollback, new-app
 ├── gateway/
@@ -213,14 +214,15 @@ The gateway strips `/api/<id>`, so `/api/sample-app/Board/Note` reaches the appl
 | Header | Content |
 |---|---|
 | `X-Aster-Request-Id` | Unique ID, also returned to the browser |
+| `X-Aster-User-Id` | Permanent user ID, never reused; absent when nobody is logged in |
 | `X-Aster-User` | Login name; absent when nobody is logged in |
 | `X-Aster-Roles` | The user's roles **in this application** |
 
 ### Responses
 
 APIs return SConsole's `AR` envelope: `{ data, executionResult: { status, message } }`.
-Aster replaces its `exceptionTrace` with an `errorId`, which matches the server
-log. The gateway uses the same envelope for its own errors, such as "not logged
+Aster replaces its `exceptionTrace` with an `errorId`, which is the request ID and matches
+the server log. Errors use real HTTP status codes. The gateway uses the same envelope for its own errors, such as "not logged
 in" (401), "not allowed" (403) and "application is down" (503).
 
 ### Health and job status
@@ -385,7 +387,8 @@ UI patterns.
 **Kept:** `PageHeader`, `FeatureMenubar`, `PageTitle`, `PageToolbar`, `ToolbarAction`,
 `AlertsDisplay`, `ModalDialog`, `ModalWait`, `EditableInput`, `CloseableBadge`,
 `RemoteService`, `DownloadService`, the client data tree, Bootstrap overrides,
-fonts and house code style. State stays in plain fields on route-scoped services, without a state library.
+fonts and house code style. State stays in route-scoped services, without a state library. Its fields are signals, because current
+Angular versions don't refresh the screen when plain fields change.
 
 **Added:**
 
@@ -451,6 +454,20 @@ Each application has its own Angular workspace and can move to a new Angular ver
 - Core keeps its tables (`core_*`) and its own migration history in each schema, separate from the application's.
 - Hibernate never changes the schema (`ddl-auto=none`).
 
+### SQL that runs on both databases
+
+Development uses MySQL 8.4 and the server runs MariaDB, so SQL stays within what both support:
+
+| Avoid | Use |
+|---|---|
+| `JSON` columns and JSON functions | `LONGTEXT`, with the JSON checked in Java |
+| Collations of one product, such as `utf8mb4_0900_ai_ci` | `utf8mb4_unicode_ci`, named in every `CREATE TABLE` |
+| `RETURNING`, sequences, row aliases in upserts | `AUTO_INCREMENT`; upserts that repeat the parameter |
+| Relying on default character sets, engines or SQL modes | Stating them |
+
+Both use the same driver and Hibernate dialect, so they get the same SQL. Before each deployment that
+adds a migration, the migrations and database tests also run against a scratch schema on the server's MariaDB.
+
 **Rolling back an application doesn't roll back its schema.** Migrations must
 therefore work with the previous release too: add first, and remove in a later release.
 
@@ -472,7 +489,7 @@ therefore work with the previous release too: add first, and remove in a later r
 | Table | Main columns |
 |---|---|
 | `core_nvp_config` | `group_name`, `config_name`, `value`, `description` |
-| `core_client_data` | `owner`, `cluster_name`, `data_key`, `data_value`, timestamps. An empty `owner` means shared |
+| `core_client_data` | `owner_id`, `cluster_name`, `data_key`, `data_value`, timestamps. An `owner_id` of `0` means shared |
 | `core_job_run` | `job`, `trigger`, `started_at`, `ended_at`, `result`, `message` |
 
 ## 10. Configuration and secrets
@@ -531,6 +548,8 @@ unavailable for a short time during a restart, and the gateway answers 503 meanw
 
 | Script | Purpose |
 |---|---|
+| `aster-env <command>` | Run a command with Aster's Java and Node |
+| `aster-create-dev-db-user` | Create the development MySQL login, limited to `aster_*` schemas |
 | `aster-build <id>` | Build one application |
 | `aster-deploy <id>` | The steps above |
 | `aster-rollback <id> [version]` | Switch to an earlier release |
@@ -557,6 +576,8 @@ until it is migrated.
 
 - Each application runs without the gateway. A `dev` profile supplies a configurable fake user, and
   the packaged start command never enables it.
+- Aster has its own Java and Node, outside the system's and Homebrew's folders. Every build runs through
+  `core/scripts/aster-env`, so the versions other projects use never change.
 - `ng serve` proxies `/api/<id>` to the local server. The target is in an untracked file, unlike
   SConsoleNxtUI's `environment.ts`, which holds an address.
 - Process control sits behind an interface: `launchd` on the server, and a simulated version for development.
@@ -619,6 +640,7 @@ the gateway has no login, so Caddy doesn't forward to it; testing uses an SSH tu
 | Aster schemas aren't backed up until home-backup takes them on | Include user accounts and external configuration in an interim backup before step 4 |
 | The gateway is a single point of access | Applications and jobs keep running without it; `aster-ctl` works without it |
 | Anything running as the same user on the server can call applications directly and claim to be any user | Accepted for a home server; revisit if untrusted software runs there |
+| Development and server databases are different products | The SQL rules in section 9, and tests on the server's MariaDB before deploying migrations |
 | Core grows into a dumping ground | The entry rule in section 6 |
 | Some devices may be awkward about trusting the local certificate | Try each type of device during step 4 |
 
@@ -634,5 +656,6 @@ the gateway has no login, so Caddy doesn't forward to it; testing uses an SSH tu
 | Login in the gateway, identity in headers | Done once, for every application | Login in each application |
 | Folder and manifest as the registry | No extra service; works with a file copy | Service discovery server |
 | `launchd` for processes | Already used on the server; survives gateway failure | Gateway starting child processes; Docker |
+| UI state in signals | Current Angular refreshes on signals, not on plain field changes | Plain fields with `zone.js` |
 | One Git repository | A core change and its first use fit in one commit | One repository per application |
 | Status files for jobs | A job never depends on the gateway | Jobs calling the gateway |

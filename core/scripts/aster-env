@@ -1,0 +1,44 @@
+#!/bin/bash
+# =============================================================================
+# aster-env
+#
+# Purpose:
+#   Runs one command with Aster's own Java and Node. Only that command sees
+#   them: the machine's default versions, which other projects use, don't
+#   change.
+#
+# Usage:
+#   aster-env <command> [args ...]      e.g. aster-env mvn verify
+#
+# Environment:
+#   ASTER_TOOLCHAIN   Folder holding java-25/ and node-24/.
+#                     Default: ~/.aster/toolchain
+#
+# Exit codes:
+#   2  no command given, or the toolchain is missing
+#   otherwise, the command's own exit code
+# =============================================================================
+set -euo pipefail
+
+TOOLCHAIN="${ASTER_TOOLCHAIN:-$HOME/.aster/toolchain}"
+JAVA_DIR="$TOOLCHAIN/java-25"
+NODE_DIR="$TOOLCHAIN/node-24"
+
+# The macOS archive nests the JDK under Contents/Home
+[ -d "$JAVA_DIR/Contents/Home" ] && JAVA_DIR="$JAVA_DIR/Contents/Home"
+
+if [ $# -eq 0 ]; then
+    echo "Usage: aster-env <command> [args ...]" >&2
+    exit 2
+fi
+
+for tool in "$JAVA_DIR/bin/java" "$NODE_DIR/bin/node"; do
+    if [ ! -x "$tool" ]; then
+        echo "aster-env: $tool not found. Unpack Java 25 and Node 24 under $TOOLCHAIN." >&2
+        exit 2
+    fi
+done
+
+export JAVA_HOME="$JAVA_DIR"
+export PATH="$JAVA_DIR/bin:$NODE_DIR/bin:$PATH"
+exec "$@"

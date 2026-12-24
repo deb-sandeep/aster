@@ -1,0 +1,1 @@
+org.springframework.boot.EnvironmentPostProcessor=com.sandy.aster.core.internal.AsterDefaults
