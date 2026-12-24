@@ -1,3 +1,4 @@
 com.sandy.aster.core.db.internal.AsterDbAutoConfiguration
 com.sandy.aster.core.nvpconfig.internal.NVPConfigAutoConfiguration
 com.sandy.aster.core.clientdata.internal.ClientDataAutoConfiguration
+com.sandy.aster.core.job.internal.JobAutoConfiguration

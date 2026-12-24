@@ -27,7 +27,8 @@ public class DbDefaults implements EnvironmentPostProcessor, Ordered {
                 "spring.jpa.properties.hibernate.jdbc.time_zone", "UTC",
                 // An application may start on a schema that already has tables
                 "spring.flyway.baseline-on-migrate", "true",
-                "spring.flyway.baseline-version", "0"
+                "spring.flyway.baseline-version", "0",
+                "spring.quartz.properties.org.quartz.threadPool.threadCount", "4"
         ) ) ) ;
     }
 }

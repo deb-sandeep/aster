@@ -1,0 +1,6 @@
+aster:
+  jobs:
+    packaged:
+      type: CounterJob
+      description: From the jar
+      schedule: 0 0 2 * * ?

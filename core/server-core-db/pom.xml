@@ -31,6 +31,10 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-mysql</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-quartz</artifactId>
+        </dependency>
         <!-- Used for both MySQL and MariaDB -->
         <dependency>
             <groupId>org.mariadb.jdbc</groupId>

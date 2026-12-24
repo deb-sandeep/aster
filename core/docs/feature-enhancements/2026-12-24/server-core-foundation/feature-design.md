@@ -70,7 +70,8 @@ Boot auto-configuration, so there is nothing to scan or import.
 | `aster.home` | `$ASTER_HOME` | Root for logs, data and status files |
 | `aster.nvpconfig.enabled` | `true` | |
 | `aster.clientdata.enabled` | `true` | |
-| `aster.job.enabled` | `true` | |
+| `aster.jobs.<name>.*` | none | See Jobs |
+| `aster.job-history-days` | `90` | |
 | `server.address` | `127.0.0.1` | Set by core; an application shouldn't change it |
 
 ## API responses and errors
@@ -167,17 +168,26 @@ CREATE TABLE core_client_data (
     UNIQUE KEY uk_client_data ( owner_id, cluster_name, data_key )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ;
 
+CREATE TABLE core_job (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    job_name       VARCHAR(64) NOT NULL,
+    state          LONGTEXT NOT NULL,
+    updated_at     DATETIME(3) NOT NULL,
+    UNIQUE KEY uk_job ( job_name )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ;
+
 CREATE TABLE core_job_run (
     id             BIGINT AUTO_INCREMENT PRIMARY KEY,
-    job            VARCHAR(64) NOT NULL,
-    trigger_type   ENUM( 'SCHEDULE', 'MANUAL' ) NOT NULL,
+    job_name       VARCHAR(64) NOT NULL,
+    trigger_type   VARCHAR(16) NOT NULL,
     triggered_by   VARCHAR(64),
     started_at     DATETIME(3) NOT NULL,
     ended_at       DATETIME(3),
-    result         ENUM( 'RUNNING', 'OK', 'FAILED' ) NOT NULL,
-    message        VARCHAR(1024),
+    result         VARCHAR(16) NOT NULL,
+    remarks        TEXT,
+    stack_trace    MEDIUMTEXT,
     request_id     VARCHAR(32) NOT NULL,
-    KEY ix_job_run ( job, started_at )
+    KEY ix_job_run ( job_name, started_at )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ;
 ```
 
@@ -225,46 +235,78 @@ to each path:
 
 ## Jobs
 
+Carried forward from CapitalystServer's job framework. It is part of `server-core-db`, since it keeps history and state.
+
 ```java
 @Component
-public class TidyJob extends Job {
-
-    public TidyJob() { super( "tidy", "0 0 2 * * *" ) ; }
+public class IndexImportJob extends AsterJob {
 
     @Override
-    protected JobResult run( JobContext ctx ) {
-        int count = noteService.tidy() ;
-        return JobResult.ok( count + " notes tidied" ) ;
+    public String executeJob( JobContext ctx, JobState state ) throws Exception {
+        LocalDate day = state.getDate( "lastImport" ).plusDays( 1 ) ;
+        for( ; day.isBefore( LocalDate.now() ) ; day = day.plusDays( 1 ) ) {
+            importer.importDay( day, ctx.requireData( "source" ) ) ;
+            state.set( "lastImport", day ) ;
+            ctx.checkpoint() ;
+        }
+        return "Imported up to " + state.getDate( "lastImport" ) ;
     }
 }
 ```
 
-- The schedule is a cron expression in the server's time zone. `aster.job.<name>.schedule` overrides it, and `-` turns the
-  schedule off.
-- A job fails by returning `JobResult.failed( message )` or by throwing.
-- `ctx.detail( key, value )` adds to the `detail` part of the status file.
-- A second run of a job that is already running is refused: 409 when manual, logged and skipped when scheduled.
-- Jobs run on their own small thread pool, so they don't take request threads.
-- Core doesn't wrap a run in a transaction. A long job would hold one open for its whole length.
+```yaml
+aster:
+  jobs:
+    index-import:
+      type: IndexImportJob
+      description: Imports the latest index values
+      schedule: 0 5 */6 * * ?
+      data:
+        source: daily
+```
 
-**Lifecycle**
+**Kept from Capitalyst**
 
-| Event | History row | Status file |
+- `executeJob` returns remarks for the history. A failure is an exception. `preExecute` and `postExecute` are optional.
+- `JobState` is remembered from one run to the next.
+- Jobs are set up in a file, not in code: active or not, schedule and data. One class can be set up several times.
+- Quartz and its cron format, so existing schedules can be copied.
+- A searchable history, and running a job on request.
+
+**Changed**
+
+| Capitalyst | Aster | Why |
 |---|---|---|
-| Server starts | Rows left `RUNNING` become `FAILED`, "Interrupted by a restart" | Written for every job |
-| Run starts | New `RUNNING` row | `running` |
-| Run ends | Result and message | `ok` or `failed`, with the next scheduled time |
+| History row written when a run ends | Written at the start, then updated | A run cut off by a restart leaves a trace |
+| Only `Exception` is caught | Everything thrown is caught | An `Error` skipped the history, and left a manual run waiting for ever |
+| A failed run loses all its state changes | The same, unless the job calls `checkpoint()` | A job that works in steps can resume where it failed |
+| Each job class is marked as not running twice at once | True for every job | Every Capitalyst job had the mark |
+| Jobs look up what they need with `getBean()` | Jobs are Spring beans with constructor injection | As everywhere else in Aster |
+| Configuration is inside the jar, with its own variables | Packaged `config/jobs.yaml`, and the external folder can override a single setting of a single job | Change a schedule without a new release |
+| Mistakes in the configuration appear when the job runs | An unknown type or invalid schedule stops the server at startup | Found at once |
+| A manual run is awaited inside the server | It returns a run ID, which the client can check | No request thread is held |
 
-History is kept for 90 days.
+- An application points to its file with `spring.config.import=classpath:config/jobs.yaml`.
+- A second run of a running job is refused: 409 when manual, logged and skipped when scheduled.
+- A job without a schedule runs only on request. An inactive job doesn't run at all.
+- A job bean is shared by its runs, so it keeps nothing about a run in its fields.
+- Every run has a request ID, which finds its log lines.
+- Core doesn't wrap a run in a transaction. A long job would hold one open for its whole length.
+- At startup, unfinished runs become failures, "Interrupted by a restart". Status files of jobs that no longer exist are removed.
+- History is kept for 90 days (`aster.job-history-days`).
 
-**Missed runs.** If the server is down at the scheduled time, the run is skipped and the next one happens as scheduled. The status file
-stays overdue until the server starts. Home-backup may need to catch up, which would be added then.
+**Missed runs.** If the server is down at the scheduled time, that run is skipped. A job that keeps its last date in its state, as above, makes up
+for it on its next run.
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /Job` | Every job: schedule, last run, next run |
-| `GET /Job/{name}/Run` | Recent runs |
-| `POST /Job/{name}/Run` | Run now. Requires login; an application narrows it to a role in `app.json` |
+| `GET /Job` | Every job: setup, last run, next run |
+| `POST /Job/{name}/Run` | Run now; returns the run's ID |
+| `GET /Job/Run/{id}` | One run |
+| `GET /Job/Run` | Search by job, result and time, in pages. `job=~text` matches part of a name |
+| `DELETE /Job/Run` | Delete finished runs, with the same search |
+
+All of them need login, because the history can contain stack traces. An application narrows running and deleting to a role in `app.json`.
 
 ## Manifest schema
 
@@ -275,7 +317,7 @@ build check against the same file.
 
 - Unit: exception translation, NVP conversion, job overlap, status file contents.
 - Integration, on the local MySQL in a scratch schema: both migration passes on empty and existing schemas, unique keys, shared and personal data kept apart,
-  interrupted jobs.
+  interrupted jobs, state between runs.
 - A small test application inside `server-core` proves that adding the dependency is enough.
 - ArchUnit rules are published for applications to run in their own builds.
 
@@ -299,3 +341,4 @@ The database address and login come from an untracked file, and tests refuse any
 | 2   | 2026-12-24 | MySQL in development: portable SQL, one driver for both |
 | 3   | 2026-12-24 | Approved |
 | 4   | 2026-12-24 | Database features moved to `server-core-db`; schema name check |
+| 5   | 2026-12-24 | Jobs redesigned from CapitalystServer's framework |

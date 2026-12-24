@@ -127,6 +127,11 @@ export const BOARD_CLUSTERS = defineClusters( 'board', 'personal', { name:'Board
 
 `DownloadService` and the duration pipe come over unchanged. `LocalStorageService` isn't carried over: it adds nothing to the browser's own, and settings belong in client data.
 
+## Jobs page
+
+A ready-made feature that any application with jobs can add to its menu, based on Capitalyst's job run screen. It lists the jobs, runs
+one on request, and searches, shows and deletes the history, including remarks and stack traces.
+
 ## Styles and assets
 
 - `styles.css`, `bootstrap-overrides.css`, the Quicksand font and the icons ship inside the package.
@@ -165,3 +170,4 @@ Appearance is checked in the browser, side by side with SConsoleNxtUI.
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
 | 2   | 2026-12-24 | Approved |
+| 3   | 2026-12-24 | Shared jobs page |

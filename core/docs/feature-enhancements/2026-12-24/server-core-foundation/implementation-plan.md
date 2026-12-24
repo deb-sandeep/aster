@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** in progress. Layers 1 to 4 are built and tested on MySQL. Not yet run on MariaDB.
+**Status:** in progress. Layers 1 to 5 are built and tested on MySQL. Not yet run on MariaDB.
 
 Implements [feature-design.md](feature-design.md). Every layer ends with `aster-env mvn verify` passing.
 
@@ -12,8 +12,8 @@ Implements [feature-design.md](feature-design.md). Every layer ends with `aster-
 | 2 | Database: driver check, defaults, two-pass migrations | Done 2026-12-24 |
 | 3 | `NVPConfig` | Done 2026-12-24 |
 | 4 | `ClientDataStore` | Done 2026-12-24 |
-| 5 | Jobs | Next |
-| 6 | Manifest schema, architecture rules, release 1.0.0 | |
+| 5 | Jobs | Done 2026-12-24 |
+| 6 | Manifest schema, architecture rules, release 1.0.0 | Next |
 
 ## Layers
 
@@ -51,8 +51,9 @@ Implements [feature-design.md](feature-design.md). Every layer ends with `aster-
 
 ### 5. Jobs
 
-- Runner, history, status file, API.
-- Tests: overlap, failure by result and by exception, interrupted runs, schedule override, status files replaced in one step.
+- Port of CapitalystServer's framework: configuration, state, history, search and manual runs. Adds the status file.
+- Tests: state per job, checkpoints, failures and errors, overlap, a real schedule, search and delete, interrupted runs, mistakes in the
+  setup, external override of one setting.
 
 ### 6. Release
 
@@ -66,3 +67,4 @@ Implements [feature-design.md](feature-design.md). Every layer ends with `aster-
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version; layer 1 done |
 | 2   | 2026-12-24 | Layers 2 to 4 done |
+| 3   | 2026-12-24 | Layer 5 done |
