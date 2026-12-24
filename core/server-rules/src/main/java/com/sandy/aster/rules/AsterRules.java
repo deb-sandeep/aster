@@ -1,4 +1,4 @@
-package com.sandy.aster.test;
+package com.sandy.aster.rules;
 
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;

@@ -1,6 +1,6 @@
 package com.sandy.aster.core;
 
-import com.sandy.aster.test.AsterRules;
+import com.sandy.aster.rules.AsterRules;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;

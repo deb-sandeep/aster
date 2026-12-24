@@ -1,4 +1,4 @@
-package com.sandy.aster.test;
+package com.sandy.aster.rules;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;

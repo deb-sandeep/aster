@@ -122,7 +122,7 @@ aster/
 │   ├── aster-parent/           Maven parent: Java, Spring and plugin versions
 │   ├── contract/               schema of app.json
 │   ├── server-core/
-│   ├── server-core-test/       structure rules for a server's tests
+│   ├── server-rules/           structure rules for a server's tests
 │   ├── client-core/
 │   └── scripts/                build, deploy, rollback, new-app
 ├── gateway/
@@ -435,7 +435,7 @@ com.sandy.aster.<app>
 | `@Transactional` only in `service`, and exceptions pass through it | Some API methods catch their own exceptions, which can commit a half-finished change |
 | Constructor injection | Field injection and static lookups |
 
-`server-core-test` checks the layers, repository use, transaction placement and constructor
+`server-rules` checks the layers, repository use, transaction placement and constructor
 injection in every build.
 
 ### UI

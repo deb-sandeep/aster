@@ -320,7 +320,7 @@ each application's build check against the same file, through `Manifest.read( pa
 
 ## Structure rules
 
-`server-core-test` holds `AsterRules`. An application adds it with test scope, so ArchUnit is never deployed. The rules, checked in every build:
+`server-rules` holds `AsterRules`. An application adds it with test scope, so ArchUnit is never deployed. The rules, checked in every build:
 
 - Dependencies go `endpoints -> service -> dao`.
 - APIs don't use repositories.
@@ -361,3 +361,4 @@ The database address and login come from an untracked file, and tests refuse any
 | 5   | 2026-12-24 | Jobs redesigned from CapitalystServer's framework |
 | 6   | 2026-12-24 | `server-core-db` merged back into `server-core`: every server has a database |
 | 7   | 2026-12-24 | Manifest check and structure rules in detail; unknown fields refused |
+| 8   | 2026-12-24 | `server-core-test` renamed to `server-rules` |

@@ -58,9 +58,9 @@ Implements [feature-design.md](feature-design.md). Every layer ends with `aster-
 ### 6. Release
 
 - `core/contract/app.schema.json`, tested with valid and invalid manifests.
-- The architecture rules go in a separate `server-core-test` artifact, so ArchUnit doesn't end up in deployed servers.
+- The architecture rules go in a separate `server-rules` artifact, so ArchUnit doesn't end up in deployed servers.
 - `api-changes.md` describes the public surface of 1.0.0.
-- Build order for a release: `aster-parent`, `server-core-test`, `server-core`, each with `mvn install`.
+- Build order for a release: `aster-parent`, `server-rules`, `server-core`, each with `mvn install`.
 - The tests run in two processes, each with its own schemas and files.
 - Checked with a throwaway application that uses only the released libraries.
 
@@ -73,3 +73,4 @@ Implements [feature-design.md](feature-design.md). Every layer ends with `aster-
 | 3   | 2026-12-24 | Layer 5 done |
 | 4   | 2026-12-24 | One library instead of two |
 | 5   | 2026-12-24 | Layer 6 done |
+| 6   | 2026-12-24 | `server-core-test` renamed to `server-rules` |

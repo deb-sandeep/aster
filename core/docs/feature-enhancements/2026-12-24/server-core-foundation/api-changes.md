@@ -98,10 +98,11 @@ class ManifestTest {
 
 ## Client migration notes
 
-None.
+From 1.1.0, `server-core-test` is called `server-rules`, and its package is `com.sandy.aster.rules`. The rules are the same.
 
 ## Revision log
 
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
+| 2   | 2026-12-24 | Note on the rename in 1.1.0 |
