@@ -32,7 +32,7 @@ if mariadb -N -e "SHOW GRANTS" 2>/dev/null | grep -q '^GRANT ALL PRIVILEGES ON \
     admin() { mariadb "$@" ; }
 else
     echo "Enter the database's root password when asked."
-    admin() { mariadb -h 127.0.0.1 -u root -p "$@" ; }
+    admin() { mariadb -u root -p "$@" ; }
 fi
 
 for ID in "$@"; do
