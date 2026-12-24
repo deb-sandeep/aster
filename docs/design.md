@@ -107,10 +107,11 @@ Exact versions are fixed in `aster-parent` during step 1. Two points to confirm 
 
 ### Memory
 
-Each application gets 512 MB as a planning figure: `-Xmx256m -XX:+UseSerialGC` by
+Each application gets 768 MB as a planning figure: `-Xmx256m -XX:+UseSerialGC` by
 default, overridable in its manifest. The heap limit must always be set, because
-Java otherwise allows a quarter of the machine's memory per process. The figure
-is an estimate, to be checked against the sample application.
+Java otherwise allows a quarter of the machine's memory per process. Measured on
+the development machine, an almost empty application with a database used 423 MB after
+starting and 473 MB after 2,100 requests. To be measured again on the server.
 
 ## 3. Repository layout
 
@@ -119,7 +120,9 @@ aster/
 ├── core/                       libraries and tooling, never deployed alone
 │   ├── docs/feature-enhancements/
 │   ├── aster-parent/           Maven parent: Java, Spring and plugin versions
+│   ├── contract/               schema of app.json
 │   ├── server-core/
+│   ├── server-core-test/       structure rules for a server's tests
 │   ├── client-core/
 │   └── scripts/                build, deploy, rollback, new-app
 ├── gateway/
@@ -167,7 +170,8 @@ doesn't force anyone to redeploy.
 ## 4. The gateway-app contract
 
 This is the only thing every application must agree on. It stays small, and
-fields are only ever added. An application that doesn't use `server-core` can still
+fields are only ever added. The gateway refuses fields it doesn't know, so it is
+updated before the first application that uses a new one. An application that doesn't use `server-core` can still
 be hosted if it meets the contract.
 
 ### Manifest: `app.json`
@@ -347,6 +351,7 @@ com.sandy.aster.core
 ├── nvpconfig     settings, with entity and annotations
 ├── clientdata    ClientDataStore, with entity and API
 ├── db            data source defaults, Flyway setup
+├── manifest      reads and checks app.json
 ├── log           log format, request ID
 └── util          only what the above needs
 ```
@@ -430,7 +435,8 @@ com.sandy.aster.<app>
 | `@Transactional` only in `service`, and exceptions pass through it | Some API methods catch their own exceptions, which can commit a half-finished change |
 | Constructor injection | Field injection and static lookups |
 
-ArchUnit tests check the first three rules and transaction placement in every build.
+`server-core-test` checks the layers, repository use, transaction placement and constructor
+injection in every build.
 
 ### UI
 

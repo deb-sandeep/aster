@@ -14,7 +14,7 @@ import java.net.http.HttpResponse;
 @SpringBootTest( classes = TestApp.class,
                  webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
                  properties = { "aster.app-id=db-web-test-app",
-                                "aster.home=target/aster-home" } )
+                                "aster.home=target/aster-home-${test.fork:f0}" } )
 abstract class DbWebTestBase {
 
     record Reply( int status, JsonNode body ) {

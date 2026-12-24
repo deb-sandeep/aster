@@ -309,8 +309,26 @@ All of them need login, because the history can contain stack traces. An applica
 
 ## Manifest schema
 
-`core/contract/app.schema.json` is the exact definition of `app.json`. The gateway, the deploy script and each application's
-build check against the same file.
+`core/contract/app.schema.json` is the exact definition of `app.json`. It is packaged in `server-core`, so the gateway, the deploy script and
+each application's build check against the same file, through `Manifest.read( path )`.
+
+- Every problem is reported at once.
+- **Unknown fields are refused.** Writing `rule` for `rules` would otherwise silently drop the access rules. So when the contract gains a
+  field, the gateway is updated before the first application that uses it.
+- Java checks what a schema can't: an SPA ID used twice, and an access value naming a role that isn't in `roles`.
+- Unique application IDs and ports need all the manifests, so the gateway checks those.
+
+## Structure rules
+
+`server-core-test` holds `AsterRules`. An application adds it with test scope, so ArchUnit is never deployed. The rules, checked in every build:
+
+- Dependencies go `endpoints -> service -> dao`.
+- APIs don't use repositories.
+- `@Transactional` is only used in `service`.
+- Dependencies come through constructors, not annotated fields.
+- Applications don't use core's `internal` packages.
+
+Core has no such layers, but follows the rules on APIs and constructors itself.
 
 ## Tests
 
@@ -342,3 +360,4 @@ The database address and login come from an untracked file, and tests refuse any
 | 4   | 2026-12-24 | Database features moved to `server-core-db`; schema name check |
 | 5   | 2026-12-24 | Jobs redesigned from CapitalystServer's framework |
 | 6   | 2026-12-24 | `server-core-db` merged back into `server-core`: every server has a database |
+| 7   | 2026-12-24 | Manifest check and structure rules in detail; unknown fields refused |

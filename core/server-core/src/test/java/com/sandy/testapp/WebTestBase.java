@@ -1,6 +1,9 @@
 package com.sandy.testapp;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.core.FileAppender;
 import org.junit.jupiter.api.AfterAll;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -21,17 +24,15 @@ import java.nio.file.Path;
 @SpringBootTest( classes = TestApp.class,
                  webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
                  properties = { "aster.app-id=test-app",
-                                "aster.home=target/aster-home",
+                                "aster.home=target/aster-home-${test.fork:f0}",
                                 "logging.level.com.sandy=debug" } )
 abstract class WebTestBase {
-
-    static final Path LOG = Path.of( System.getProperty( "LOG_FILE" ) ) ;
 
     private static TestDb db ;
 
     @DynamicPropertySource
     static void database( DynamicPropertyRegistry registry ) throws Exception {
-        db = TestDb.fresh( "aster_web_test" ) ;
+        db = TestDb.fresh( "aster_web_" + TestDb.FORK + "_test" ) ;
         registry.add( "spring.datasource.url", db::url ) ;
         registry.add( "spring.datasource.username", db::username ) ;
         registry.add( "spring.datasource.password", db::password ) ;
@@ -68,8 +69,11 @@ abstract class WebTestBase {
         return json( response ).at( "/executionResult/message" ).asString() ;
     }
 
+    // Asks the logger, since the tests start several servers in one process and
+    // these share one log file. A real server has its process to itself.
     String log() throws IOException {
-        return Files.readString( LOG ) ;
+        Logger root = ( Logger )LoggerFactory.getLogger( Logger.ROOT_LOGGER_NAME ) ;
+        return Files.readString( Path.of( ( ( FileAppender<?> )root.getAppender( "FILE" ) ).getFile() ) ) ;
     }
 
     private HttpRequest.Builder request( String path ) {

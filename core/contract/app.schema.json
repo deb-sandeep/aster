@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aster application manifest (app.json)",
+  "description": "Unknown fields are refused, because a misspelt one could silently drop an access rule.",
+  "type": "object",
+  "required": [ "contract", "id", "name", "version", "section" ],
+  "anyOf": [ { "required": [ "server" ] }, { "required": [ "spas" ] } ],
+  "dependentRequired": { "server": [ "api" ], "api": [ "server" ] },
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "description": "Version of this contract", "const": 1 },
+    "id": { "$ref": "#/$defs/id", "not": { "const": "gateway" } },
+    "name": { "$ref": "#/$defs/label" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[A-Za-z0-9.]+)?$" },
+    "section": { "description": "Launchpad section", "$ref": "#/$defs/label" },
+    "server": {
+      "description": "Leave out for an application that is only static pages",
+      "type": "object",
+      "required": [ "port" ],
+      "additionalProperties": false,
+      "properties": {
+        "port": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+        "maxHeapMb": { "type": "integer", "minimum": 64, "default": 256 },
+        "healthPath": { "$ref": "#/$defs/path", "default": "/actuator/health" }
+      }
+    },
+    "spas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [ "id", "name", "icon", "color", "access" ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "$ref": "#/$defs/label" },
+          "icon": { "description": "Bootstrap icon name", "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "access": { "$ref": "#/$defs/access" }
+        }
+      }
+    },
+    "roles": {
+      "description": "Every role that an access value may name",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "api": {
+      "type": "object",
+      "required": [ "access" ],
+      "additionalProperties": false,
+      "properties": {
+        "access": { "description": "Applies when no rule matches", "$ref": "#/$defs/access" },
+        "rules": {
+          "description": "The first match wins",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [ "path", "access" ],
+            "additionalProperties": false,
+            "properties": {
+              "methods": {
+                "description": "Leave out for all methods",
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "enum": [ "GET", "HEAD", "POST", "PUT", "PATCH", "DELETE" ] }
+              },
+              "path": { "description": "As the application sees it, without /api/<id>", "$ref": "#/$defs/path" },
+              "access": { "$ref": "#/$defs/access" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" },
+    "label": { "type": "string", "pattern": "\\S", "maxLength": 40 },
+    "path": { "type": "string", "pattern": "^/\\S*$" },
+    "access": { "type": "string", "pattern": "^(open|login|role:[a-z0-9][a-z0-9-]{0,31})$" }
+  }
+}

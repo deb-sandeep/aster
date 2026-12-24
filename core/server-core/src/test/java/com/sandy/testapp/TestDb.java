@@ -17,11 +17,14 @@ import java.util.Properties;
  */
 public final class TestDb {
 
+    /** The test process, since several run at once. Unset when run from an IDE. */
+    static final String FORK = System.getProperty( "test.fork", "f0" ) ;
+
     private final Properties props = new Properties() ;
     private final String schema ;
 
     private TestDb( String schema ) throws IOException {
-        if( !schema.matches( "aster_[a-z_]+_test" ) ) {
+        if( !schema.matches( "aster_[a-z0-9_]+_test" ) ) {
             throw new IllegalArgumentException( "Not a test schema: " + schema ) ;
         }
         this.schema = schema ;

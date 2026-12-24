@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** in progress. Layers 1 to 5 are built and tested on MySQL. Not yet run on MariaDB.
+**Status:** done, released as 1.0.0. Tested on MySQL. Not yet run on MariaDB.
 
 Implements [feature-design.md](feature-design.md). Every layer ends with `aster-env mvn verify` passing.
 
@@ -13,7 +13,7 @@ Implements [feature-design.md](feature-design.md). Every layer ends with `aster-
 | 3 | `NVPConfig` | Done 2026-12-24 |
 | 4 | `ClientDataStore` | Done 2026-12-24 |
 | 5 | Jobs | Done 2026-12-24 |
-| 6 | Manifest schema, architecture rules, release 1.0.0 | Next |
+| 6 | Manifest schema, architecture rules, release 1.0.0 | Done 2026-12-24 |
 
 ## Layers
 
@@ -60,6 +60,9 @@ Implements [feature-design.md](feature-design.md). Every layer ends with `aster-
 - `core/contract/app.schema.json`, tested with valid and invalid manifests.
 - The architecture rules go in a separate `server-core-test` artifact, so ArchUnit doesn't end up in deployed servers.
 - `api-changes.md` describes the public surface of 1.0.0.
+- Build order for a release: `aster-parent`, `server-core-test`, `server-core`, each with `mvn install`.
+- The tests run in two processes, each with its own schemas and files.
+- Checked with a throwaway application that uses only the released libraries.
 
 ## Revision log
 
@@ -69,3 +72,4 @@ Implements [feature-design.md](feature-design.md). Every layer ends with `aster-
 | 2   | 2026-12-24 | Layers 2 to 4 done |
 | 3   | 2026-12-24 | Layer 5 done |
 | 4   | 2026-12-24 | One library instead of two |
+| 5   | 2026-12-24 | Layer 6 done |

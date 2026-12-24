@@ -170,6 +170,7 @@ class JobTest extends DbWebTestBase {
 
     private JsonNode status( String job ) throws Exception {
         return mapper.readTree( Files.readString(
-                Path.of( "target/aster-home/status/db-web-test-app", job + ".json" ) ) ) ;
+                Path.of( "target/aster-home-" + TestDb.FORK,
+                         "status/db-web-test-app", job + ".json" ) ) ) ;
     }
 }

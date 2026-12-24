@@ -4,12 +4,12 @@
     <parent>
         <groupId>com.sandy.aster</groupId>
         <artifactId>aster-parent</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>1.0.0</version>
         <relativePath/>
     </parent>
 
     <artifactId>server-core</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>Aster server core</name>
     <description>What every Aster server shares</description>
 
@@ -48,6 +48,17 @@
             <artifactId>mariadb-java-client</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <exclusions>
+                <!-- With this present, Spring would also offer API responses as YAML -->
+                <exclusion>
+                    <groupId>tools.jackson.dataformat</groupId>
+                    <artifactId>jackson-dataformat-yaml</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
@@ -58,18 +69,34 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.sandy.aster</groupId>
+            <artifactId>server-core-test</artifactId>
+            <version>1.0.0</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>../contract</directory>
+                <targetPath>aster</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <!-- Spring sets the log file once per JVM, and the tests start
-                         several servers in one. This is the variable it sets. -->
+                    <!-- Two at a time. Each has its own files and schemas. -->
+                    <forkCount>2</forkCount>
                     <systemPropertyVariables>
-                        <LOG_FILE>target/test.log</LOG_FILE>
+                        <!-- Needs the prefix: Maven empties a value that is only a placeholder -->
+                        <test.fork>f${surefire.forkNumber}</test.fork>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

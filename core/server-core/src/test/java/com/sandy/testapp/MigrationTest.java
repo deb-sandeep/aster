@@ -86,7 +86,7 @@ class MigrationTest {
         return new SpringApplicationBuilder( TestApp.class )
                 .web( WebApplicationType.NONE )
                 .properties( "aster.app-id=db-test-app",
-                             "aster.home=target/aster-home",
+                             "aster.home=target/aster-home-${test.fork:f0}",
                              "spring.datasource.url=" + db.url(),
                              "spring.datasource.username=" + db.username(),
                              "spring.datasource.password=" + db.password() )

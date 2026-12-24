@@ -9,11 +9,11 @@
 
 ## Server core
 
-Errors, logging, the current user, database setup, settings, client data and jobs.
+Errors, logging, the current user, database setup, settings, client data, jobs and the manifest check.
 
 | Date | Enhancement | Files |
 |------|-------------|-------|
-| 2026-12-24 | **Foundation.** `aster-parent`, the first `server-core` and the manifest schema. | [feature-design](2026-12-24/server-core-foundation/feature-design.md), [implementation-plan](2026-12-24/server-core-foundation/implementation-plan.md) |
+| 2026-12-24 | **Foundation.** `aster-parent`, the first `server-core` and the manifest schema. | [feature-design](2026-12-24/server-core-foundation/feature-design.md), [implementation-plan](2026-12-24/server-core-foundation/implementation-plan.md), [api-changes](2026-12-24/server-core-foundation/api-changes.md) |
 
 ## Client core
 

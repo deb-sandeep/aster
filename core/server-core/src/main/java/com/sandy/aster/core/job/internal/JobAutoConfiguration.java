@@ -24,6 +24,6 @@ public class JobAutoConfiguration {
 
     @Bean
     JobAPIs asterJobAPIs( JobRunner runner, JobRunRepo repo, CurrentUser currentUser ) {
-        return new JobAPIs( runner, repo, currentUser ) ;
+        return new JobAPIs( runner, new JobHistory( repo ), currentUser ) ;
     }
 }
