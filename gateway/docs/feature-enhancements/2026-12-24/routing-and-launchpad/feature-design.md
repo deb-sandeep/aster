@@ -145,7 +145,7 @@ com.sandy.aster.gateway
 
 `routing` is an extra package beside the usual three. It is on the same level as `endpoints`, and also only uses `service`.
 
-Port 9000, on `127.0.0.1` only. One external setting besides the database: `aster.home`, as in every server.
+Port 9000, or 9100 in the `dev` profile, on `127.0.0.1` only. One external setting besides the database: `aster.home`, as in every server.
 
 ## UI
 
@@ -199,3 +199,4 @@ A single WebSocket message can be 64 KB by default. It is a setting, to be raise
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
 | 2   | 2026-12-24 | Approved |
+| 3   | 2026-12-24 | Another port for development |

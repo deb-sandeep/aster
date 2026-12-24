@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** no, first version
-**Status:** proposed
+**Status:** implemented
 
 ## Summary
 
@@ -56,7 +56,10 @@ Any method and path under `/api/<id>/` goes to that application.
 }
 ```
 
-- `roles` are those in the given application. For an unknown one, or for `gateway`, the list is empty.
+- `roles` are those in the given application, and empty for an unknown one. For `gateway`, an admin has the role `admin`.
+
+Core's endpoints are there too, such as `/api/gateway/Job` and `/api/gateway/NVPConfig`. They need the role `admin`, except
+`/api/gateway/ClientDataStore/Personal/**`, which needs a login.
 
 Errors made by the gateway for `/api/<id>/`:
 
@@ -77,3 +80,4 @@ None. Client core 1.0.0 and later already work this way.
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
+| 2   | 2026-12-24 | Implemented. Core's endpoints and the role `admin` |

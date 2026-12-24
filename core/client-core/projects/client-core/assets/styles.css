@@ -55,6 +55,11 @@ body {
   background-color: var(--body-background) ;
 }
 
+.feature-page-body.without-menubar {
+  left: 0 ;
+  width: 100vw ;
+}
+
 .page-content {
   padding: 5px 5px 5px 5px;
 }

@@ -115,6 +115,15 @@ describe( 'shell', () => {
     routes: [ { path: '**', component: PageComponent } ],
   } ;
 
+  it( 'has no menubar without a menu', async () => {
+    await startTestApp( null ) ;
+    const fixture = TestBed.createComponent( AppShellComponent ) ;
+    await fixture.whenStable() ;
+    const el:HTMLElement = fixture.nativeElement ;
+    expect( el.querySelector( '.feature-menu-bar' ) ).toBeNull() ;
+    expect( el.querySelector( '.feature-page-body.without-menubar' ) ).not.toBeNull() ;
+  } ) ;
+
   it( 'shows the title, the user and the menu their roles allow', async () => {
     await startTestApp( USER, config ) ;
     const fixture = TestBed.createComponent( AppShellComponent ) ;

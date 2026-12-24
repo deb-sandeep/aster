@@ -1,0 +1,80 @@
+.landing-page-body {
+    padding: 10px;
+}
+
+.error {
+    margin: 10px 10px 0;
+}
+
+.nothing {
+    padding: 10px;
+    font-size: 15px;
+}
+
+.tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 15px;
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 150px;
+    height: 150px;
+    padding: 5px;
+    border-radius: 20px;
+    box-shadow: 7px 7px 10px #9b9b9b;
+    color: black;
+    text-align: center;
+    text-decoration: none;
+}
+
+.tile:hover {
+    box-shadow: 2px 2px 5px #9b9b9b;
+}
+
+.tile-icon {
+    font-size: 45px;
+}
+
+.tile-name {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.problem {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    color: #a00;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.problem::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background-color: #d00;
+}
+
+/* Two tiles side by side on a phone */
+@media ( max-width: 420px ) {
+    .tiles {
+        gap: 12px;
+        padding: 8px;
+    }
+
+    .tile {
+        width: calc(50% - 6px);
+        height: 130px;
+    }
+}

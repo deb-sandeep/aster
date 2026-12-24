@@ -6,8 +6,8 @@
   "section": "Platform",
   "server": { "port": 9101 },
   "spas": [
-    { "id": "board", "name": "Board", "icon": "journals", "color": "#5b8c5a", "access": "open" },
-    { "id": "control", "name": "Control", "icon": "sliders", "color": "#4a6fa5", "access": "login" }
+    { "id": "board", "name": "Board", "icon": "journals", "color": "#c7fdca", "access": "open" },
+    { "id": "control", "name": "Control", "icon": "sliders", "color": "#c7f3fd", "access": "login" }
   ],
   "roles": [ "operator" ],
   "api": {

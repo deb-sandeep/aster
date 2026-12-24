@@ -1,0 +1,48 @@
+#!/bin/bash
+# =============================================================================
+# aster-dev-link
+#
+# Purpose:
+#   Lets a gateway on the development machine find an application, without a
+#   deployment. Links the application's app.json and built UI into the layout
+#   that a deployment has. A new build shows without linking again.
+#
+# Usage:
+#   aster-dev-link <id> ...      e.g. aster-dev-link gateway sample-app
+#
+# Environment:
+#   ASTER_HOME   Default: ~/.aster/home, as in the servers' dev profile
+#
+# Exit codes:
+#   1  no such application, or a real release is in the way
+#   2  no ID given
+# =============================================================================
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+HOME_DIR="${ASTER_HOME:-$HOME/.aster/home}"
+
+if [ $# -eq 0 ]; then
+    echo "Usage: aster-dev-link <id> ..." >&2
+    exit 2
+fi
+
+for id in "$@"; do
+    source="$REPO/apps/$id"
+    [ "$id" = gateway ] && source="$REPO/gateway"
+    if [ ! -d "$source" ]; then
+        echo "aster-dev-link: $source not found" >&2
+        exit 1
+    fi
+
+    app="$HOME_DIR/apps/$id"
+    if [ -e "$app/current" ] && [ "$(readlink "$app/current")" != releases/dev ]; then
+        echo "aster-dev-link: $app/current is not a development link, so it was left alone" >&2
+        exit 1
+    fi
+    mkdir -p "$app/releases/dev"
+    [ "$id" = gateway ] || ln -sfn "$source/app.json" "$app/releases/dev/app.json"
+    ln -sfn "$source/$id-ui/dist" "$app/releases/dev/ui"
+    ln -sfn releases/dev "$app/current"
+    echo "$id is linked in $app"
+done

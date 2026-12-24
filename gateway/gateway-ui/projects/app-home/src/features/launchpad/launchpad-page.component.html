@@ -1,0 +1,42 @@
+@if( store.error(); as error ) {
+  <p class="alert alert-danger error"
+     role="alert">
+    {{ error }}
+  </p>
+}
+
+<div class="landing-page-body"
+     ngbAccordion>
+  @for( section of store.sections(); track section.section ) {
+    <div ngbAccordionItem
+         [collapsed]="false">
+      <h2 ngbAccordionHeader>
+        <button ngbAccordionButton>{{ section.section }}</button>
+      </h2>
+      <div ngbAccordionCollapse>
+        <div ngbAccordionBody>
+          <ng-template>
+            <div class="tiles">
+              @for( tile of section.tiles; track tile.url ) {
+                <a class="tile"
+                   [href]="tile.url"
+                   [style.background-color]="tile.color">
+                  <span class="bi bi-{{ tile.icon }} tile-icon"
+                        aria-hidden="true"></span>
+                  <span class="tile-name">{{ tile.name }}</span>
+                  @if( tile.problem; as problem ) {
+                    <span class="problem">{{ problemTexts[ problem ] }}</span>
+                  }
+                </a>
+              }
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+@if( store.sections()?.length === 0 ) {
+  <p class="nothing">There is nothing here that you can open.</p>
+}

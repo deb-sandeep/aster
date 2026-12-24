@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** no, first release
-**Status:** released (1.0.0). 1.1.0 adds `actionRole` to `jobsRoute`.
+**Status:** released (1.0.0). 1.1.0 adds `actionRole` to `jobsRoute`. 1.2.0 shows no menubar when `menu` is left out.
 
 ## Summary
 
@@ -81,3 +81,4 @@ For code coming from SConsoleNxtUI's `lib-core`:
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
 | 2   | 2026-12-24 | 1.1.0 |
+| 3   | 2026-12-24 | 1.2.0 |

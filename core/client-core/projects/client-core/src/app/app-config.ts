@@ -17,6 +17,7 @@ export interface AsterAppConfig {
   // As in app.json
   appId:string ;
   title:string ;
+  // Leave it out for an application with a single page: there is no menubar then
   menu?:MenuItem[] ;
   routes:Routes ;
   providers?:( Provider | EnvironmentProviders )[] ;

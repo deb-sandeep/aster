@@ -15,8 +15,12 @@ import { ASTER_APP } from './app-config' ;
   template: `
     <modal-wait></modal-wait>
     <page-header [title]="app.title"></page-header>
-    <feature-menubar [items]="app.menu ?? []"></feature-menubar>
-    <div class="feature-page-body">
+
+    @if( app.menu; as menu ) {
+      <feature-menubar [items]="menu"></feature-menubar>
+    }
+    <div class="feature-page-body"
+         [class.without-menubar]="!app.menu">
       <router-outlet></router-outlet>
     </div>
     <modal-dialog title="Session expired"
