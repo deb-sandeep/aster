@@ -1,0 +1,27 @@
+# Machine-specific and sensitive configuration: only *.example files are tracked
+config/
+!**/src/main/resources/config/
+*.local
+*.local.*
+.env
+.env.*
+!*.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Build output
+target/
+dist/
+node_modules/
+.angular/
+*.tgz
+*.log
+
+# IDE and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.claude/settings.local.json
