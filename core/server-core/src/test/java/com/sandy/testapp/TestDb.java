@@ -1,4 +1,4 @@
-package com.sandy.dbtestapp;
+package com.sandy.testapp;
 
 import java.io.IOException;
 import java.io.Reader;

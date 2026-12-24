@@ -1,4 +1,4 @@
-package com.sandy.dbtestapp;
+package com.sandy.testapp;
 
 import com.sandy.aster.core.nvpconfig.NVPCfg;
 import com.sandy.aster.core.nvpconfig.NVPConfig;

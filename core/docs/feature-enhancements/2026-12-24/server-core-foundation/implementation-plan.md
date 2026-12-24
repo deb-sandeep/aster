@@ -36,7 +36,7 @@ Implements [feature-design.md](feature-design.md). Every layer ends with `aster-
   before the first deployment.
 - `V1__core_tables.sql`, run before the application's own migrations and with its own history table.
 - Core's entities and repositories are registered without the application doing anything.
-- Tests: an empty schema, a schema that already has tables, a second start, and an application without a database.
+- Tests: an empty schema, a schema that already has tables, and a second start.
 - Tests read the login from `~/.aster/dev-db.properties`, and refuse any schema whose name doesn't end in `_test`.
 
 ### 3. NVPConfig
@@ -68,3 +68,4 @@ Implements [feature-design.md](feature-design.md). Every layer ends with `aster-
 | 1   | 2026-12-24 | Initial version; layer 1 done |
 | 2   | 2026-12-24 | Layers 2 to 4 done |
 | 3   | 2026-12-24 | Layer 5 done |
+| 4   | 2026-12-24 | One library instead of two |

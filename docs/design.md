@@ -119,8 +119,7 @@ aster/
 ├── core/                       libraries and tooling, never deployed alone
 │   ├── docs/feature-enhancements/
 │   ├── aster-parent/           Maven parent: Java, Spring and plugin versions
-│   ├── server-core/            for every server
-│   ├── server-core-db/         adds database features
+│   ├── server-core/
 │   ├── client-core/
 │   └── scripts/                build, deploy, rollback, new-app
 ├── gateway/
@@ -337,7 +336,8 @@ Under `/api/gateway`, following SConsoleNxt's naming:
 
 A feature enters core only if it is **part of the contract** or **two
 applications need it**. Core never imports application code. It configures
-itself when added as a dependency, and each feature can be switched off.
+itself when added as a dependency. Every Aster server has a database, so core
+expects a data source.
 
 ```
 com.sandy.aster.core

@@ -54,13 +54,12 @@ The build stops with a clear message unless it runs on Java 25, which `aster-env
 </parent>
 ```
 
-It adds `server-core`, or `server-core-db` if it has a database, as a dependency and sets `aster.app-id`. Core configures itself through Spring
+It adds `server-core` as a dependency and sets `aster.app-id`. Core configures itself through Spring
 Boot auto-configuration, so there is nothing to scan or import.
 
 - Core registers its own package for entities and repositories. An application must not use
   `@EntityScan` or `@EnableJpaRepositories`, since they would hide core's.
-- The database features (`nvpconfig`, `clientdata`, job history) are in a second library, `server-core-db`, which
-  brings in `server-core`. An application without a database uses `server-core` alone and loads none of that code.
+- Every Aster server has a database, so core includes the database features and expects a data source.
 - Classes meant for applications are in the feature package. Everything else is in an `internal`
   package below it, and an ArchUnit rule stops applications from using those.
 
@@ -141,7 +140,7 @@ public record AsterUser( long id, String loginName, Set<String> roles ) {}
 
 | Pass | Scripts | History table |
 |---|---|---|
-| Core | `db/aster-core`, inside `server-core-db` | `core_schema_history` |
+| Core | `db/aster-core`, inside `server-core` | `core_schema_history` |
 | Application | `db/migration`, inside the application | `flyway_schema_history` |
 
 Both accept a schema that already has tables, which hosting an existing application will need. Core refuses
@@ -235,7 +234,7 @@ to each path:
 
 ## Jobs
 
-Carried forward from CapitalystServer's job framework. It is part of `server-core-db`, since it keeps history and state.
+Carried forward from CapitalystServer's job framework.
 
 ```java
 @Component
@@ -342,3 +341,4 @@ The database address and login come from an untracked file, and tests refuse any
 | 3   | 2026-12-24 | Approved |
 | 4   | 2026-12-24 | Database features moved to `server-core-db`; schema name check |
 | 5   | 2026-12-24 | Jobs redesigned from CapitalystServer's framework |
+| 6   | 2026-12-24 | `server-core-db` merged back into `server-core`: every server has a database |

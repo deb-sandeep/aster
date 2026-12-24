@@ -1,4 +1,4 @@
-package com.sandy.dbtestapp;
+package com.sandy.testapp;
 
 import org.springframework.data.repository.CrudRepository;
 

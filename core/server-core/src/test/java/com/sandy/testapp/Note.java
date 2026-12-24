@@ -1,4 +1,4 @@
-package com.sandy.dbtestapp;
+package com.sandy.testapp;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

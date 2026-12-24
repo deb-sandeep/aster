@@ -56,7 +56,21 @@ public class AsterDefaults implements EnvironmentPostProcessor, Ordered {
         defaults.put( "logging.logback.rollingpolicy.max-file-size", "10MB" ) ;
         defaults.put( "logging.logback.rollingpolicy.max-history", "14" ) ;
         defaults.put( "logging.logback.rollingpolicy.total-size-cap", "200MB" ) ;
+        addDatabaseDefaults( defaults ) ;
         env.getPropertySources().addLast( new MapPropertySource( "asterDefaults", defaults ) ) ;
+    }
+
+    private void addDatabaseDefaults( Map<String, Object> defaults ) {
+        defaults.put( "spring.datasource.hikari.maximum-pool-size", "5" ) ;
+        defaults.put( "spring.jpa.open-in-view", "false" ) ;
+        defaults.put( "spring.jpa.hibernate.ddl-auto", "none" ) ;
+        // Named, so that MySQL and MariaDB get the same SQL
+        defaults.put( "spring.jpa.database-platform", "org.hibernate.dialect.MySQLDialect" ) ;
+        defaults.put( "spring.jpa.properties.hibernate.jdbc.time_zone", "UTC" ) ;
+        // An application may start on a schema that already has tables
+        defaults.put( "spring.flyway.baseline-on-migrate", "true" ) ;
+        defaults.put( "spring.flyway.baseline-version", "0" ) ;
+        defaults.put( "spring.quartz.properties.org.quartz.threadPool.threadCount", "4" ) ;
     }
 
     private String require( ConfigurableEnvironment env, String name ) {

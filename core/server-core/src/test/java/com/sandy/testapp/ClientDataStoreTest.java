@@ -1,4 +1,4 @@
-package com.sandy.dbtestapp;
+package com.sandy.testapp;
 
 import com.sandy.aster.core.clientdata.ClientDataStore;
 import org.junit.jupiter.api.AfterAll;

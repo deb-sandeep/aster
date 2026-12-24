@@ -1,8 +1,11 @@
 package com.sandy.testapp;
 
+import org.junit.jupiter.api.AfterAll;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -22,7 +25,22 @@ import java.nio.file.Path;
                                 "logging.level.com.sandy=debug" } )
 abstract class WebTestBase {
 
-    static final Path LOG = Path.of( "target/aster-home/logs/test-app/app.log" ) ;
+    static final Path LOG = Path.of( System.getProperty( "LOG_FILE" ) ) ;
+
+    private static TestDb db ;
+
+    @DynamicPropertySource
+    static void database( DynamicPropertyRegistry registry ) throws Exception {
+        db = TestDb.fresh( "aster_web_test" ) ;
+        registry.add( "spring.datasource.url", db::url ) ;
+        registry.add( "spring.datasource.username", db::username ) ;
+        registry.add( "spring.datasource.password", db::password ) ;
+    }
+
+    @AfterAll
+    static void dropSchema() throws Exception {
+        db.drop() ;
+    }
 
     @LocalServerPort int port ;
     @Autowired ObjectMapper mapper ;

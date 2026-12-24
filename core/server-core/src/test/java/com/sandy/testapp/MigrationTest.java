@@ -1,4 +1,4 @@
-package com.sandy.dbtestapp;
+package com.sandy.testapp;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -83,7 +83,7 @@ class MigrationTest {
     }
 
     private ConfigurableApplicationContext start() {
-        return new SpringApplicationBuilder( DbTestApp.class )
+        return new SpringApplicationBuilder( TestApp.class )
                 .web( WebApplicationType.NONE )
                 .properties( "aster.app-id=db-test-app",
                              "aster.home=target/aster-home",

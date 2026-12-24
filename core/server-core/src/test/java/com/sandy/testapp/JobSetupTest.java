@@ -1,4 +1,4 @@
-package com.sandy.dbtestapp;
+package com.sandy.testapp;
 
 import com.sandy.aster.core.job.JobManager;
 import org.junit.jupiter.api.AfterEach;
@@ -68,7 +68,7 @@ class JobSetupTest {
     }
 
     private ConfigurableApplicationContext start( String... args ) {
-        return new SpringApplicationBuilder( DbTestApp.class )
+        return new SpringApplicationBuilder( TestApp.class )
                 .web( WebApplicationType.NONE )
                 .properties( "aster.app-id=setup-test",
                              "aster.home=" + home,

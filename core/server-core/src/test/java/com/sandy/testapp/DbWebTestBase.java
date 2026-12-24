@@ -1,4 +1,4 @@
-package com.sandy.dbtestapp;
+package com.sandy.testapp;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -11,7 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-@SpringBootTest( classes = DbTestApp.class,
+@SpringBootTest( classes = TestApp.class,
                  webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
                  properties = { "aster.app-id=db-web-test-app",
                                 "aster.home=target/aster-home" } )

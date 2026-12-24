@@ -1,1 +1,0 @@
-org.springframework.boot.EnvironmentPostProcessor=com.sandy.aster.core.db.internal.DbDefaults

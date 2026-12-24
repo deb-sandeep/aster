@@ -1,4 +1,4 @@
-package com.sandy.dbtestapp;
+package com.sandy.testapp;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;

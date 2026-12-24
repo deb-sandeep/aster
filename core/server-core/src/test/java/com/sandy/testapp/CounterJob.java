@@ -1,4 +1,4 @@
-package com.sandy.dbtestapp;
+package com.sandy.testapp;
 
 import com.sandy.aster.core.job.AsterJob;
 import com.sandy.aster.core.job.JobContext;
