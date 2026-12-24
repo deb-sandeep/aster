@@ -1,0 +1,27 @@
+import { booleanAttribute, Component, input, output } from '@angular/core' ;
+
+export type ToolbarActionStyle = 'primary' | 'secondary' | 'success' | 'danger' |
+                                 'warning' | 'info' | 'light' | 'dark' ;
+
+@Component( {
+  selector: 'toolbar-action',
+  templateUrl: './toolbar-action.component.html',
+  styleUrl: './toolbar-action.component.css'
+} )
+export class ToolbarActionComponent {
+
+  type = input<'button' | 'checkbox' | 'spacer'>( 'button' ) ;
+  icon = input<string | null>( null ) ;
+  name = input( '' ) ;
+  disabled = input( false, { transform: booleanAttribute } ) ;
+  bsStyle = input<ToolbarActionStyle>( 'secondary', { alias: 'style' } ) ;
+
+  // Not 'click' and 'change': the browser's events of those names would
+  // reach the parent as well.
+  action = output<void>() ;
+  toggled = output<boolean>() ;
+
+  protected checkboxClicked( event:Event ) {
+    this.toggled.emit( ( event.target as HTMLInputElement ).checked ) ;
+  }
+}

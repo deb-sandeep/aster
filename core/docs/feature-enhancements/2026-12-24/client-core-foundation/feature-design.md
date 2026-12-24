@@ -49,7 +49,7 @@ export class BoardStore {
 
 ## Package
 
-- Built with `ng-packagr`, as `lib-core` is, in its own workspace at `core/client-core/`.
+- Built with Angular's library builder, in its own workspace at `core/client-core/`.
 - Packed as `aster-client-core-<version>.tgz` into `core/client-core/releases/`, which isn't tracked. Applications refer to that file by
   relative path and version.
 - A fresh checkout builds client core first. `aster-build` does this when the file is missing.
@@ -171,3 +171,4 @@ Appearance is checked in the browser, side by side with SConsoleNxtUI.
 | 1   | 2026-12-24 | Initial version |
 | 2   | 2026-12-24 | Approved |
 | 3   | 2026-12-24 | Shared jobs page |
+| 4   | 2026-12-24 | Angular's own library builder instead of `ng-packagr` |

@@ -1,0 +1,70 @@
+@if( show() ) {
+  <div class="modal-backdrop"
+       (keydown.escape)="cancel( $event )"
+       (keydown.tab)="keepFocusInside( $event, false )"
+       (keydown.shift.tab)="keepFocusInside( $event, true )">
+
+    <div #dialog
+         class="dialog-container"
+         role="dialog"
+         aria-modal="true"
+         tabindex="-1"
+         [attr.aria-label]="title()"
+         [style]="dialogStyle()">
+      <div class="dialog-header">
+        <span class="header-actions">
+          <ng-content select="[header-actions]"></ng-content>
+        </span>
+        <div class="dialog-title">{{ title() }}</div>
+        <button type="button"
+                class="btn btn-sm dismiss-btn"
+                aria-label="Close"
+                (click)="hide.emit( true )">
+          <span class="bi-x-lg"></span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <ng-content></ng-content>
+      </div>
+
+      @if( !hideFooter() ) {
+        <div class="dialog-footer">
+          <button type="button"
+                  class="btn btn-secondary"
+                  (click)="hide.emit( true )">
+            Cancel
+          </button>
+          <button type="button"
+                  class="btn btn-info"
+                  (click)="confirm.emit( true )">
+            <ng-content select="[confirm-btn-text]">OK</ng-content>
+          </button>
+        </div>
+      }
+    </div>
+
+    @if( messages().length > 0 ) {
+      <div class="message-container"
+           role="alert"
+           [style]="messagesStyle()">
+        <div class="dialog-header">
+          <div class="dialog-title">Messages</div>
+          <button type="button"
+                  class="btn btn-sm dismiss-btn"
+                  aria-label="Close messages"
+                  (click)="messages.set( [] )">
+            <span class="bi-x-lg"></span>
+          </button>
+        </div>
+        <div class="dialog-body">
+          @for( msg of messages(); track $index ) {
+            <div class="msg {{ getMsgClass( msg ) }}">
+              <span class="msg-icon {{ getMsgIconClass( msg ) }}"></span>
+              {{ msg }}
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,26 @@
+@switch( type() ) {
+  @case( 'spacer' ) {
+    <span class="spacer">|</span>
+  }
+  @case( 'button' ) {
+    <button type="button"
+            class="btn btn-sm btn-{{ bsStyle() }} action-btn"
+            [disabled]="disabled()"
+            (click)="action.emit()">
+      @if( icon() ) {
+        <i class="bi bi-{{ icon() }}">&nbsp;</i>
+      }
+      @if( name() ) {
+        <span>{{ name() }}</span>
+      }
+    </button>
+  }
+  @case( 'checkbox' ) {
+    <label>
+      <input type="checkbox"
+             [disabled]="disabled()"
+             (change)="checkboxClicked( $event )">
+      <span class="checkbox-name">{{ name() }}</span>
+    </label>
+  }
+}
