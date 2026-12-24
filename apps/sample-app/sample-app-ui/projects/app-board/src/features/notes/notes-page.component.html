@@ -1,0 +1,77 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action type="checkbox"
+                  name="Hide finished"
+                  (toggled)="store.hideDone.set( $event )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <h1 class="heading">
+    @if( isOperator ) {
+      <editable-input title="Double click to change"
+                      attribute="heading"
+                      [target]="headingTarget()"
+                      (save)="store.saveHeading( $event.attributeValue )"></editable-input>
+    }
+    @else {
+      {{ store.heading() }}
+    }
+  </h1>
+
+  <form class="new-note"
+        (submit)="add( $event )">
+    <input #field
+           type="text"
+           class="form-control form-control-sm"
+           aria-label="New note"
+           placeholder="New note"
+           [value]="newText()"
+           (input)="newText.set( field.value )">
+    <button type="submit"
+            class="btn btn-sm btn-primary">
+      Add
+    </button>
+  </form>
+
+  <table class="table table-sm table-hover notes">
+    <thead>
+      <tr>
+        <th>Note</th>
+        <th>Author</th>
+        <th>Added</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for( note of store.shownNotes(); track note.id ) {
+        <tr [class.done]="note.done">
+          <td class="text">{{ note.text }}</td>
+          <td>{{ note.author }}</td>
+          <td>{{ note.createdAt | date:'d MMM, HH:mm' }}</td>
+          <td class="action">
+            @if( note.done ) {
+              Done {{ note.doneAt | date:'d MMM, HH:mm' }}
+            }
+            @else {
+              <button type="button"
+                      class="btn btn-sm btn-success"
+                      (click)="store.markDone( note )">
+                Done
+              </button>
+            }
+          </td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="4">No notes.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

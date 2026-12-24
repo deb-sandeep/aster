@@ -1,0 +1,148 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "app-board": {
+      "projectType": "application",
+      "root": "projects/app-board",
+      "sourceRoot": "projects/app-board/src",
+      "prefix": "",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/app-board/src/main.ts",
+            "index": "projects/app-board/src/index.html",
+            "tsConfig": "projects/app-board/tsconfig.app.json",
+            "baseHref": "/apps/sample-app/board/",
+            "outputPath": {
+              "base": "dist/board",
+              "browser": ""
+            },
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/bootstrap-icons/font/bootstrap-icons.min.css",
+              "node_modules/@aster/client-core/assets/bootstrap-overrides.css",
+              "node_modules/@aster/client-core/assets/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "4MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4201,
+            "proxyConfig": "proxy.conf.json"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "app-board:build:production"
+            },
+            "development": {
+              "buildTarget": "app-board:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    },
+    "app-control": {
+      "projectType": "application",
+      "root": "projects/app-control",
+      "sourceRoot": "projects/app-control/src",
+      "prefix": "",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/app-control/src/main.ts",
+            "index": "projects/app-control/src/index.html",
+            "tsConfig": "projects/app-control/tsconfig.app.json",
+            "baseHref": "/apps/sample-app/control/",
+            "outputPath": {
+              "base": "dist/control",
+              "browser": ""
+            },
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/bootstrap-icons/font/bootstrap-icons.min.css",
+              "node_modules/@aster/client-core/assets/bootstrap-overrides.css",
+              "node_modules/@aster/client-core/assets/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "4MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4202,
+            "proxyConfig": "proxy.conf.json"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "app-control:build:production"
+            },
+            "development": {
+              "buildTarget": "app-control:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  }
+}

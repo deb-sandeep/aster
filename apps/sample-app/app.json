@@ -1,0 +1,23 @@
+{
+  "contract": 1,
+  "id": "sample-app",
+  "name": "Sample",
+  "version": "1.0.0",
+  "section": "Platform",
+  "server": { "port": 9101 },
+  "spas": [
+    { "id": "board", "name": "Board", "icon": "journals", "color": "#5b8c5a", "access": "open" },
+    { "id": "control", "name": "Control", "icon": "sliders", "color": "#4a6fa5", "access": "login" }
+  ],
+  "roles": [ "operator" ],
+  "api": {
+    "access": "role:operator",
+    "rules": [
+      { "path": "/Board/**", "access": "open" },
+      { "methods": [ "GET" ], "path": "/ClientDataStore/Shared/**", "access": "open" },
+      { "path": "/ClientDataStore/Personal/**", "access": "login" },
+      { "methods": [ "GET" ], "path": "/NVPConfig/**", "access": "login" },
+      { "methods": [ "GET" ], "path": "/Job/**", "access": "login" }
+    ]
+  }
+}

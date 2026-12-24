@@ -28,7 +28,7 @@ Run in `core/client-core`, through `../scripts/aster-env`:
 | `npm test` | Unit tests |
 | `npm run build` | The library, into `dist/client-core/` |
 | `npm start` | The demo application, which uses the library's source directly. Never released |
-| `npm run gateway` | A stand-in for the gateway, which the demo needs. An application's server on port 9100 is optional |
+| `npm run gateway` | `core/scripts/dev-gateway.mjs`, a stand-in for the gateway, which the demo needs. A server on port 9100 is optional |
 | `npm run release` | Tests, builds and packs into `releases/` |
 
 ## Choices made while building

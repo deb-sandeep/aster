@@ -1,0 +1,53 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action name="Make next tidy run fail"
+                  icon="bug"
+                  bsStyle="warning"
+                  [disabled]="!isOperator"
+                  (action)="store.failNextTidy()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <table class="table table-sm table-hover settings">
+    <thead>
+      <tr>
+        <th class="name"
+            [attr.aria-sort]="store.isDescending() ? 'descending' : 'ascending'">
+          <button type="button"
+                  class="btn btn-link"
+                  (click)="store.toggleOrder()">
+            Setting
+            <span class="bi {{ store.isDescending() ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"
+                  aria-hidden="true"></span>
+          </button>
+        </th>
+        <th>Description</th>
+        <th class="value">Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for( setting of store.settings(); track setting.configName ) {
+        <tr>
+          <td>{{ setting.configName }}</td>
+          <td>{{ setting.description }}</td>
+          <td>
+            @if( isOperator ) {
+              <editable-input title="Double click to change"
+                              attribute="value"
+                              [target]="setting"
+                              (save)="store.setValue( setting, $event.attributeValue )"></editable-input>
+            }
+            @else {
+              {{ setting.value }}
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

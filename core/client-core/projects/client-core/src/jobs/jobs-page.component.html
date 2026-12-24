@@ -7,12 +7,12 @@
   <toolbar-action name="Delete selected"
                   icon="trash"
                   bsStyle="danger"
-                  [disabled]="store.selectedIds().size === 0"
+                  [disabled]="!canAct() || store.selectedIds().size === 0"
                   (action)="deleting.set( 'selected' )"></toolbar-action>
   <toolbar-action name="Delete all found"
                   icon="trash"
                   bsStyle="danger"
-                  [disabled]="store.runPage().totalRuns === 0"
+                  [disabled]="!canAct() || store.runPage().totalRuns === 0"
                   (action)="deleting.set( 'found' )"></toolbar-action>
 </page-toolbar>
 <alerts-display></alerts-display>
@@ -49,7 +49,7 @@
           <td class="actions">
             <button type="button"
                     class="btn btn-sm btn-primary"
-                    [disabled]="!job.active || isRunning( job )"
+                    [disabled]="!canAct() || !job.active || isRunning( job )"
                     (click)="store.runNow( job )">
               Run now
             </button>

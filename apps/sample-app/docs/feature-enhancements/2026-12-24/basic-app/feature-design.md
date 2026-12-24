@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** approved
+**Status:** built. See the [implementation plan](implementation-plan.md).
 
 A small notes board that uses every part of the two core libraries. It is a test bed for the platform and the pattern for
 new applications, so it follows every rule in section 8 of the [platform design](../../../../../../docs/design.md) strictly.
@@ -23,8 +23,8 @@ new applications, so it follows every rule in section 8 of the [platform design]
 
 | Page | Shows | Action needing `operator` |
 |---|---|---|
-| Settings | Maximum number of open notes, days to keep finished notes | Change a value |
-| Jobs | The `tidy` job and its recent runs | Run now, or make the next run fail |
+| Settings | Maximum number of open notes, days to keep finished notes | Change a value, or make the next `tidy` run fail |
+| Jobs | The `tidy` job and its recent runs. This is client core's page | Run now, delete history |
 
 The `tidy` job runs nightly and deletes notes that were finished more than the configured number of days ago.
 
@@ -34,7 +34,7 @@ The `tidy` job runs nightly and deletes notes that were finished more than the c
 | Current user | A note records its author's name, or "Guest" |
 | `NVPConfig` | The two settings |
 | Shared client data | The board's heading, changed by an operator |
-| Personal client data | Each user's sort order in Control |
+| Personal client data | Each user's sort order on the Settings page |
 | Jobs | `tidy`, including failure |
 
 The board's own sort order isn't stored for guests, since there is nobody to store it for.
@@ -43,11 +43,11 @@ The board's own sort order isn't stored for guests, since there is nobody to sto
 
 ```
 com.sandy.aster.sample
-├── SampleServer, SampleConfig
+├── SampleServer
 ├── dao/note/              Note, repo/NoteRepo
-├── service/note/          NoteService, TidyJob
+├── service/note/          NoteService, NoteSettings, TidyJob
 └── endpoints/rest/
-    ├── board/             NoteAPIs, helper/, vo/, vo/reqres/
+    ├── board/             NoteAPIs, vo/, vo/reqres/
     └── control/           ControlAPIs
 ```
 
@@ -72,9 +72,9 @@ CREATE TABLE note (
 | PUT, DELETE | `/ClientDataStore/Shared/**` | `role:operator` |
 | any | `/ClientDataStore/Personal/**` | login |
 | GET | `/NVPConfig/**`, `/Job/**` | login |
-| PUT, POST | `/NVPConfig/**`, `/Job/**` | `role:operator` |
+| PUT, POST, DELETE | `/NVPConfig/**`, `/Job/**` | `role:operator` |
 
-These rules go in `app.json`. Until the gateway exists nothing enforces them, except the checks core makes itself.
+These rules go in `app.json`, where `role:operator` is what applies when no rule matches. Until the gateway exists, a stand-in enforces them in development.
 `/Control/Tidy/FailNext` also calls `requireRole( "operator" )`, to show how it is done in code.
 
 ## UI
@@ -82,9 +82,7 @@ These rules go in `app.json`. Until the gateway exists nothing enforces them, ex
 ```
 sample-app-ui/projects/
 ├── app-board/src/features/notes/
-├── app-control/src/features/settings/
-├── app-control/src/features/jobs/
-└── environments/
+└── app-control/src/features/settings/
 ```
 
 Two SPAs, because the gateway must handle an application with more than one. Each shows the standard header, menubar, title and toolbar,
@@ -97,10 +95,8 @@ to be compared side by side with SConsoleNxtUI.
 | Java 25 and Node 24.15 or later | In Aster's own toolchain folder, used through `aster-env` |
 | MySQL 8.4 | An existing server is fine. Aster only touches its own `aster_*` schemas, with a user limited to them |
 
-- The server runs with the `dev` profile on port 9101. Database details and the development user come from untracked files
-  with a tracked example.
-- `ng serve` proxies `/api/sample-app` to the server.
-- Changing the development user's role shows each screen as a guest, a user or an operator.
+- The server runs with the `dev` profile on port 9101. Database details come from the untracked file that `aster-create-dev-db-user` writes.
+- `ng serve` proxies to `core/scripts/dev-gateway.mjs`, which stands in for the gateway. Its login page offers a guest, a user and an operator.
 
 ## Done when
 
@@ -120,3 +116,4 @@ to be compared side by side with SConsoleNxtUI.
 | 1   | 2026-12-24 | Initial version |
 | 2   | 2026-12-24 | MySQL in development; private Java and Node |
 | 3   | 2026-12-24 | Approved |
+| 4   | 2026-12-24 | Changes made while building |

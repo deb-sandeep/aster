@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common' ;
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core' ;
-import { Route } from '@angular/router' ;
+import { ActivatedRoute, Route } from '@angular/router' ;
 import { Alert } from '../components/alerts-display/alert.service' ;
 import { AlertsDisplayComponent } from '../components/alerts-display/alerts-display.component' ;
 import { ModalDialogComponent } from '../components/modal-dialog/modal-dialog.component' ;
@@ -8,6 +8,7 @@ import { PageTitleComponent } from '../components/page-title/page-title.componen
 import { PageToolbarComponent } from '../components/page-toolbar/page-toolbar.component' ;
 import { ToolbarActionComponent } from '../components/toolbar-action/toolbar-action.component' ;
 import { DurationPipe } from '../pipes/duration.pipe' ;
+import { SessionService } from '../session/session.service' ;
 import { JobResult, JobRun } from './job-api.service' ;
 import { countRuns, isRunning, JobsStore } from './jobs.store' ;
 
@@ -22,12 +23,17 @@ const RESULT_ICONS:Record<JobResult, string> = {
 /**
  * The application's jobs and their history, as a route that any application
  * can add. The user needs a login.
+ *
+ * @param actionRole Who can run jobs and delete history. Leave it out if every
+ *                   user can. This only disables the buttons: the rule that
+ *                   counts is the one in app.json.
  */
-export function jobsRoute( path = 'jobs' ):Route {
+export function jobsRoute( path = 'jobs', actionRole?:string ):Route {
   return {
     path,
     title: 'Jobs',
     component: JobsPageComponent,
+    data: { actionRole },
     providers: [ JobsStore, Alert.AlertService ],
   } ;
 }
@@ -44,6 +50,12 @@ export class JobsPageComponent implements OnInit, OnDestroy {
   protected store = inject( JobsStore ) ;
   protected isRunning = isRunning ;
   protected countRuns = countRuns ;
+
+  private session = inject( SessionService ) ;
+  private actionRole:string | undefined = inject( ActivatedRoute ).snapshot.data[ 'actionRole' ] ;
+
+  protected canAct = computed(
+    () => !this.actionRole || this.session.hasRole( this.actionRole ) ) ;
 
   protected shownRun = signal<JobRun | null>( null ) ;
   protected deleting = signal<DeleteChoice | null>( null ) ;

@@ -588,8 +588,8 @@ until it is migrated.
   the packaged start command never enables it.
 - Aster has its own Java and Node, outside the system's and Homebrew's folders. Every build runs through
   `core/scripts/aster-env`, so the versions other projects use never change.
-- `ng serve` proxies `/api/<id>` to the local server. The target is in an untracked file, unlike
-  SConsoleNxtUI's `environment.ts`, which holds an address.
+- `ng serve` proxies to `core/scripts/dev-gateway.mjs`, a stand-in for the gateway that reads the application's
+  `app.json`, enforces its access rules, and lets the developer choose who to be. It holds no address of another machine.
 - Process control sits behind an interface: `launchd` on the server, and a simulated version for development.
 
 | Level | Covers |

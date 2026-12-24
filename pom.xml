@@ -21,5 +21,6 @@
         <module>core/aster-parent</module>
         <module>core/server-rules</module>
         <module>core/server-core</module>
+        <module>apps/sample-app/sample-app-server</module>
     </modules>
 </project>

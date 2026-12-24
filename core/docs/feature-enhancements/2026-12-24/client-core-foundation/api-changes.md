@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** no, first release
-**Status:** released (1.0.0)
+**Status:** released (1.0.0). 1.1.0 adds `actionRole` to `jobsRoute`.
 
 ## Summary
 
@@ -18,7 +18,7 @@ the gateway.
 | Session | `SessionService`: `user()`, `isLoggedIn()`, `hasRole()`, `login()`, `logout()`, `addUnsavedCheck()` |
 | Server access | `RemoteService`, `RemoteError`, `DownloadService`, `APIResponse` |
 | Client data | `ClientDataStoreService`, `ClientDataTree`, `defineClusters`, `clustersIn` |
-| Jobs | `jobsRoute()` |
+| Jobs | `jobsRoute( path, actionRole )`. Without the role, as in 1.0.0, every user sees active buttons |
 | Components | `<page-title>`, `<page-toolbar>`, `<toolbar-action>`, `<alerts-display>`, `<closeable-badge>`, `<editable-input>`, `<modal-dialog>` |
 | Their services | `Alert.AlertService`, provided by each feature's route; `PageTitleService`; `ModalWaitService` |
 | Other | `duration` pipe, `getContrastingTextColor` |
@@ -80,3 +80,4 @@ For code coming from SConsoleNxtUI's `lib-core`:
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
+| 2   | 2026-12-24 | 1.1.0 |

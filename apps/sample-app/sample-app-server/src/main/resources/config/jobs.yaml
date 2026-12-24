@@ -1,0 +1,6 @@
+aster:
+  jobs:
+    tidy:
+      type: TidyJob
+      description: Deletes notes that were finished some time ago
+      schedule: 0 30 2 * * ?

@@ -18,6 +18,25 @@ const run = ( id:number, result = 'SUCCESS', more = {} ) => ( {
   ...more,
 } ) ;
 
+it( 'lets only the given role run jobs and delete history', async () => {
+  const { http } = await startTestApp( USER, { routes: [ jobsRoute( 'jobs', 'admin' ) ] } ) ;
+  const harness = await RouterTestingHarness.create( '/jobs' ) ;
+  http.expectOne( '/api/test-app/Job' ).flush( ok( [ {
+    name: 'tidy',
+    active: true,
+    lastRun: run( 1 ),
+  } ] ) ) ;
+  http.expectOne( r => r.url.includes( '/Job/Run?' ) )
+      .flush( ok( { runs: [ run( 1 ) ], page: 0, totalPages: 1, totalRuns: 1 } ) ) ;
+  await settle() ;
+  await harness.fixture.whenStable() ;
+
+  const buttons = harness.fixture.nativeElement
+                         .querySelectorAll( '.jobs button, page-toolbar .btn-danger' ) ;
+  expect( buttons.length ).toBe( 3 ) ;
+  expect( Array.from<HTMLButtonElement>( buttons ).every( b => b.disabled ) ).toBe( true ) ;
+} ) ;
+
 describe( 'jobs page', () => {
 
   let http:HttpTestingController ;

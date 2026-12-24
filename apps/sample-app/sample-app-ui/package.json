@@ -1,0 +1,34 @@
+{
+  "name": "sample-app-ui",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "gateway": "node ../../../core/scripts/dev-gateway.mjs ../app.json",
+    "start:board": "ng serve app-board",
+    "start:control": "ng serve app-control",
+    "build": "ng build app-board && ng build app-control"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/localize": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@aster/client-core": "file:../../../core/client-core/releases/aster-client-core-1.1.0.tgz",
+    "@ng-bootstrap/ng-bootstrap": "^21.0.0",
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "typescript": "~6.0.2"
+  }
+}

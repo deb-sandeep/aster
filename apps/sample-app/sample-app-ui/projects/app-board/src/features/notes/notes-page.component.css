@@ -1,0 +1,26 @@
+.heading {
+    font-size: 20px;
+}
+
+.new-note {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.text {
+    overflow-wrap: anywhere;
+}
+
+.action {
+    width: 140px;
+    text-align: right;
+}
+
+.done td {
+    color: gray;
+}
+
+.done .text {
+    text-decoration: line-through;
+}
