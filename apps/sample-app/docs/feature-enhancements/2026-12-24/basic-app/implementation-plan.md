@@ -29,10 +29,13 @@ Then, with every command through `core/scripts/aster-env`:
 |---|---|---|
 | `sample-app-server` | `mvn package` | Tests and builds `target/app.jar` |
 | `sample-app-server` | `java -jar target/app.jar --spring.profiles.active=dev` | The server, port 9101. Creates its schema, `aster_sample_app` |
-| `sample-app-ui` | `npm run gateway` | The stand-in for the gateway, port 9099 |
+| `sample-app-ui` | `npm run gateway` | A stand-in on port 9100, for working without the real gateway |
 | `sample-app-ui` | `npm run start:board` | `http://localhost:4201/apps/sample-app/board/` |
 | `sample-app-ui` | `npm run start:control` | `http://localhost:4202/apps/sample-app/control/` |
 | `sample-app-ui` | `npm run build` | Both SPAs, into `dist/` |
+
+The last two reload the browser after each change. They pass everything but their own SPA to port 9100, so the real gateway or the stand-in
+must be running. In IntelliJ, the shared run configurations in `.run/` start all of it.
 
 `/login` on either port changes who you are.
 
@@ -64,3 +67,4 @@ All of it on MySQL. MariaDB is tested before the first deployment.
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
+| 2   | 2026-12-24 | Dev servers work with the real gateway |

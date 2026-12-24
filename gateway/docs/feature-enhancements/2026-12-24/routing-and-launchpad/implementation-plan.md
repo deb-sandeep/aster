@@ -29,6 +29,8 @@ Then, with every command through `core/scripts/aster-env`:
 | `gateway-server` | `java -jar target/app.jar --spring.profiles.active=dev` | The gateway: `http://localhost:9100`. Creates its schema, `aster_gateway` |
 | `gateway-ui` | `npm start` | The launchpad with live reload, port 4200, in front of the running gateway |
 
+In IntelliJ, `Aster servers` starts the gateway and the sample server, and `Launchpad UI (live, 4200)` the last command.
+
 The sample server runs as before. Its SPAs come from their last build. `/login` changes who you are.
 
 ## Choices made while building

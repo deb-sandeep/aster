@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Aster servers" type="CompoundRunConfigurationType">
+    <toRun name="Gateway" type="SpringBootApplicationConfigurationType" />
+    <toRun name="Sample server" type="SpringBootApplicationConfigurationType" />
+    <method v="2" />
+  </configuration>
+</component>

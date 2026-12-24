@@ -11,7 +11,7 @@
 import fs from 'node:fs' ;
 import http from 'node:http' ;
 
-const PORT = 9099 ;
+const PORT = Number( process.argv[ 3 ] ?? 9099 ) ;
 const LOGIN_NAMES = [ 'guest', 'user', 'operator' ] ;
 
 if( !process.argv[ 2 ] ) {
