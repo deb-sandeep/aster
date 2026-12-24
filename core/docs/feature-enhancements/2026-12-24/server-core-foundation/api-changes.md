@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** no, first release
-**Status:** released (1.0.0)
+**Status:** released (1.0.0). 1.1.0 only renames `server-core-test`; see the migration notes.
 
 ## Summary
 
@@ -106,3 +106,4 @@ From 1.1.0, `server-core-test` is called `server-rules`, and its package is `com
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
 | 2   | 2026-12-24 | Note on the rename in 1.1.0 |
+| 3   | 2026-12-24 | 1.1.0 released |
