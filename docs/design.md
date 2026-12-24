@@ -99,11 +99,8 @@ machine paths never appear in it; this document uses placeholders such as
 | UI | Angular (current stable version at setup), Bootstrap, ng-bootstrap |
 | Builds | Maven, npm |
 
-Exact versions are fixed in `aster-parent` during step 1. Two points to confirm then:
-
-- WebSocket proxying in the chosen gateway release.
-- Code brought over from SConsoleNxt needs porting from Spring Boot 3, including
-  the move to Jackson 3.
+Exact versions are fixed in `aster-parent`. The chosen gateway release passes WebSockets through. Code brought over
+from SConsoleNxt needs porting from Spring Boot 3, including the move to Jackson 3.
 
 ### Memory
 
@@ -216,7 +213,8 @@ be hosted if it meets the contract.
 ### Requests
 
 The gateway strips `/api/<id>`, so `/api/sample-app/Board/Note` reaches the application as
-`/Board/Note`. It removes any `X-Aster-*` headers sent by the browser, then sets:
+`/Board/Note`. It refuses paths with `..`, `//`, `;` or encoded slashes, so that the access rules always judge the path the
+application sees. It removes any `X-Aster-*` headers sent by the browser, then sets:
 
 | Header | Content |
 |---|---|
@@ -259,7 +257,7 @@ business logic or combines data from several applications.
 - Watches `$ASTER_HOME/apps/*/current` and applies changes without a restart.
 - Validates each manifest: contract version, unique ID, unique port, known
   access values. An invalid manifest is shown as an error on the admin page, and
-  the last valid one stays in force.
+  the last valid one stays in force until the gateway restarts.
 - Serves `index.html` for unknown paths inside an SPA, so every page can be
   bookmarked and reloaded. This replaces SConsoleNxtUI's `?goto=` workaround.
 - Sends `index.html` uncached and hashed files with long caching, so a new
@@ -484,6 +482,7 @@ therefore work with the previous release too: add first, and remove in a later r
 ### Gateway schema: `aster_gateway`
 
 `app.json` says what an application is. The database records what an admin decided about it.
+Each table arrives with the build step that needs it.
 
 | Table | Main columns |
 |---|---|

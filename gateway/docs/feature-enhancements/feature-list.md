@@ -4,5 +4,12 @@
 
 | Feature | What it does |
 |---------|--------------|
+| [Routing and launchpad](#routing-and-launchpad) | One address and one home page for every application |
 
-No features recorded yet.
+## Routing and launchpad
+
+Finds applications, checks access, forwards requests, serves SPAs and shows them as tiles.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-24 | **First version.** Registry, routing, access rules, status and launchpad. | [feature-design](2026-12-24/routing-and-launchpad/feature-design.md), [api-changes](2026-12-24/routing-and-launchpad/api-changes.md) |
