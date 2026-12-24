@@ -17,7 +17,7 @@ import java.util.Properties;
  */
 public final class TestDb {
 
-    /** The test process, since several run at once. Unset when run from an IDE. */
+    /** The test process, since several run at once. Unset when run without Maven's settings. */
     static final String FORK = System.getProperty( "test.fork", "f0" ) ;
 
     private final Properties props = new Properties() ;

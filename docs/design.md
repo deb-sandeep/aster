@@ -117,6 +117,7 @@ starting and 473 MB after 2,100 requests. To be measured again on the server.
 
 ```
 aster/
+├── pom.xml                     lists the servers, for IDEs only
 ├── core/                       libraries and tooling, never deployed alone
 │   ├── docs/feature-enhancements/
 │   ├── aster-parent/           Maven parent: Java, Spring and plugin versions
@@ -149,6 +150,9 @@ platform-wide design.
 
 One Git repository, but no master build. Each server names `aster-parent` and
 `server-core` by version, and each UI names `client-core` by version.
+
+The root `pom.xml` only lists the servers, so that an IDE can open the repository as
+one project. It is nobody's parent and releases don't use it. A new server is added to it.
 
 ### Core versions
 
@@ -560,7 +564,7 @@ unavailable for a short time during a restart, and the gateway answers 503 meanw
 | `aster-deploy <id>` | The steps above |
 | `aster-rollback <id> [version]` | Switch to an earlier release |
 | `aster-ctl <start\|stop\|restart\|status\|logs> <id>` | Control from a terminal |
-| `aster-new-app <id>` | Create an application from the template, including its feature records folder |
+| `aster-new-app <id>` | Create an application from the template, including its feature records folder, and list its server in the root `pom.xml` |
 | `aster-create-admin` | Create the first admin |
 
 Old releases are removed after the last five.
