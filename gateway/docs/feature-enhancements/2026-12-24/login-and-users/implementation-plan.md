@@ -11,7 +11,7 @@ Each layer is tested, committed and pushed before the next one. Server tests run
 | 3 | Gateway UI | `/login` and `/account` in `app-home`; new `app-admin` with the Users page | Done |
 | 4 | Scripts | `aster-create-admin`, `aster-backup`, copy of the latest backup at each deployment | Done |
 | 5 | Records | `docs/design.md`, feature list, certificate steps in `deploy-notes.md` | Done |
-| 6 | Rollout | Backup, gateway 1.1.0, first admin, security checks, Caddy, certificates | |
+| 6 | Rollout | Backup, gateway 1.1.0, first admin, security checks, Caddy, certificates | Backup, 1.1.0 and checks done |
 
 ## Choices made while building
 
@@ -20,3 +20,16 @@ Each layer is tested, committed and pushed before the next one. Server tests run
 - **A failed attempt is counted before the password is checked**, so many guesses at the same moment don't slip through. Success clears the count.
 - **An unknown login name isn't written to the history**, since people sometimes type their password there.
 - **The hashing cost is a setting** (`aster.gateway.password-cost`, 11). Only tests lower it, and one test checks the real value.
+
+## Checks on the server
+
+Run against gateway 1.1.0 on the server's own database, in a scratch schema, behind a second Caddy with the new configuration on spare ports.
+
+| Done when | Result |
+|---|---|
+| 1 to 9 | Passed over HTTPS. For 5, the two simultaneous requests are covered by the automated tests, on both databases |
+| 10 | Open: needs the real change to Caddy, and other devices |
+| 11 | Home page and status pages answered the same as the current ones. To be checked again after the real change |
+| 12 | Passed: a dump was loaded into an empty schema, and a user logged in with it |
+
+Also passed: the certificate can be downloaded and its key can't, there is no HSTS header, and a forged `X-Forwarded-For` isn't believed.
