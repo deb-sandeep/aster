@@ -473,8 +473,12 @@ Development uses MySQL 8.4 and the server runs MariaDB, so SQL stays within what
 | `RETURNING`, sequences, row aliases in upserts | `AUTO_INCREMENT`; upserts that repeat the parameter |
 | Relying on default character sets, engines or SQL modes | Stating them |
 
-Both use the same driver and Hibernate dialect, so they get the same SQL. Before each deployment that
-adds a migration, the migrations and database tests also run against a scratch schema on the server's MariaDB.
+Both use the same driver and Hibernate dialect, so they get the same SQL. They don't always behave the same: MariaDB cancels a
+transaction ("Record has changed since last read") when it locks a row that another one has changed since it began. A `DELETE` or `UPDATE` that searches
+without an index locks every row it looks at. So keep transactions short, find the rows first and change them by ID, and don't put housekeeping in the
+same transaction as a result that matters.
+
+Every deployment runs all tests on the server's MariaDB too, in schemas of their own.
 
 **Rolling back an application doesn't roll back its schema.** Migrations must
 therefore work with the previous release too: add first, and remove in a later release.

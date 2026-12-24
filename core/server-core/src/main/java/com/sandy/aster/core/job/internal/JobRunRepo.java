@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 public interface JobRunRepo extends JpaRepository<JobRun, Long>, JpaSpecificationExecutor<JobRun> {
@@ -21,7 +22,6 @@ public interface JobRunRepo extends JpaRepository<JobRun, Long>, JpaSpecificatio
             """ )
     int failInterrupted() ;
 
-    @Modifying
-    @Query( "DELETE FROM JobRun r WHERE r.startedAt < :before AND r.result <> 'RUNNING'" )
-    void deleteOld( @Param( "before" ) Instant before ) ;
+    @Query( "SELECT r.id FROM JobRun r WHERE r.startedAt < :before AND r.result <> 'RUNNING'" )
+    List<Long> findOld( @Param( "before" ) Instant before ) ;
 }

@@ -10,6 +10,8 @@ import tools.jackson.databind.JsonNode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,6 +25,10 @@ import static org.assertj.core.api.Assertions.assertThat;
         "aster.jobs.fatal.type=CounterJob",      "aster.jobs.fatal.data.end=error",
         "aster.jobs.steps.type=CounterJob",      "aster.jobs.steps.data.end=checkpoint",
         "aster.jobs.nodata.type=CounterJob",
+        "aster.jobs.end-a.type=CounterJob",      "aster.jobs.end-a.data.end=well",
+        "aster.jobs.end-b.type=CounterJob",      "aster.jobs.end-b.data.end=well",
+        "aster.jobs.end-c.type=CounterJob",      "aster.jobs.end-c.data.end=well",
+        "aster.jobs.end-d.type=CounterJob",      "aster.jobs.end-d.data.end=well",
         "aster.jobs.off.type=CounterJob",        "aster.jobs.off.active=false",
         "aster.jobs.off.schedule=* * * * * ?",
         "aster.jobs.ticking.type=CounterJob",    "aster.jobs.ticking.data.end=well",
@@ -57,6 +63,29 @@ class JobTest extends DbWebTestBase {
         assertThat( status.at( "/headline" ).asString() ).isEqualTo( "Run 2" ) ;
         assertThat( status.at( "/detail/count" ).asInt() ).isEqualTo( 2 ) ;
         assertThat( Instant.parse( status.at( "/next_scheduled" ).asString() ) ).isAfter( Instant.now() ) ;
+    }
+
+    @Test
+    void runsOlderThanTheHistoryAreDeleted() throws Exception {
+        db.execute( "INSERT INTO core_job_run ( job_name, trigger_type, started_at, result, request_id ) VALUES " +
+                    "( 'ancient', 'MANUAL', UTC_TIMESTAMP() - INTERVAL 91 DAY, 'SUCCESS', 'r' ), " +
+                    "( 'ancient', 'MANUAL', UTC_TIMESTAMP() - INTERVAL 89 DAY, 'SUCCESS', 'r' )" ) ;
+        run( "end-a" ) ;
+        Thread.sleep( 200 ) ;
+        assertThat( search( "job=ancient" ).at( "/totalRuns" ).asInt() ).isEqualTo( 1 ) ;
+    }
+
+    // MariaDB cancels a transaction that touches a row another one has just changed
+    @Test
+    void jobsThatEndAtTheSameTimeKeepTheirResults() throws Exception {
+        List<String> jobs = List.of( "end-a", "end-b", "end-c", "end-d" ) ;
+        for( int round = 0; round < 15; round++ ) {
+            List<Long> ids = new ArrayList<>() ;
+            for( String job : jobs ) ids.add( start( job ).data().asLong() ) ;
+            for( long id : ids ) {
+                assertThat( await( id ).at( "/result" ).asString() ).isEqualTo( "SUCCESS" ) ;
+            }
+        }
     }
 
     @Test
@@ -108,7 +137,7 @@ class JobTest extends DbWebTestBase {
         assertThat( call( GUEST, "POST", "/Job/good/Run", null ).status() ).isEqualTo( 401 ) ;
         assertThat( call( GUEST, "GET", "/Job", null ).status() ).isEqualTo( 401 ) ;
         assertThat( call( GUEST, "DELETE", "/Job/Run", null ).status() ).isEqualTo( 401 ) ;
-        assertThat( call( "1", "GET", "/Job", null ).data().size() ).isEqualTo( 9 ) ;
+        assertThat( call( "1", "GET", "/Job", null ).data().size() ).isEqualTo( 13 ) ;
     }
 
     @Test

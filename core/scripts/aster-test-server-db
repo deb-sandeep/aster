@@ -7,13 +7,16 @@
 #   named aster_*_test. For core, which isn't deployed by itself.
 #
 # Usage:
-#   aster-test-server-db <folder>      e.g. aster-test-server-db core/server-core
+#   aster-test-server-db <folder> [Maven arguments]
+#       e.g. aster-test-server-db core/server-core -Dtest=JobTest
 # =============================================================================
 set -euo pipefail
 . "$( dirname "$0" )/lib/deploy-lib.sh"
 
-[ $# -eq 1 ] && [ -f "$1/pom.xml" ] || { echo "Usage: aster-test-server-db <folder>" >&2 ; exit 2 ; }
+[ $# -ge 1 ] && [ -f "$1/pom.xml" ] ||
+    { echo "Usage: aster-test-server-db <folder> [Maven arguments]" >&2 ; exit 2 ; }
 load_server
 open_test_db
 cd "$1"
-"$AENV" mvn -B test "-Daster.test-db=$SERVER_TEST_DB"
+shift
+"$AENV" mvn -B test "-Daster.test-db=$SERVER_TEST_DB" "$@"

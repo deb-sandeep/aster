@@ -301,7 +301,6 @@ public class JobRunner implements JobManager, SmartInitializingSingleton {
             tx.executeWithoutResult( s -> {
                 if( outcome != null ) saveState( run.getJobName(), outcome.state() ) ;
                 runRepo.save( run ) ;
-                runRepo.deleteOld( Instant.now().minus( Duration.ofDays( props.jobHistoryDays() ) ) ) ;
             } ) ;
         }
         catch( RuntimeException e ) {
@@ -313,6 +312,23 @@ public class JobRunner implements JobManager, SmartInitializingSingleton {
             statusFiles.write( run.getJobName(), run,
                                nextRun( props.jobs().get( run.getJobName() ) ), detail ) ;
             running.remove( run.getJobName() ) ;
+        }
+        deleteOldRuns() ;
+    }
+
+    /**
+     * Apart from saving the result, which must not be lost if this fails. Old
+     * runs are looked up first and deleted by ID: a DELETE that searches also
+     * touches the rows of jobs that end now, and MariaDB then cancels it.
+     */
+    private void deleteOldRuns() {
+        try {
+            Instant before = Instant.now().minus( Duration.ofDays( props.jobHistoryDays() ) ) ;
+            List<Long> ids = runRepo.findOld( before ) ;
+            if( !ids.isEmpty() ) runRepo.deleteAllByIdInBatch( ids ) ;
+        }
+        catch( RuntimeException e ) {
+            log.warn( "Can't delete old job runs. The next run tries again.", e ) ;
         }
     }
 
