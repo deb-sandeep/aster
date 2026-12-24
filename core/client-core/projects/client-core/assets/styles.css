@@ -55,9 +55,9 @@ body {
   background-color: var(--body-background) ;
 }
 
+/* For everything inside too, such as the page title */
 .feature-page-body.without-menubar {
-  left: 0 ;
-  width: 100vw ;
+  --feature-menubar-width: 0px ;
 }
 
 .page-content {
