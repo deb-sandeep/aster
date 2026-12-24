@@ -29,8 +29,9 @@ health_of() { field "$1" server.healthPath /actuator/health ; }
 
 is_loaded() { launchctl print "$DOMAIN/aster.$1" > /dev/null 2>&1 ; }
 
+# Empty if it isn't running
 pid_of() {
-    launchctl print "$DOMAIN/aster.$1" 2>/dev/null | awk '$1 == "pid" { print $3 ; exit }'
+    { launchctl print "$DOMAIN/aster.$1" 2>/dev/null || true ; } | awk '$1 == "pid" { print $3 ; exit }'
 }
 
 is_healthy() {
