@@ -20,7 +20,8 @@ if [ -n "$FILES" ]; then
 fi
 
 PRIVATE='(^|[^0-9.])(192\.168|10\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}(\.[0-9]{1,3})?([^0-9.]|$)'
-PRIVATE="$PRIVATE"'|/Users/[a-z]|/home/[a-z]'
+# Only where a path starts: a source folder may be called users
+PRIVATE="$PRIVATE"'|(^|[^a-z0-9_.-])/(Users|home)/[a-z]'
 PRIVATE="$PRIVATE"'|[A-Za-z0-9-]+\.local([^a-zA-Z0-9.*-]|$)'
 PRIVATE="$PRIVATE"'|([0-9a-f]{2}:){5}[0-9a-f]{2}'
 PRIVATE="$PRIVATE"'|[A-Za-z0-9._+-]+@(gmail|outlook|hotmail|yahoo|icloud)\.'
