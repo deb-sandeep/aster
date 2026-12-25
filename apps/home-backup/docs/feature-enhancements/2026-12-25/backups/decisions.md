@@ -36,8 +36,22 @@ Made while building and deploying version 1.0.0. Each can still be changed.
 - **The pages are made of four parts** that don't know each other: `month-calendar`, `hour-table`, `image-grid` and `image-viewer`. The last two take any list of
   screenshots.
 
+## Tried on the server
+
+On 2026-12-25, after the deployment:
+
+| Checked | Result |
+|---|---|
+| First run of `databases` | 95 seconds, 4 databases |
+| `restore-test` | 27 seconds, 125 tables with 2.5 million rows, all as at the source |
+| Screenshots | All 125,204 are listed |
+| Without a login | Every API of the application answers 401 |
+
+**Not tried yet:** fetching screenshots with the application on the server. Its tests use a stand-in for SSH. When it is taken over, begin without deleting.
+
 ## Revision log
 
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
+| 2   | 2026-12-25 | Results of the first runs |

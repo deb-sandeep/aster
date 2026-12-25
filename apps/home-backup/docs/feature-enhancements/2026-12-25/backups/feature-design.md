@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** built, version 1.0.0. The old jobs still run: see [decisions to review](decisions.md)
+**Status:** deployed, version 1.0.0. The old jobs still run: see [decisions to review](decisions.md)
 
 The first version of home-backup. It replaces two sets of scripts, their `launchd` jobs and their status pages. Each kind of backup is a feature with its own
 page and job, and more kinds can follow.
