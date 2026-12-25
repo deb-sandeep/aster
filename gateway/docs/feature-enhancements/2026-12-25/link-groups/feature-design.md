@@ -24,6 +24,7 @@ shows it once. Otherwise each tile shows its own.
 - From a width of 900 pixels, sections are in two columns. Each is as long as its own sections, so there are no gaps beside a long one. On a narrower
   page the right column follows the left one.
 - An admin chooses the column of each section. A new section is in the left one. If a user may see only one column, it gets the whole width.
+- Admin > Launchpad shows the two columns in the same way, side by side from 900 pixels, with a button that moves a section to the other one.
 - Each group has a row of its own. Tiles without a group share rows.
 - Tiles are 110 pixels wide instead of 150. On a phone there are still two side by side.
 
@@ -41,3 +42,4 @@ The section with the Admin tile is now "Aster Platform", so that its settings st
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
 | 2   | 2026-12-25 | Independent columns, chosen by an admin |
+| 3   | 2026-12-25 | Admin page with the columns side by side |
