@@ -35,18 +35,18 @@ Control of applications, their logs, the history, and the arrangement of the lau
 ```json
 {
   "id": "sample-app", "name": "Sample", "version": "1.2.0",
-  "state": "RUNNING", "problem": null, "canControl": true,
+  "state": "RUNNING", "manifestProblem": null, "canControl": true, "jobs": [],
   "pid": 1235, "uptimeSeconds": 86400, "memoryMb": 410,
   "lastExit": { "reason": "Killed: 9", "at": "2026-12-25T10:00:00Z" }
 }
 ```
 
-`GET /Admin/App/{id}/Log/{file}`. `start` and `end` are positions in the file: earlier entries come with `before=<start>`, new ones with `after=<end>`.
+`GET /Admin/App/{id}/Log/{file}`. `start` and `end` are positions in the file: earlier entries come with `before=<start>`, new ones with `after=<end>&key=<key>`.
 `restarted` says that the file has begun again since:
 
 ```json
 {
-  "start": 51200, "end": 65536, "restarted": false,
+  "start": 51200, "end": 65536, "key": "12345", "restarted": false,
   "entries": [ { "at": "2026-12-25 10:00:00.276", "level": "INFO", "requestId": "cac89eff1036", "text": "..." } ]
 }
 ```
