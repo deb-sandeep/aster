@@ -3,7 +3,6 @@ import { Alert } from '@aster/client-core' ;
 import { BackupRun, ResultApiService } from '../../../shared/result-api.service' ;
 import { DatabaseApiService, Databases } from '../api/database-api.service' ;
 
-const RUNS = 14 ;
 const RESTORE_TESTS = 6 ;
 
 @Injectable()
@@ -27,7 +26,7 @@ export class DatabasesStore {
     try {
       const [ info, runs, restoreTests ] = await Promise.all( [
         this.api.getDatabases(),
-        this.resultApi.getRuns( 'databases', RUNS ),
+        this.api.getRuns(),
         this.resultApi.getRuns( 'restore-test', RESTORE_TESTS ),
       ] ) ;
       this.info.set( info ) ;

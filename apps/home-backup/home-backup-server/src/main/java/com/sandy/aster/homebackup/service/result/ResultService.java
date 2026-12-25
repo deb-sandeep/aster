@@ -68,11 +68,20 @@ public class ResultService {
 
     /** Newest first. */
     public List<Run> newestRuns( String kind, int count ) {
-        List<Instant> starts = repo.findRuns( kind, Limit.of( count ) ) ;
+        return getRuns( kind, newestRunStarts( kind, count ) ) ;
+    }
+
+    /** Newest first. */
+    public List<Instant> newestRunStarts( String kind, int count ) {
+        return repo.findRuns( kind, Limit.of( count ) ) ;
+    }
+
+    /** In the order of the start times. */
+    public List<Run> getRuns( String kind, List<Instant> starts ) {
         if( starts.isEmpty() ) return List.of() ;
 
         Map<Instant, List<BackupResult>> byStart =
-                repo.findByKindAndRunStartedAtGreaterThanEqualOrderByItem( kind, starts.getLast() ).stream()
+                repo.findByKindAndRunStartedAtInOrderByItem( kind, starts ).stream()
                     .collect( Collectors.groupingBy( BackupResult::getRunStartedAt ) ) ;
         return starts.stream().map( start -> new Run( start, byStart.get( start ) ) ).toList() ;
     }

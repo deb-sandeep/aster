@@ -132,6 +132,18 @@ class HomeBackupServerTest {
         assertThat( get( "/Result/databases/Run?count=1" ).size() ).isEqualTo( 1 ) ;
         assertThat( get( "/Result/none/Run" ).size() ).isZero() ;
 
+        // The stand-in's restore points are all of one day in the past, so today's good run isn't shown
+        JsonNode shown = get( "/Database/Run" ) ;
+        assertThat( shown.size() ).isEqualTo( 1 ) ;
+        assertThat( shown.at( "/0/success" ).asBoolean() ).isFalse() ;
+        db.execute( "UPDATE backup_result SET run_started_at = '2026-01-01 21:34:00' WHERE id IN ( " +
+                    runs.at( "/1/results/0/id" ).asLong() + ", " + runs.at( "/1/results/1/id" ).asLong() + " )" ) ;
+        assertThat( get( "/Database/Run" ).size() ).isEqualTo( 2 ) ;
+        // An old failure whose day has no restore point
+        db.execute( "UPDATE backup_result SET run_started_at = '2025-06-01 21:34:00' WHERE id IN ( " +
+                    runs.at( "/0/results/0/id" ).asLong() + ", " + runs.at( "/0/results/1/id" ).asLong() + " )" ) ;
+        assertThat( get( "/Database/Run" ).size() ).isEqualTo( 1 ) ;
+
         JsonNode test = run( "restore-test" ) ;
         assertThat( test.at( "/result" ).asString() ).as( test.toString() ).isEqualTo( "SUCCESS" ) ;
         assertThat( Files.readString( FOLDER.resolve( "loaded-aster_try_one.sql" ) ) )

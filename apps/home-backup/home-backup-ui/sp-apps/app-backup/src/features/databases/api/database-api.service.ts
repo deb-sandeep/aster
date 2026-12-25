@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core' ;
 import { RemoteService } from '@aster/client-core' ;
+import { BackupRun } from '../../../shared/result-api.service' ;
 
 export interface RestorePoint {
   id:string ;
@@ -30,5 +31,10 @@ export class DatabaseApiService extends RemoteService {
 
   getDatabases():Promise<Databases> {
     return this.getPromise( '/Database' ) ;
+  }
+
+  /** Of days that still have a restore point, and recent failures. Newest first. */
+  getRuns():Promise<BackupRun[]> {
+    return this.getPromise( '/Database/Run' ) ;
   }
 }

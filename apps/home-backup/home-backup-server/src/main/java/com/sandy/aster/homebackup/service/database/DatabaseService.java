@@ -6,6 +6,7 @@ import com.sandy.aster.homebackup.service.overview.BackupKind;
 import com.sandy.aster.homebackup.service.overview.KindStatus;
 import com.sandy.aster.homebackup.service.overview.KindStatus.State;
 import com.sandy.aster.homebackup.service.result.ResultService;
+import com.sandy.aster.homebackup.service.result.ResultService.Run;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -16,9 +17,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** What the pages show about the databases. */
@@ -28,6 +33,7 @@ import java.util.stream.Stream;
 public class DatabaseService implements BackupKind {
 
     private static final Duration KEEP = Duration.ofMinutes( 10 ) ;
+    private static final int MAX_RUNS = 1000 ;
 
     /** @param restorePoints Newest first */
     public record DatabaseInfo( String name, String server, List<RestorePoint> restorePoints ) {}
@@ -67,6 +73,36 @@ public class DatabaseService implements BackupKind {
         String retention = settings.getKeepDaily() + " daily, " + settings.getKeepWeekly() + " weekly, " +
                            settings.getKeepMonthly() + " monthly" ;
         return new Databases( true, databases, repositoryBytes(), retention, error ) ;
+    }
+
+    /**
+     * The runs that still matter: those of days that still have a restore point.
+     * A failed run may have left none, and is shown as long as daily ones are kept.
+     * Newest first.
+     */
+    public List<Run> getRuns() {
+        ZoneId zone = ZoneId.systemDefault() ;
+        LocalDate recent = LocalDate.now( zone ).minusDays( settings.getKeepDaily() ) ;
+        Set<LocalDate> kept = new HashSet<>() ;
+        boolean isUnknown = false ;
+        try {
+            restorePoints().forEach( p -> kept.add( LocalDate.ofInstant( p.takenAt(), zone ) ) ) ;
+        }
+        catch( IOException e ) {
+            log.error( "Can't read the restore points", e ) ;
+            isUnknown = true ;
+        }
+        List<Instant> starts = results.newestRunStarts( id(), MAX_RUNS ).stream().filter( start -> {
+            LocalDate day = LocalDate.ofInstant( start, zone ) ;
+            return kept.contains( day ) || day.isAfter( recent ) ;
+        } ).toList() ;
+
+        // Without the restore points, it is better to show too many
+        boolean showAll = isUnknown ;
+        return results.getRuns( id(), starts ).stream()
+                .filter( run -> showAll || !run.isSuccess() ||
+                                kept.contains( LocalDate.ofInstant( run.startedAt(), zone ) ) )
+                .toList() ;
     }
 
     /** To be called when they have changed. */
