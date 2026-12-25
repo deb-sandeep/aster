@@ -1,0 +1,123 @@
+#!/bin/bash
+# =============================================================================
+# aster-datarefresh
+#
+# Purpose:
+#   Replaces the local schemas with a fresh copy of the server's. Only reads
+#   from the server. Every dump is fetched and checked before the first local
+#   schema is touched, and if a load fails, that schema gets its old data back.
+#
+#   Each refresh keeps its files in ~/.aster/data-refresh/<time>/, which only
+#   you can read. To undo one, load <id>-before.sql.gz into an empty schema.
+#
+#   The copy includes the server's users and history. Migrations that the
+#   server doesn't have yet run when the local application starts.
+#
+# Usage:
+#   aster-datarefresh            Every application on the server, and the gateway
+#   aster-datarefresh <id> ...   e.g. aster-datarefresh gateway
+#
+# Reads:
+#   core/scripts/deploy.local.conf
+#   ~/.aster/dev-db.properties, written by aster-create-dev-db-user
+#
+# Exit codes:
+#   1  not refreshed, or not all of them. The message says which
+# =============================================================================
+set -euo pipefail
+# The real folder, so that a link to this script works too
+. "$( dirname "$( realpath "$0" )" )/lib/deploy-lib.sh"
+umask 077
+
+DEV_DB="$HOME/.aster/dev-db.properties"
+FOLDER="$HOME/.aster/data-refresh"
+KEEP=5
+
+[ -f "$DEV_DB" ] || fail "$DEV_DB not found. Run aster-create-dev-db-user first"
+load_server
+for id in "$@"; do check_id "$id" ; done
+
+setting() { sed -n "s/^aster.dev-db.$1=//p" "$DEV_DB" ; }
+
+# Through a pipe, so the password isn't in the process list
+local_db() {
+    local program="$1"
+    shift
+    "$program" --defaults-extra-file=<( printf '[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n' \
+        "$( setting username )" "$( setting password )" "$( setting host )" "$( setting port )" ) "$@"
+}
+
+schema_of() { echo "aster_${1//-/_}" ; }
+
+port_of() {
+    if [ "$1" = gateway ]; then echo 9100 ; return ; fi
+    plutil -extract server.port raw -o - "$REPO/$( source_of "$1" )/app.json" 2>/dev/null || true
+}
+
+# Both kinds of dump end with this line, unless they were cut short
+is_complete() {
+    gunzip -c "$1" 2>/dev/null | tail -n 1 | grep -q '^-- Dump completed'
+}
+
+# load <file.sql.gz> <schema>
+# Changes what only MariaDB understands: its first line, and its collations
+load() {
+    local_db mysql -e "DROP DATABASE IF EXISTS \`$2\` ; CREATE DATABASE \`$2\` CHARACTER SET utf8mb4" &&
+    gunzip -c "$1" |
+        sed -e '1{/enable the sandbox mode/d;}' -e '/^INSERT/!s/_uca1400_ai_ci/_unicode_ci/g' |
+        local_db mysql --default-character-set=utf8mb4 "$2"
+}
+
+IDS="$*"
+if [ -z "$IDS" ]; then
+    IDS="$( on_server "cd '$ASTER_SERVER_HOME/config' && ls -d */application.properties" |
+            sed 's|/.*||' )" || fail "Can't list the server's applications"
+    for id in $IDS; do check_id "$id" ; done
+fi
+
+# A running application caches data, and may write while it is replaced
+for id in $IDS; do
+    port="$( port_of "$id" )"
+    if [ -n "$port" ] && nc -z 127.0.0.1 "$port" 2>/dev/null; then
+        fail "$id is running on port $port. Stop it first, then run the refresh again"
+    fi
+done
+
+DIR="$FOLDER/$( date +%Y%m%d-%H%M%S )"
+mkdir -p "$DIR"
+
+for id in $IDS; do
+    step "Fetching $id"
+    on_server "bash -s -- '$ASTER_SERVER_HOME' '$id'" > "$DIR/$id.sql.gz" <<'REMOTE' ||
+set -euo pipefail
+umask 077
+. "$1/bin/server-lib.sh"
+file="$( mktemp )"
+trap 'rm -f "$file"' EXIT
+dump_schema "$2" "$file"
+cat "$file"
+REMOTE
+        fail "Can't get the data of $id. Nothing local was changed"
+    is_complete "$DIR/$id.sql.gz" || fail "The dump of $id is incomplete. Nothing local was changed"
+done
+
+for id in $IDS; do
+    step "Replacing $id"
+    schema="$( schema_of "$id" )"
+    before="$DIR/$id-before.sql.gz"
+    if [ -n "$( local_db mysql -N -e "SHOW DATABASES LIKE '${schema//_/\\_}'" )" ]; then
+        local_db mysqldump --single-transaction --no-tablespaces --set-gtid-purged=OFF "$schema" |
+            gzip > "$before" && is_complete "$before" ||
+            fail "Can't save the local data of $id, so it was left alone"
+    fi
+    if ! load "$DIR/$id.sql.gz" "$schema"; then
+        [ -f "$before" ] || fail "Can't load $id. There was no local data before"
+        load "$before" "$schema" || fail "Can't load $id, nor its old data, which is in $before"
+        fail "Can't load $id. Its old local data is back"
+    fi
+done
+
+ls -1 "$FOLDER" | grep -E '^[0-9]{8}-[0-9]{6}$' | sort -r | tail -n +$(( KEEP + 1 )) |
+    while read -r old; do rm -rf "${FOLDER:?}/$old" ; done
+echo "Refreshed: $( echo $IDS )"
+echo "The old local data is in $DIR"

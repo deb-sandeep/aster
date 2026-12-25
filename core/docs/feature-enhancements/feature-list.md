@@ -7,6 +7,7 @@
 | [Server core](#server-core) | What every Aster server shares |
 | [Client core](#client-core) | What every Aster SPA shares |
 | [Deployment](#deployment) | How a release gets to the server and runs there |
+| [Development data](#development-data) | Real data on a development machine |
 
 ## Server core
 
@@ -32,3 +33,11 @@ Scripts to build, deploy, roll back and control applications.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-24 | **First version.** Deploy scripts, `launchd` agents and database logins. | [feature-design](2026-12-24/deployment/feature-design.md), [implementation-plan](2026-12-24/deployment/implementation-plan.md) |
+
+## Development data
+
+Copies of the server's data, for development.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-25 | **Data refresh.** `aster-datarefresh` replaces the local schemas with the server's. | [feature-design](2026-12-25/data-refresh/feature-design.md) |
