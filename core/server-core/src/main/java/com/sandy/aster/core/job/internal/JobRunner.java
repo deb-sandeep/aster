@@ -64,6 +64,8 @@ public class JobRunner implements JobManager, SmartInitializingSingleton {
 
     private final Map<String, String> beanNames = new ConcurrentHashMap<>() ;
     private final Set<String> running = ConcurrentHashMap.newKeySet() ;
+    // By job name. Guarded by the run itself, since a run can be cut off while it ends.
+    private final Map<String, JobRun> current = new ConcurrentHashMap<>() ;
 
     public JobRunner( JobsProperties props, AsterProperties aster, JobRunRepo runRepo,
                       JobStateRepo stateRepo, PlatformTransactionManager txManager,
@@ -242,6 +244,7 @@ public class JobRunner implements JobManager, SmartInitializingSingleton {
             run.setResult( JobRun.RUNNING ) ;
             run.setRequestId( RequestId.create() ) ;
             run = runRepo.save( run ) ;
+            current.put( name, run ) ;
             statusFiles.write( name, run, nextRun( props.jobs().get( name ) ), Map.of() ) ;
             return run ;
         }
@@ -255,6 +258,7 @@ public class JobRunner implements JobManager, SmartInitializingSingleton {
         String name = run.getJobName() ;
         Run ctx = new Run( run, props.jobs().get( name ) ) ;
         MDC.put( RequestId.MDC_KEY, run.getRequestId() ) ;
+        current.put( name, run ) ;
         try {
             log.info( "Job {} started", name ) ;
             String remarks = null ;
@@ -285,6 +289,17 @@ public class JobRunner implements JobManager, SmartInitializingSingleton {
     private record Outcome( String remarks, JobState state ) {}
 
     private void finish( JobRun run, Outcome outcome, Throwable failure, Map<String, Object> detail ) {
+        synchronized( run ) {
+            if( !JobRun.RUNNING.equals( run.getResult() ) ) {
+                log.warn( "Job {} ended after it was cut off", run.getJobName() ) ;
+                return ;
+            }
+            record( run, outcome, failure, detail ) ;
+        }
+        deleteOldRuns() ;
+    }
+
+    private void record( JobRun run, Outcome outcome, Throwable failure, Map<String, Object> detail ) {
         run.setEndedAt( Instant.now() ) ;
         if( failure == null ) {
             run.setResult( JobRun.SUCCESS ) ;
@@ -311,9 +326,9 @@ public class JobRunner implements JobManager, SmartInitializingSingleton {
         finally {
             statusFiles.write( run.getJobName(), run,
                                nextRun( props.jobs().get( run.getJobName() ) ), detail ) ;
+            current.remove( run.getJobName() ) ;
             running.remove( run.getJobName() ) ;
         }
-        deleteOldRuns() ;
     }
 
     /**
@@ -329,6 +344,27 @@ public class JobRunner implements JobManager, SmartInitializingSingleton {
         }
         catch( RuntimeException e ) {
             log.warn( "Can't delete old job runs. The next run tries again.", e ) ;
+        }
+    }
+
+    // ---------------- Stopping -----------------------------------------------
+
+    /** Waits for running jobs, and records those that take too long as failed. */
+    void stopJobs() {
+        Instant end = Instant.now().plusSeconds( props.jobStopSeconds() ) ;
+        if( !running.isEmpty() ) log.info( "Waiting for jobs: {}", running ) ;
+        try {
+            while( !running.isEmpty() && Instant.now().isBefore( end ) ) Thread.sleep( 50 ) ;
+        }
+        catch( InterruptedException e ) {
+            Thread.currentThread().interrupt() ;
+        }
+        for( JobRun run : List.copyOf( current.values() ) ) {
+            synchronized( run ) {
+                if( !JobRun.RUNNING.equals( run.getResult() ) ) continue ;
+                log.warn( "Job {} is cut off, since the server stops", run.getJobName() ) ;
+                record( run, null, new IllegalStateException( "Cut off: the server stopped before the job had ended" ), Map.of() ) ;
+            }
         }
     }
 

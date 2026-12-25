@@ -75,6 +75,8 @@ write_agent() {
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ThrottleInterval</key><integer>10</integer>
+  <!-- Core gives running requests and jobs 20 seconds. The default is 5. -->
+  <key>ExitTimeOut</key><integer>30</integer>
   <key>StandardOutPath</key><string>$ASTER_HOME/logs/$id/launchd.log</string>
   <key>StandardErrorPath</key><string>$ASTER_HOME/logs/$id/launchd.log</string>
 </dict>
@@ -85,7 +87,8 @@ PLIST
 unload() {
     is_loaded "$1" || return 0
     launchctl bootout "$DOMAIN/aster.$1" 2>/dev/null || true
-    for _ in $( seq 60 ); do
+    # Longer than ExitTimeOut
+    for _ in $( seq 90 ); do
         is_loaded "$1" || return 0
         sleep 0.5
     done

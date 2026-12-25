@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** no
-**Status:** proposed
+**Status:** released in server core 1.2.0
 
 The core part of the gateway's [admin pages](../../../../../gateway/docs/feature-enhancements/2026-12-25/admin-pages/feature-design.md).
 
@@ -12,7 +12,7 @@ The core part of the gateway's [admin pages](../../../../../gateway/docs/feature
 | Part | Change |
 |---|---|
 | Manifest | `tiles` and `spas[].tile` added |
-| Server core 1.2.0 | Reads them. Running requests and jobs get up to 20 seconds to finish when the server stops |
+| Server core 1.2.0 | Reads them. Running requests and jobs get up to 20 seconds to finish when the server stops. A job that takes longer is recorded as failed. `aster.job-stop-seconds` (18) changes the time for jobs |
 | `launchd` agents | `ExitTimeOut` 30, instead of the default of 5 seconds |
 
 ## Manifest

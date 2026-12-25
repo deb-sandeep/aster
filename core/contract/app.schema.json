@@ -34,9 +34,27 @@
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "name": { "$ref": "#/$defs/label" },
-          "icon": { "description": "Bootstrap icon name", "type": "string", "pattern": "^[a-z0-9-]+$" },
-          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
-          "access": { "$ref": "#/$defs/access" }
+          "icon": { "$ref": "#/$defs/icon" },
+          "color": { "$ref": "#/$defs/color" },
+          "access": { "$ref": "#/$defs/access" },
+          "tile": { "description": "False leaves out the tile that every SPA has", "type": "boolean", "default": true }
+        }
+      }
+    },
+    "tiles": {
+      "description": "More launchpad tiles, each opening one page inside an SPA",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [ "spa", "path", "name", "icon", "color" ],
+        "additionalProperties": false,
+        "properties": {
+          "spa": { "$ref": "#/$defs/id" },
+          "path": { "description": "Page inside the SPA", "type": "string", "pattern": "^(/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)+/?$" },
+          "name": { "$ref": "#/$defs/label" },
+          "icon": { "$ref": "#/$defs/icon" },
+          "color": { "$ref": "#/$defs/color" },
+          "access": { "description": "Can only narrow the access of the SPA", "$ref": "#/$defs/access" }
         }
       }
     },
@@ -79,6 +97,8 @@
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" },
     "label": { "type": "string", "pattern": "\\S", "maxLength": 40 },
     "path": { "type": "string", "pattern": "^/\\S*$" },
+    "icon": { "description": "Bootstrap icon name", "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
     "access": { "type": "string", "pattern": "^(open|login|role:[a-z0-9][a-z0-9-]{0,31})$" }
   }
 }

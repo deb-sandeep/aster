@@ -210,7 +210,7 @@ be hosted if it meets the contract.
   silent default. For APIs the first matching rule wins, then `api.access` applies.
 - Hiding an SPA doesn't protect its data. The API rules do.
 
-An application can export features as launchpad tiles of their own (from step 5):
+An application can export features as launchpad tiles of their own (from server core 1.2.0):
 
 ```json
 "tiles": [
@@ -599,6 +599,8 @@ Old releases are removed after the last five.
 
 - One LaunchAgent per application, generated from its manifest by the deploy script.
 - Stopping an application also disables its agent, so it stays stopped after a reboot.
+- A server gets 20 seconds to finish running requests and jobs, and `launchd` kills it after 30. A job that can take
+  longer must be able to start again after being cut off.
 - LaunchAgents need a logged-in user, so the server must log in automatically
   after a reboot.
 

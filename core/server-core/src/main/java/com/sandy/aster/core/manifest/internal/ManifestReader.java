@@ -62,6 +62,17 @@ public final class ManifestReader {
             }
             checkRole( m, spa.access(), "SPA " + spa.id(), problems ) ;
         }
+        Set<String> pages = new HashSet<>() ;
+        for( Manifest.Tile tile : m.tiles() ) {
+            String page = tile.spa() + tile.path() ;
+            if( !spaIds.contains( tile.spa() ) ) {
+                problems.add( "Tile '" + tile.name() + "' names an unknown SPA '" + tile.spa() + "'" ) ;
+            }
+            if( !pages.add( page ) ) {
+                problems.add( "Two tiles open " + page ) ;
+            }
+            if( tile.access() != null ) checkRole( m, tile.access(), "Tile " + tile.name(), problems ) ;
+        }
         if( m.api() != null ) {
             checkRole( m, m.api().access(), "api.access", problems ) ;
             for( Manifest.Rule rule : m.api().rules() ) {

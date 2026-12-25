@@ -22,6 +22,9 @@ class ManifestTest {
                 { "id": "board", "name": "Board", "icon": "kanban", "color": "#c7f3fd", "access": "open" },
                 { "id": "control", "name": "Control", "icon": "sliders", "color": "#ffddb9", "access": "login" }
               ],
+              "tiles": [
+                { "spa": "control", "path": "/jobs/all", "name": "Jobs", "icon": "clock", "color": "#fde9c7", "access": "role:viewer" }
+              ],
               "roles": [ "viewer", "operator" ],
               "api": {
                 "access": "login",
@@ -43,6 +46,18 @@ class ManifestTest {
     }
 
     @Test
+    void readsTiles() {
+        Manifest m = Manifest.parse( VALID.replace( "\"#c7f3fd\",", "\"#c7f3fd\", \"tile\": false," )
+                                          .replace( ", \"access\": \"role:viewer\"", "" ) ) ;
+        assertThat( m.spas() ).extracting( Manifest.Spa::tile ).containsExactly( false, true ) ;
+        assertThat( m.tiles() ).containsExactly(
+                new Manifest.Tile( "control", "/jobs/all", "Jobs", "clock", "#fde9c7", null ) ) ;
+        String tile = "{ \"spa\": \"control\", \"path\": \"/jobs/all\", \"name\": \"Again\", \"icon\": \"x\", \"color\": \"#000000\" }, " ;
+        assertThatThrownBy( () -> Manifest.parse( VALID.replace( "\"tiles\": [", "\"tiles\": [ " + tile ) ) )
+                .hasMessageContaining( "Two tiles open control/jobs/all" ) ;
+    }
+
+    @Test
     void optionalPartsHaveDefaults() {
         Manifest m = Manifest.parse( VALID.replace( ", \"maxHeapMb\": 256, \"healthPath\": \"/actuator/health\"", "" ) ) ;
         assertThat( m.server() ).isEqualTo( new Manifest.Server( 9101, 256, "/actuator/health" ) ) ;
@@ -54,6 +69,8 @@ class ManifestTest {
         assertThat( pages.server() ).isNull() ;
         assertThat( pages.api() ).isNull() ;
         assertThat( pages.roles() ).isEmpty() ;
+        assertThat( pages.tiles() ).isEmpty() ;
+        assertThat( pages.spas().getFirst().tile() ).isTrue() ;
     }
 
     /** Each line makes one change to the valid manifest, and names a part of the message. */
@@ -76,6 +93,11 @@ class ManifestTest {
             "/Control/**"                  | "Control/**"                    | path
             "role:operator"                | "role:admin"                    | role:admin
             "id": "control"                | "id": "board"                   | used twice
+            "spa": "control"               | "spa": "other"                  | unknown SPA 'other'
+            "/jobs/all"                    | "/jobs/../x"                    | path
+            "/jobs/all"                    | "//evil.example"                | path
+            "/jobs/all"                    | "/jobs?x=1"                     | path
+            "role:viewer"                  | "role:king"                     | role:king
             "name": "Sample",              | "name": "A", "name": "B",       | name
             "contract": 1,                 | "contract": 1                   | not valid JSON
             """ )

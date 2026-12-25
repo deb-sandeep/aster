@@ -6,9 +6,11 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import java.util.Map;
 
 /** @param jobs By job name, so that one setting of one job can be overridden */
+/** @param jobStopSeconds How long running jobs may take to end when the server stops */
 @ConfigurationProperties( "aster" )
 public record JobsProperties( Map<String, JobConfig> jobs,
-                              @DefaultValue( "90" ) int jobHistoryDays ) {
+                              @DefaultValue( "90" ) int jobHistoryDays,
+                              @DefaultValue( "18" ) int jobStopSeconds ) {
 
     /**
      * @param type     Simple class name of the AsterJob bean

@@ -15,7 +15,7 @@ import java.util.List;
  * @param api    Null if there is no server
  */
 public record Manifest( int contract, String id, String name, String version, String section,
-                        Server server, List<Spa> spas, List<String> roles, Api api ) {
+                        Server server, List<Spa> spas, List<Tile> tiles, List<String> roles, Api api ) {
 
     public record Server( int port, Integer maxHeapMb, String healthPath ) {
         public Server {
@@ -24,7 +24,19 @@ public record Manifest( int contract, String id, String name, String version, St
         }
     }
 
-    public record Spa( String id, String name, String icon, String color, String access ) {}
+    /** @param tile Whether the SPA has a launchpad tile of its own */
+    public record Spa( String id, String name, String icon, String color, String access, Boolean tile ) {
+        public Spa {
+            if( tile == null ) tile = true ;
+        }
+    }
+
+    /**
+     * One more tile, for a page inside an SPA.
+     *
+     * @param access Null if the SPA's access is enough. The user needs both.
+     */
+    public record Tile( String spa, String path, String name, String icon, String color, String access ) {}
 
     /** @param access Applies when no rule matches */
     public record Api( String access, List<Rule> rules ) {
@@ -42,6 +54,7 @@ public record Manifest( int contract, String id, String name, String version, St
 
     public Manifest {
         spas  = spas  == null ? List.of() : List.copyOf( spas ) ;
+        tiles = tiles == null ? List.of() : List.copyOf( tiles ) ;
         roles = roles == null ? List.of() : List.copyOf( roles ) ;
     }
 

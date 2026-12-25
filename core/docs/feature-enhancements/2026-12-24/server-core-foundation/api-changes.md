@@ -52,6 +52,7 @@ Settings can be read without login unless `app.json` says otherwise, so password
 | `spring.datasource.url`, `username`, `password` | Required |
 | `aster.jobs.<name>.*` | None |
 | `aster.job-history-days` | 90 |
+| `aster.job-stop-seconds` | 18 (from 1.2.0) |
 | `aster.dev.user.*` | None; `dev` profile only |
 
 ### Database

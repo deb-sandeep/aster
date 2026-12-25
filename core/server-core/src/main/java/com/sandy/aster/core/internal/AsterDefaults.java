@@ -48,6 +48,8 @@ public class AsterDefaults implements EnvironmentPostProcessor, Ordered {
         defaults.put( "spring.application.name", appId ) ;
         defaults.put( "server.address", "127.0.0.1" ) ;
         defaults.put( "server.shutdown", "graceful" ) ;
+        // launchd kills the process after 30 seconds
+        defaults.put( "spring.lifecycle.timeout-per-shutdown-phase", "20s" ) ;
         defaults.put( "logging.file.name", home.resolve( "logs" ).resolve( appId )
                                                .resolve( "app.log" ).toString() ) ;
         defaults.put( "logging.pattern.file", LINE ) ;

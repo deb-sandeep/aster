@@ -23,6 +23,11 @@ public class JobAutoConfiguration {
     }
 
     @Bean
+    JobStopper asterJobStopper( JobRunner runner ) {
+        return new JobStopper( runner ) ;
+    }
+
+    @Bean
     JobAPIs asterJobAPIs( JobRunner runner, JobRunRepo repo, CurrentUser currentUser ) {
         return new JobAPIs( runner, new JobHistory( repo ), currentUser ) ;
     }

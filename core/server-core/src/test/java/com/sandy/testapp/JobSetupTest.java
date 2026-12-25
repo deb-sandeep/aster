@@ -11,6 +11,9 @@ import org.springframework.context.ConfigurableApplicationContext;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -51,6 +54,46 @@ class JobSetupTest {
                 .isEqualTo( "FAILURE: Interrupted by a restart" ) ;
         assertThat( Files.readString( folder.resolve( "x.json" ) ) ).contains( "\"failed\"" ) ;
         assertThat( gone ).doesNotExist() ;
+    }
+
+    @Test
+    void stoppingWaitsForAJob() throws Exception {
+        CounterJob.gate = new CountDownLatch( 1 ) ;
+        var ctx = start( SLOW ) ;
+        ctx.getBean( JobManager.class ).runNow( "x", "user1" ) ;
+        awaitStart() ;
+        CompletableFuture<Void> closing = CompletableFuture.runAsync( ctx::close ) ;
+        Thread.sleep( 700 ) ;
+        assertThat( closing ).isNotDone() ;
+        CounterJob.gate.countDown() ;
+        closing.get( 10, TimeUnit.SECONDS ) ;
+        assertThat( db.value( "SELECT CONCAT( result, ': ', remarks ) FROM core_job_run" ) ).startsWith( "SUCCESS: Run 1" ) ;
+        assertThat( Files.readString( home.resolve( "status/setup-test/x.json" ) ) ).contains( "\"ok\"" ) ;
+    }
+
+    @Test
+    void aJobThatTakesTooLongIsCutOff() throws Exception {
+        CounterJob.gate = new CountDownLatch( 1 ) ;
+        try {
+            var ctx = start( SLOW[ 0 ], SLOW[ 1 ], "--aster.job-stop-seconds=1" ) ;
+            ctx.getBean( JobManager.class ).runNow( "x", "user1" ) ;
+            awaitStart() ;
+            ctx.close() ;
+            assertThat( db.value( "SELECT CONCAT( result, ': ', remarks ) FROM core_job_run" ) )
+                    .isEqualTo( "FAILURE: Cut off: the server stopped before the job had ended" ) ;
+            assertThat( Files.readString( home.resolve( "status/setup-test/x.json" ) ) ).contains( "\"failed\"" ) ;
+        }
+        finally {
+            CounterJob.gate.countDown() ;
+        }
+    }
+
+    private static final String[] SLOW = { "--aster.jobs.x.type=CounterJob", "--aster.jobs.x.data.end=wait" } ;
+
+    // The status file says so before the job itself begins
+    private void awaitStart() throws Exception {
+        Thread.sleep( 300 ) ;
+        assertThat( Files.readString( home.resolve( "status/setup-test/x.json" ) ) ).contains( "\"running\"" ) ;
     }
 
     /** The packaged file defines the job, and the external folder changes one setting. */
