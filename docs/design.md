@@ -637,8 +637,9 @@ Old releases are removed after the last five.
 
 Caddy serves `https://<server>/` with a certificate from its own local authority. It never sends
 HSTS: browsers would then use HTTPS for every port of the server, and break its plain HTTP services.
-Each device must trust that authority once. The existing home page stays on plain HTTP
-until it is migrated.
+Each device must trust that authority once. Plain HTTP on port 80 leads to the same address with
+HTTPS. Only the authority's certificate is served there, at `/aster-ca.crt`, since a device needs it
+before HTTPS works.
 
 ## 12. Local development and testing
 

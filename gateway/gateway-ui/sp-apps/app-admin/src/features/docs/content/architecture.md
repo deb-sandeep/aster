@@ -335,7 +335,7 @@ What each part is, and what it is responsible for.
 
 | Part | Responsible for |
 |---|---|
-| Caddy | HTTPS, with a certificate from its own local authority. Forwards everything to the gateway |
+| Caddy | HTTPS, with a certificate from its own local authority. Forwards everything to the gateway. Plain HTTP only leads there, and serves the certificate that devices have to trust, at `/aster-ca.crt` |
 | Gateway | Login, access checks, routing, launchpad, admin pages |
 | Application | Its own pages, API, data and jobs |
 | Server core | What every server shares: errors, current user, jobs, settings, logs, database setup |
