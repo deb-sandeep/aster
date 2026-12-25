@@ -51,11 +51,56 @@ doc-article pre code {
     background: none;
 }
 
-doc-article img {
+doc-article .figure {
+    display: block;
+    max-width: 100%;
+    margin: 20px 0;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: zoom-in;
+}
+
+doc-article .figure img {
     display: block;
     max-width: 100%;
     height: auto;
-    margin: 20px 0;
+}
+
+doc-article dialog {
+    width: 96vw;
+    max-width: none;
+    height: 94vh;
+    max-height: none;
+    padding: 15px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--body-background);
+    cursor: zoom-out;
+}
+
+doc-article dialog::backdrop {
+    background-color: rgba( 0, 0, 0, 0.6 );
+}
+
+doc-article dialog img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+doc-article dialog .btn-close {
+    position: fixed;
+    top: calc( 3vh + 12px );
+    right: calc( 2vw + 12px );
+}
+
+/* As large as the screen would be no larger than before: scroll instead */
+@media ( max-width: 700px ) {
+    doc-article dialog img {
+        width: 850px;
+        height: auto;
+    }
 }
 
 doc-article li {

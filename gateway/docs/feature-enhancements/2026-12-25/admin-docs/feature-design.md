@@ -35,6 +35,7 @@ Each topic starts with a summary of one line, without links.
 - Drawn in TikZ, one `fig-<name>.tex` each in `content/figures/src/`. `aster-figure.sty` holds the common fonts, colours and shapes.
 - `build.sh` there makes the SVGs in `content/figures/`. **They are tracked**, so building and deploying Aster needs no LaTeX. Changing a figure needs a TeX
   distribution and Poppler.
+- A click on a figure shows it as large as the window. On a phone it is larger than the screen, and scrolls.
 - The build copies them to `/admin/figures/`. The same relative address works in the repository and in the application.
 
 ## Choices

@@ -17,6 +17,8 @@
 #   1  a figure failed
 # =============================================================================
 cd "$(dirname "$0")" || exit 1
+# The labels are 9pt, small beside the text of the pages
+SCALE=1.35
 mkdir -p target
 [ $# -gt 0 ] || set -- fig-*.tex
 status=0
@@ -24,6 +26,7 @@ for f in "$@"; do
   b=${f%.tex}
   if pdflatex -interaction=nonstopmode -halt-on-error -output-directory=target "$f" >/dev/null &&
      pdftocairo -svg "target/$b.pdf" "../$b.svg" &&
+     perl -pi -e "s/(width|height)=\"([0-9.]+)pt\"/sprintf '%s=\"%.1fpt\"', \$1, \$2 * $SCALE/ge if /<svg /" "../$b.svg" &&
      pdftoppm -png -r 150 -singlefile "target/$b.pdf" "target/$b-preview"; then
     echo "ok      $b"
   else

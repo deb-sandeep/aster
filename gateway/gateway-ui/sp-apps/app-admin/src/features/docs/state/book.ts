@@ -69,6 +69,10 @@ export function bookOf( markdown:string ):Topic {
   return book ;
 }
 
+function escaped( text:string ):string {
+  return text.replaceAll( '&', '&amp;' ).replaceAll( '<', '&lt;' ).replaceAll( '"', '&quot;' ) ;
+}
+
 /** Empty if the topic starts with something else, such as a table. */
 function summaryOf( body:Token[], marked:Marked ):string {
   const first = body.find( t => t.type !== 'space' ) ;
@@ -96,6 +100,12 @@ function markedFor( ids:Set<string> ):Marked {
           return `<a href="${href}" target="_blank" rel="noopener">${text}</a>` ;
         }
         return text ;
+      },
+      // A button, so that the keyboard can enlarge it too
+      image( { href, text } ) {
+        const alt = escaped( text ) ;
+        return `<button type="button" class="figure" title="Enlarge">` +
+               `<img src="${escaped( href )}" alt="${alt}"></button>` ;
       }
     }
   } ) ;
