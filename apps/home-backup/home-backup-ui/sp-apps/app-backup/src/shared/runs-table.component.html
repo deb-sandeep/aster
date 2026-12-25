@@ -1,0 +1,68 @@
+<div class="table-responsive">
+  <table class="table table-hover summary-table">
+    <thead class="table-light">
+      <tr>
+        <th class="text">Started</th>
+        <th>Result</th>
+        <th class="text">{{ itemsName() }}</th>
+        <th>Took</th>
+        <th class="size">Size</th>
+        @if( hasRemarks() ) {
+          <th class="text">Remarks</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for( run of runs(); track run.startedAt ) {
+        <tr class="run"
+            (click)="toggled.emit( run.startedAt )">
+          <td class="text date">
+            <button type="button"
+                    class="btn"
+                    [attr.aria-expanded]="opened().has( run.startedAt )"
+                    (click)="$event.stopPropagation() ; toggled.emit( run.startedAt )">
+              <span class="bi {{ opened().has( run.startedAt ) ? 'bi-chevron-down' : 'bi-chevron-right' }}"
+                    aria-hidden="true"></span>
+              {{ run.startedAt | date:'EEE d MMM, HH:mm' }}
+            </button>
+          </td>
+          <td>
+            <span class="bi {{ iconOf( run.success ) }}"
+                  role="img"
+                  [attr.aria-label]="run.success ? 'Succeeded' : 'Failed'"></span>
+          </td>
+          <td class="text">{{ countOf( run ) }}</td>
+          <td>{{ durationOf( run ) | duration }}</td>
+          <td class="size">{{ run.bytes | bytes }}</td>
+          @if( hasRemarks() ) {
+            <td class="text message">{{ failedOf( run ) }}</td>
+          }
+        </tr>
+
+        @if( opened().has( run.startedAt ) ) {
+          @for( result of run.results; track result.id ) {
+            <tr class="detail">
+              <td></td>
+              <td>
+                <span class="bi {{ iconOf( result.success ) }}"
+                      role="img"
+                      [attr.aria-label]="result.success ? 'Succeeded' : 'Failed'"></span>
+              </td>
+              <td class="text">{{ result.item }}</td>
+              <td>{{ durationOf( result ) | duration }}</td>
+              <td class="size">{{ result.bytes | bytes }}</td>
+              @if( hasRemarks() ) {
+                <td class="text message">{{ result.message }}</td>
+              }
+            </tr>
+          }
+        }
+      }
+      @empty {
+        <tr>
+          <td colspan="6">No runs yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -13,6 +13,15 @@ export interface BackupResult {
   message:string | null ;
 }
 
+/** One run, with a result for each item. */
+export interface BackupRun {
+  startedAt:string ;
+  endedAt:string ;
+  success:boolean ;
+  bytes:number | null ;
+  results:BackupResult[] ;
+}
+
 export type ResultKind = 'databases' | 'restore-test' | 'screenshots' ;
 
 @Injectable( {
@@ -23,5 +32,10 @@ export class ResultApiService extends RemoteService {
   /** Newest first. */
   getResults( kind:ResultKind, count = 50 ):Promise<BackupResult[]> {
     return this.getPromise( `/Result/${kind}?count=${count}` ) ;
+  }
+
+  /** Newest first. */
+  getRuns( kind:ResultKind, count:number ):Promise<BackupRun[]> {
+    return this.getPromise( `/Result/${kind}/Run?count=${count}` ) ;
   }
 }

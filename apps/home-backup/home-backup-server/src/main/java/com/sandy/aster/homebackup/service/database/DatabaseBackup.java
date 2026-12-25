@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -41,13 +42,14 @@ public class DatabaseBackup {
      * Can be cut off at any time: what it leaves is removed by the next run.
      */
     public List<BackupResult> backUpAll() throws Exception {
+        Instant runStartedAt = Instant.now() ;
         Path work = emptyWorkFolder() ;
         restic.removeStaleLocks() ;
 
         List<Future<List<BackupResult>>> servers = new ArrayList<>() ;
         try( ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor() ) {
             for( Server server : props.servers().values() ) {
-                servers.add( threads.submit( () -> backUp( server, work ) ) ) ;
+                servers.add( threads.submit( () -> backUp( server, work, runStartedAt ) ) ) ;
             }
         }
         List<BackupResult> all = new ArrayList<>() ;
@@ -65,16 +67,16 @@ public class DatabaseBackup {
         restic.check() ;
     }
 
-    private List<BackupResult> backUp( Server server, Path work ) {
+    private List<BackupResult> backUp( Server server, Path work, Instant runStartedAt ) {
         List<BackupResult> all = new ArrayList<>() ;
         for( String db : server.databases() ) {
-            all.add( backUp( server, db, work.resolve( db + ".sql" ) ) ) ;
+            all.add( backUp( server, db, work.resolve( db + ".sql" ), runStartedAt ) ) ;
         }
         return all ;
     }
 
-    private BackupResult backUp( Server server, String db, Path dump ) {
-        BackupResult result = ResultService.begin( KIND, db ) ;
+    private BackupResult backUp( Server server, String db, Path dump, Instant runStartedAt ) {
+        BackupResult result = ResultService.begin( KIND, db, runStartedAt ) ;
         try {
             mariaDb.dump( server.credentialsFile(), db, dump ) ;
             result.setBytes( Files.size( dump ) ) ;

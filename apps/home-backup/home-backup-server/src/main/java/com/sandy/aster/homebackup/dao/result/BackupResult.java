@@ -20,6 +20,8 @@ public class BackupResult {
     private Long id ;
 
     private String kind ;
+    // The same for all results of a run
+    private Instant runStartedAt ;
     private String item ;
     private Instant startedAt ;
     private Instant endedAt ;

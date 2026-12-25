@@ -4,6 +4,7 @@ import { DurationPipe } from '@aster/client-core' ;
 import { BytesPipe } from './bytes.pipe' ;
 import { BackupResult } from './result-api.service' ;
 
+/** One row for each result, for kinds whose runs have only one. */
 @Component( {
   selector: 'results-table',
   imports: [ BytesPipe, DatePipe, DurationPipe ],
@@ -21,8 +22,7 @@ export class ResultsTableComponent {
 
   results = input.required<BackupResult[]>() ;
 
-  // Headings of the columns that not every kind of backup has
-  itemName = input<string>() ;
+  // Not every kind of backup has them
   showFiles = input( false ) ;
 
   protected hasMessages = computed( () => this.results().some( result => result.message ) ) ;

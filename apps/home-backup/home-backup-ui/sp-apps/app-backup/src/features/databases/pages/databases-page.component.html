@@ -64,12 +64,16 @@
         </p>
 
         <h2>Runs</h2>
-        <results-table itemName="Database"
-                       [results]="store.results()"></results-table>
+        <runs-table itemsName="Databases"
+                    [runs]="store.runs()"
+                    [opened]="store.openedRuns()"
+                    (toggled)="store.toggleRun( $event )"></runs-table>
 
         <h2>Restore tests</h2>
-        <results-table itemName="Database"
-                       [results]="store.restoreTests()"></results-table>
+        <runs-table itemsName="Databases"
+                    [runs]="store.restoreTests()"
+                    [opened]="store.openedRuns()"
+                    (toggled)="store.toggleRun( $event )"></runs-table>
 
         <h2>Restoring by hand</h2>
         <p>

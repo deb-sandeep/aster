@@ -4,9 +4,6 @@
       <tr>
         <th>Started</th>
         <th>Result</th>
-        @if( itemName() ) {
-          <th class="text">{{ itemName() }}</th>
-        }
         <th>Took</th>
         @if( showFiles() ) {
           <th>Files</th>
@@ -33,9 +30,6 @@
                     aria-label="Failed"></span>
             }
           </td>
-          @if( itemName() ) {
-            <td class="text">{{ result.item }}</td>
-          }
           <td>{{ durationOf( result ) | duration }}</td>
           @if( showFiles() ) {
             <td>{{ result.files }}</td>
@@ -48,7 +42,7 @@
       }
       @empty {
         <tr>
-          <td colspan="7">No runs yet.</td>
+          <td colspan="6">No runs yet.</td>
         </tr>
       }
     </tbody>

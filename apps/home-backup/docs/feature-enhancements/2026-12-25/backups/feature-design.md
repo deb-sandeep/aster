@@ -172,3 +172,4 @@ Turning off the database job needs `sudo` on the server.
 | 5   | 2026-12-25 | Screenshots taken over |
 | 6   | 2026-12-25 | Aster's own databases added |
 | 7   | 2026-12-25 | Pages: tables in one centred column, all with the same compact style (`shared/summary.css`) |
+| 8   | 2026-12-25 | Databases: one row for each run, which opens to show its databases. The last 14 runs and 6 restore tests |

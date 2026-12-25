@@ -119,6 +119,19 @@ class HomeBackupServerTest {
         assertThat( databases.at( "/error" ).isNull() ).isTrue() ;
         assertThat( get( "/Result/databases" ).size() ).isEqualTo( 2 ) ;
 
+        assertThat( run( "databases" ).at( "/result" ).asString() ).isEqualTo( "SUCCESS" ) ;
+        db.execute( "UPDATE backup_result SET success = FALSE WHERE item = 'two' ORDER BY id DESC LIMIT 1" ) ;
+        JsonNode runs = get( "/Result/databases/Run" ) ;
+        assertThat( runs.size() ).isEqualTo( 2 ) ;
+        assertThat( runs.at( "/0/success" ).asBoolean() ).isFalse() ;
+        assertThat( runs.at( "/1/success" ).asBoolean() ).isTrue() ;
+        assertThat( runs.at( "/0/results/0/item" ).asString() ).isEqualTo( "one" ) ;
+        assertThat( runs.at( "/0/results/1/item" ).asString() ).isEqualTo( "two" ) ;
+        assertThat( runs.at( "/0/bytes" ).asLong() )
+                .isEqualTo( runs.at( "/0/results/0/bytes" ).asLong() + runs.at( "/0/results/1/bytes" ).asLong() ) ;
+        assertThat( get( "/Result/databases/Run?count=1" ).size() ).isEqualTo( 1 ) ;
+        assertThat( get( "/Result/none/Run" ).size() ).isZero() ;
+
         JsonNode test = run( "restore-test" ) ;
         assertThat( test.at( "/result" ).asString() ).as( test.toString() ).isEqualTo( "SUCCESS" ) ;
         assertThat( Files.readString( FOLDER.resolve( "loaded-aster_try_one.sql" ) ) )

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,7 @@ public class ScreenshotPull {
 
     /** @return How many images were filed */
     public int pull() throws Exception {
-        BackupResult result = ResultService.begin( KIND, ITEM ) ;
+        BackupResult result = ResultService.begin( KIND, ITEM, Instant.now() ) ;
         List<String> problems = new ArrayList<>() ;
         List<String> filed = new ArrayList<>() ;
         long bytes = 0 ;

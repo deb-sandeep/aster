@@ -1,0 +1,28 @@
+.run {
+    cursor: pointer;
+}
+
+.run .btn {
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+    line-height: inherit;
+    vertical-align: baseline;
+}
+
+.run .bi-chevron-right,
+.run .bi-chevron-down {
+    margin-right: 4px;
+    font-size: 11px;
+}
+
+.detail {
+    --bs-table-bg: #f7f7f7;
+    color: #555;
+}
+
+.message {
+    min-width: 240px;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}

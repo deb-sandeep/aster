@@ -1,7 +1,10 @@
 import { inject, Injectable, signal } from '@angular/core' ;
 import { Alert } from '@aster/client-core' ;
-import { BackupResult, ResultApiService } from '../../../shared/result-api.service' ;
+import { BackupRun, ResultApiService } from '../../../shared/result-api.service' ;
 import { DatabaseApiService, Databases } from '../api/database-api.service' ;
+
+const RUNS = 14 ;
+const RESTORE_TESTS = 6 ;
 
 @Injectable()
 export class DatabasesStore {
@@ -11,21 +14,24 @@ export class DatabasesStore {
   private alerts = inject( Alert.AlertService ) ;
 
   readonly info = signal<Databases | null>( null ) ;
-  readonly results = signal<BackupResult[]>( [] ) ;
-  readonly restoreTests = signal<BackupResult[]>( [] ) ;
+  readonly runs = signal<BackupRun[]>( [] ) ;
+  readonly restoreTests = signal<BackupRun[]>( [] ) ;
 
   /** Name of the database whose restore points are shown. */
   readonly opened = signal<string | null>( null ) ;
 
+  /** Start times of the runs, and restore tests, whose databases are shown. */
+  readonly openedRuns = signal<ReadonlySet<string>>( new Set() ) ;
+
   async load():Promise<void> {
     try {
-      const [ info, results, restoreTests ] = await Promise.all( [
+      const [ info, runs, restoreTests ] = await Promise.all( [
         this.api.getDatabases(),
-        this.resultApi.getResults( 'databases' ),
-        this.resultApi.getResults( 'restore-test', 12 ),
+        this.resultApi.getRuns( 'databases', RUNS ),
+        this.resultApi.getRuns( 'restore-test', RESTORE_TESTS ),
       ] ) ;
       this.info.set( info ) ;
-      this.results.set( results ) ;
+      this.runs.set( runs ) ;
       this.restoreTests.set( restoreTests ) ;
       if( info.error ) {
         this.alerts.error( info.error ) ;
@@ -34,6 +40,16 @@ export class DatabasesStore {
     catch( e ) {
       this.alerts.error( String( e ) ) ;
     }
+  }
+
+  toggleRun( startedAt:string ) {
+    this.openedRuns.update( opened => {
+      const next = new Set( opened ) ;
+      if( !next.delete( startedAt ) ) {
+        next.add( startedAt ) ;
+      }
+      return next ;
+    } ) ;
   }
 
   toggle( database:string ) {

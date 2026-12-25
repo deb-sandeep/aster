@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -42,12 +43,13 @@ public class RestoreTest {
             throw new IllegalStateException(
                     "Set home-backup.database.restore-test in the external configuration" ) ;
         }
+        Instant runStartedAt = Instant.now() ;
         List<RestorePoint> points = restic.getRestorePoints() ;
         List<BackupResult> all = new ArrayList<>() ;
         dropTestSchemas() ;
         try {
             for( String db : props.allDatabases() ) {
-                all.add( test( db, points ) ) ;
+                all.add( test( db, points, runStartedAt ) ) ;
             }
         }
         finally {
@@ -56,8 +58,8 @@ public class RestoreTest {
         return all ;
     }
 
-    private BackupResult test( String db, List<RestorePoint> points ) {
-        BackupResult result = ResultService.begin( KIND, db ) ;
+    private BackupResult test( String db, List<RestorePoint> points, Instant runStartedAt ) {
+        BackupResult result = ResultService.begin( KIND, db, runStartedAt ) ;
         try {
             RestorePoint point = points.stream().filter( p -> p.database().equals( db ) )
                     .reduce( ( a, b ) -> b )

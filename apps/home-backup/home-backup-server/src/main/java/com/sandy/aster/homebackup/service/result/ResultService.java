@@ -8,8 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /** The record of what was backed up. All kinds of backup share it. */
 @Service
@@ -20,8 +24,28 @@ public class ResultService {
 
     private final BackupResultRepo repo ;
 
-    public static BackupResult begin( String kind, String item ) {
+    /** One run, with a result for each item. */
+    public record Run( Instant startedAt, List<BackupResult> results ) {
+
+        public Instant endedAt() {
+            return results.stream().map( BackupResult::getEndedAt ).max( Comparator.naturalOrder() ).orElseThrow() ;
+        }
+
+        public boolean isSuccess() {
+            return results.stream().allMatch( BackupResult::isSuccess ) ;
+        }
+
+        /** Null if it isn't known of any item. */
+        public Long bytes() {
+            return results.stream().map( BackupResult::getBytes ).filter( Objects::nonNull )
+                          .reduce( Long::sum ).orElse( null ) ;
+        }
+    }
+
+    /** @param runStartedAt The same for every item of a run */
+    public static BackupResult begin( String kind, String item, Instant runStartedAt ) {
         BackupResult result = new BackupResult() ;
+        result.setRunStartedAt( runStartedAt ) ;
         result.setKind( kind ) ;
         result.setItem( item ) ;
         result.setStartedAt( Instant.now() ) ;
@@ -40,6 +64,17 @@ public class ResultService {
 
     public List<BackupResult> newest( String kind, int count ) {
         return repo.findByKindOrderByIdDesc( kind, Limit.of( count ) ) ;
+    }
+
+    /** Newest first. */
+    public List<Run> newestRuns( String kind, int count ) {
+        List<Instant> starts = repo.findRuns( kind, Limit.of( count ) ) ;
+        if( starts.isEmpty() ) return List.of() ;
+
+        Map<Instant, List<BackupResult>> byStart =
+                repo.findByKindAndRunStartedAtGreaterThanEqualOrderByItem( kind, starts.getLast() ).stream()
+                    .collect( Collectors.groupingBy( BackupResult::getRunStartedAt ) ) ;
+        return starts.stream().map( start -> new Run( start, byStart.get( start ) ) ).toList() ;
     }
 
     public Optional<BackupResult> last( String kind, String item ) {

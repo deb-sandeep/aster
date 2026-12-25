@@ -29,6 +29,8 @@ Made while building and deploying version 1.0.0. Each can still be changed.
 | 10 | A pull that found nothing isn't in the list of runs, only in the job history | 24 lines a day would hide the interesting ones |
 | 11 | Limits and retention are settings in the database, but have no page yet | Rarely changed. They can be set through the API |
 | 12 | The pages show whole images also where they are small. No thumbnails are made | Simple. A month loads up to 31 images, only as they scroll into view |
+| 13 | Each result has the start time of its run, and `/Result/{kind}/Run` groups by it. Older results got theirs from the job history | Times alone can't tell runs apart that follow each other closely |
+| 14 | That column can be empty | The previous release can still write to the table after a rollback |
 
 ## Room for changes to screenshots
 
@@ -70,3 +72,4 @@ up to 10 minutes for the other one.
 | 8   | 2026-12-25 | Aster's own databases added |
 | 9   | 2026-12-25 | First repository deleted |
 | 10  | 2026-12-25 | Restic waits for a lock |
+| 11  | 2026-12-25 | Results know their run |
