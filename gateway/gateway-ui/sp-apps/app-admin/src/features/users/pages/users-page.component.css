@@ -1,3 +1,15 @@
+/* As wide as its content, so that a row is easy to follow on a wide screen */
+.table {
+    width: auto;
+}
+
+@media ( min-width: 701px ) {
+    .table th:not( :last-child ),
+    .table td:not( :last-child ) {
+        padding-right: 30px;
+    }
+}
+
 .disabled td,
 .disabled a {
     color: #999;

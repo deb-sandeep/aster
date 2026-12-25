@@ -30,6 +30,8 @@ All in the SPA `app-admin`, for admins only. Its menu gets three entries beside 
 
 Up and down buttons rather than dragging: they work on a phone and with a keyboard.
 
+Tables are as wide as their content, not as the page, so that a row is easy to follow on a wide screen.
+
 ## Controlling applications
 
 ### launchd is the only record
@@ -213,3 +215,4 @@ Rollout: gateway 1.2.0 first, since it refuses fields it doesn't know, then the 
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
 | 2   | 2026-12-25 | Approved |
+| 3   | 2026-12-25 | Tables as wide as their content |
