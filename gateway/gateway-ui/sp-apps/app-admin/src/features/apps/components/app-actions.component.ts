@@ -13,6 +13,8 @@ const NOT_HERE = 'Not available on a development machine: applications are start
   styles: `
     button {
         margin-right: 6px;
+        padding: 1px 8px;
+        font-size: 12px;
     }
 
     .buttons {
