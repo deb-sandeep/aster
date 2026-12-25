@@ -51,14 +51,24 @@
       <doc-article [topic]="topic"></doc-article>
 
       @if( topic.children.length > 0 ) {
-        <h2>In this section</h2>
-        <ul>
-          @for( child of topic.children; track child.id ) {
-            <li>
-              <a [routerLink]="[ '/docs', child.id ]">{{ child.title }}</a>
-            </li>
-          }
-        </ul>
+        <table class="sections">
+          <thead>
+            <tr>
+              <th>Section</th>
+              <th>Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for( child of topic.children; track child.id ) {
+              <tr>
+                <td>
+                  <a [routerLink]="[ '/docs', child.id ]">{{ child.title }}</a>
+                </td>
+                <td [innerHTML]="child.summary"></td>
+              </tr>
+            }
+          </tbody>
+        </table>
       }
     }
     @else {

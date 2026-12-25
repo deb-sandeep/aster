@@ -20,12 +20,15 @@ A feature **Docs** in `app-admin`, for whoever runs Aster: a tree of contents, o
 | The title | A book, at the top of the tree |
 | Headings `##` and `###` | A topic each, with an address such as `/admin/docs/aster-ctl` |
 | Deeper headings | Part of the page |
+| The first paragraph below a heading | The topic's summary. A page with topics below it lists them in a table, each with its summary |
 | A link to a heading, `#aster-ctl` | Opens that topic |
 | A link to another file of the repository | Plain text |
 
 Headings must differ from each other, across all books. Otherwise the documentation doesn't open, and the browser's console says why.
 
 **Another book:** add a Markdown file to `content/`, and one line to `state/library.ts`.
+
+Each topic starts with a summary of one line, without links.
 
 ## Choices
 
@@ -40,3 +43,4 @@ Headings must differ from each other, across all books. Otherwise the documentat
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
 | 2   | 2026-12-25 | The text moved here from `docs/operations-guide.md`, which is gone |
+| 3   | 2026-12-25 | Summaries, in a table on the page above |

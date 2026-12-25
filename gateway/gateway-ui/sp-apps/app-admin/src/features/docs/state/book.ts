@@ -5,6 +5,8 @@ export interface Topic {
   // From the heading, as GitHub makes it for links: 'aster-ctl'
   id:string ;
   title:string ;
+  // Its first paragraph, as HTML without the <p>. For the page above it
+  summary:string ;
   html:string ;
   // For searching, in lowercase
   text:string ;
@@ -34,6 +36,7 @@ export function bookOf( markdown:string ):Topic {
   const finish = () => {
     const topic = open.at( -1 ) ;
     if( topic ) {
+      topic.summary = summaryOf( body, marked ) ;
       topic.html = marked.parser( body ) ;
       topic.text = `${topic.title} ${body.map( t => t.raw ).join( ' ' )}`.toLowerCase() ;
     }
@@ -50,6 +53,7 @@ export function bookOf( markdown:string ):Topic {
     const topic:Topic = {
       id: idOf( token.text ),
       title: token.text.replaceAll( '`', '' ),
+      summary: '',
       html: '',
       text: '',
       path: [ ...open ],
@@ -63,6 +67,12 @@ export function bookOf( markdown:string ):Topic {
 
   if( !book ) throw new Error( 'A book needs a title' ) ;
   return book ;
+}
+
+/** Empty if the topic starts with something else, such as a table. */
+function summaryOf( body:Token[], marked:Marked ):string {
+  const first = body.find( t => t.type !== 'space' ) ;
+  return first?.type === 'paragraph' ? marked.parseInline( first[ 'text' ], { async: false } ) : '' ;
 }
 
 function idOf( heading:string ):string {

@@ -66,9 +66,19 @@ h1 {
     font-size: 26px;
 }
 
-h2 {
-    margin-top: 25px;
-    font-size: 18px;
+.sections {
+    margin-top: 20px;
+}
+
+.sections th,
+.sections td {
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    vertical-align: top;
+}
+
+.sections th {
+    background-color: #e4e4e4;
 }
 
 @media ( max-width: 700px ) {

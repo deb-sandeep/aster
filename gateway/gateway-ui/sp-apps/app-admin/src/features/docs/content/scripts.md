@@ -4,6 +4,8 @@ The scripts that build, deploy, run and look after Aster: what each one is for, 
 
 ## Overview
 
+Every script at a glance: what it is for, and where it runs.
+
 **On the development machine**, in `core/scripts/local/`:
 
 | Script | Purpose |
@@ -35,6 +37,8 @@ The scripts that build, deploy, run and look after Aster: what each one is for, 
 
 ## Common tasks
 
+Which command to use for the usual jobs.
+
 | Task | Command |
 |---|---|
 | Deploy a new version | Raise the version, commit, then `aster-deploy <id>` |
@@ -49,6 +53,8 @@ The version is in `app.json` or, for the gateway, `release.json`.
 
 ## Conventions
 
+What the names, folders and exit codes on these pages mean.
+
 - **`<id>`** is an application's ID, as in its `app.json`: lowercase letters, digits and hyphens, such as `sample-app`. The gateway's is `gateway`.
 - **`$ASTER_HOME`** is Aster's folder on the server. On the development machine it is `~/.aster/home`.
 - **Exit codes:** 0 is success, 1 a failure and 2 wrong arguments, unless stated otherwise. A failure prints its reason.
@@ -56,6 +62,8 @@ The version is in `app.json` or, for the gateway, `release.json`.
   To run one through a link, the script must resolve it: only `aster-datarefresh` does.
 
 ### Setup, once
+
+What each machine needs before the scripts work.
 
 | Where | Step |
 |---|---|
@@ -80,13 +88,17 @@ Needed by `aster-build --server-db`, `aster-deploy`, `aster-rollback`, `aster-ct
 
 ## Development scripts
 
+Set up the development machine, and work there with tools, tests and real data.
+
 ### aster-env
+
+Runs a command with Aster's own Java and Node.
 
 ```
 aster-env <command> [args ...]
 ```
 
-Runs one command with Aster's Java 25 and Node 24. Only that command sees them, so the machine's default versions stay as they are. Every
+Only that command sees them, Java 25 and Node 24, so the machine's default versions stay as they are. Every
 Java, Maven, Node and npm command of Aster goes through it, for example `core/scripts/local/aster-env mvn verify`.
 
 | Parameter | Meaning |
@@ -98,16 +110,20 @@ Java, Maven, Node and npm command of Aster goes through it, for example `core/sc
 
 ### aster-create-dev-db-user
 
+Creates the local database login.
+
 ```
 aster-create-dev-db-user
 ```
 
-Creates the MySQL login `aster_dev`, which can only use schemas named `aster_*`. Asks for the MySQL root password, which isn't stored. The new
+The login is `aster_dev`, for MySQL. It can only use schemas named `aster_*`. Asks for the MySQL root password, which isn't stored. The new
 password is generated and saved in `~/.aster/dev-db.properties`, which only you can read. No parameters.
 
 Changes nothing if that file or the login already exists.
 
 ### aster-dev-link
+
+Lets the local gateway find an application.
 
 ```
 aster-dev-link <id> ...
@@ -125,6 +141,8 @@ Refuses if a real release is in the way.
 
 ### dev-gateway.mjs
 
+Stands in for the gateway while you develop one application.
+
 ```
 aster-env node core/scripts/local/dev-gateway.mjs <app.json> [port]
 ```
@@ -139,11 +157,13 @@ on this machine. It lets everybody in, so it listens on `127.0.0.1` only and mus
 
 ### aster-datarefresh
 
+Replaces the local databases with a fresh copy of the server's.
+
 ```
 aster-datarefresh [id ...]
 ```
 
-Replaces the local schemas with a fresh copy of the server's. **Local data in those schemas is lost**, apart from the saved copy below.
+**Local data in the schemas it copies is lost**, apart from the saved copy below.
 
 | Parameter | Meaning |
 |---|---|
@@ -159,6 +179,8 @@ users, password hashes and history, so these files are readable only by you. Fil
 If it fails while replacing, applications it had already finished keep the new data.
 
 ### aster-test-server-db
+
+Runs a project's tests on the server's database.
 
 ```
 aster-test-server-db <folder> [Maven arguments]
@@ -178,7 +200,11 @@ Needs the login of `aster-create-db --test` on the server. The first time, it co
 
 ## Releases
 
+Build a version, make it live on the server, or go back to an earlier one.
+
 ### aster-build
+
+Tests an application and builds a release of it, without deploying.
 
 ```
 aster-build <id> [--server-db]
@@ -199,11 +225,13 @@ release without deploying.
 
 ### aster-deploy
 
+Builds the last commit and makes it live on the server.
+
 ```
 aster-deploy <id>
 ```
 
-Builds the last commit and makes it live. The version must be new: one that is already on the server is refused.
+The version must be new: one that is already on the server is refused.
 
 | Parameter | Meaning |
 |---|---|
@@ -219,11 +247,13 @@ An application that was stopped is started. After exit code 1, the server still 
 
 ### aster-rollback
 
+Makes an earlier release the current one again.
+
 ```
 aster-rollback <id> [version]
 ```
 
-Makes an earlier release the current one, with the same health check as a deployment.
+It makes the same health check as a deployment.
 
 | Parameter | Meaning |
 |---|---|
@@ -235,7 +265,11 @@ version returns to where you started.
 
 ## Running applications
 
+Control and reach what runs on the server, from the development machine.
+
 ### aster-ctl
+
+Starts, stops, restarts or checks an application, or shows its logs.
 
 ```
 aster-ctl <start|stop|restart|logs> <id>
@@ -259,6 +293,8 @@ The states are `healthy`, `not healthy`, `crashed, starting again` and `stopped`
 
 ### aster-tunnel
 
+Opens the server's gateway without going through Caddy.
+
 ```
 aster-tunnel
 ```
@@ -268,9 +304,13 @@ parameters. Use Chrome or Firefox: Safari refuses the login cookie there.
 
 ## Server scripts
 
+Prepare applications, admins and backups on the server itself.
+
 Run these on the server, as `$ASTER_HOME/bin/<name>`.
 
 ### aster-create-db
+
+Creates an application's database, login and configuration.
 
 ```
 aster-create-db <id> ...
@@ -290,6 +330,8 @@ login already exists.
 
 ### aster-create-admin
 
+Creates an admin, or lets one back in.
+
 ```
 aster-create-admin <login name>
 ```
@@ -304,6 +346,8 @@ admin again. The gateway must be running.
 The password is shown only in this terminal, never in a log. If it fails, see `logs/gateway/create-admin.log`.
 
 ### aster-backup
+
+Saves every database and the configuration.
 
 ```
 aster-backup [--install]
@@ -330,6 +374,8 @@ gunzip -c backups/nightly/<time>/<id>.sql.gz | mariadb <schema>
 
 ### aster-activate
 
+Switches to another release, and back if it isn't healthy.
+
 ```
 aster-activate <id> <version>
 aster-activate <id> --previous
@@ -349,6 +395,8 @@ Makes a release that is already on the server the current one. `aster-deploy` an
 - Only one activation of an application runs at a time. If one was cut off, the message names the empty folder to remove.
 
 ## Pre-commit hook
+
+Refuses commits that would publish something private.
 
 `core/scripts/hooks/pre-commit` runs on each commit, once `core.hooksPath` is set. It takes no parameters and refuses:
 
