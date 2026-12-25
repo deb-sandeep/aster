@@ -32,6 +32,8 @@ export interface Link {
   // Null for a new one
   id:number | null ;
   section:string ;
+  // Null for a tile by itself
+  group:string | null ;
   name:string ;
   icon:string ;
   color:string ;

@@ -18,6 +18,8 @@ public class ExternalLink {
     private Long id ;
 
     private String section ;
+    // Null for a tile by itself
+    private String groupName ;
     private String name ;
     private String icon ;
     private String color ;

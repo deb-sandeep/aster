@@ -90,7 +90,7 @@
 @if( editing(); as link ) {
   <modal-dialog title="{{ link.id === null ? 'New link' : 'Change link' }}"
                 [width]="400"
-                [height]="575"
+                [height]="640"
                 [show]="true"
                 [(messages)]="messages"
                 (hide)="editing.set( null )"
@@ -122,6 +122,19 @@
       <datalist id="sections">
         @for( section of store.sections(); track section.key ) {
           <option [value]="section.name"></option>
+        }
+      </datalist>
+      <label>
+        Group in the section (optional)
+        <input type="text"
+               class="form-control form-control-sm"
+               list="groups"
+               [value]="link.group ?? ''"
+               (input)="change( { group: valueOf( $event ) || null } )">
+      </label>
+      <datalist id="groups">
+        @for( group of groups(); track group ) {
+          <option [value]="group"></option>
         }
       </datalist>
       <label>

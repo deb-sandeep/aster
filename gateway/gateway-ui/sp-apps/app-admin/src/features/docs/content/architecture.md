@@ -62,7 +62,7 @@ The home page, with a tile for everything that a user may open.
 - **Tiles are in sections.** An application names its section. If it has several tiles, they form a group.
 - **Admins arrange it.** They set the order, and hide tiles, groups or whole sections. Hiding is only tidiness: access rules do the protecting.
 - **Links to other things** can have tiles too, such as a router's page, a shared folder or a remote screen. The gateway can check each minute whether a web
-  address is up.
+  address is up. Links that belong together can form a group.
 
 #### Routing
 

@@ -12,10 +12,11 @@ export interface Tile {
   problem:Problem | null ;
 }
 
-/** A tile by itself, or an application that has several. */
+/** A tile by itself, or a group: an application that has several, or links. */
 export interface Entry {
-  // Null for a tile by itself. A group has the problem instead of its tiles.
+  // Null for a tile by itself
   name:string | null ;
+  // Of all tiles of a group. The tiles then have none.
   problem:Problem | null ;
   tiles:Tile[] ;
 }

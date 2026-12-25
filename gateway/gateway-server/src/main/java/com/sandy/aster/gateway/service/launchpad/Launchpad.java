@@ -16,7 +16,7 @@ public record Launchpad( List<Section> sections ) {
      * A group, or a tile by itself.
      *
      * @param name    Null for a tile by itself, as is the problem
-     * @param problem Null if there is none
+     * @param problem What all tiles of a group have in common. Null if there is none, or if only some have it
      */
     public record Entry( String key, String name, boolean isHidden, Problem problem, List<Tile> tiles ) {}
 

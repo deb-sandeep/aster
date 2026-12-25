@@ -54,6 +54,8 @@ public class LinkService {
     @Transactional
     public ExternalLink save( ExternalLink link ) {
         link.setSection( checkName( link.getSection(), "section" ) ) ;
+        boolean isGrouped = link.getGroupName() != null && !link.getGroupName().isBlank() ;
+        link.setGroupName( isGrouped ? checkName( link.getGroupName(), "group" ) : null ) ;
         link.setName( checkName( link.getName(), "name" ) ) ;
         if( link.getIcon() == null || !link.getIcon().matches( "[a-z0-9-]{1,64}" ) ) {
             throw new InvalidRequestException( "The icon must be the name of a Bootstrap icon" ) ;

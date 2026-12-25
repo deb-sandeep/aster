@@ -251,6 +251,52 @@ class AdminTest {
         assertThat( send( ADMIN, "PUT", "/Admin/Link/" + id, link( "x", "http://x/", "open", null ) ).statusCode() ).isEqualTo( 404 ) ;
     }
 
+    @Test
+    void groupsLinks() throws Exception {
+        String up = "http://127.0.0.1:" + appPort + "/" ;
+        String down = "http://127.0.0.1:" + FakeServers.freePort() + "/" ;
+        addGrouped( "Books", "Tools", "open", down ) ;
+        long id = addGrouped( "Accounts", "tools", "open", up ) ;
+        addGrouped( "Secret", " Tools ", "role:admin", up ) ;
+        addGrouped( "Plain", " ", "open", null ) ;
+        assertThat( shown( GUEST ) ).contains( "Tests: Plain", "Tests: tools[Accounts, Books]" ) ;
+        assertThat( shown( ADMIN ) ).contains( "Tests: tools[Accounts, Books, Secret]" ) ;
+
+        // Only one is down, so the tile says so and not the group
+        links.checkAll() ;
+        JsonNode group = groupOfLinks() ;
+        assertThat( group.at( "/problem" ).isNull() ).isTrue() ;
+        assertThat( group.at( "/tiles/0/problem" ).isNull() ).isTrue() ;
+        assertThat( group.at( "/tiles/1/problem" ).asString() ).isEqualTo( "DOWN" ) ;
+
+        List<Map<String, Object>> items = items() ;
+        Collections.reverse( items ) ;
+        assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items ).statusCode() ).isEqualTo( 200 ) ;
+        assertThat( shown( ADMIN ) ).contains( "Tests: tools[Secret, Books, Accounts]" ) ;
+        items.stream().filter( i -> i.get( "key" ).equals( "group:Tests/tools" ) ).forEach( i -> i.put( "hidden", true ) ) ;
+        send( ADMIN, "PUT", "/Admin/Launchpad", items ) ;
+        assertThat( shown( ADMIN ) ).noneMatch( s -> s.contains( "tools" ) ) ;
+
+        // Out of the group again
+        send( ADMIN, "PUT", "/Admin/Link/" + id, link( "Accounts", "http://x/", "open", null ) ) ;
+        assertThat( shown( GUEST ) ).contains( "Tests: Accounts" ) ;
+
+        Map<String, Object> tooLong = link( "x", "http://x/", "open", null ) ;
+        tooLong.put( "group", "x".repeat( 41 ) ) ;
+        assertThat( send( ADMIN, "POST", "/Admin/Link", tooLong ).statusCode() ).isEqualTo( 400 ) ;
+    }
+
+    @Test
+    void aGroupSaysWhatAllItsLinksHave() throws Exception {
+        String down = "http://127.0.0.1:" + FakeServers.freePort() + "/" ;
+        addGrouped( "One", "tools", "open", down ) ;
+        addGrouped( "Two", "tools", "open", down ) ;
+        links.checkAll() ;
+        JsonNode group = groupOfLinks() ;
+        assertThat( group.at( "/problem" ).asString() ).isEqualTo( "DOWN" ) ;
+        assertThat( group.at( "/tiles/0/problem" ).isNull() ).isTrue() ;
+    }
+
     @ParameterizedTest
     @ValueSource( strings = { "javascript:alert(1)", "JavaScript://x/%0aalert(1)", "data:text/html,x", "file:///etc/passwd", "//x/", "/x",
                               "http:///x", "http://user:pw@x/", "x", "", " javascript:alert(1)" } )
@@ -291,6 +337,21 @@ class AdminTest {
                                                           "url", url, "access", access ) ) ;
         link.put( "healthUrl", healthUrl ) ;
         return link ;
+    }
+
+    private long addGrouped( String name, String group, String access, String healthUrl ) throws Exception {
+        Map<String, Object> link = link( name, "http://x/", access, healthUrl ) ;
+        link.put( "group", group ) ;
+        return json( send( ADMIN, "POST", "/Admin/Link", link ) ).at( "/data/id" ).asLong() ;
+    }
+
+    private JsonNode groupOfLinks() throws Exception {
+        for( JsonNode s : data( GUEST, "/Launchpad" ) ) {
+            for( JsonNode e : s.at( "/entries" ) ) {
+                if( e.at( "/name" ).asString( "" ).equals( "tools" ) ) return e ;
+            }
+        }
+        throw new AssertionError( "The group isn't shown" ) ;
     }
 
     /** Every section, entry and tile, as the page sends them. */

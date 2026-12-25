@@ -285,7 +285,7 @@ business logic or combines data from several applications.
   marker for the group. It stays a group for a user who may see only one of the tiles. An application with a single tile has no group.
 - Applications propose tiles. An admin can hide and reorder them, but nobody registers them by hand.
 - Tiles for external links, such as other services on the server, with an
-  optional health address.
+  optional health address. Links of a section can form groups too.
 - Shows only what the current user may open. Open applications appear without login.
 - Each tile shows application health. A failed or overdue job marks its application's tile red. One that an admin has stopped, or
   that is starting, has a grey marker.
@@ -530,7 +530,7 @@ Each table arrives with the build step that needs it.
 | `app_user` | `id`, `login_name` (unique), `display_name`, `password_hash`, `gateway_role`, `enabled`, `must_change_password`, `created_at`, `last_login_at` |
 | `app_user_role` | `user_id`, `app_id`, `role` (unique together) |
 | `launchpad_setting` | `id`, `item_key` (unique), `hidden`, `sort_order`, `last_seen_at` |
-| `external_link` | `id`, `section`, `name`, `url`, `icon`, `color`, `health_url`, `access` |
+| `external_link` | `id`, `section`, `group_name`, `name`, `url`, `icon`, `color`, `health_url`, `access` |
 | `audit_log` | `id`, `at`, `user_id`, `login_name`, `action`, `target`, `result`, `detail` |
 | `app_session` | `id`, `token_hash` (unique), `user_id`, `device`, `address`, `created_at`, `last_used_at` |
 

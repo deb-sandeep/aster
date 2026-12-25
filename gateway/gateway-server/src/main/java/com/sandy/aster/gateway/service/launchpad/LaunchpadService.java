@@ -101,13 +101,10 @@ public class LaunchpadService {
             }
             else {
                 String key = "app:" + app.id() ;
-                entries.add( new Entry( key, app.manifest().name(), isHidden( settings, key ), tiles.getFirst().problem(),
-                                        sorted( tiles, Tile::key, Tile::name, settings ) ) ) ;
+                entries.add( group( key, app.manifest().name(), tiles, settings ) ) ;
             }
         }
-        for( ExternalLink link : links.getAll() ) {
-            sections.computeIfAbsent( link.getSection(), n -> new ArrayList<>() ).add( alone( toTile( link, settings ) ) ) ;
-        }
+        addLinks( sections, settings ) ;
         sections.computeIfAbsent( OWN_SECTION, n -> new ArrayList<>() ).add( alone( ADMIN ) ) ;
 
         List<Section> all = sections.entrySet().stream().map( e -> {
@@ -116,6 +113,30 @@ public class LaunchpadService {
                                 sorted( e.getValue(), Entry::key, this::nameOf, settings ) ) ;
         } ).toList() ;
         return new Launchpad( sorted( all, Section::key, Section::name, settings ) ) ;
+    }
+
+    private void addLinks( Map<String, List<Entry>> sections, Map<String, LaunchpadSetting> settings ) {
+        Map<String, Map<String, List<Tile>>> groups = new TreeMap<>( String.CASE_INSENSITIVE_ORDER ) ;
+        for( ExternalLink link : links.getAll() ) {
+            Tile tile = toTile( link, settings ) ;
+            if( link.getGroupName() == null ) {
+                sections.computeIfAbsent( link.getSection(), n -> new ArrayList<>() ).add( alone( tile ) ) ;
+            }
+            else {
+                groups.computeIfAbsent( link.getSection(), n -> new TreeMap<>( String.CASE_INSENSITIVE_ORDER ) )
+                      .computeIfAbsent( link.getGroupName(), n -> new ArrayList<>() ).add( tile ) ;
+            }
+        }
+        groups.forEach( ( section, byName ) -> byName.forEach( ( name, tiles ) ->
+                sections.computeIfAbsent( section, n -> new ArrayList<>() )
+                        .add( group( "group:" + section + "/" + name, name, tiles, settings ) ) ) ) ;
+    }
+
+    private Entry group( String key, String name, List<Tile> tiles, Map<String, LaunchpadSetting> settings ) {
+        Problem first = tiles.getFirst().problem() ;
+        boolean isShared = tiles.stream().allMatch( t -> t.problem() == first ) ;
+        return new Entry( key, name, isHidden( settings, key ), isShared ? first : null,
+                          sorted( tiles, Tile::key, Tile::name, settings ) ) ;
     }
 
     private List<Tile> tilesOf( HostedApp app, Map<String, LaunchpadSetting> settings ) {

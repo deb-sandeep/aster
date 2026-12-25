@@ -1,5 +1,24 @@
 .landing-page-body {
+    display: grid;
+    grid-template-columns: minmax( 0, 1fr );
+    align-items: start;
+    gap: 10px;
     padding: 10px;
+}
+
+/* Bootstrap joins the items of an accordion. These stand apart. */
+.landing-page-body .accordion-item {
+    border-top: var( --bs-accordion-border-width ) solid var( --bs-accordion-border-color );
+    border-radius: var( --bs-accordion-border-radius );
+}
+
+.landing-page-body .accordion-button {
+    border-radius: var( --bs-accordion-inner-border-radius );
+}
+
+.landing-page-body .accordion-button:not( .collapsed ) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
 }
 
 .error {
@@ -14,8 +33,8 @@
 .tiles {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
-    padding: 15px;
+    gap: 15px;
+    padding: 10px;
 }
 
 .tile {
@@ -24,11 +43,11 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    width: 150px;
-    height: 150px;
+    width: 110px;
+    height: 110px;
     padding: 5px;
-    border-radius: 20px;
-    box-shadow: 7px 7px 10px #9b9b9b;
+    border-radius: 15px;
+    box-shadow: 5px 5px 8px #9b9b9b;
     color: black;
     text-align: center;
     text-decoration: none;
@@ -39,11 +58,12 @@
 }
 
 .tile-icon {
-    font-size: 45px;
+    font-size: 32px;
 }
 
 .tile-name {
-    font-size: 18px;
+    font-size: 14px;
+    line-height: 1.2;
     overflow-wrap: anywhere;
 }
 
@@ -64,13 +84,13 @@
 .group-tiles {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 15px;
 }
 
 .tile .problem {
     position: absolute;
-    top: 8px;
-    right: 12px;
+    top: 4px;
+    right: 8px;
 }
 
 .problem {
@@ -97,6 +117,13 @@
     background-color: #888;
 }
 
+/* Two sections side by side, filled row by row to keep their order */
+@media ( min-width: 900px ) {
+    .landing-page-body {
+        grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+    }
+}
+
 /* Two tiles side by side on a phone */
 @media ( max-width: 420px ) {
     .tiles {
@@ -115,6 +142,6 @@
 
     .tile {
         width: calc(50% - 6px);
-        height: 130px;
+        height: 100px;
     }
 }
