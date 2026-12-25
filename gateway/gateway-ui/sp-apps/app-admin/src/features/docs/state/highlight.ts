@@ -6,6 +6,7 @@ import json from 'highlight.js/lib/languages/json' ;
 import sql from 'highlight.js/lib/languages/sql' ;
 import typescript from 'highlight.js/lib/languages/typescript' ;
 import xml from 'highlight.js/lib/languages/xml' ;
+import yaml from 'highlight.js/lib/languages/yaml' ;
 
 // Only these are in the bundle, not all of the library's
 hljs.registerLanguage( 'bash', bash ) ;
@@ -15,6 +16,7 @@ hljs.registerLanguage( 'properties', ini ) ;
 hljs.registerLanguage( 'sql', sql ) ;
 hljs.registerLanguage( 'typescript', typescript ) ;
 hljs.registerLanguage( 'xml', xml ) ;
+hljs.registerLanguage( 'yaml', yaml ) ;
 
 // How to call a script: 'aster-build <id> [--server-db]'
 hljs.registerLanguage( 'usage', () => ( {

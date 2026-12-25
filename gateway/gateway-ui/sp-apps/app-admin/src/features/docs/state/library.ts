@@ -1,12 +1,10 @@
 import architecture from '../content/architecture.md' ;
+import contract from '../content/contract.md' ;
 import scripts from '../content/scripts.md' ;
-import { bookOf, Topic } from './book' ;
+import { booksOf, Topic } from './book' ;
 
 /** The documentation, in the order of the tree. Each book is a file in content/. */
-export const BOOKS:Topic[] = [
-  bookOf( scripts ),
-  bookOf( architecture ),
-] ;
+export const BOOKS:Topic[] = booksOf( [ scripts, contract, architecture ] ) ;
 
 /** Every topic in reading order. */
 export const TOPICS:Topic[] = BOOKS.flatMap( withDescendants ) ;

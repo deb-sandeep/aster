@@ -18,7 +18,8 @@ Each scope of work keeps its own records:
   and name. The scope that leads holds the full design; the others record only
   their own changes and link to it.
 - A change to the gateway-app contract always has a record in core, and
-  updates section 4 of [design.md](design.md).
+  updates section 4 of [design.md](design.md) and the Application-Aster Contract
+  in Admin > Docs (`contract.md`).
 - Platform-wide decisions stay in [design.md](design.md).
 
 ## Principles

@@ -19,17 +19,23 @@ export interface Topic {
 // Deeper headings stay inside the page
 const DEEPEST_TOPIC = 4 ;
 
-/**
- * Splits a Markdown file into topics, one for each heading. The file's title is
- * the outermost one.
- */
-export function bookOf( markdown:string ):Topic {
-  const tokens = new Marked().lexer( markdown ) ;
-  const isTopic = ( t:Token ):t is Tokens.Heading =>
-    t.type === 'heading' && t[ 'depth' ] <= DEEPEST_TOPIC ;
-  const ids = new Set( tokens.filter( isTopic ).map( t => idOf( t.text ) ) ) ;
+/** One book for each Markdown file. All at once, since they link to each other. */
+export function booksOf( files:string[] ):Topic[] {
+  const lexed = files.map( markdown => new Marked().lexer( markdown ) ) ;
+  const ids = new Set( lexed.flat().filter( isTopic ).map( t => idOf( t.text ) ) ) ;
   const marked = markedFor( ids ) ;
+  return lexed.map( tokens => bookOf( tokens, marked ) ) ;
+}
 
+function isTopic( token:Token ):token is Tokens.Heading {
+  return token.type === 'heading' && token[ 'depth' ] <= DEEPEST_TOPIC ;
+}
+
+/**
+ * Splits a file into topics, one for each heading. The file's title is the
+ * outermost one.
+ */
+function bookOf( tokens:Token[], marked:Marked ):Topic {
   const open:Topic[] = [] ;
   let body:Token[] = [] ;
   let book:Topic | null = null ;
@@ -81,16 +87,17 @@ function idOf( heading:string ):string {
 }
 
 /**
- * '#aster-ctl' leads to that topic. Links to other files of the repository
- * become plain text, since only the repository has them.
+ * '#aster-ctl' leads to that topic, as does 'scripts.md#aster-ctl' from
+ * another book. Links to other files of the repository become plain text, since
+ * only the repository has them.
  */
 function markedFor( ids:Set<string> ):Marked {
   return new Marked( {
     renderer: {
       link( { href, tokens } ) {
         const text = this.parser.parseInline( tokens ) ;
-        const id = href.startsWith( '#' ) ? href.substring( 1 ) : '' ;
-        if( ids.has( id ) ) {
+        const id = /^(?:[a-z-]+\.md)?#(.+)$/.exec( href )?.[ 1 ] ;
+        if( id && ids.has( id ) ) {
           return `<a href="docs/${id}" data-topic="${id}">${text}</a>` ;
         }
         if( /^https?:\/\/[^"<>\s]+$/.test( href ) ) {

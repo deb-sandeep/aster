@@ -1,0 +1,30 @@
+% What an application consists of, and which part of the platform touches what
+\documentclass[border=4pt]{standalone}
+\usepackage{aster-figure}
+\begin{document}
+\begin{tikzpicture}[
+  part/.style={box, minimum width=34mm, minimum height=12mm, fill=tilegreen},
+  own/.style={box, minimum width=25mm, minimum height=11mm, fill=tilegray}]
+\node[box, fill=tileblue, minimum width=122mm, minimum height=11mm] (gw) at (0,0) {\textbf{Gateway}};
+\node[part] (man) at (-4.4,-2.9) {\code{app.json}\\ \sub{manifest}};
+\node[part] (ui)  at (0,-2.9) {\code{ui/<spa>/}\\ \sub{pages}};
+\node[part] (srv) at (4.4,-2.9) {\code{server/app.jar}\\ \sub{on \code{127.0.0.1:<port>}}};
+\node[frame, fit=(man)(ui)(srv)] (rel) {};
+\node[note, anchor=north west] at (rel.south west) {A release: replaced by each deployment};
+\node[own] (cfg) at (-5.6,-6.2) {\code{config/<id>/}};
+\node[db, minimum width=25mm, minimum height=11mm] (sch) at (-2.8,-6.2) {\code{aster\_<id>}};
+\node[own] (dat) at (0,-6.2) {\code{data/<id>/}};
+\node[own] (log) at (2.8,-6.2) {\code{logs/<id>/}};
+\node[own] (sta) at (5.6,-6.2) {\code{status/<id>/}};
+\node[frame, fit=(cfg)(sch)(dat)(log)(sta)] (keep) {};
+\node[note, anchor=north west] at (keep.south west) {The application's own: stays through all releases};
+\node[box, fill=tileorange, minimum height=12mm] (ld) at (9.3,-2.9) {\textbf{launchd}};
+\draw[flow] (gw.south -| man) -- node[note, right] {reads: tiles,\\ roles, rules} (man);
+\draw[flow] (gw.south -| ui) -- node[note, right] {serves} (ui);
+\draw[flow] (gw.south -| srv) -- node[note, right] {calls,\\ asks for health} (srv);
+\draw[flow] (ld) -- (srv);
+\node[note, anchor=north, align=center] at (ld.south) {starts and stops};
+\draw[flow, <->] (srv.south) -- (srv.south |- keep.north) node[note, pos=0.72, right] {reads and writes};
+\draw[flow] (gw.east) -- (11.1,0) -- (11.1,-6.2) -- node[note, below, align=center] {reads logs and\\ job status} (keep.east |- 0,-6.2);
+\end{tikzpicture}
+\end{document}

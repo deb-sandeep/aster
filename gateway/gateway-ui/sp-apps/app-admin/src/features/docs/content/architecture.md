@@ -304,6 +304,8 @@ meet the contract, not a part of it. The contract only ever grows by additions, 
 
 Aster's scripts are narrower than the contract at present: they build and deploy a Java server with Angular pages.
 
+How to do all this, with code, is in the [Application-Aster Contract](contract.md#application-aster-contract).
+
 ### What it doesn't aim for
 
 Limits that keep the platform small.

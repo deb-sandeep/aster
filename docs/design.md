@@ -178,6 +178,8 @@ fields are only ever added. The gateway refuses fields it doesn't know, so it is
 updated before the first application that uses a new one. An application that doesn't use `server-core` can still
 be hosted if it meets the contract.
 
+This section is the design. How to build an application to it, with code, is in **Admin > Docs**, in the Application-Aster Contract.
+
 ### Manifest: `app.json`
 
 ```json

@@ -29,8 +29,12 @@ the same commit as any script, server setting, procedure or part of the architec
 describe, or should. They don't cover the pages of the UI. Each `##`, `###` and `####` heading is a page, and must be unique.
 Start each one with a one-line summary without links: the page above shows it in a table.
 
+`contract.md` there is what somebody who builds an application works from. Whenever the platform or an application adds or changes something that
+applications must do, can use or should copy, or shows that the text is wrong or leaves something out, update it in the same commit. That includes the
+manifest, server core, client core, the scripts' expectations and the sample application. Its code must match the code it was taken from.
+
 Give each code block its language after the backticks: one registered in `docs/state/highlight.ts`, such as `java`,
-`typescript` or `bash`, `usage` for how to call a script, or `tree` for folders.
+`typescript`, `yaml` or `bash`, `usage` for how to call a script, or `tree` for folders.
 
 Figures are TikZ, in `content/figures/src/`, with the common style `aster-figure.sty`. Build them
 with its `build.sh`, look at each preview in `target/`, and embed the SVG as

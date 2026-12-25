@@ -2,13 +2,14 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** built, in gateway 1.3.0
+**Status:** built, in gateway 1.3.0. Revision 9 is not released yet
 
 A feature **Docs** in `app-admin`, for whoever runs Aster: a tree of contents, one page per topic, and a search. The menu's last entry opens it.
 
 ## Content
 
-- **The text is in Markdown files in `content/`** of the feature, and nowhere else. `scripts.md` describes the scripts, and `architecture.md` the platform.
+- **The text is in Markdown files in `content/`** of the feature, and nowhere else. `scripts.md` describes the scripts,
+  `contract.md` how to build an application and dock it, and `architecture.md` the platform.
 - The admin pages themselves aren't described: they should explain themselves.
 - The text is built in. A change to it reaches the server with the next release of the gateway.
 - `CLAUDE.md` asks for it to be updated together with whatever it describes.
@@ -23,11 +24,12 @@ A feature **Docs** in `app-admin`, for whoever runs Aster: a tree of contents, o
 | The first paragraph below a heading | The topic's summary. A page with topics below it lists them in a table, each with its summary |
 | A code block with a language | Coloured by highlight.js, with the languages registered in `state/highlight.ts`. `usage` and `tree` are our own |
 | A link to a heading, `#aster-ctl` | Opens that topic |
+| A link to a heading in another book, `scripts.md#aster-ctl` | The same |
 | A link to another file of the repository | Plain text |
 
 Headings must differ from each other, across all books. Otherwise the documentation doesn't open, and the browser's console says why.
 
-**Another book:** add a Markdown file to `content/`, and one line to `state/library.ts`.
+**Another book:** add a Markdown file to `content/`, and add it to `state/library.ts`.
 
 Each topic starts with a summary of one line, without links.
 
@@ -58,3 +60,4 @@ Each topic starts with a summary of one line, without links.
 | 6   | 2026-12-25 | A page for each service of the platform, so topics go one level deeper |
 | 7   | 2026-12-25 | Core libraries |
 | 8   | 2026-12-25 | Coloured code |
+| 9   | 2026-12-25 | Application-Aster Contract, and links between books |
