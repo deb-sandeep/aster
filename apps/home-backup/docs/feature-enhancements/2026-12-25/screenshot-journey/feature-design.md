@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed, version 1.2.0. [Decisions to review](decisions.md)
+**Status:** deployed, version 1.2.1. [Decisions to review](decisions.md)
 
 The screenshots show a study dashboard, one every 5 minutes. Together they are the story of many months of work. The pages now tell that story, for the
 student and the family, instead of listing files.

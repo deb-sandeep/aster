@@ -25,3 +25,4 @@ Films of all days, one day or one topic, with hours, streaks and milestones.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-25 | **First version**, 1.2.0. Replaces the pages of a month and a week. | [feature-design](2026-12-25/screenshot-journey/feature-design.md), [decisions](2026-12-25/screenshot-journey/decisions.md), [deploy-notes](2026-12-25/screenshot-journey/deploy-notes.md) |
+| 2026-12-25 | **One screen**, 1.2.1. The film of the journey and the heatmap fit on the screen together. | [decisions](2026-12-25/screenshot-journey/decisions.md) |
