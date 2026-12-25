@@ -151,7 +151,7 @@ Turning off the database job needs `sudo` on the server.
 
 ## Not included
 
-- Aster's own nightly backup, which stays as it is.
+- Aster's own nightly backup, which stays as it is. Its databases are backed up here as well.
 - Restoring from the browser. The Databases page shows the commands.
 - A copy on a second disk or machine. **Restore points and screenshots are on one disk**, and the images no longer exist at their source. This should be the next kind
   of backup.
@@ -170,3 +170,4 @@ Turning off the database job needs `sudo` on the server.
 | 3   | 2026-12-25 | As built: results for all kinds, `BackupKind`, address of an image |
 | 4   | 2026-12-25 | Databases taken over |
 | 5   | 2026-12-25 | Screenshots taken over |
+| 6   | 2026-12-25 | Aster's own databases added |

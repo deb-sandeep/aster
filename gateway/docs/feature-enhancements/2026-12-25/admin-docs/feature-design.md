@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** built, in gateway 1.3.0. Revisions 9 and 10 in gateway 1.3.2. Revision 11 is not released yet
+**Status:** built, in gateway 1.3.0. Revisions 9 and 10 in gateway 1.3.2. Revisions 11 and 12 are not released yet
 
 A feature **Docs** in `app-admin`, for whoever runs Aster: a tree of contents, one page per topic, and a search. The menu's last entry opens it.
 
@@ -63,3 +63,4 @@ Each topic starts with a summary of one line, without links.
 | 9   | 2026-12-25 | Application-Aster Contract, and links between books |
 | 10  | 2026-12-25 | Contract: running other programs, and answering with a file |
 | 11  | 2026-12-25 | Architecture: plain HTTP leads to HTTPS |
+| 12  | 2026-12-25 | Contract: adding a new application's schema to home-backup |

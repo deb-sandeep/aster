@@ -48,6 +48,18 @@ Then remove the old pages, and change the links on the home page. Done on 2026-1
 
 Version 1.0.0 is the first. There is nothing to go back to: `aster-ctl stop home-backup` stops it, and the old jobs don't depend on it.
 
+## Aster's own databases
+
+One login that can only read covers all of them:
+
+```sql
+CREATE USER aster_backup@localhost IDENTIFIED BY '...' ;
+GRANT SELECT, SHOW VIEW, TRIGGER, EVENT ON `aster\_%`.* TO aster_backup@localhost ;
+```
+
+Put it into a credentials file in `config/home-backup/`, and name it as a server, for example `servers.aster`. **Each new application's
+schema has to be added** to `servers.aster.databases`, followed by a restart of home-backup.
+
 ## Revision log
 
 | Rev | Date       | Change          |
@@ -55,3 +67,4 @@ Version 1.0.0 is the first. There is nothing to go back to: `aster-ctl stop home
 | 1   | 2026-12-25 | Initial version |
 | 2   | 2026-12-25 | Old jobs must also be disabled, or they return after a restart |
 | 3   | 2026-12-25 | Old pages removed |
+| 4   | 2026-12-25 | Aster's own databases |
