@@ -1,0 +1,32 @@
+% The processes on the server, what connects them, and which of them the network can reach
+\documentclass[border=4pt]{standalone}
+\usepackage{aster-figure}
+\begin{document}
+\begin{tikzpicture}
+\node[box, minimum width=30mm] (browser) at (0,0) {\textbf{Browser}};
+\node[box, fill=tileorange, minimum width=30mm] (caddy) at (0,-2.4) {\textbf{Caddy}\\ \sub{ends HTTPS}};
+\node[box, fill=tileviolet, minimum width=30mm, minimum height=12mm] (gw) at (0,-4.8)
+  {\textbf{Gateway}\\ \sub{login, access, routing}};
+\node[box, fill=tilegreen, minimum width=30mm] (a) at (-3.6,-7.4) {\textbf{Application}\\ \sub{own process}};
+\node[box, fill=tileblue, minimum width=30mm] (b) at (0,-7.4) {\textbf{Application}\\ \sub{own process}};
+\node[box, dashed, fill=none, minimum width=30mm] (c) at (3.6,-7.4) {\textbf{The next one}\\ \sub{own process}};
+\node[db, minimum width=26mm] (da) at (-3.6,-9.5) {\code{aster\_<id>}};
+\node[db, minimum width=26mm] (dbb) at (0,-9.5) {\code{aster\_<id>}};
+\node[db, dashed, fill=none, minimum width=26mm] (dc) at (3.6,-9.5) {\code{aster\_<id>}};
+\node[db, minimum width=26mm] (dg) at (4.4,-4.8) {\code{aster\_gateway}};
+
+\draw[flow] (browser) -- node[note, right, pos=0.32] {\code{https://<server>/}} (caddy);
+\draw[flow] (caddy) -- node[note, right] {\code{127.0.0.1:9000}} (gw);
+\draw[flow] (gw) -- (dg);
+\draw[flow] (gw.south) -- (b.north);
+\draw[flow] (gw.south) -- ++(0,-0.55) -| (a.north);
+\draw[flow] (gw.south) -- ++(0,-0.55) -| (c.north);
+\node[note, anchor=south west] at (0.1,-6.65) {\code{127.0.0.1:<port>}};
+\foreach \p/\q in {a/da, b/dbb, c/dc} \draw[flow] (\p) -- (\q);
+
+\begin{scope}[on background layer]
+\node[frame, fit=(caddy)(gw)(a)(c)(da)(dc)(dg), inner sep=10pt] (server) {};
+\end{scope}
+\node[note, anchor=north west] at (server.north west) {The server. Only Caddy\\ answers the network};
+\end{tikzpicture}
+\end{document}

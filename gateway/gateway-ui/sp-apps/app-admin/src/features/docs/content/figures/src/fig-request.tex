@@ -1,0 +1,25 @@
+% The checks that a request passes in the gateway, and the answer if one fails
+\documentclass[border=4pt]{standalone}
+\usepackage{aster-figure}
+\begin{document}
+\begin{tikzpicture}[
+  stage/.style={box, minimum width=67mm, minimum height=11mm},
+  no/.style={flow, alarm},
+  answer/.style={note, text=alarm, anchor=west}]
+\node[stage, fill=tileorange] (in) at (0,0) {\textbf{Request} from Caddy};
+\node[stage] (path) at (0,-1.7) {\textbf{Is the path plain?}\\ \sub{no \code{..}, \code{//}, \code{;} or encoded slashes}};
+\node[stage] (origin) at (0,-3.4) {\textbf{Does a change come from Aster's own pages?}\\ \sub{the \code{Origin} header}};
+\node[stage, fill=tileviolet] (who) at (0,-5.1) {\textbf{Who asks?}\\ \sub{replaces all \code{X-Aster-*} headers with its own}};
+\node[stage] (rules) at (0,-6.8) {\textbf{Do the rules allow it?}\\ \sub{from the manifest, the first match counts}};
+\node[box, fill=tilegray, minimum width=31mm, minimum height=11mm] (files) at (-1.8,-8.9) {\textbf{Pages}\\ \sub{from the release}};
+\node[box, fill=tilegreen, minimum width=31mm, minimum height=11mm] (app) at (1.8,-8.9) {\textbf{Application}\\ \sub{for API calls}};
+\foreach \p/\q in {in/path, path/origin, origin/who, who/rules} \draw[flow] (\p) -- (\q);
+\draw[flow] (files |- rules.south) -- (files);
+\draw[flow] (app |- rules.south) -- (app);
+\foreach \s/\t in {path/{\textbf{400} invalid path},
+                   origin/{\textbf{403} from another site},
+                   rules/{\textbf{401} or login: nobody is logged in\\ \textbf{403} the role is missing}}
+  { \draw[no] (\s.east) -- ++(0.9,0) coordinate (e); \node[answer] at (e) {\t}; }
+\draw[no] (app.east) -- (4.25,-8.9); \node[answer] at (4.25,-8.9) {\textbf{503} the application is down};
+\end{tikzpicture}
+\end{document}

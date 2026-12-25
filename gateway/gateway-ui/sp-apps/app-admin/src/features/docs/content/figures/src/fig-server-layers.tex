@@ -1,0 +1,15 @@
+% The layers of a server: each uses only the one below, and jobs use the same logic as the API
+\documentclass[border=4pt]{standalone}
+\usepackage{aster-figure}
+\begin{document}
+\begin{tikzpicture}[layer/.style={box, minimum width=66mm, minimum height=12mm}]
+\node[layer, fill=tileblue] (rest) at (0,0) {\code{endpoints/rest}\\ \sub{takes requests, checks and converts them}};
+\node[layer, fill=tilegreen] (service) at (0,-2) {\code{service}\\ \sub{business logic, jobs, transactions}};
+\node[layer, fill=tileorange] (dao) at (0,-4) {\code{dao}\\ \sub{entities and database access}};
+\node[db, minimum width=30mm] (db) at (0,-5.9) {schema \code{aster\_<id>}};
+\foreach \p/\q in {rest/service, service/dao, dao/db} \draw[flow] (\p) -- (\q);
+\node[box, fill=tilegray, minimum width=26mm, minimum height=52mm] (core) at (6,-2)
+  {\textbf{Server core}\\[2pt] \sub{errors}\\ \sub{current user}\\ \sub{jobs}\\ \sub{settings}\\ \sub{logs}\\ \sub{database setup}};
+\foreach \p in {rest, service, dao} \draw[->, soft, dashed] (\p.east) -- (\p.east -| core.west);
+\end{tikzpicture}
+\end{document}

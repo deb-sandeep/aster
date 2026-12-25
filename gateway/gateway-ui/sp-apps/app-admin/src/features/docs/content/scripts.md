@@ -237,6 +237,8 @@ The version must be new: one that is already on the server is refused.
 |---|---|
 | `<id>` | The application, or `gateway` |
 
+![The main steps: build and test on the development machine; then on the server copy, save the schema, switch and restart. If it isn't healthy within 60 seconds, the server goes back to the release before](figures/fig-deploy.svg)
+
 1. Updates the scripts on the server, and checks the version and the application's configuration.
 2. Runs `aster-build <id> --server-db`.
 3. Copies the release and compares its checksums.

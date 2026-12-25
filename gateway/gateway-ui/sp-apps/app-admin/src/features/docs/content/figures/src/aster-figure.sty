@@ -1,0 +1,32 @@
+% The common look of Aster's figures. Each figure is a standalone document.
+\ProvidesPackage{aster-figure}
+\usepackage[T1]{fontenc}
+\usepackage[default]{sourcesanspro}
+\usepackage[scaled=0.85]{beramono}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc, positioning, fit, backgrounds, shapes.geometric}
+
+% From the application: header, menu, launchpad tiles
+\definecolor{ink}{HTML}{333131}
+\definecolor{soft}{HTML}{6B6B6B}
+\definecolor{aster}{HTML}{04804F}
+\definecolor{alarm}{HTML}{AA0000}
+\definecolor{tilegreen}{HTML}{C7FDCA}
+\definecolor{tileblue}{HTML}{C7F3FD}
+\definecolor{tileorange}{HTML}{FDE9C7}
+\definecolor{tileviolet}{HTML}{E4DAF8}
+\definecolor{tilegray}{HTML}{E2E2E2}
+
+\newcommand{\code}[1]{{\ttfamily #1}}
+\newcommand{\sub}[1]{{\footnotesize\color{soft}#1}}
+
+\tikzset{
+  every picture/.style={>=Stealth, font=\small, color=ink, line width=0.6pt},
+  box/.style={draw=ink, fill=white, rounded corners=2pt, align=center,
+              minimum height=9mm, inner sep=5pt},
+  db/.style={draw=ink, fill=tilegray, cylinder, shape border rotate=90, aspect=0.2,
+             align=center, minimum height=9mm, inner xsep=5pt, inner ysep=3pt},
+  frame/.style={draw=soft, dashed, rounded corners=4pt, inner sep=8pt},
+  note/.style={font=\footnotesize, text=soft, align=left},
+  flow/.style={->, line width=0.8pt},
+}

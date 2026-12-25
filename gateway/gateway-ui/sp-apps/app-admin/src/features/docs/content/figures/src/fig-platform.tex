@@ -1,0 +1,29 @@
+% Applications docked on the platform: free above, the contract between, common services below
+\documentclass[border=4pt]{standalone}
+\usepackage{aster-figure}
+\begin{document}
+\begin{tikzpicture}
+% Applications
+\foreach \x/\name/\what/\fill in {0/Notes/{own pages, data, jobs}/tilegreen,
+                                  4.1/Backup/{own pages, data, jobs}/tileblue}
+  \node[box, fill=\fill, minimum width=34mm, minimum height=14mm] at (\x,2.6)
+    {\textbf{\name}\\ \sub{\what}};
+\node[box, dashed, fill=none, minimum width=34mm, minimum height=14mm] at (8.2,2.6)
+  {\textbf{The next one}\\ \sub{only its own subject}};
+% Docking points
+\foreach \x in {0,4.1,8.2} {
+  \draw[line width=1.6pt, aster] (\x-0.5,1.9) -- (\x-0.5,1.35);
+  \draw[line width=1.6pt, aster] (\x+0.5,1.9) -- (\x+0.5,1.35);
+}
+\node[box, fill=aster, draw=aster, text=white, minimum width=120mm, minimum height=8mm]
+  at (4.1,0.95) {\textbf{The contract:} manifest, port, health, user from the gateway};
+% Services
+\node[draw=ink, fill=tileviolet, rounded corners=2pt, minimum width=120mm, minimum height=25mm]
+  at (4.1,-0.95) {};
+\node at (4.1,-0.05) {\textbf{Aster:} the same for every application};
+\foreach \x/\s in {-0.5/Login, 1.8/Launchpad, 4.1/Routing, 6.4/Control, 8.7/Logs}
+  \node[box, minimum width=20mm, minimum height=6mm, inner sep=2pt, text height=1.6ex, text depth=0.4ex] at (\x,-0.8) {\s};
+\foreach \x/\s in {-0.5/Jobs, 1.8/Settings, 4.1/Database, 6.4/Deployment, 8.7/Backup}
+  \node[box, minimum width=20mm, minimum height=6mm, inner sep=2pt, text height=1.6ex, text depth=0.4ex] at (\x,-1.65) {\s};
+\end{tikzpicture}
+\end{document}

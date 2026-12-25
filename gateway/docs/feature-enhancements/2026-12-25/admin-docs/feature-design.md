@@ -30,6 +30,13 @@ Headings must differ from each other, across all books. Otherwise the documentat
 
 Each topic starts with a summary of one line, without links.
 
+## Figures
+
+- Drawn in TikZ, one `fig-<name>.tex` each in `content/figures/src/`. `aster-figure.sty` holds the common fonts, colours and shapes.
+- `build.sh` there makes the SVGs in `content/figures/`. **They are tracked**, so building and deploying Aster needs no LaTeX. Changing a figure needs a TeX
+  distribution and Poppler.
+- The build copies them to `/admin/figures/`. The same relative address works in the repository and in the application.
+
 ## Choices
 
 - **`marked`** turns Markdown into HTML. It is one small package without dependencies.
@@ -45,3 +52,4 @@ Each topic starts with a summary of one line, without links.
 | 2   | 2026-12-25 | The text moved here from `docs/operations-guide.md`, which is gone |
 | 3   | 2026-12-25 | Summaries, in a table on the page above |
 | 4   | 2026-12-25 | Aster Architecture |
+| 5   | 2026-12-25 | Figures |

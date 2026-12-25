@@ -91,6 +91,13 @@
             "loader": {
               ".md": "text"
             },
+            "assets": [
+              {
+                "glob": "*.svg",
+                "input": "sp-apps/app-admin/src/features/docs/content/figures",
+                "output": "figures"
+              }
+            ],
             "outputPath": {
               "base": "dist/admin",
               "browser": ""

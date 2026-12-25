@@ -9,12 +9,7 @@ A platform where many applications dock, share common services, and otherwise st
 Think of a harbour. Each application is a ship with a purpose and crew of its own. The harbour gives it a berth, and what every ship needs: a way in,
 security, power and someone watching over it. It doesn't tell the ship what to carry.
 
-```
-   notes        backup        ...  the next one      applications: free inside
- ────┴────────────┴──────────────────┴────────       the contract: small and stable
-  login · launchpad · routing · control · logs
-  jobs · settings · deployment · backup              Aster: the same for all
-```
+![Applications dock on the contract. Below it, Aster offers all of them the same services: login, launchpad, routing, control, logs, jobs, settings, database, deployment and backup](figures/fig-platform.svg)
 
 Without a platform, every new application at home needs its own login, address, start script, backup and way to see whether it still works. Aster solves these
 once. What we want to accomplish:
@@ -64,23 +59,7 @@ Limits that keep the platform small.
 
 One gateway in front, and each application on its own behind it.
 
-```
- browser
-    │  https://<server>/
-    ▼
-  Caddy                        HTTPS
-    │  127.0.0.1:9000
-    ▼
-  gateway  ──────────────────  aster_gateway schema
-    ├── /                      launchpad, login, own account
-    ├── /admin/                these pages
-    ├── /api/gateway/**        the gateway's own API
-    ├── /apps/<id>/<spa>/      the pages of each application
-    └── /api/<id>/**
-          │  127.0.0.1:<port>
-          ▼
-        application  ────────  aster_<id> schema
-```
+![The browser reaches only Caddy. Caddy passes requests to the gateway, and the gateway to the applications. The gateway and each application have a schema of their own](figures/fig-big-picture.svg)
 
 Aster hosts home applications behind one address, one login and one launchpad. Each application is built, deployed and run on its own.
 
@@ -126,6 +105,8 @@ What happens to a request, and how the gateway knows its applications.
 ### The way of a request
 
 Each request passes the same checks before an application sees it.
+
+![The checks in the gateway: a plain path, the origin of a change, who asks, and the access rules. A request that fails one is refused](figures/fig-request.svg)
 
 1. **Caddy** ends HTTPS and passes the request on.
 2. **The gateway refuses** paths with `..`, `//`, `;` or encoded slashes, and changes asked for by another web site.
@@ -194,13 +175,7 @@ The gateway refuses fields it doesn't know. So it is updated before the first ap
 
 Code in a server depends in one direction only.
 
-```
-endpoints/rest     takes requests, checks and converts them
-      ▼
-   service         business logic, jobs, transactions
-      ▼
-     dao           entities and database access
-```
+![A server's layers: endpoints/rest uses service, service uses dao, and dao uses the schema. All of them can use server core](figures/fig-server-layers.svg)
 
 Every build checks these rules. Server core sets itself up as soon as an application depends on it.
 

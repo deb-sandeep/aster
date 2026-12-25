@@ -1,0 +1,31 @@
+% The main steps of aster-deploy, where they run, and how a bad release is undone
+\documentclass[border=4pt]{standalone}
+\usepackage{aster-figure}
+\begin{document}
+\begin{tikzpicture}[
+  stage/.style={box, minimum width=44mm, minimum height=11mm},
+  ask/.style={draw=ink, fill=white, diamond, aspect=2.3, align=center, inner sep=1pt}]
+\node[stage] (commit) at (0,0) {\textbf{Last commit}\\ \sub{with a new version}};
+\node[stage] (build) at (0,-1.8) {\textbf{Build and test}\\ \sub{on both databases}};
+\node[stage, fill=tileblue] (copy) at (7.4,0) {\textbf{New release folder}\\ \sub{checksums compared}};
+\node[stage, fill=tileblue] (save) at (7.4,-1.8) {\textbf{Save the schema}\\ \sub{only if it restarts}};
+\node[stage, fill=tileblue] (switch) at (7.4,-3.6) {\textbf{Switch \code{current}}\\ \sub{and restart, if needed}};
+\node[ask] (ok) at (7.4,-5.7) {Healthy within\\ 60 seconds?};
+\node[box, fill=tilegreen, minimum width=26mm, minimum height=11mm] (live) at (5.3,-8) {\textbf{Live}};
+\node[box, draw=alarm, minimum width=36mm, minimum height=11mm] (back) at (9.3,-8)
+  {\textbf{Back to the release}\\ \textbf{before}};
+\draw[flow] (commit) -- (build);
+\draw[flow] (build.east) -- ++(0.85,0) |- (copy.west);
+\draw[flow] (copy) -- (save);
+\draw[flow] (save) -- (switch);
+\draw[flow] (switch) -- (ok);
+\draw[flow] (ok.west) -| node[note, above, pos=0.3] {yes} (live.north);
+\draw[flow, alarm] (ok.east) -| node[note, above, pos=0.3, text=alarm] {no} (back.north);
+\begin{scope}[on background layer]
+\node[frame, fit=(commit)(build)] (dev) {};
+\node[frame, fit=(copy)(live)(back)] (srv) {};
+\end{scope}
+\node[note, anchor=south west] at (dev.north west) {Development machine};
+\node[note, anchor=south west] at (srv.north west) {Server};
+\end{tikzpicture}
+\end{document}
