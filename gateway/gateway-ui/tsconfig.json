@@ -22,7 +22,10 @@
   "files": [],
   "references": [
     {
-      "path": "./projects/app-home/tsconfig.app.json"
+      "path": "./sp-apps/app-home/tsconfig.app.json"
+    },
+    {
+      "path": "./sp-apps/app-admin/tsconfig.app.json"
     }
   ]
 }

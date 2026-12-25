@@ -462,13 +462,26 @@ injection in every build.
 ### UI
 
 ```
-<id>-ui/projects/
+<id>-ui/sp-apps/                  one folder per SPA
 ├── app-<spa>/src/
 │   ├── main.ts, routes.ts
 │   └── features/<feature>/       pages/ components/ state/ api/ entities/
 ├── <id>-common/                  only if SPAs share code
 └── environments/
 ```
+
+A feature is what an SPA's left menubar shows. It can have several pages, each with its own title and toolbar. A part of a page, such as the log viewer,
+goes in the `components/` of its feature. An SPA without a menubar, such as `app-home`, has features too, reached by address.
+
+| Folder of a feature | Holds |
+|---|---|
+| `pages/` | Components that a route shows, and styles they share |
+| `components/` | Parts of pages, and pipes |
+| `state/` | Stores, and logic without a UI |
+| `api/` | Services that call the server, and their types |
+| `entities/` | Types that belong to no single service |
+
+A feature has only the folders it needs.
 
 Each application has its own Angular workspace and can move to a new Angular version on its own schedule.
 

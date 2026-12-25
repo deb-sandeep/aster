@@ -7,6 +7,7 @@
 | [Routing and launchpad](#routing-and-launchpad) | One address and one home page for every application |
 | [Login and users](#login-and-users) | One login for every application, managed by admins |
 | [Admin pages](#admin-pages) | Applications, logs, history and the launchpad, managed from the browser |
+| [UI structure](#ui-structure) | How the code of the UI is arranged |
 
 ## Routing and launchpad
 
@@ -31,3 +32,11 @@ Control of applications, logs, history, tiles and external links.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-25 | **First version.** | [feature-design](2026-12-25/admin-pages/feature-design.md), [implementation-plan](2026-12-25/admin-pages/implementation-plan.md), [api-changes](2026-12-25/admin-pages/api-changes.md) |
+
+## UI structure
+
+Folders of the SPAs, their features and pages.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-25 | **Folders that follow the layout.** `sp-apps/`, and folders by kind in each feature. | [feature-design](2026-12-25/ui-folders/feature-design.md) |

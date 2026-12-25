@@ -4,20 +4,20 @@
   "cli": {
     "packageManager": "npm"
   },
-  "newProjectRoot": "projects",
+  "newProjectRoot": "sp-apps",
   "projects": {
     "app-home": {
       "projectType": "application",
-      "root": "projects/app-home",
-      "sourceRoot": "projects/app-home/src",
+      "root": "sp-apps/app-home",
+      "sourceRoot": "sp-apps/app-home/src",
       "prefix": "",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "projects/app-home/src/main.ts",
-            "index": "projects/app-home/src/index.html",
-            "tsConfig": "projects/app-home/tsconfig.app.json",
+            "browser": "sp-apps/app-home/src/main.ts",
+            "index": "sp-apps/app-home/src/index.html",
+            "tsConfig": "sp-apps/app-home/tsconfig.app.json",
             "baseHref": "/",
             "outputPath": {
               "base": "dist/home",
@@ -77,16 +77,16 @@
     },
     "app-admin": {
       "projectType": "application",
-      "root": "projects/app-admin",
-      "sourceRoot": "projects/app-admin/src",
+      "root": "sp-apps/app-admin",
+      "sourceRoot": "sp-apps/app-admin/src",
       "prefix": "",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "projects/app-admin/src/main.ts",
-            "index": "projects/app-admin/src/index.html",
-            "tsConfig": "projects/app-admin/tsconfig.app.json",
+            "browser": "sp-apps/app-admin/src/main.ts",
+            "index": "sp-apps/app-admin/src/index.html",
+            "tsConfig": "sp-apps/app-admin/tsconfig.app.json",
             "baseHref": "/admin/",
             "outputPath": {
               "base": "dist/admin",

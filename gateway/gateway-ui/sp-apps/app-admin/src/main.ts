@@ -1,0 +1,62 @@
+import { Alert, bootstrapAsterApp } from '@aster/client-core' ;
+import { AppPageComponent } from './features/app/pages/app-page.component' ;
+import { AppsPageComponent } from './features/app/pages/apps-page.component' ;
+import { AppsStore } from './features/app/state/apps.store' ;
+import { HistoryPageComponent } from './features/history/pages/history-page.component' ;
+import { HistoryStore } from './features/history/state/history.store' ;
+import { LaunchpadAdminPageComponent } from './features/launchpad/pages/launchpad-admin-page.component' ;
+import { LaunchpadAdminStore } from './features/launchpad/state/launchpad-admin.store' ;
+import { UserPageComponent } from './features/user/pages/user-page.component' ;
+import { UserStore } from './features/user/state/user.store' ;
+import { UsersPageComponent } from './features/user/pages/users-page.component' ;
+import { UsersStore } from './features/user/state/users.store' ;
+
+bootstrapAsterApp( {
+  appId: 'gateway',
+  title: 'Admin',
+  menu: [
+    { routePath: 'apps', iconName: 'hdd-stack', label: 'Apps' },
+    { routePath: 'launchpad', iconName: 'grid', label: 'Launchpad' },
+    { routePath: 'users', iconName: 'people', label: 'Users' },
+    { routePath: 'history', iconName: 'clock-history', label: 'History' },
+  ],
+  routes: [
+    {
+      path: 'apps',
+      title: 'Applications',
+      component: AppsPageComponent,
+      providers: [ AppsStore, Alert.AlertService ],
+    },
+    {
+      path: 'apps/:id',
+      title: 'Application',
+      component: AppPageComponent,
+      providers: [ AppsStore, Alert.AlertService ],
+    },
+    {
+      path: 'launchpad',
+      title: 'Launchpad',
+      component: LaunchpadAdminPageComponent,
+      providers: [ LaunchpadAdminStore, Alert.AlertService ],
+    },
+    {
+      path: 'users',
+      title: 'Users',
+      component: UsersPageComponent,
+      providers: [ UsersStore, Alert.AlertService ],
+    },
+    {
+      path: 'users/:id',
+      title: 'User',
+      component: UserPageComponent,
+      providers: [ UserStore, Alert.AlertService ],
+    },
+    {
+      path: 'history',
+      title: 'History',
+      component: HistoryPageComponent,
+      providers: [ HistoryStore, Alert.AlertService ],
+    },
+    { path: '**', redirectTo: 'apps' },
+  ],
+} ).catch( err => console.error( err ) ) ;
