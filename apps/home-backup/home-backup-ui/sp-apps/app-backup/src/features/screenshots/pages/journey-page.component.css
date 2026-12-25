@@ -1,6 +1,6 @@
 /* The film and the heatmap below it fit on the screen together */
 film-player {
-    max-width: max( 380px, calc( ( 100vh - 455px ) * 16 / 9 ) );
+    max-width: max( 360px, calc( ( 100vh - 466px ) * 16 / 9 ) );
 }
 
 .reel > .head {
