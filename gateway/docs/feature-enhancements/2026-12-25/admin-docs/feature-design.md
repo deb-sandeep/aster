@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** built
+**Status:** built, in gateway 1.3.0
 
 A feature **Docs** in `app-admin`, for whoever runs Aster: a tree of contents, one page per topic, and a search. The menu's last entry opens it.
 

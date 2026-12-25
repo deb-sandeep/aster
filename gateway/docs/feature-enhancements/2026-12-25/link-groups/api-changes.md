@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** no
-**Status:** implemented
+**Status:** released in gateway 1.3.0
 
 ## Summary
 

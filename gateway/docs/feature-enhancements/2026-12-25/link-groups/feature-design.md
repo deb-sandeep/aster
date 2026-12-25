@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** built
+**Status:** built, in gateway 1.3.0
 
 Applications outside Aster can have several pages worth a tile. Until now only the tiles of one of Aster's own applications could form a group, so
 each such application needed a section of its own.

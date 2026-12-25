@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** built
+**Status:** built, in gateway 1.3.0
 
 The section "Aster Platform" had one tile, Admin, which led to the applications. Now each admin page has a tile of its own: Applications, Docs,
 History, Launchpad and Users. The Admin tile is gone, since it led to the same page as Applications.

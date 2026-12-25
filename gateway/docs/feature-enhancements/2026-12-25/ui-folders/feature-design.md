@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** built
+**Status:** built, in gateway 1.3.0
 
 The folders of a UI should show what is on the screen: SPAs, their features, and the pages of each feature. The rules are in section 8 of the
 [platform design](../../../../../docs/design.md). This applies them to the gateway and the sample application. Nothing changes for users.
