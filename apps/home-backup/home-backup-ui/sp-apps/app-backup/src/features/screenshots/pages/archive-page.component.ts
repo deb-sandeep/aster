@@ -6,17 +6,17 @@ import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
 import { BytesPipe } from '../../../shared/bytes.pipe' ;
 import { ResultsTableComponent } from '../../../shared/results-table.component' ;
 import { ScreenshotApiService } from '../api/screenshot-api.service' ;
-import { weekOf } from '../state/calendar' ;
 import { ScreenshotsStore } from '../state/screenshots.store' ;
 
+/** The backup behind the films: how much there is, and the runs that fetched it. */
 @Component( {
-  selector: 'screenshots-page',
+  selector: 'archive-page',
   imports: [ AlertsDisplayComponent, BytesPipe, DatePipe, DecimalPipe, PageTitleComponent,
              PageToolbarComponent, ResultsTableComponent, RouterLink, ToolbarActionComponent ],
-  templateUrl: './screenshots-page.component.html',
-  styleUrls: [ '../../../shared/summary.css', './screenshots-page.component.css' ]
+  templateUrl: './archive-page.component.html',
+  styleUrls: [ '../../../shared/summary.css', './archive-page.component.css' ]
 } )
-export class ScreenshotsPageComponent implements OnInit {
+export class ArchivePageComponent implements OnInit {
 
   protected store = inject( ScreenshotsStore ) ;
   private api = inject( ScreenshotApiService ) ;
@@ -29,9 +29,11 @@ export class ScreenshotsPageComponent implements OnInit {
     const date = newest.slice( 0, 10 ) ;
     const time = newest.slice( 11 ).replaceAll( ':', '' ).padEnd( 6, '0' ).slice( 0, 6 ) ;
     return {
-      link: [ date.slice( 0, 7 ), 'week', weekOf( date ) ],
-      query: { at: newest.slice( 0, 13 ) },
-      imageUrl: this.api.imageUrl( { date, time } ),
+      link: [ '/screenshots/day', date ],
+      imageUrl: this.api.imageUrl( {
+        date,
+        time,
+      } ),
     } ;
   } ) ;
 

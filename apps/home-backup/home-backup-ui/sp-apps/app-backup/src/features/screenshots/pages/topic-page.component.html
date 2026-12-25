@@ -1,0 +1,49 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.loadTopic( id() )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="cinema">
+  <div class="reel">
+    <a routerLink="/screenshots">The journey</a>
+    @if( topic(); as topic ) {
+      <div class="head">
+        <h1>
+          <span class="dot"
+                [style.background-color]="topic.color"></span>
+          {{ topic.name }}
+        </h1>
+        <span class="quiet">
+          {{ topic.subject }}, {{ topic.hours | number:'1.0-0' }} hours in
+          {{ topic.sessions | number }} sessions, {{ topic.first | date:'d MMM y' }} to
+          {{ topic.last | date:'d MMM y' }}
+        </span>
+      </div>
+
+      @if( scene(); as now ) {
+        <film-player [shots]="scenes()"
+                     [film]="topic.name"
+                     [chapters]="chapters()"
+                     [startSpeed]="12"
+                     [ending]="ending()"
+                     [(index)]="index">
+          <div class="caption">
+            <strong>{{ now.date | date:'EEE d MMMM y' }}</strong>
+            <span>
+              Session {{ now.number }} of {{ topic.sessions }}
+              <span class="quiet">{{ now.type }}</span>
+            </span>
+            <strong [style.color]="topic.color">{{ now.hours | number:'1.0-0' }} hours</strong>
+            <a [routerLink]="[ '/screenshots/day', now.date ]">Open this day</a>
+          </div>
+        </film-player>
+      }
+      @else {
+        <p>There are no screenshots of these sessions.</p>
+      }
+    }
+  </div>
+</div>

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Stands in for mariadb. Without a query, keeps what it is sent beside the repository
 case "$*" in
+    *topic_master*)       cat "$TEST_FOLDER/sessions" ;;
     *information_schema*) echo t ;;
     *COUNT*)              printf 't\t2\n' ;;
     *DROP*|*CREATE*)      ;;

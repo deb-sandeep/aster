@@ -1,0 +1,62 @@
+.scroll {
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+}
+
+.weeks {
+    display: flex;
+    gap: 2px;
+    min-width: 900px;
+}
+
+.week {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.month {
+    height: 18px;
+    overflow: visible;
+    color: #a0a0a6;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.cell {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 2px;
+}
+
+.level-0 { background-color: #232327; }
+.level-1 { background-color: #17402a; }
+.level-2 { background-color: #1f6b3f; }
+.level-3 { background-color: #2f9a59; }
+.level-4 { background-color: #4cc27a; }
+.level-5 { background-color: #a5f3c0; }
+
+.outside {
+    visibility: hidden;
+}
+
+a.cell:hover,
+.marked {
+    outline: 2px solid white;
+}
+
+.legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    margin: 0;
+    color: #a0a0a6;
+    font-size: 11px;
+}
+
+.legend .cell {
+    width: 11px;
+}

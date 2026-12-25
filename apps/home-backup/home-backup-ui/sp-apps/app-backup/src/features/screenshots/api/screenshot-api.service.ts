@@ -20,11 +20,6 @@ export interface ScreenshotSummary {
   months:MonthInfo[] ;
 }
 
-export interface ScreenshotMonth extends MonthInfo {
-  // Times like 142500, by date like 2026-01-31. Both are in order
-  days:Record<string, string[]> ;
-}
-
 export interface Screenshot {
   date:string ;
   time:string ;
@@ -37,10 +32,6 @@ export class ScreenshotApiService extends RemoteService {
 
   getSummary():Promise<ScreenshotSummary> {
     return this.getPromise( '/Screenshot' ) ;
-  }
-
-  getMonth( month:string ):Promise<ScreenshotMonth> {
-    return this.getPromise( `/Screenshot/Month/${month}` ) ;
   }
 
   imageUrl( shot:Screenshot ):string {

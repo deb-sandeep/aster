@@ -38,6 +38,8 @@ scripts could take over again. The history of runs starts anew.
 | Screenshots, week | Day by hour with counts, the images of an hour, and one enlarged with previous, next and save |
 | Jobs | Client core's page |
 
+Since 1.2.0, the pages of the screenshots are different: see [the journey](../screenshot-journey/feature-design.md).
+
 Weeks run from Sunday to Saturday, and one that spans two months is split, as today. Day and hour are in the address, so they can be bookmarked.
 
 **Images need a login.** Today everybody on the home network can see them. They go through the API, `/Screenshot/Image/{date}/{time}`, which accepts nothing but a

@@ -1,18 +1,26 @@
 import { Route } from '@angular/router' ;
 import { Alert } from '@aster/client-core' ;
+import { ArchivePageComponent } from './pages/archive-page.component' ;
+import { DayPageComponent } from './pages/day-page.component' ;
+import { JourneyPageComponent } from './pages/journey-page.component' ;
 import { MonthPageComponent } from './pages/month-page.component' ;
-import { ScreenshotsPageComponent } from './pages/screenshots-page.component' ;
-import { WeekPageComponent } from './pages/week-page.component' ;
+import { TopicPageComponent } from './pages/topic-page.component' ;
 import { ScreenshotsStore } from './state/screenshots.store' ;
+import { StudyStore } from './state/study.store' ;
 
 export function screenshotRoutes( path:string ):Route {
   return {
     path,
-    providers: [ ScreenshotsStore, Alert.AlertService ],
+    providers: [ ScreenshotsStore, StudyStore, Alert.AlertService ],
     children: [
-      { path: '', title: 'Screenshots', component: ScreenshotsPageComponent },
-      { path: ':month', title: 'Screenshots', component: MonthPageComponent },
-      { path: ':month/week/:week', title: 'Screenshots', component: WeekPageComponent },
+      { path: '', title: 'The Journey', component: JourneyPageComponent },
+      { path: 'archive', title: 'Screenshot Archive', component: ArchivePageComponent },
+      { path: 'day/:date', title: 'The Day', component: DayPageComponent },
+      { path: 'topic/:id', title: 'The Topic', component: TopicPageComponent },
+      // Last, as it would match the others
+      { path: ':month', title: 'The Month', component: MonthPageComponent },
+      // The former page of a week
+      { path: ':month/week/:week', redirectTo: ':month' },
     ],
   } ;
 }

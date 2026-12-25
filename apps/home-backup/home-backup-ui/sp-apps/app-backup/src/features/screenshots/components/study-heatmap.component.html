@@ -1,0 +1,33 @@
+<div class="scroll">
+  <div class="weeks">
+    @for( week of weeks(); track week.cells[ 0 ].date ) {
+      <div class="week">
+        <span class="month">
+          @if( week.label ) {
+            {{ week.label | date:'MMM' }}
+          }
+        </span>
+        @for( cell of week.cells; track cell.date ) {
+          @if( cell.hasPage ) {
+            <a class="cell level-{{ cell.level }}"
+               [class.marked]="cell.date === marked()"
+               [routerLink]="[ '/screenshots/day', cell.date ]"
+               [title]="( cell.date | date:'EEE d MMM y' ) + ', ' + ( cell.hours | number:'1.1-1' ) + ' hours'"
+               [attr.aria-label]="( cell.date | date:'d MMMM y' ) + ', ' + ( cell.hours | number:'1.1-1' ) + ' hours'"></a>
+          }
+          @else {
+            <span class="cell level-0"
+                  [class.outside]="!cell.isInside"></span>
+          }
+        }
+      </div>
+    }
+  </div>
+</div>
+<p class="legend">
+  Fewer hours
+  @for( level of levels; track level ) {
+    <span class="cell level-{{ level }}"></span>
+  }
+  More
+</p>

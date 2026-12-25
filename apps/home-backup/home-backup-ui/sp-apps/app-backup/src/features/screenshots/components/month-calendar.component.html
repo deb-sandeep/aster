@@ -1,41 +1,39 @@
-<div class="table-responsive">
-  <table class="calendar">
-    <thead>
-      <tr>
-        <th></th>
-        @for( name of weekdays; track name ) {
-          <th>{{ name }}</th>
-        }
-      </tr>
-    </thead>
-    <tbody>
-      @for( week of weeks(); track week.number ) {
-        <tr>
-          <th>
-            <a [routerLink]="[ '/screenshots', month().month, 'week', week.number ]">Week {{ week.number }}</a>
-          </th>
-          @for( day of week.days; track day.date ) {
-            <td [class.outside]="!day.inMonth">
-              @if( day.imageUrl ) {
-                <a class="day"
-                   [routerLink]="[ '/screenshots', month().month, 'week', week.number ]"
-                   [queryParams]="{ at: day.at }">
-                  <span class="numbers">
-                    <strong>{{ day.day }}</strong>
-                    <span class="text-secondary">{{ day.count }}</span>
-                  </span>
-                  <img loading="lazy"
-                       alt=""
-                       [src]="day.imageUrl">
-                </a>
-              }
-              @else {
-                <span class="text-secondary">{{ day.day }}</span>
-              }
-            </td>
+<div class="calendar">
+  @for( name of weekdays; track name ) {
+    <span class="weekday">{{ name }}</span>
+  }
+
+  @for( week of weeks(); track $index ) {
+    @for( day of week; track day.date ) {
+      @if( day.hasPage ) {
+        <a class="day"
+           [routerLink]="[ '/screenshots/day', day.date ]">
+          <span class="numbers">
+            <strong>{{ day.day }}</strong>
+            @if( day.hours > 0 ) {
+              <span>{{ day.hours | number:'1.1-1' }} h</span>
+            }
+          </span>
+          @if( day.imageUrl ) {
+            <img loading="lazy"
+                 alt=""
+                 [src]="day.imageUrl">
           }
-        </tr>
+          <span class="bar">
+            @for( part of day.subjects; track part.subject ) {
+              <span [style.width.%]="part.percent"
+                    [style.background-color]="part.color"></span>
+            }
+          </span>
+        </a>
       }
-    </tbody>
-  </table>
+      @else {
+        <span class="day empty">
+          @if( day.inMonth ) {
+            {{ day.day }}
+          }
+        </span>
+      }
+    }
+  }
 </div>

@@ -1,0 +1,17 @@
+# Screenshots, the journey: decisions to review
+
+> Format: see [Feature enhancements README](../../README.md)
+
+**Status:** waiting for review
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | The journey is the first page. The former one is under **Archive** | The story comes first, and the backup is still one click away |
+| 2 | The tone encourages: hours, streaks and what comes next. Missed targets aren't pointed out | It should motivate |
+| 3 | A streak is a row of days with at least one session. The current one still counts if today has none yet | A day isn't lost before it is over |
+| 4 | The film of a day leaves out the breaks at first. A button brings them back | Little changes between sessions |
+| 5 | Images fade into each other. Sliding from left to right can be chosen in the player | On a fade, the bars seem to grow |
+| 6 | Only original images, nothing made smaller | Confirmed: the home network is fast. To be discussed if there are lags |
+| 7 | The sessions are copied hourly from the original database, not from a restore point | Today's sessions show up today |
+| 8 | Sessions that disappear at the source also disappear here | It is a copy, not a backup. That one is in the restore points |
+| 9 | Everybody with a login sees the pages | As before |

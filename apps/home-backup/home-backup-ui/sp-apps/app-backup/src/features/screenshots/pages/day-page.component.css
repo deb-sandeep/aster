@@ -1,0 +1,42 @@
+.so-far {
+    margin-left: auto;
+    color: #4cc27a;
+}
+
+.sessions {
+    max-width: 640px;
+}
+
+.session {
+    display: grid;
+    grid-template-columns: 60px 16px 1fr 80px 70px;
+    align-items: center;
+    padding: 3px 6px;
+    border-radius: 6px;
+}
+
+.session.current {
+    background-color: #1f2b24;
+}
+
+.session button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+.session button:hover {
+    text-decoration: underline;
+}
+
+.minutes {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+day-timeline {
+    display: block;
+}

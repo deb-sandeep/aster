@@ -1,6 +1,6 @@
 aster:
   jobs:
-    # The first three need settings in the external configuration, which also turns them on
+    # The first four need settings in the external configuration, which also turns them on
     databases:
       type: DatabasesJob
       description: Backs up the databases, and removes old restore points
@@ -15,6 +15,11 @@ aster:
       type: RestoreTestJob
       description: Restores the latest restore point of each database into a test schema, and compares it
       schedule: 0 0 4 1 * ?
+      active: false
+    study-sessions:
+      type: StudySessionsJob
+      description: Copies the study sessions, which the screenshots are matched with
+      schedule: 0 20 * * * ?
       active: false
     freshness:
       type: FreshnessJob

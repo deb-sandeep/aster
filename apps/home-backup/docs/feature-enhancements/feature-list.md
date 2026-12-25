@@ -5,6 +5,7 @@
 | Feature | What it does |
 |---------|--------------|
 | [Backups](#backups) | Backs up databases and screenshots, and shows their state |
+| [Screenshots: the journey](#screenshots-the-journey) | Shows the screenshots as films of the work done |
 
 ## Backups
 
@@ -16,3 +17,11 @@ Jobs that back up each kind of data, with a page for each.
 | 2026-12-25 | **Compact tables**, 1.0.1. Centred pages, and backups wait for a running restore test. | [feature-design](2026-12-25/backups/feature-design.md) |
 | 2026-12-25 | **One row for each run**, 1.1.0. It opens to show its databases. | [feature-design](2026-12-25/backups/feature-design.md) |
 | 2026-12-25 | **Only runs that matter**, 1.1.1. Runs disappear from the page together with their restore points. | [decisions](2026-12-25/backups/decisions.md) |
+
+## Screenshots: the journey
+
+Films of all days, one day or one topic, with hours, streaks and milestones.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-25 | **First version**, 1.2.0. Replaces the pages of a month and a week. | [feature-design](2026-12-25/screenshot-journey/feature-design.md), [decisions](2026-12-25/screenshot-journey/decisions.md), [deploy-notes](2026-12-25/screenshot-journey/deploy-notes.md) |

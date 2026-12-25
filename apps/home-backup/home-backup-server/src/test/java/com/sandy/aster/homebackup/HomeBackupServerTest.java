@@ -66,6 +66,8 @@ class HomeBackupServerTest {
         registry.add( database + "restore-test.schema-prefix", () -> "aster_try_" ) ;
         registry.add( "home-backup.screenshots.archive", ARCHIVE::toString ) ;
         registry.add( "aster.jobs.databases.active", () -> "true" ) ;
+        registry.add( "aster.jobs.study-sessions.active", () -> "true" ) ;
+        registry.add( "home-backup.study.database", () -> "two" ) ;
         registry.add( "aster.jobs.restore-test.active", () -> "true" ) ;
     }
 
@@ -194,6 +196,49 @@ class HomeBackupServerTest {
     }
 
     @Test
+    void sessionsAreMatchedWithScreenshots() throws Exception {
+        sessions( "1\t2026-01-31 23:50:00\t2026-02-01 00:03:00\t600\tTheory\t7\tLight\tSome Physics",
+                  "2\t2026-02-01 10:00:00\t2026-02-01 10:30:00\t1200\tExercise\t8\tNumbers\tSome Maths",
+                  "3\t2026-02-01 11:00:00\t2026-02-01 11:30:00\t1500\tExam\tNULL\tNULL\tNULL" ) ;
+        assertThat( run( "study-sessions" ).at( "/remarks" ).asString() )
+                .isEqualTo( "3 sessions, 3 new or changed, 0 removed" ) ;
+        for( LocalDateTime at : new LocalDateTime[]{
+                LocalDateTime.of( 2026, 1, 31, 23, 45 ), LocalDateTime.of( 2026, 1, 31, 23, 55 ),
+                LocalDateTime.of( 2026, 2, 1, 0, 0 ), LocalDateTime.of( 2026, 2, 1, 0, 5 ),
+                LocalDateTime.of( 2026, 2, 1, 0, 10 ), LocalDateTime.of( 2026, 2, 1, 10, 40 ) } ) image( at ) ;
+
+        JsonNode journey = get( "/Study" ) ;
+        assertThat( journey.at( "/days" ).size() ).isEqualTo( 2 ) ;
+        assertThat( journey.at( "/days/0/image" ).asString() ).isEqualTo( "235500" ) ;
+        assertThat( journey.at( "/days/1/seconds" ).asInt() ).isEqualTo( 2700 ) ;
+        assertThat( journey.at( "/days/1/subjects/Some Maths" ).asInt() ).isEqualTo( 1200 ) ;
+        assertThat( journey.at( "/topics/0/name" ).asString() ).isEqualTo( "Numbers" ) ;
+        assertThat( journey.at( "/topics" ).size() ).isEqualTo( 2 ) ;
+
+        // Across midnight, and with the first image after the end
+        assertThat( get( "/Study/Topic/7" ).at( "/sessions/0/images" ).toString() )
+                .isEqualTo( "[\"2026-01-31 235500\",\"2026-02-01 000000\",\"2026-02-01 000500\"]" ) ;
+        JsonNode day = get( "/Study/Day/2026-02-01" ) ;
+        assertThat( day.at( "/times" ).size() ).isEqualTo( 4 ) ;
+        assertThat( day.at( "/sessions" ).size() ).isEqualTo( 2 ) ;
+        assertThat( day.at( "/sessions/0/startedAt" ).asString() ).isEqualTo( "2026-02-01T10:00:00" ) ;
+        assertThat( day.at( "/sessions/0/images" ).size() ).isZero() ;
+        assertThat( day.at( "/previous" ).asString() ).isEqualTo( "2026-01-31" ) ;
+        assertThat( call( "GET", "/Study/Day/2020-01-01" ).statusCode() ).isEqualTo( 404 ) ;
+        assertThat( call( "GET", "/Study/Topic/99" ).statusCode() ).isEqualTo( 404 ) ;
+
+        sessions( "1\t2026-01-31 23:50:00\t2026-02-01 00:03:00\t660\tTheory\t7\tLight\tSome Physics",
+                  "2\t2026-02-01 10:00:00\t2026-02-01 10:30:00\t1200\tExercise\t8\tNumbers\tSome Maths" ) ;
+        assertThat( run( "study-sessions" ).at( "/remarks" ).asString() )
+                .isEqualTo( "2 sessions, 1 new or changed, 1 removed" ) ;
+
+        // Nothing found: what is known stays
+        sessions() ;
+        assertThat( run( "study-sessions" ).at( "/result" ).asString() ).isEqualTo( "FAILURE" ) ;
+        assertThat( get( "/Study/Topic/7" ).at( "/topic/seconds" ).asInt() ).isEqualTo( 660 ) ;
+    }
+
+    @Test
     void onlyScreenshotsAreServed() throws Exception {
         Files.writeString( FOLDER.resolve( "secret.png" ), "secret" ) ;
         for( String path : new String[]{ "/Image/2026-02-01/999999", "/Image/2026-02-30/000000",
@@ -205,6 +250,10 @@ class HomeBackupServerTest {
     }
 
     // ---------------- Helpers ------------------------------------------------
+
+    private void sessions( String... rows ) throws Exception {
+        Files.writeString( FOLDER.resolve( "sessions" ), String.join( "\n", rows ) ) ;
+    }
 
     private void image( LocalDateTime at ) throws Exception {
         String name = at.format( DateTimeFormatter.ofPattern( "yyyy-MM-dd HHmmss" ) ) + ".png" ;

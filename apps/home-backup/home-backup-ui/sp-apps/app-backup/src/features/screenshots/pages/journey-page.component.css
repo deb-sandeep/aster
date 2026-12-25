@@ -1,0 +1,119 @@
+.total {
+    margin-left: auto;
+    color: #4cc27a;
+}
+
+.goal {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.track {
+    flex: 1;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    background-color: #232327;
+}
+
+.track span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background-color: #4cc27a;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat( auto-fill, minmax( 200px, 1fr ) );
+    gap: 12px;
+}
+
+.cards.wide {
+    grid-template-columns: repeat( auto-fit, minmax( 280px, 1fr ) );
+}
+
+.cinema .card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #2c2c31;
+    border-radius: 10px;
+    background-color: #131316;
+    color: #e8e8ea;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.cinema .card:hover {
+    border-color: #4cc27a;
+    transform: translateY( -2px );
+}
+
+.card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}
+
+.under {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 8px;
+    padding: 6px 10px;
+}
+
+.milestone {
+    gap: 2px;
+    padding: 12px 14px;
+}
+
+.milestone strong {
+    font-size: 22px;
+}
+
+.watch {
+    margin-top: 6px;
+    color: #7fd6a0;
+}
+
+.topics {
+    display: grid;
+    grid-template-columns: repeat( auto-fill, minmax( 300px, 1fr ) );
+    gap: 4px 28px;
+}
+
+.cinema .topic {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    align-items: baseline;
+    padding: 6px;
+    border-radius: 6px;
+    color: #e8e8ea;
+    text-decoration: none;
+}
+
+.cinema .topic:hover {
+    background-color: #1c1c20;
+}
+
+.topic .hours {
+    font-variant-numeric: tabular-nums;
+}
+
+.length {
+    grid-column: 2 / 4;
+    height: 4px;
+    margin-top: 3px;
+    border-radius: 2px;
+    background-color: #232327;
+}
+
+.length span {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+}

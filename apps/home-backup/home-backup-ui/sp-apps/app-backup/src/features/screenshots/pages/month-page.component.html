@@ -2,35 +2,49 @@
 <page-toolbar>
   <toolbar-action name="Refresh"
                   icon="arrow-clockwise"
-                  (action)="refresh()"></toolbar-action>
+                  (action)="store.loadJourney( true )"></toolbar-action>
 </page-toolbar>
 <alerts-display></alerts-display>
 
-<div class="page-content">
-  <a routerLink="/screenshots">All months</a>
-
-  @if( store.month(); as month ) {
+<div class="cinema">
+  <div class="reel">
+    <a routerLink="/screenshots">The journey</a>
     <div class="head">
-      <h1>{{ month.month + '-01' | date:'MMMM y' }}</h1>
-      <span class="text-secondary">{{ month.count | number }} screenshots</span>
+      <h1>{{ month() + '-01' | date:'MMMM y' }}</h1>
+      @if( hours() > 0 ) {
+        <span>{{ hours() | number:'1.0-0' }} hours on {{ studyDays() }} days</span>
+      }
+
+      @for( subject of subjects(); track subject.name ) {
+        <span class="quiet">
+          <span class="dot"
+                [style.background-color]="subject.color"></span>
+          {{ subject.name }} {{ subject.hours | number:'1.0-0' }}
+        </span>
+      }
       <span class="neighbours">
-        @if( store.previousMonth(); as previous ) {
-          <a [routerLink]="[ '/screenshots', previous ]">
+        @if( previous(); as month ) {
+          <a [routerLink]="[ '/screenshots', month ]">
             <span class="bi bi-chevron-left"
                   aria-hidden="true"></span>
-            {{ previous + '-01' | date:'MMM y' }}
+            {{ month + '-01' | date:'MMM y' }}
           </a>
         }
 
-        @if( store.nextMonth(); as next ) {
-          <a [routerLink]="[ '/screenshots', next ]">
-            {{ next + '-01' | date:'MMM y' }}
+        @if( next(); as month ) {
+          <a [routerLink]="[ '/screenshots', month ]">
+            {{ month + '-01' | date:'MMM y' }}
             <span class="bi bi-chevron-right"
                   aria-hidden="true"></span>
           </a>
         }
       </span>
     </div>
-    <month-calendar [month]="month"></month-calendar>
-  }
+
+    @if( store.journey() ) {
+      <month-calendar [month]="month()"
+                      [days]="days()"></month-calendar>
+      <p class="quiet mt-3">Each picture is the last one of its day. Click a day to watch it.</p>
+    }
+  </div>
 </div>

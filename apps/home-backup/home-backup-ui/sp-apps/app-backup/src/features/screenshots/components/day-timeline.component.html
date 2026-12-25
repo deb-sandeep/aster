@@ -1,0 +1,26 @@
+<div class="day">
+  @for( hour of hours; track hour.hour ) {
+    <button type="button"
+            class="hour"
+            [attr.aria-label]="'Go to ' + hour.hour + ':00'"
+            (click)="picked.emit( hour.time )">
+      {{ hour.hour }}
+    </button>
+  }
+
+  @for( block of blocks(); track block.id ) {
+    <button type="button"
+            class="block"
+            [style.left.%]="block.left"
+            [style.width.%]="block.width"
+            [style.background-color]="block.color"
+            [title]="block.label"
+            [attr.aria-label]="'Go to ' + block.label"
+            (click)="picked.emit( block.time )"></button>
+  }
+
+  @if( nowPercent() !== null ) {
+    <span class="now"
+          [style.left.%]="nowPercent()"></span>
+  }
+</div>

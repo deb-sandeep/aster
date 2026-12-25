@@ -1,0 +1,104 @@
+<div class="screen">
+  <canvas #canvas
+          width="1920"
+          height="1080"
+          role="img"
+          [attr.aria-label]="label()"
+          (click)="toggle()"></canvas>
+  @if( ended() && ending().length > 0 ) {
+    <div class="ending">
+      @for( line of ending(); track $index ) {
+        <p [style.animation-delay]="$index * 0.9 + 's'">{{ line }}</p>
+      }
+    </div>
+  }
+</div>
+
+<ng-content></ng-content>
+
+<div class="controls">
+  @if( parts().length > 0 ) {
+    <div class="chapters">
+      @for( part of parts(); track part.at ) {
+        <button type="button"
+                [style.width.%]="part.percent"
+                [style.background-color]="part.color"
+                [class.current]="part.at === chapter()?.at"
+                [title]="part.label"
+                [attr.aria-label]="'Go to ' + part.label"
+                (click)="seek( part.at )"></button>
+      }
+    </div>
+  }
+  <input #position
+         type="range"
+         min="0"
+         aria-label="Position in the film"
+         [max]="shots().length - 1"
+         [value]="index()"
+         (input)="seek( position.valueAsNumber )">
+  <div class="buttons">
+    <button type="button"
+            aria-label="One image back"
+            title="One image back (left arrow)"
+            (click)="step( -1 )">
+      <span class="bi bi-skip-start-fill"
+            aria-hidden="true"></span>
+    </button>
+    <button type="button"
+            class="play"
+            title="Play or pause (space bar)"
+            [attr.aria-label]="playing() ? 'Pause' : 'Play'"
+            (click)="toggle()">
+      <span class="bi {{ playing() ? 'bi-pause-fill' : 'bi-play-fill' }}"
+            aria-hidden="true"></span>
+    </button>
+    <button type="button"
+            aria-label="One image on"
+            title="One image on (right arrow)"
+            (click)="step( 1 )">
+      <span class="bi bi-skip-end-fill"
+            aria-hidden="true"></span>
+    </button>
+    <span class="speed">
+      <button type="button"
+              aria-label="Slower"
+              title="Slower (down arrow)"
+              [disabled]="isSlowest()"
+              (click)="changeSpeed( -1 )">
+        <span class="bi bi-dash-lg"
+              aria-hidden="true"></span>
+      </button>
+      <span title="Images a second">{{ speed() }}/s</span>
+      <button type="button"
+              aria-label="Faster"
+              title="Faster (up arrow)"
+              [disabled]="isFastest()"
+              (click)="changeSpeed( 1 )">
+        <span class="bi bi-plus-lg"
+              aria-hidden="true"></span>
+      </button>
+    </span>
+    <span class="position">
+      @if( chapter(); as current ) {
+        {{ current.label }} &middot;
+      }
+      {{ index() + 1 }} / {{ shots().length }}
+    </span>
+    <button type="button"
+            class="text"
+            title="How one image follows the other"
+            (click)="sliding.set( !sliding() )">
+      {{ sliding() ? 'Slide' : 'Fade' }}
+    </button>
+    @if( canBeFull ) {
+      <button type="button"
+              title="Whole screen (f)"
+              [attr.aria-label]="full() ? 'Leave the whole screen' : 'Whole screen'"
+              (click)="toggleFull()">
+        <span class="bi {{ full() ? 'bi-fullscreen-exit' : 'bi-arrows-fullscreen' }}"
+              aria-hidden="true"></span>
+      </button>
+    }
+  </div>
+</div>

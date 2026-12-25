@@ -10,11 +10,13 @@
   @if( store.summary(); as summary ) {
     @if( summary.configured ) {
       <div class="summary">
+        <p>
+          <a routerLink="/screenshots">The journey</a>
+        </p>
         <div class="top">
           @if( newest(); as newest ) {
             <a class="newest"
-               [routerLink]="newest.link"
-               [queryParams]="newest.query">
+               [routerLink]="newest.link">
               <img alt="The newest screenshot"
                    [src]="newest.imageUrl">
             </a>
@@ -45,7 +47,7 @@
               @for( month of summary.months; track month.month ) {
                 <tr>
                   <td class="text">
-                    <a [routerLink]="[ month.month ]">{{ month.month + '-01' | date:'MMMM y' }}</a>
+                    <a [routerLink]="[ '/screenshots', month.month ]">{{ month.month + '-01' | date:'MMMM y' }}</a>
                   </td>
                   <td>{{ month.count | number }}</td>
                   <td class="size">{{ month.bytes | bytes }}</td>

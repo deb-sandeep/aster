@@ -1,0 +1,165 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.loadJourney( true )"></toolbar-action>
+  <toolbar-action name="Archive"
+                  icon="archive"
+                  (action)="openArchive()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="cinema">
+  @if( store.journey(); as journey ) {
+    <div #top
+         class="reel">
+      <div class="head">
+        @if( store.totalHours() > 0 ) {
+          <h1>{{ store.totalHours() | number:'1.0-0' }} hours</h1>
+          <span class="quiet">
+            of study on {{ store.studyDays().length }} days, since
+            {{ store.studyDays()[ 0 ].date | date:'d MMMM y' }}
+          </span>
+        }
+        @else {
+          <h1>The journey so far</h1>
+        }
+
+        @if( range(); as part ) {
+          <span class="neighbours">
+            <span>{{ part.from | date:'d MMM y' }} to {{ part.to | date:'d MMM y' }}</span>
+            <a routerLink="/screenshots">Play the whole journey</a>
+          </span>
+        }
+      </div>
+
+      @if( scenes().length > 0 ) {
+        <film-player [shots]="scenes()"
+                     [film]="range()?.from + ' ' + range()?.to"
+                     [chapters]="chapters()"
+                     [startSpeed]="speed()"
+                     [ending]="ending()"
+                     [(index)]="index">
+          @if( scene(); as now ) {
+            <div class="caption">
+              <strong>{{ now.date | date:'EEE d MMMM y' }}</strong>
+              @if( now.hours > 0 ) {
+                <span class="quiet">{{ now.hours | number:'1.1-1' }} hours that day</span>
+              }
+
+              @if( store.totalHours() > 0 ) {
+                <strong class="total">{{ now.total | number:'1.0-0' }} hours</strong>
+              }
+              <a [routerLink]="[ '/screenshots/day', now.date ]">Open this day</a>
+            </div>
+          }
+        </film-player>
+      }
+      @else {
+        <p>There are no screenshots here yet.</p>
+      }
+
+      @if( store.totalHours() > 0 ) {
+        <div class="goal">
+          <div class="track">
+            <span [style.width.%]="goal().percent"></span>
+          </div>
+          <span>{{ goal().left }} hours to {{ goal().next | number }}</span>
+        </div>
+
+        <h2>Every single day</h2>
+        <study-heatmap [days]="journey.days"
+                       [marked]="scene()?.date ?? null"></study-heatmap>
+
+        <h2>Milestones</h2>
+        <div class="cards">
+          @for( milestone of milestones(); track milestone.kind ) {
+            <a class="card milestone"
+               [routerLink]="milestone.isDay ? [ '/screenshots/day', milestone.from ] : [ '/screenshots' ]"
+               [queryParams]="milestone.isDay ? {} : { from: milestone.from, to: milestone.to }"
+               (click)="toTop( top )">
+              <span class="quiet">{{ milestone.title }}</span>
+              <strong>{{ milestone.text }}</strong>
+              <span class="quiet">
+                @if( milestone.isDay ) {
+                  {{ milestone.from | date:'EEE d MMM y' }}
+                }
+                @else {
+                  {{ milestone.from | date:'d MMM y' }} to {{ milestone.to | date:'d MMM y' }}
+                }
+              </span>
+              <span class="watch">
+                <span class="bi bi-play-circle"
+                      aria-hidden="true"></span>
+                Watch it
+              </span>
+            </a>
+          }
+        </div>
+
+        <h2>Topics, each with its own film</h2>
+        <div class="topics">
+          @for( topic of topics(); track topic.id ) {
+            <a class="topic"
+               [routerLink]="[ '/screenshots/topic', topic.id ]">
+              <span class="bi bi-play-circle"
+                    aria-hidden="true"></span>
+              <span class="name">
+                {{ topic.name }}
+                <span class="quiet">{{ topic.subject }}</span>
+              </span>
+              <span class="hours">{{ topic.hours | number:'1.0-0' }} h</span>
+              <span class="length">
+                <span [style.width.%]="topic.percent"
+                      [style.background-color]="topic.color"></span>
+              </span>
+            </a>
+          }
+        </div>
+        @if( journey.topics.length > 12 ) {
+          <button type="button"
+                  class="pill mt-2"
+                  (click)="showAllTopics.set( !showAllTopics() )">
+            {{ showAllTopics() ? 'Fewer topics' : 'All ' + journey.topics.length + ' topics' }}
+          </button>
+        }
+
+        <h2>Then and now</h2>
+        <div class="cards wide">
+          @for( day of thenAndNow(); track day.label ) {
+            <a class="card"
+               [routerLink]="[ '/screenshots/day', day.date ]">
+              <img loading="lazy"
+                   alt=""
+                   [src]="day.imageUrl">
+              <span class="under">
+                <strong>{{ day.label }}</strong>
+                <span class="quiet">
+                  {{ day.date | date:'d MMM y' }}, {{ day.hours | number:'1.1-1' }} hours
+                </span>
+              </span>
+            </a>
+          }
+        </div>
+      }
+
+      <h2>Month by month</h2>
+      <div class="cards">
+        @for( month of months(); track month.month ) {
+          <a class="card"
+             [routerLink]="[ '/screenshots', month.month ]">
+            <img loading="lazy"
+                 alt=""
+                 [src]="month.imageUrl">
+            <span class="under">
+              <strong>{{ month.month + '-01' | date:'MMMM y' }}</strong>
+              @if( month.hours > 0 ) {
+                <span class="quiet">{{ month.hours | number:'1.0-0' }} hours</span>
+              }
+            </span>
+          </a>
+        }
+      </div>
+    </div>
+  }
+</div>

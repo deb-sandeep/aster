@@ -1,7 +1,6 @@
 /**
  * Dates as text, like 2026-01-31, so that no time zone gets in the way. A month
- * is like 2026-01, and its weeks are the rows of its calendar, from Sunday to
- * Saturday. A week across two months is split between them.
+ * is like 2026-01. Weeks are from Sunday to Saturday.
  */
 
 export interface CalendarDay {
@@ -21,44 +20,37 @@ export function fromDate( d:Date ):string {
   return `${d.getFullYear()}-${pad( d.getMonth() + 1 )}-${pad( d.getDate() )}` ;
 }
 
-/** Complete weeks, with the days of the months around it. */
-export function weeksOf( month:string ):CalendarDay[][] {
-  const first = toDate( month ) ;
-  const weeks:CalendarDay[][] = [] ;
-  const at = new Date( first.getFullYear(), first.getMonth(), 1 - first.getDay() ) ;
-  do {
-    const week:CalendarDay[] = [] ;
+/** A month later or earlier, on the same day or the last one that there is. */
+export function plusMonths( date:string, months:number ):string {
+  const d = toDate( date ) ;
+  const last = new Date( d.getFullYear(), d.getMonth() + months + 1, 0 ) ;
+  last.setDate( Math.min( d.getDate(), last.getDate() ) ) ;
+  return fromDate( last ) ;
+}
+
+/** Complete weeks from the one of the first day to the one of the last. */
+export function weeksBetween( first:string, last:string ):string[][] {
+  const weeks:string[][] = [] ;
+  const at = toDate( first ) ;
+  at.setDate( at.getDate() - at.getDay() ) ;
+  while( fromDate( at ) <= last ) {
+    const week:string[] = [] ;
     for( let i = 0; i < 7; i++ ) {
-      week.push( {
-        date: fromDate( at ),
-        day: at.getDate(),
-        inMonth: at.getMonth() === first.getMonth(),
-      } ) ;
+      week.push( fromDate( at ) ) ;
       at.setDate( at.getDate() + 1 ) ;
     }
     weeks.push( week ) ;
-  } while( at.getMonth() === first.getMonth() ) ;
+  }
   return weeks ;
 }
 
-/** Number of the week in its month, from 1. */
-export function weekOf( date:string ):number {
-  const first = toDate( date.slice( 0, 7 ) ) ;
-  return Math.floor( ( first.getDay() + toDate( date ).getDate() - 1 ) / 7 ) + 1 ;
-}
-
-/** Times like 142500, by hour like 14. */
-export function byHour( times:string[] ):Record<string, string[]> {
-  const hours:Record<string, string[]> = {} ;
-  for( const time of times ) {
-    ( hours[ time.slice( 0, 2 ) ] ??= [] ).push( time ) ;
-  }
-  return hours ;
-}
-
-/** The time closest to noon, as a picture for the whole day. */
-export function closestToNoon( times:string[] ):string {
-  const distance = ( t:string ) =>
-    Math.abs( Number( t.slice( 0, 2 ) ) * 60 + Number( t.slice( 2, 4 ) ) - 12 * 60 ) ;
-  return times.reduce( ( a, b ) => distance( b ) < distance( a ) ? b : a ) ;
+/** Complete weeks, with the days of the months around it. */
+export function weeksOf( month:string ):CalendarDay[][] {
+  const first = toDate( month ) ;
+  const last = fromDate( new Date( first.getFullYear(), first.getMonth() + 1, 0 ) ) ;
+  return weeksBetween( `${month}-01`, last ).map( week => week.map( date => ( {
+    date,
+    day: Number( date.slice( 8 ) ),
+    inMonth: date.startsWith( month ),
+  } ) ) ) ;
 }
