@@ -10,10 +10,10 @@ Made while building and deploying version 1.0.0. Each can still be changed.
 
 | # | Decision | Why | To change it |
 |---|---|---|---|
-| 1 | The old screenshots job keeps running. The one for databases was turned off on 2026-12-25 | Turning them off is for the owner to decide | [Taking over](deploy-notes.md#taking-over) |
+| 1 | The old jobs kept running at first. Both were turned off on 2026-12-25 | Turning them off is for the owner to decide | [Taking over](deploy-notes.md#taking-over) |
 | 2 | Databases: a repository of its own at first. Since 2026-12-25, the existing one, with its history | Removing old restore points shouldn't work on real history before a first try | |
 | 3 | They ran at 03:00 at first, and at 02:00 since the old job is off | Never two jobs at once | |
-| 4 | Screenshots are only shown. Fetching is off, and so is deleting at the source | The old job files them, and two jobs must not | Two settings |
+| 4 | Screenshots were only shown at first. Since 2026-12-25 they are fetched, but not deleted at the source | Deleting begins when the copies have been checked for a while | `delete-at-source` |
 | 5 | The restore test has its own login, for schemas that begin with `aster_restore_test_` | Nothing it does can reach real data | |
 
 ## In the application
@@ -47,7 +47,7 @@ On 2026-12-25, after the deployment:
 | Screenshots | All 125,204 are listed |
 | Without a login | Every API of the application answers 401 |
 
-**Not tried yet:** fetching screenshots with the application on the server. Its tests use a stand-in for SSH. When it is taken over, begin without deleting.
+**Fetching screenshots** was tried when it was taken over: 6 images, all the same as at the source. **Not tried yet:** deleting at the real source.
 
 ## Revision log
 
@@ -57,3 +57,4 @@ On 2026-12-25, after the deployment:
 | 2   | 2026-12-25 | Results of the first runs |
 | 3   | 2026-12-25 | No live copies: confirmed |
 | 4   | 2026-12-25 | Databases taken over from the old job |
+| 5   | 2026-12-25 | Screenshots taken over, without deleting |
