@@ -67,7 +67,9 @@
     overflow-wrap: anywhere;
 }
 
+/* Each in a row of its own */
 .group {
+    width: 100%;
     padding: 8px 15px 15px;
     border: 1px solid #ccc;
     border-radius: 20px;
@@ -132,7 +134,6 @@
     }
 
     .group {
-        width: 100%;
         padding: 8px;
     }
 

@@ -23,6 +23,7 @@ shows it once. Otherwise each tile shows its own.
 
 - Sections are in two columns from a width of 900 pixels, filled row by row. The order stays as chosen, and folding a section doesn't move
   others to the other column.
+- Each group has a row of its own. Tiles without a group share rows.
 - Tiles are 110 pixels wide instead of 150. On a phone there are still two side by side.
 
 ## Data
