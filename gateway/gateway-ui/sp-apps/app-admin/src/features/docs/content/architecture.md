@@ -218,14 +218,14 @@ It sets itself up when the server starts. The application needs only its ID, por
 
 **A setting** is a field with its default value:
 
-```
+```java
 @NVPConfig( description = "Days to keep a finished note" )
 private int keepDoneDays = 30 ;
 ```
 
 **A job** is a class with one method. What it returns goes into the history, and an exception marks the run as failed:
 
-```
+```java
 @Component
 @RequiredArgsConstructor
 public class TidyJob extends AsterJob {
@@ -241,7 +241,7 @@ public class TidyJob extends AsterJob {
 
 **An error** is only thrown. The user sees the message:
 
-```
+```java
 throw new NotFoundException( "Note " + id + " not found" ) ;
 ```
 
@@ -262,7 +262,7 @@ What Angular pages get from the package `@aster/client-core`.
 
 **An SPA** is a title, a menu and its pages. This one gets the jobs page with a single line:
 
-```
+```typescript
 bootstrapAsterApp( {
   appId: 'sample-app',
   title: 'Sample > Control',
@@ -279,7 +279,7 @@ bootstrapAsterApp( {
 
 **A call to the server** needs only the path within the application:
 
-```
+```typescript
 @Injectable( { providedIn: 'root' } )
 export class NoteApiService extends RemoteService {
 
@@ -440,7 +440,7 @@ Every build checks these rules. Server core sets itself up as soon as an applica
 
 Each application has one or more SPAs, all in the same frame.
 
-```
+```tree
 <id>-ui/sp-apps/
 └── app-<spa>/src/
     ├── main.ts                title, menu and routes
@@ -468,7 +468,7 @@ Each application has a schema of its own, and a login that can use only that one
 
 Everything of Aster is in one folder, `$ASTER_HOME`.
 
-```
+```tree
 $ASTER_HOME/
 ├── apps/<id>/
 │   ├── releases/<version>/    manifest, server and pages

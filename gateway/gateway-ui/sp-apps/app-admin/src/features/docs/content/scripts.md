@@ -94,7 +94,7 @@ Set up the development machine, and work there with tools, tests and real data.
 
 Runs a command with Aster's own Java and Node.
 
-```
+```usage
 aster-env <command> [args ...]
 ```
 
@@ -112,7 +112,7 @@ Java, Maven, Node and npm command of Aster goes through it, for example `core/sc
 
 Creates the local database login.
 
-```
+```usage
 aster-create-dev-db-user
 ```
 
@@ -125,7 +125,7 @@ Changes nothing if that file or the login already exists.
 
 Lets the local gateway find an application.
 
-```
+```usage
 aster-dev-link <id> ...
 ```
 
@@ -143,7 +143,7 @@ Refuses if a real release is in the way.
 
 Stands in for the gateway while you develop one application.
 
-```
+```usage
 aster-env node core/scripts/local/dev-gateway.mjs <app.json> [port]
 ```
 
@@ -159,7 +159,7 @@ on this machine. It lets everybody in, so it listens on `127.0.0.1` only and mus
 
 Replaces the local databases with a fresh copy of the server's.
 
-```
+```usage
 aster-datarefresh [id ...]
 ```
 
@@ -182,7 +182,7 @@ If it fails while replacing, applications it had already finished keep the new d
 
 Runs a project's tests on the server's database.
 
-```
+```usage
 aster-test-server-db <folder> [Maven arguments]
 ```
 
@@ -206,7 +206,7 @@ Build a version, make it live on the server, or go back to an earlier one.
 
 Tests an application and builds a release of it, without deploying.
 
-```
+```usage
 aster-build <id> [--server-db]
 ```
 
@@ -227,7 +227,7 @@ release without deploying.
 
 Builds the last commit and makes it live on the server.
 
-```
+```usage
 aster-deploy <id>
 ```
 
@@ -251,7 +251,7 @@ An application that was stopped is started. After exit code 1, the server still 
 
 Makes an earlier release the current one again.
 
-```
+```usage
 aster-rollback <id> [version]
 ```
 
@@ -273,7 +273,7 @@ Control and reach what runs on the server, from the development machine.
 
 Starts, stops, restarts or checks an application, or shows its logs.
 
-```
+```usage
 aster-ctl <start|stop|restart|logs> <id>
 aster-ctl status [id]
 ```
@@ -297,7 +297,7 @@ The states are `healthy`, `not healthy`, `crashed, starting again` and `stopped`
 
 Opens the server's gateway without going through Caddy.
 
-```
+```usage
 aster-tunnel
 ```
 
@@ -314,7 +314,7 @@ Run these on the server, as `$ASTER_HOME/bin/<name>`.
 
 Creates an application's database, login and configuration.
 
-```
+```usage
 aster-create-db <id> ...
 aster-create-db --test
 ```
@@ -334,7 +334,7 @@ login already exists.
 
 Creates an admin, or lets one back in.
 
-```
+```usage
 aster-create-admin <login name>
 ```
 
@@ -351,7 +351,7 @@ The password is shown only in this terminal, never in a log. If it fails, see `l
 
 Saves every database and the configuration.
 
-```
+```usage
 aster-backup [--install]
 ```
 
@@ -370,7 +370,7 @@ These backups are on the server's own disk. The copies that `aster-deploy` fetch
 
 **To restore**, stop the application, and load the file into an empty schema:
 
-```
+```usage
 gunzip -c backups/nightly/<time>/<id>.sql.gz | mariadb <schema>
 ```
 
@@ -378,7 +378,7 @@ gunzip -c backups/nightly/<time>/<id>.sql.gz | mariadb <schema>
 
 Switches to another release, and back if it isn't healthy.
 
-```
+```usage
 aster-activate <id> <version>
 aster-activate <id> --previous
 ```

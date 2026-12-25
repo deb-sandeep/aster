@@ -51,6 +51,22 @@ doc-article pre code {
     background: none;
 }
 
+/* Colours of code: the classes come from highlight.js */
+doc-article .hljs-comment { color: #a0a0a0; }
+doc-article .hljs-keyword,
+doc-article .hljs-literal,
+doc-article .hljs-tag { color: #7ab8f0; }
+doc-article .hljs-string { color: #e0a98f; }
+doc-article .hljs-number { color: #b5cea8; }
+doc-article .hljs-title { color: #e6dc9e; }
+doc-article .hljs-type,
+doc-article .hljs-built_in,
+doc-article .hljs-class { color: #62d2b6; }
+doc-article .hljs-attr,
+doc-article .hljs-variable,
+doc-article .hljs-section { color: #a5d8f7; }
+doc-article .hljs-meta { color: #cfa8e8; }
+
 doc-article .figure {
     display: block;
     max-width: 100%;

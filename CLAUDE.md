@@ -29,6 +29,9 @@ the same commit as any script, server setting, procedure or part of the architec
 describe, or should. They don't cover the pages of the UI. Each `##`, `###` and `####` heading is a page, and must be unique.
 Start each one with a one-line summary without links: the page above shows it in a table.
 
+Give each code block its language after the backticks: one registered in `docs/state/highlight.ts`, such as `java`,
+`typescript` or `bash`, `usage` for how to call a script, or `tree` for folders.
+
 Figures are TikZ, in `content/figures/src/`, with the common style `aster-figure.sty`. Build them
 with its `build.sh`, look at each preview in `target/`, and embed the SVG as
 `![what it shows](figures/fig-name.svg)`. Update a figure together with the text around it.

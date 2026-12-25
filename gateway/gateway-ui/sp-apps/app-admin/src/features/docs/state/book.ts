@@ -1,4 +1,5 @@
 import { Marked, Token, Tokens } from 'marked' ;
+import { escaped, highlighted } from './highlight' ;
 
 /** One page of the documentation. */
 export interface Topic {
@@ -69,10 +70,6 @@ export function bookOf( markdown:string ):Topic {
   return book ;
 }
 
-function escaped( text:string ):string {
-  return text.replaceAll( '&', '&amp;' ).replaceAll( '<', '&lt;' ).replaceAll( '"', '&quot;' ) ;
-}
-
 /** Empty if the topic starts with something else, such as a table. */
 function summaryOf( body:Token[], marked:Marked ):string {
   const first = body.find( t => t.type !== 'space' ) ;
@@ -100,6 +97,9 @@ function markedFor( ids:Set<string> ):Marked {
           return `<a href="${href}" target="_blank" rel="noopener">${text}</a>` ;
         }
         return text ;
+      },
+      code( { text, lang } ) {
+        return `<pre><code>${highlighted( text, lang )}</code></pre>` ;
       },
       // A button, so that the keyboard can enlarge it too
       image( { href, text } ) {

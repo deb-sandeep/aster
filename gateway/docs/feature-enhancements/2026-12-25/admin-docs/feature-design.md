@@ -21,6 +21,7 @@ A feature **Docs** in `app-admin`, for whoever runs Aster: a tree of contents, o
 | Headings `##` to `####` | A topic each, with an address such as `/admin/docs/aster-ctl` |
 | Deeper headings | Part of the page |
 | The first paragraph below a heading | The topic's summary. A page with topics below it lists them in a table, each with its summary |
+| A code block with a language | Coloured by highlight.js, with the languages registered in `state/highlight.ts`. `usage` and `tree` are our own |
 | A link to a heading, `#aster-ctl` | Opens that topic |
 | A link to another file of the repository | Plain text |
 
@@ -56,3 +57,4 @@ Each topic starts with a summary of one line, without links.
 | 5   | 2026-12-25 | Figures |
 | 6   | 2026-12-25 | A page for each service of the platform, so topics go one level deeper |
 | 7   | 2026-12-25 | Core libraries |
+| 8   | 2026-12-25 | Coloured code |
