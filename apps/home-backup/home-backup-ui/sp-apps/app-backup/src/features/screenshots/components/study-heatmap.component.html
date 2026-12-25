@@ -1,3 +1,13 @@
+<div class="top">
+  <ng-content></ng-content>
+  <p class="legend">
+    Fewer hours
+    @for( level of levels; track level ) {
+      <span class="cell level-{{ level }}"></span>
+    }
+    More
+  </p>
+</div>
 <div class="scroll">
   <div class="weeks">
     @for( week of weeks(); track week.cells[ 0 ].date ) {
@@ -24,10 +34,3 @@
     }
   </div>
 </div>
-<p class="legend">
-  Fewer hours
-  @for( level of levels; track level ) {
-    <span class="cell level-{{ level }}"></span>
-  }
-  More
-</p>

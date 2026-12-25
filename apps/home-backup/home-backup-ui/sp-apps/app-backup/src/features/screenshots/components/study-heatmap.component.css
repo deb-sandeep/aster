@@ -1,3 +1,9 @@
+.top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
 .scroll {
     overflow-x: auto;
     padding: 2px 2px 6px;

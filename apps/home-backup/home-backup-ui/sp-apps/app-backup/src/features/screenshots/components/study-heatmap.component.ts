@@ -8,7 +8,7 @@ const HOUR = 3600 ;
 // Hours from which a day is brighter
 const LEVELS = [ 0.01, 3, 5, 7, 9 ] ;
 
-/** Every day of the journey as a square: the more hours, the brighter. */
+/** Every day of the journey as a square: the more hours, the brighter. Its heading goes inside. */
 @Component( {
   selector: 'study-heatmap',
   imports: [ DatePipe, DecimalPipe, RouterLink ],

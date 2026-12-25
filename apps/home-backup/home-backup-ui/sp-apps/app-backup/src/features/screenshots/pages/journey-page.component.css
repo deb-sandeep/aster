@@ -1,3 +1,28 @@
+/* The film and the heatmap below it fit on the screen together */
+film-player {
+    max-width: max( 380px, calc( ( 100vh - 455px ) * 16 / 9 ) );
+}
+
+.reel > .head {
+    margin-bottom: 8px;
+}
+
+study-heatmap {
+    display: block;
+    margin-top: 10px;
+}
+
+study-heatmap h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+@container ( max-width: 480px ) {
+    .that-day {
+        display: none;
+    }
+}
+
 .total {
     margin-left: auto;
     color: #4cc27a;

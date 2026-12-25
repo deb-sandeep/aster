@@ -42,9 +42,9 @@
                      [(index)]="index">
           @if( scene(); as now ) {
             <div class="caption">
-              <strong>{{ now.date | date:'EEE d MMMM y' }}</strong>
+              <strong>{{ now.date | date:'EEE d MMM y' }}</strong>
               @if( now.hours > 0 ) {
-                <span class="quiet">{{ now.hours | number:'1.1-1' }} hours that day</span>
+                <span class="quiet that-day">{{ now.hours | number:'1.1-1' }} hours that day</span>
               }
 
               @if( store.totalHours() > 0 ) {
@@ -60,16 +60,16 @@
       }
 
       @if( store.totalHours() > 0 ) {
+        <study-heatmap [days]="journey.days"
+                       [marked]="scene()?.date ?? null">
+          <h2>Every single day</h2>
+        </study-heatmap>
         <div class="goal">
           <div class="track">
             <span [style.width.%]="goal().percent"></span>
           </div>
           <span>{{ goal().left }} hours to {{ goal().next | number }}</span>
         </div>
-
-        <h2>Every single day</h2>
-        <study-heatmap [days]="journey.days"
-                       [marked]="scene()?.date ?? null"></study-heatmap>
 
         <h2>Milestones</h2>
         <div class="cards">

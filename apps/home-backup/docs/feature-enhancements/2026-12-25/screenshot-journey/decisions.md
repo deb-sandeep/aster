@@ -15,3 +15,4 @@
 | 7 | The sessions are copied hourly from the original database, not from a restore point | Today's sessions show up today |
 | 8 | Sessions that disappear at the source also disappear here | It is a copy, not a backup. That one is in the restore points |
 | 9 | Everybody with a login sees the pages | As before |
+| 10 | On the journey, the player is only as large as the heatmap below it allows, so that both are on the screen together. `f` still fills the screen | Asked for. The mark on the heatmap moves with the film |

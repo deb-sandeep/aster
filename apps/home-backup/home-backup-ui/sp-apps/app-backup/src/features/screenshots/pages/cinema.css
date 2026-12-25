@@ -31,6 +31,8 @@ h2 {
 film-player {
     max-width: max( 480px, calc( ( 100vh - 350px ) * 16 / 9 ) );
     margin: 0 auto;
+    /* The caption grows with the player */
+    container-type: inline-size;
 }
 
 .quiet {
@@ -61,13 +63,13 @@ film-player {
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 2px 24px;
-    padding: 10px 14px 4px;
-    font-size: 16px;
+    gap: 2px 3cqw;
+    padding: 6px 14px 2px;
+    font-size: clamp( 13px, 1.6cqw, 16px );
 }
 
 .caption strong {
-    font-size: clamp( 20px, 2.4vw, 30px );
+    font-size: clamp( 16px, 2.6cqw, 30px );
     font-variant-numeric: tabular-nums;
 }
 
