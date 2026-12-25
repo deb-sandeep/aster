@@ -33,7 +33,7 @@ Scripts to build, deploy, roll back and control applications.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-24 | **First version.** Deploy scripts, `launchd` agents and database logins. | [feature-design](2026-12-24/deployment/feature-design.md), [implementation-plan](2026-12-24/deployment/implementation-plan.md) |
-| 2026-12-25 | **Operations guide**, and the scripts for the development machine moved from `core/scripts/` to `core/scripts/local/`. Older records give the old paths. | [operations-guide](../../../docs/operations-guide.md) |
+| 2026-12-25 | **Scripts for the development machine** moved from `core/scripts/` to `core/scripts/local/`. Older records give the old paths. | None. The scripts are described in Admin > Docs |
 
 ## Development data
 

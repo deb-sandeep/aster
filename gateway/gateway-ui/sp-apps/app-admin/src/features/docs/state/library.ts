@@ -1,9 +1,9 @@
-import operationsGuide from '../../../../../../../../docs/operations-guide.md' ;
+import scripts from '../content/scripts.md' ;
 import { bookOf, Topic } from './book' ;
 
-/** The documentation, in the order of the tree. Each book is a Markdown file in docs/. */
+/** The documentation, in the order of the tree. Each book is a file in content/. */
 export const BOOKS:Topic[] = [
-  bookOf( operationsGuide ),
+  bookOf( scripts ),
 ] ;
 
 /** Every topic in reading order. */

@@ -478,6 +478,7 @@ goes in the `components/` of its feature. An SPA without a menubar, such as `app
 
 | Folder of a feature | Holds |
 |---|---|
+| `content/` | Text that is built in, such as the documentation's |
 | `pages/` | Components that a route shows, and styles they share |
 | `components/` | Parts of pages, and pipes |
 | `state/` | Stores, and logic without a UI |
@@ -598,7 +599,7 @@ unavailable for a short time during a restart, and the gateway answers 503 meanw
 
 ### Scripts
 
-The [operations guide](operations-guide.md) describes each one in full. `aster-new-app` doesn't exist yet.
+**Admin > Docs** describes each one in full. `aster-new-app` doesn't exist yet.
 
 | Script | Purpose |
 |---|---|

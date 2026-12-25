@@ -24,9 +24,9 @@ in the scope it changes, and add it to that scope's `feature-list.md`.
 
 ## Documentation for admins
 
-`docs/operations-guide.md` is also what Admin > Docs shows. Update it in the same commit as
-any script, server setting or procedure that it describes, or should. It covers scripts and
-operations, not the pages of the UI. Each `##` and `###` heading is a page, and must be unique.
+Admin > Docs shows the Markdown files in `features/docs/content/` of `app-admin`. Update them in
+the same commit as any script, server setting or procedure that they describe, or should. They
+cover scripts, not the pages of the UI. Each `##` and `###` heading is a page, and must be unique.
 
 ## UI code
 

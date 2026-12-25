@@ -1,10 +1,6 @@
-# Operations guide
+# Scripts
 
-The scripts that build, deploy, run and look after Aster: what each one is for, what it does and what you can pass to it. The reasons behind them
-are in sections 10 to 12 of the [platform design](design.md).
-
-This guide is also in the application, under **Admin > Docs**, as of the gateway's last release. When a script changes, update the guide in the same
-commit.
+The scripts that build, deploy, run and look after Aster: what each one is for, what it does and what you can pass to it.
 
 ## Overview
 

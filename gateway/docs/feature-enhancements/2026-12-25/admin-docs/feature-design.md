@@ -8,10 +8,10 @@ A feature **Docs** in `app-admin`, for whoever runs Aster: a tree of contents, o
 
 ## Content
 
-- **It shows [docs/operations-guide.md](../../../../../docs/operations-guide.md), and has no text of its own.** So the repository and the application can't disagree.
+- **The text is in Markdown files in `content/`** of the feature, and nowhere else. The first is `scripts.md`.
 - Scripts come first. The admin pages themselves aren't described: they should explain themselves.
-- The text is built in. A change to the guide reaches the server with the next release of the gateway.
-- `CLAUDE.md` asks for the guide to be updated together with whatever it describes.
+- The text is built in. A change to it reaches the server with the next release of the gateway.
+- `CLAUDE.md` asks for it to be updated together with whatever it describes.
 
 ## From Markdown to pages
 
@@ -25,7 +25,7 @@ A feature **Docs** in `app-admin`, for whoever runs Aster: a tree of contents, o
 
 Headings must differ from each other, across all books. Otherwise the documentation doesn't open, and the browser's console says why.
 
-**Another book:** add a Markdown file to `docs/`, and one line to `state/library.ts`.
+**Another book:** add a Markdown file to `content/`, and one line to `state/library.ts`.
 
 ## Choices
 
@@ -39,3 +39,4 @@ Headings must differ from each other, across all books. Otherwise the documentat
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
+| 2   | 2026-12-25 | The text moved here from `docs/operations-guide.md`, which is gone |
