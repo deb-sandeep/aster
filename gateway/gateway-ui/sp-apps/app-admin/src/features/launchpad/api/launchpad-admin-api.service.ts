@@ -16,6 +16,11 @@ export interface Tile extends Item {
   access:string[] ;
 }
 
+/** An item in its place. Only sections have a column. */
+export interface Arrangement extends Item {
+  column?:number ;
+}
+
 /** A group, or a tile by itself, which then has the same key. */
 export interface Entry extends Item {
   // Null for a tile by itself
@@ -25,6 +30,8 @@ export interface Entry extends Item {
 
 export interface Section extends Item {
   name:string ;
+  // 1 on the left, 2 on the right
+  column:number ;
   entries:Entry[] ;
 }
 
@@ -52,7 +59,7 @@ export class LaunchpadAdminApiService extends RemoteService {
   }
 
   /** @param items Every item, in the wanted order */
-  arrange( items:Item[] ):Promise<Section[]> {
+  arrange( items:Arrangement[] ):Promise<Section[]> {
     return this.putPromise( '/Admin/Launchpad', items, true ) ;
   }
 

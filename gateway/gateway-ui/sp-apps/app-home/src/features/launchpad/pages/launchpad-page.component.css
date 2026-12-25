@@ -1,9 +1,14 @@
 .landing-page-body {
-    display: grid;
-    grid-template-columns: minmax( 0, 1fr );
-    align-items: start;
+    display: flex;
+    flex-direction: column;
     gap: 10px;
     padding: 10px;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 /* Bootstrap joins the items of an accordion. These stand apart. */
@@ -119,10 +124,16 @@
     background-color: #888;
 }
 
-/* Two sections side by side, filled row by row to keep their order */
+/* Side by side, each as long as its own sections */
 @media ( min-width: 900px ) {
     .landing-page-body {
-        grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+        flex-direction: row;
+        align-items: flex-start;
+    }
+
+    .column {
+        flex: 1 1 0;
+        min-width: 0;
     }
 }
 

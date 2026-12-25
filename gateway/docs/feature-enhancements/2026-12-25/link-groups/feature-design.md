@@ -21,8 +21,9 @@ shows it once. Otherwise each tile shows its own.
 
 ## Layout
 
-- Sections are in two columns from a width of 900 pixels, filled row by row. The order stays as chosen, and folding a section doesn't move
-  others to the other column.
+- From a width of 900 pixels, sections are in two columns. Each is as long as its own sections, so there are no gaps beside a long one. On a narrower
+  page the right column follows the left one.
+- An admin chooses the column of each section. A new section is in the left one. If a user may see only one column, it gets the whole width.
 - Each group has a row of its own. Tiles without a group share rows.
 - Tiles are 110 pixels wide instead of 150. On a phone there are still two side by side.
 
@@ -30,8 +31,13 @@ shows it once. Otherwise each tile shows its own.
 
 Migration `V3` adds `external_link.group_name`, null for a link by itself. The previous release ignores the column, so it can be rolled back.
 
+Migration `V4` adds `launchpad_setting.column_no`, 1 or 2, which only sections use. It has a default, so the previous release still works.
+
+The section with the Admin tile is now "Aster Platform", so that its settings start anew.
+
 ## Revision log
 
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
+| 2   | 2026-12-25 | Independent columns, chosen by an admin |

@@ -42,7 +42,7 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class LaunchpadService {
 
-    private static final String OWN_SECTION = "Aster" ;
+    private static final String OWN_SECTION = "Aster Platform" ;
     private static final String FOR_ADMINS = Access.ROLE + UserRoles.ADMIN ;
     private static final Tile ADMIN = new Tile( "tile:gateway/admin", UserRoles.GATEWAY, "Admin", false, "gear", "#e4d9fa",
                                                 "/admin/", false, List.of( FOR_ADMINS ), null ) ;
@@ -50,8 +50,11 @@ public class LaunchpadService {
     // So that a rollback doesn't lose what was decided about a new tile
     private static final Duration KEEP_UNSEEN = Duration.ofDays( 90 ) ;
 
-    /** @param key Of a section, entry or tile */
-    public record Arrangement( String key, boolean hidden ) {}
+    /**
+     * @param key    Of a section, entry or tile
+     * @param column For a section. Null to leave it where it is.
+     */
+    public record Arrangement( String key, boolean hidden, Integer column ) {}
 
     private final AppRegistry registry ;
     private final UserRoles userRoles ;
@@ -81,7 +84,7 @@ public class LaunchpadService {
                     .map( e -> new Entry( e.key(), e.name(), false, e.problem(),
                                           e.tiles().stream().filter( isShown::apply ).toList() ) )
                     .filter( e -> !e.tiles().isEmpty() ).toList() ;
-            if( !entries.isEmpty() ) sections.add( new Section( s.key(), s.name(), false, entries ) ) ;
+            if( !entries.isEmpty() ) sections.add( new Section( s.key(), s.name(), false, s.column(), entries ) ) ;
         }
         return new Launchpad( sections ) ;
     }
@@ -109,10 +112,11 @@ public class LaunchpadService {
 
         List<Section> all = sections.entrySet().stream().map( e -> {
             String key = "section:" + e.getKey() ;
-            return new Section( key, e.getKey(), isHidden( settings, key ),
+            return new Section( key, e.getKey(), isHidden( settings, key ), columnOf( settings, key ),
                                 sorted( e.getValue(), Entry::key, this::nameOf, settings ) ) ;
         } ).toList() ;
-        return new Launchpad( sorted( all, Section::key, Section::name, settings ) ) ;
+        return new Launchpad( sorted( all, Section::key, Section::name, settings ).stream()
+                                      .sorted( Comparator.comparingInt( Section::column ) ).toList() ) ;
     }
 
     private void addLinks( Map<String, List<Entry>> sections, Map<String, LaunchpadSetting> settings ) {
@@ -187,6 +191,10 @@ public class LaunchpadService {
         return settings.containsKey( key ) && settings.get( key ).isHidden() ;
     }
 
+    private int columnOf( Map<String, LaunchpadSetting> settings, String key ) {
+        return settings.containsKey( key ) ? settings.get( key ).getColumnNo() : 1 ;
+    }
+
     // What is new comes at the end, by name
     private <T> List<T> sorted( List<T> items, Function<T, String> key, Function<T, String> name,
                                 Map<String, LaunchpadSetting> settings ) {
@@ -213,10 +221,14 @@ public class LaunchpadService {
             if( a.hidden() && a.key().equals( ADMIN.key() ) ) {
                 throw new InvalidRequestException( "The Admin tile can't be hidden" ) ;
             }
+            if( a.column() != null && a.column() != 1 && a.column() != 2 ) {
+                throw new InvalidRequestException( "The column must be 1 or 2" ) ;
+            }
             LaunchpadSetting s = settings.computeIfAbsent( a.key(), k -> new LaunchpadSetting() ) ;
             s.setItemKey( a.key() ) ;
             s.setHidden( a.hidden() ) ;
             s.setSortOrder( i ) ;
+            if( a.column() != null ) s.setColumnNo( a.column() ) ;
             s.setLastSeenAt( Instant.now() ) ;
             settingRepo.save( s ) ;
         }

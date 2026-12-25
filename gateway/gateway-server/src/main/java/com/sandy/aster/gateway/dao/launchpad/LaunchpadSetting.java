@@ -22,6 +22,8 @@ public class LaunchpadSetting {
     private String itemKey ;
     private boolean hidden ;
     private int sortOrder ;
+    // 1 is on the left. Only sections use it.
+    private int columnNo = 1 ;
 
     // When the item was last on the launchpad
     private Instant lastSeenAt ;

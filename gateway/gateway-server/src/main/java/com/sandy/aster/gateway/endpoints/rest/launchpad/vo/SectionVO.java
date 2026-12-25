@@ -5,7 +5,8 @@ import com.sandy.aster.gateway.service.status.Problem;
 
 import java.util.List;
 
-public record SectionVO( String section, List<EntryVO> entries ) {
+/** @param column 1 on the left, 2 on the right */
+public record SectionVO( String section, int column, List<EntryVO> entries ) {
 
     /** @param name Null for a tile by itself. A problem that all tiles of a group have is given once, for the group. */
     public record EntryVO( String name, Problem problem, List<TileVO> tiles ) {
@@ -24,6 +25,6 @@ public record SectionVO( String section, List<EntryVO> entries ) {
     }
 
     public SectionVO( Launchpad.Section s ) {
-        this( s.name(), s.entries().stream().map( EntryVO::new ).toList() ) ;
+        this( s.name(), s.column(), s.entries().stream().map( EntryVO::new ).toList() ) ;
     }
 }

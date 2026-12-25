@@ -4,7 +4,8 @@ import com.sandy.aster.gateway.service.launchpad.Launchpad;
 
 import java.util.List;
 
-public record AdminSectionVO( String key, String name, boolean hidden, List<EntryVO> entries ) {
+/** @param column 1 on the left, 2 on the right */
+public record AdminSectionVO( String key, String name, boolean hidden, int column, List<EntryVO> entries ) {
 
     /** @param name Null for a tile by itself */
     public record EntryVO( String key, String name, boolean hidden, List<TileVO> tiles ) {
@@ -23,6 +24,6 @@ public record AdminSectionVO( String key, String name, boolean hidden, List<Entr
     }
 
     public AdminSectionVO( Launchpad.Section s ) {
-        this( s.key(), s.name(), s.isHidden(), s.entries().stream().map( EntryVO::new ).toList() ) ;
+        this( s.key(), s.name(), s.isHidden(), s.column(), s.entries().stream().map( EntryVO::new ).toList() ) ;
     }
 }

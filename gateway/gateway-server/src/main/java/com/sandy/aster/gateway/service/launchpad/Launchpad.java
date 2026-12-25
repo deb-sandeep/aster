@@ -10,7 +10,8 @@ import java.util.List;
  */
 public record Launchpad( List<Section> sections ) {
 
-    public record Section( String key, String name, boolean isHidden, List<Entry> entries ) {}
+    /** @param column 1 on the left, 2 on the right */
+    public record Section( String key, String name, boolean isHidden, int column, List<Entry> entries ) {}
 
     /**
      * A group, or a tile by itself.

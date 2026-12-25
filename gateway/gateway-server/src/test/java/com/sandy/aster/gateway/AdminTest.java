@@ -175,7 +175,7 @@ class AdminTest {
 
     @Test
     void groupsTheTilesOfAnApplication() throws Exception {
-        assertThat( shown( ADMIN ) ).containsExactly( "Aster: Admin", "Tests: Alone",
+        assertThat( shown( ADMIN ) ).containsExactly( "Aster Platform: Admin", "Tests: Alone",
                                                       "Tests: Demo[A page, Jobs, Main]" ) ;
         assertThat( shown( USER ) ).containsExactly( "Tests: Alone", "Tests: Demo[A page, Main]" ) ;
         // 'A page' says open, but its SPA needs a login
@@ -188,7 +188,7 @@ class AdminTest {
         Collections.reverse( items ) ;
         items.stream().filter( i -> i.get( "key" ).equals( "tile:demo/main/jobs" ) ).forEach( i -> i.put( "hidden", true ) ) ;
         assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items ).statusCode() ).isEqualTo( 200 ) ;
-        List<String> expected = List.of( "Tests: Demo[Main, A page]", "Tests: Alone", "Aster: Admin" ) ;
+        List<String> expected = List.of( "Tests: Demo[Main, A page]", "Tests: Alone", "Aster Platform: Admin" ) ;
         assertThat( shown( ADMIN ) ).isEqualTo( expected ) ;
 
         apps.release( "demo", "2", grouped( "1.1.0" ) ) ;
@@ -199,8 +199,24 @@ class AdminTest {
 
         items.stream().filter( i -> i.get( "key" ).equals( "section:Tests" ) ).forEach( i -> i.put( "hidden", true ) ) ;
         send( ADMIN, "PUT", "/Admin/Launchpad", items ) ;
-        assertThat( shown( ADMIN ) ).containsExactly( "Aster: Admin" ) ;
+        assertThat( shown( ADMIN ) ).containsExactly( "Aster Platform: Admin" ) ;
         assertThat( items() ).hasSameSizeAs( items ) ;
+    }
+
+    @Test
+    void sectionsStayInTheirColumn() throws Exception {
+        assertThat( columns() ).containsExactly( "Aster Platform 1", "Tests 1" ) ;
+        List<Map<String, Object>> items = items() ;
+        items.stream().filter( i -> i.get( "key" ).equals( "section:Aster Platform" ) ).forEach( i -> i.put( "column", 2 ) ) ;
+        assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items ).statusCode() ).isEqualTo( 200 ) ;
+        assertThat( columns() ).containsExactly( "Tests 1", "Aster Platform 2" ) ;
+
+        // Without a column, it stays where it is
+        assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items() ).statusCode() ).isEqualTo( 200 ) ;
+        assertThat( columns() ).containsExactly( "Tests 1", "Aster Platform 2" ) ;
+
+        items.getFirst().put( "column", 3 ) ;
+        assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items ).statusCode() ).isEqualTo( 400 ) ;
     }
 
     @Test
@@ -366,6 +382,11 @@ class AdminTest {
             }
         }
         return items ;
+    }
+
+    private List<String> columns() throws Exception {
+        return data( ADMIN, "/Launchpad" ).valueStream()
+                .map( s -> s.at( "/section" ).asString() + " " + s.at( "/column" ).asInt() ).toList() ;
     }
 
     private Map<String, Object> item( JsonNode n ) {

@@ -1,6 +1,6 @@
-import { inject, Injectable, signal } from '@angular/core' ;
+import { computed, inject, Injectable, signal } from '@angular/core' ;
 import { Alert } from '@aster/client-core' ;
-import { Entry, Item, LaunchpadAdminApiService,
+import { Arrangement, Entry, Item, LaunchpadAdminApiService,
          Link, Section } from '../api/launchpad-admin-api.service' ;
 
 @Injectable()
@@ -11,6 +11,14 @@ export class LaunchpadAdminStore {
 
   readonly sections = signal<Section[]>( [] ) ;
   readonly links = signal<Link[]>( [] ) ;
+
+  readonly columns = computed( () => [
+    { number: 1, name: 'Left column' },
+    { number: 2, name: 'Right column' },
+  ].map( column => ( {
+    ...column,
+    sections: this.sections().filter( s => s.column === column.number ),
+  } ) ) ) ;
 
   async load():Promise<void> {
     try {
@@ -39,6 +47,13 @@ export class LaunchpadAdminStore {
     } ) ) ) ;
   }
 
+  changeColumn( section:Section ):Promise<void> {
+    return this.arrange( this.sections().map( s => s.key !== section.key ? s : {
+      ...s,
+      column: s.column === 1 ? 2 : 1,
+    } ) ) ;
+  }
+
   private moved<T extends Item>( items:T[], key:string, by:-1 | 1 ):T[] {
     const from = items.findIndex( i => i.key === key ) ;
     const to = from + by ;
@@ -52,7 +67,11 @@ export class LaunchpadAdminStore {
   private async arrange( sections:Section[], key = '', by:-1 | 1 = 1 ):Promise<void> {
     const items = this.moved( sections, key, by )
                       .flatMap( s => [ s, ...s.entries.flatMap( e => this.itemsOf( e ) ) ] )
-                      .map( i => ( { key: i.key, hidden: i.hidden } ) ) ;
+                      .map( ( i:Arrangement ) => ( {
+                        key: i.key,
+                        hidden: i.hidden,
+                        column: i.column,
+                      } ) ) ;
     try {
       this.sections.set( await this.api.arrange( items ) ) ;
     }

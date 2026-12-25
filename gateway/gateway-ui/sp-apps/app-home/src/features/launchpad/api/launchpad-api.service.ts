@@ -23,6 +23,8 @@ export interface Entry {
 
 export interface Section {
   section:string ;
+  // 1 on the left, 2 on the right
+  column:number ;
   entries:Entry[] ;
 }
 

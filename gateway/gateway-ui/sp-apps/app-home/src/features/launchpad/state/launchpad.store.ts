@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core' ;
+import { computed, inject, Injectable, signal } from '@angular/core' ;
 import { LaunchpadApiService, Section } from '../api/launchpad-api.service' ;
 
 const REFRESH_MS = 30_000 ;
@@ -11,6 +11,14 @@ export class LaunchpadStore {
   // Null until the first answer
   readonly sections = signal<Section[] | null>( null ) ;
   readonly error = signal<string | null>( null ) ;
+
+  // Without the empty ones, so that a lone column gets the whole width
+  readonly columns = computed( () => [ 1, 2 ]
+      .map( number => ( {
+        number,
+        sections: ( this.sections() ?? [] ).filter( s => s.column === number ),
+      } ) )
+      .filter( column => column.sections.length > 0 ) ) ;
 
   private timer?:ReturnType<typeof setInterval> ;
 

@@ -11,53 +11,66 @@
 <alerts-display></alerts-display>
 
 <div class="arrangement">
-  @for( section of store.sections(); track section.key ) {
-    <div class="row section"
-         [class.is-hidden]="section.hidden">
-      <span class="name">{{ section.name }}</span>
-      <item-buttons [item]="section"
-                    [name]="section.name"
-                    [isFirst]="$first"
-                    [isLast]="$last"></item-buttons>
-    </div>
+  @for( column of store.columns(); track column.number ) {
+    <h3>{{ column.name }}</h3>
 
-    @for( entry of section.entries; track entry.key ) {
-      <div class="row entry"
-           [class.is-hidden]="section.hidden || entry.hidden">
-        @if( entry.name ) {
-          <span class="name">{{ entry.name }}</span>
-        }
-        @else {
-          <span class="name">
-            <span class="bi bi-{{ entry.tiles[ 0 ].icon }} icon"
-                  [style.background-color]="entry.tiles[ 0 ].color"></span>
-            {{ entry.tiles[ 0 ].name }}
-          </span>
-          <span class="access">{{ whoSees( entry.tiles[ 0 ] ) }}</span>
-        }
-        <item-buttons [item]="entry"
-                      [name]="entry.name ?? entry.tiles[ 0 ].name"
+    @for( section of column.sections; track section.key ) {
+      <div class="row section"
+           [class.is-hidden]="section.hidden">
+        <span class="name">{{ section.name }}</span>
+        <button type="button"
+                class="btn btn-sm btn-light"
+                [attr.aria-label]="'Move ' + section.name + ' to the other column'"
+                (click)="store.changeColumn( section )">
+          <span class="bi {{ section.column === 1 ? 'bi-arrow-right' : 'bi-arrow-left' }}"></span>
+        </button>
+        <item-buttons [item]="section"
+                      [name]="section.name"
                       [isFirst]="$first"
                       [isLast]="$last"></item-buttons>
       </div>
 
-      @if( entry.name ) {
-        @for( tile of entry.tiles; track tile.key ) {
-          <div class="row tile"
-               [class.is-hidden]="section.hidden || entry.hidden || tile.hidden">
+      @for( entry of section.entries; track entry.key ) {
+        <div class="row entry"
+             [class.is-hidden]="section.hidden || entry.hidden">
+          @if( entry.name ) {
+            <span class="name">{{ entry.name }}</span>
+          }
+          @else {
             <span class="name">
-              <span class="bi bi-{{ tile.icon }} icon"
-                    [style.background-color]="tile.color"></span>
-              {{ tile.name }}
+              <span class="bi bi-{{ entry.tiles[ 0 ].icon }} icon"
+                    [style.background-color]="entry.tiles[ 0 ].color"></span>
+              {{ entry.tiles[ 0 ].name }}
             </span>
-            <span class="access">{{ whoSees( tile ) }}</span>
-            <item-buttons [item]="tile"
-                          [name]="tile.name"
-                          [isFirst]="$first"
-                          [isLast]="$last"></item-buttons>
-          </div>
+            <span class="access">{{ whoSees( entry.tiles[ 0 ] ) }}</span>
+          }
+          <item-buttons [item]="entry"
+                        [name]="entry.name ?? entry.tiles[ 0 ].name"
+                        [isFirst]="$first"
+                        [isLast]="$last"></item-buttons>
+        </div>
+
+        @if( entry.name ) {
+          @for( tile of entry.tiles; track tile.key ) {
+            <div class="row tile"
+                 [class.is-hidden]="section.hidden || entry.hidden || tile.hidden">
+              <span class="name">
+                <span class="bi bi-{{ tile.icon }} icon"
+                      [style.background-color]="tile.color"></span>
+                {{ tile.name }}
+              </span>
+              <span class="access">{{ whoSees( tile ) }}</span>
+              <item-buttons [item]="tile"
+                            [name]="tile.name"
+                            [isFirst]="$first"
+                            [isLast]="$last"></item-buttons>
+            </div>
+          }
         }
       }
+    }
+    @empty {
+      <p>No sections.</p>
     }
   }
 
