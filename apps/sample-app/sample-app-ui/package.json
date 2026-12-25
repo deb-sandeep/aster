@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "npm@11.21.3",
   "scripts": {
-    "gateway": "node ../../../core/scripts/dev-gateway.mjs ../app.json 9100",
+    "gateway": "node ../../../core/scripts/local/dev-gateway.mjs ../app.json 9100",
     "start:board": "ng serve app-board",
     "start:control": "ng serve app-control",
     "build": "ng build app-board && ng build app-control"

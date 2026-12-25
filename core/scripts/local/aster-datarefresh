@@ -18,7 +18,7 @@
 #   aster-datarefresh <id> ...   e.g. aster-datarefresh gateway
 #
 # Reads:
-#   core/scripts/deploy.local.conf
+#   core/scripts/local/deploy.local.conf
 #   ~/.aster/dev-db.properties, written by aster-create-dev-db-user
 #
 # Exit codes:

@@ -122,7 +122,10 @@ aster/
 │   ├── server-core/
 │   ├── server-rules/           structure rules for a server's tests
 │   ├── client-core/
-│   └── scripts/                build, deploy, rollback, new-app
+│   └── scripts/
+│       ├── local/              run on the development machine
+│       ├── server/             copied to the server by aster-deploy
+│       └── hooks/              Git's
 ├── gateway/
 │   ├── app.json
 │   ├── docs/feature-enhancements/
@@ -548,7 +551,7 @@ also sits outside the release folders, so deploying and rolling back never touch
 | Defaults that are safe to publish | `src/main/resources/config/application.properties` | Yes |
 | Template listing every setting to fill in | `config.example/` | Yes, with dummy values |
 | Real values and secrets | `$ASTER_HOME/config/<id>/application.properties` | **Never** |
-| Deploy target and paths | `core/scripts/deploy.local.conf` | **Never** |
+| Deploy target and paths | `core/scripts/local/deploy.local.conf` | **Never** |
 | Development settings | `*.local.*` files | **Never** |
 
 - The start command points Spring at the folder with `spring.config.additional-location`,
@@ -638,8 +641,8 @@ until it is migrated.
 - Each application runs without the gateway. A `dev` profile supplies a configurable fake user, and
   the packaged start command never enables it.
 - Aster has its own Java and Node, outside the system's and Homebrew's folders. Every build runs through
-  `core/scripts/aster-env`, so the versions other projects use never change.
-- `ng serve` proxies to `core/scripts/dev-gateway.mjs`, a stand-in for the gateway that reads the application's
+  `core/scripts/local/aster-env`, so the versions other projects use never change.
+- `ng serve` proxies to `core/scripts/local/dev-gateway.mjs`, a stand-in for the gateway that reads the application's
   `app.json`, enforces its access rules, and lets the developer choose who to be. It holds no address of another machine.
 - Process control sits behind an interface: `launchd` on the server. In development the gateway only knows whether an
   application is healthy, and has no buttons for it.

@@ -19,7 +19,7 @@
 # =============================================================================
 set -euo pipefail
 
-REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 HOME_DIR="${ASTER_HOME:-$HOME/.aster/home}"
 
 if [ $# -eq 0 ]; then

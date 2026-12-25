@@ -1,7 +1,7 @@
 # Shared by the scripts that deal with releases. Sourced, not run.
 
 SCRIPTS="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
-REPO="$( cd "$SCRIPTS/../.." && pwd )"
+REPO="$( cd "$SCRIPTS/../../.." && pwd )"
 AENV="$SCRIPTS/aster-env"
 SERVER_TEST_DB="$HOME/.aster/server-test-db.properties"
 SERVER_TEST_DB_PORT=13306
@@ -31,7 +31,7 @@ descriptor_of() {
 
 load_server() {
     local conf="$SCRIPTS/deploy.local.conf"
-    [ -f "$conf" ] || fail "Copy core/scripts/deploy.example.conf to deploy.local.conf and fill it in"
+    [ -f "$conf" ] || fail "Copy core/scripts/local/deploy.example.conf to deploy.local.conf and fill it in"
     . "$conf"
     [ -n "${ASTER_SERVER:-}" ] || fail "ASTER_SERVER is missing in deploy.local.conf"
     [[ "${ASTER_SERVER_HOME:-}" =~ ^/[A-Za-z0-9._/-]+$ ]] ||

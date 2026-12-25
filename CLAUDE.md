@@ -11,7 +11,7 @@ only `config.example/` templates are tracked.
 
 ## Development machine
 
-- Run every Java, Maven, Node and npm command through `core/scripts/aster-env`. Never change the
+- Run every Java, Maven, Node and npm command through `core/scripts/local/aster-env`. Never change the
   machine's default versions or install global packages: other projects depend on them.
 - Only touch database schemas named `aster_*`.
 - SQL must run on both MySQL 8.4 and MariaDB. See section 9 of `docs/design.md`.

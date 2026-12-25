@@ -7,7 +7,7 @@
     "build": "ng build client-core",
     "test": "ng test client-core --watch=false",
     "release": "npm test && npm run build && mkdir -p releases && npm pack ./dist/client-core --pack-destination releases",
-    "gateway": "node ../scripts/dev-gateway.mjs projects/demo/app.json"
+    "gateway": "node ../scripts/local/dev-gateway.mjs projects/demo/app.json"
   },
   "private": true,
   "packageManager": "npm@11.21.3",

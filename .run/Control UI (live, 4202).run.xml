@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Control UI (live, 4202)" type="ShConfigurationType">
-    <option name="SCRIPT_TEXT" value="&quot;$PROJECT_DIR$/core/scripts/aster-env&quot; npm run start:control" />
+    <option name="SCRIPT_TEXT" value="&quot;$PROJECT_DIR$/core/scripts/local/aster-env&quot; npm run start:control" />
     <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
     <option name="SCRIPT_PATH" value="" />
     <option name="SCRIPT_OPTIONS" value="" />

@@ -3,7 +3,7 @@
 # aster-ctl
 #
 # Purpose:
-#   Controls applications on the server, through ssh. See server/aster-ctl.
+#   Controls applications on the server, through ssh. See ../server/aster-ctl.
 #
 # Usage:
 #   aster-ctl <start|stop|restart|logs> <id>

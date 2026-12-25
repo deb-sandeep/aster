@@ -62,7 +62,7 @@
                             <rules>
                                 <requireJavaVersion>
                                     <version>[25,26)</version>
-                                    <message>Aster needs Java 25. Run Maven through core/scripts/aster-env.</message>
+                                    <message>Aster needs Java 25. Run Maven through core/scripts/local/aster-env.</message>
                                 </requireJavaVersion>
                             </rules>
                         </configuration>

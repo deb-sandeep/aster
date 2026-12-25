@@ -7,7 +7,7 @@ When a script changes, update this guide in the same commit. The comment at the 
 
 ## Overview
 
-**On the development machine**, in `core/scripts/`:
+**On the development machine**, in `core/scripts/local/`:
 
 | Script | Purpose |
 |---|---|
@@ -55,7 +55,7 @@ The version is in `app.json` or, for the gateway, `release.json`.
 - **`<id>`** is an application's ID, as in its `app.json`: lowercase letters, digits and hyphens, such as `sample-app`. The gateway's is `gateway`.
 - **`$ASTER_HOME`** is Aster's folder on the server. On the development machine it is `~/.aster/home`.
 - **Exit codes:** 0 is success, 1 a failure and 2 wrong arguments, unless stated otherwise. A failure prints its reason.
-- **Paths:** run the scripts as `core/scripts/<name>`. Those that use the server find the repository themselves, so they work from any folder.
+- **Paths:** run the scripts as `core/scripts/local/<name>`. Those that use the server find the repository themselves, so they work from any folder.
   To run one through a link, the script must resolve it: only `aster-datarefresh` does.
 
 ### Setup, once
@@ -63,9 +63,9 @@ The version is in `app.json` or, for the gateway, `release.json`.
 | Where | Step |
 |---|---|
 | Development machine | Unpack Java 25 and Node 24 as `java-25/` and `node-24/` in `~/.aster/toolchain/` |
-| | `core/scripts/aster-create-dev-db-user` |
+| | `core/scripts/local/aster-create-dev-db-user` |
 | | `git config core.hooksPath core/scripts/hooks` |
-| | Copy `core/scripts/deploy.example.conf` to `deploy.local.conf`, and fill it in |
+| | Copy `core/scripts/local/deploy.example.conf` to `deploy.local.conf`, and fill it in |
 | Server, for tests | `aster-create-db --test` |
 | Server, for each application | `aster-create-db <id>` |
 
@@ -90,7 +90,7 @@ aster-env <command> [args ...]
 ```
 
 Runs one command with Aster's Java 25 and Node 24. Only that command sees them, so the machine's default versions stay as they are. Every
-Java, Maven, Node and npm command of Aster goes through it, for example `core/scripts/aster-env mvn verify`.
+Java, Maven, Node and npm command of Aster goes through it, for example `core/scripts/local/aster-env mvn verify`.
 
 | Parameter | Meaning |
 |---|---|
@@ -129,7 +129,7 @@ Refuses if a real release is in the way.
 ### dev-gateway.mjs
 
 ```
-aster-env node core/scripts/dev-gateway.mjs <app.json> [port]
+aster-env node core/scripts/local/dev-gateway.mjs <app.json> [port]
 ```
 
 Plays the gateway for one application: a login that only asks who to be, the access rules of `app.json`, and forwarding to the application's server

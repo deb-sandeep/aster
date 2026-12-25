@@ -16,7 +16,7 @@
 #   aster-deploy <id>
 #
 # Reads:
-#   core/scripts/deploy.local.conf
+#   core/scripts/local/deploy.local.conf
 #
 # Exit codes:
 #   1  not deployed. The server still runs what it ran before.
@@ -39,7 +39,7 @@ KEEP_COPIES=5
 
 step "Preparing the server"
 on_server "umask 077 ; mkdir -p '$ASTER_SERVER_HOME'/{apps,backups,bin,config,data,logs,status}"
-rsync -a "$SCRIPTS/server/" "$ASTER_SERVER:$ASTER_SERVER_HOME/bin/"
+rsync -a "$SCRIPTS/../server/" "$ASTER_SERVER:$ASTER_SERVER_HOME/bin/"
 on_server "test ! -e '$RELEASES/$VERSION'" ||
     fail "$ID $VERSION is already on the server. Raise the version in $DESC."
 on_server "test -f '$ASTER_SERVER_HOME/config/$ID/application.properties'" ||
