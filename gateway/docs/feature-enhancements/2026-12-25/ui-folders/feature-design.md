@@ -13,7 +13,8 @@ The folders of a UI should show what is on the screen: SPAs, their features, and
 |---|---|
 | `gateway-ui/projects/`, `sample-app-ui/projects/` | `sp-apps/`, since each folder in it is an SPA. `projects` was only Angular's default |
 | All files of a feature in one folder | `pages/`, `components/`, `state/` and `api/` |
-| Feature `log` in `app-admin` | Part of feature `app`: it is a panel on the application page and was never in the menubar |
+| Features `app` and `user` in `app-admin` | `apps` and `users`, as in the menu and the addresses |
+| Feature `log` in `app-admin` | Part of feature `apps`: it is a panel on the application page and was never in the menubar |
 | `tsconfig.json` of the gateway UI listed only `app-home` | Lists `app-admin` too |
 
 `client-core` keeps `projects/`, because it holds a library and its demo, not SPAs.
@@ -25,3 +26,4 @@ Addresses, SPA names, npm scripts and `dist/` stay the same, so building and dep
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
+| 2   | 2026-12-25 | Features `app` and `user` renamed to `apps` and `users` |

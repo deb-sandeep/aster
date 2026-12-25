@@ -1,15 +1,15 @@
 import { Alert, bootstrapAsterApp } from '@aster/client-core' ;
-import { AppPageComponent } from './features/app/pages/app-page.component' ;
-import { AppsPageComponent } from './features/app/pages/apps-page.component' ;
-import { AppsStore } from './features/app/state/apps.store' ;
+import { AppPageComponent } from './features/apps/pages/app-page.component' ;
+import { AppsPageComponent } from './features/apps/pages/apps-page.component' ;
+import { AppsStore } from './features/apps/state/apps.store' ;
 import { HistoryPageComponent } from './features/history/pages/history-page.component' ;
 import { HistoryStore } from './features/history/state/history.store' ;
 import { LaunchpadAdminPageComponent } from './features/launchpad/pages/launchpad-admin-page.component' ;
 import { LaunchpadAdminStore } from './features/launchpad/state/launchpad-admin.store' ;
-import { UserPageComponent } from './features/user/pages/user-page.component' ;
-import { UserStore } from './features/user/state/user.store' ;
-import { UsersPageComponent } from './features/user/pages/users-page.component' ;
-import { UsersStore } from './features/user/state/users.store' ;
+import { UserPageComponent } from './features/users/pages/user-page.component' ;
+import { UserStore } from './features/users/state/user.store' ;
+import { UsersPageComponent } from './features/users/pages/users-page.component' ;
+import { UsersStore } from './features/users/state/users.store' ;
 
 bootstrapAsterApp( {
   appId: 'gateway',
