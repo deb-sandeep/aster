@@ -595,10 +595,14 @@ unavailable for a short time during a restart, and the gateway answers 503 meanw
 
 ### Scripts
 
+The [operations guide](operations-guide.md) describes each one in full. `aster-new-app` doesn't exist yet.
+
 | Script | Purpose |
 |---|---|
 | `aster-env <command>` | Run a command with Aster's Java and Node |
 | `aster-create-dev-db-user` | Create the development MySQL login, limited to `aster_*` schemas |
+| `aster-dev-link <id>` | Let a local gateway find an application |
+| `aster-datarefresh [id]` | Replace the local schemas with the server's |
 | `aster-build <id>` | Test and build one application from the last commit |
 | `aster-test-server-db <folder>` | Run a project's tests on the server's database |
 | `aster-tunnel` | Open the server's gateway on the development machine |
@@ -606,6 +610,7 @@ unavailable for a short time during a restart, and the gateway answers 503 meanw
 | `aster-rollback <id> [version]` | Switch to an earlier release |
 | `aster-ctl <start\|stop\|restart\|status\|logs> <id>` | Control from a terminal |
 | `aster-create-db <id>` | On the server: create an application's schema, login and configuration |
+| `aster-backup` | On the server: save every schema and the configuration, each night |
 | `aster-activate <id> <version>` | On the server: switch to a release, or back if it isn't healthy |
 | `aster-new-app <id>` | Create an application from the template, including its feature records folder, and list its server in the root `pom.xml` |
 | `aster-create-admin` | Create the first admin |
