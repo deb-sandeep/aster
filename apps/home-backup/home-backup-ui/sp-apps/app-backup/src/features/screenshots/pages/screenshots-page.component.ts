@@ -14,7 +14,7 @@ import { ScreenshotsStore } from '../state/screenshots.store' ;
   imports: [ AlertsDisplayComponent, BytesPipe, DatePipe, DecimalPipe, PageTitleComponent,
              PageToolbarComponent, ResultsTableComponent, RouterLink, ToolbarActionComponent ],
   templateUrl: './screenshots-page.component.html',
-  styleUrl: './screenshots-page.component.css'
+  styleUrls: [ '../../../shared/summary.css', './screenshots-page.component.css' ]
 } )
 export class ScreenshotsPageComponent implements OnInit {
 

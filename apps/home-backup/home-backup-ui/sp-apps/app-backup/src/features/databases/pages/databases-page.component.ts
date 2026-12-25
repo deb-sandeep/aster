@@ -11,7 +11,7 @@ import { DatabasesStore } from '../state/databases.store' ;
   imports: [ AlertsDisplayComponent, BytesPipe, DatePipe, PageTitleComponent, PageToolbarComponent,
              ResultsTableComponent, ToolbarActionComponent ],
   templateUrl: './databases-page.component.html',
-  styleUrl: './databases-page.component.css'
+  styleUrls: [ '../../../shared/summary.css', './databases-page.component.css' ]
 } )
 export class DatabasesPageComponent implements OnInit {
 

@@ -1,24 +1,26 @@
 <div class="table-responsive">
-  <table class="table table-sm table-hover">
-    <thead>
+  <table class="table table-hover summary-table">
+    <thead class="table-light">
       <tr>
         <th>Started</th>
         <th>Result</th>
         @if( itemName() ) {
-          <th>{{ itemName() }}</th>
+          <th class="text">{{ itemName() }}</th>
         }
-        <th class="text-end">Took</th>
+        <th>Took</th>
         @if( showFiles() ) {
-          <th class="text-end">Files</th>
+          <th>Files</th>
         }
-        <th class="text-end">Size</th>
-        <th>Remarks</th>
+        <th class="size">Size</th>
+        @if( hasMessages() ) {
+          <th class="text">Remarks</th>
+        }
       </tr>
     </thead>
     <tbody>
       @for( result of results(); track result.id ) {
         <tr>
-          <td class="text-nowrap">{{ result.startedAt | date:'d MMM, HH:mm' }}</td>
+          <td class="date">{{ result.startedAt | date:'d MMM, HH:mm' }}</td>
           <td>
             @if( result.success ) {
               <span class="bi bi-check-circle-fill text-success"
@@ -32,14 +34,16 @@
             }
           </td>
           @if( itemName() ) {
-            <td>{{ result.item }}</td>
+            <td class="text">{{ result.item }}</td>
           }
-          <td class="text-end">{{ durationOf( result ) | duration }}</td>
+          <td>{{ durationOf( result ) | duration }}</td>
           @if( showFiles() ) {
-            <td class="text-end">{{ result.files }}</td>
+            <td>{{ result.files }}</td>
           }
-          <td class="text-end text-nowrap">{{ result.bytes | bytes }}</td>
-          <td class="message">{{ result.message }}</td>
+          <td class="size">{{ result.bytes | bytes }}</td>
+          @if( hasMessages() ) {
+            <td class="text message">{{ result.message }}</td>
+          }
         </tr>
       }
       @empty {

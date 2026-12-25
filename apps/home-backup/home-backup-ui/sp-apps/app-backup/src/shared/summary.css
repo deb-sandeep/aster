@@ -1,0 +1,49 @@
+/* One column in the middle of the page. Its tables are all as wide as it is, so their edges line up */
+.summary {
+    max-width: 860px;
+    margin: 10px auto;
+}
+
+.summary-table {
+    margin-bottom: 8px;
+    border: 1px solid lightgray;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.summary-table th,
+.summary-table td {
+    padding: 5px 12px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.summary-table th {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Names and texts are read from the left, and sizes compared from the right */
+.summary-table .text {
+    text-align: left;
+}
+
+.summary-table .size {
+    text-align: right;
+}
+
+.summary-table .size,
+.summary-table .date {
+    white-space: nowrap;
+}
+
+@media ( max-width: 700px ) {
+    .summary-table th,
+    .summary-table td {
+        padding: 5px 7px;
+    }
+
+    .summary-table .extra {
+        display: none;
+    }
+}

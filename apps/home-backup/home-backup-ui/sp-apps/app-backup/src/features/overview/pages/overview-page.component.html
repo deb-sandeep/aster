@@ -6,40 +6,42 @@
 </page-toolbar>
 <alerts-display></alerts-display>
 
-<div class="page-content table-responsive">
-  <table class="table table-hover align-middle">
-    <thead>
-      <tr>
-        <th>Backup</th>
-        <th>State</th>
-        <th>Latest</th>
-        <th>Next run</th>
-        <th class="text-end">Size</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for( kind of store.kinds(); track kind.id ) {
+<div class="page-content">
+  <div class="summary table-responsive">
+    <table class="table table-hover summary-table">
+      <thead class="table-light">
         <tr>
-          <td>
-            <a [routerLink]="[ '/', kind.id ]">{{ kind.name }}</a>
-          </td>
-          <td>
-            <span class="bi {{ icons[ kind.status.state ] }}"
-                  aria-hidden="true"></span>
-            {{ kind.status.headline }}
-          </td>
-          <td>{{ kind.status.lastSuccess | date:'EEE d MMM, HH:mm' }}</td>
-          <td>
-            @if( kind.nextRun ) {
-              {{ kind.nextRun | date:'EEE d MMM, HH:mm' }}
-            }
-            @else {
-              <span class="text-secondary">Not scheduled here</span>
-            }
-          </td>
-          <td class="text-end">{{ kind.status.bytes | bytes }}</td>
+          <th class="text">Backup</th>
+          <th>State</th>
+          <th>Latest</th>
+          <th class="extra">Next run</th>
+          <th class="size">Size</th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for( kind of store.kinds(); track kind.id ) {
+          <tr>
+            <td class="text">
+              <a [routerLink]="[ '/', kind.id ]">{{ kind.name }}</a>
+            </td>
+            <td>
+              <span class="bi {{ icons[ kind.status.state ] }}"
+                    aria-hidden="true"></span>
+              {{ kind.status.headline }}
+            </td>
+            <td class="date">{{ kind.status.lastSuccess | date:'EEE d MMM, HH:mm' }}</td>
+            <td class="date extra">
+              @if( kind.nextRun ) {
+                {{ kind.nextRun | date:'EEE d MMM, HH:mm' }}
+              }
+              @else {
+                <span class="text-secondary">Not scheduled here</span>
+              }
+            </td>
+            <td class="size">{{ kind.status.bytes | bytes }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </div>

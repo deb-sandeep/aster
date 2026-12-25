@@ -19,7 +19,8 @@ const ICONS:Record<BackupState, string> = {
   selector: 'overview-page',
   imports: [ AlertsDisplayComponent, BytesPipe, DatePipe, PageTitleComponent, PageToolbarComponent,
              RouterLink, ToolbarActionComponent ],
-  templateUrl: './overview-page.component.html'
+  templateUrl: './overview-page.component.html',
+  styleUrl: '../../../shared/summary.css'
 } )
 export class OverviewPageComponent implements OnInit {
 
