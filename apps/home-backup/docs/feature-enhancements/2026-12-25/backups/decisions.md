@@ -10,9 +10,9 @@ Made while building and deploying version 1.0.0. Each can still be changed.
 
 | # | Decision | Why | To change it |
 |---|---|---|---|
-| 1 | The old jobs keep running, and nothing of theirs was changed | Turning them off is for the owner to decide | [Taking over](deploy-notes.md#taking-over) |
-| 2 | Database backups go into a new restic repository of the application's own, not the existing one | Removing old restore points would otherwise work on real history before the application is trusted | Point the settings at the existing repository |
-| 3 | They run at 03:00 instead of 02:00 for now | The old job runs at 02:00 | Remove the external schedule |
+| 1 | The old screenshots job keeps running. The one for databases was turned off on 2026-12-25 | Turning them off is for the owner to decide | [Taking over](deploy-notes.md#taking-over) |
+| 2 | Databases: a repository of its own at first. Since 2026-12-25, the existing one, with its history | Removing old restore points shouldn't work on real history before a first try | |
+| 3 | They ran at 03:00 at first, and at 02:00 since the old job is off | Never two jobs at once | |
 | 4 | Screenshots are only shown. Fetching is off, and so is deleting at the source | The old job files them, and two jobs must not | Two settings |
 | 5 | The restore test has its own login, for schemas that begin with `aster_restore_test_` | Nothing it does can reach real data | |
 
@@ -20,7 +20,7 @@ Made while building and deploying version 1.0.0. Each can still be changed.
 
 | # | Decision | Why |
 |---|---|---|
-| 6 | No live copies. The old job still refreshes them until it is turned off | Confirmed: nothing reads them |
+| 6 | No live copies. They stay as they were on 2026-12-25 | Confirmed: nothing reads them |
 | 7 | All jobs that need settings are inactive until the external configuration turns them on | A copy without settings must not do anything |
 | 8 | Old restore points are removed only after a run in which every database succeeded | After a failure, they could be needed |
 | 9 | The age of screenshots is that of the newest image, whoever fetched it | Also notices if the source stops making them |
@@ -56,3 +56,4 @@ On 2026-12-25, after the deployment:
 | 1   | 2026-12-25 | Initial version |
 | 2   | 2026-12-25 | Results of the first runs |
 | 3   | 2026-12-25 | No live copies: confirmed |
+| 4   | 2026-12-25 | Databases taken over from the old job |

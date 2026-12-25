@@ -2,7 +2,8 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed, version 1.0.0. The old jobs still run: see [decisions to review](decisions.md)
+**Status:** deployed, version 1.0.0. Databases have taken over from the old job. The old one for screenshots still runs: see
+[decisions to review](decisions.md)
 
 The first version of home-backup. It replaces two sets of scripts, their `launchd` jobs and their status pages. Each kind of backup is a feature with its own
 page and job, and more kinds can follow.
@@ -167,3 +168,4 @@ Turning off the database job needs `sudo` on the server.
 | 1   | 2026-12-25 | Initial version |
 | 2   | 2026-12-25 | Prototype on the server: no root job needed. Restore test instead of live copies. Open points decided |
 | 3   | 2026-12-25 | As built: results for all kinds, `BackupKind`, address of an image |
+| 4   | 2026-12-25 | Databases taken over |
