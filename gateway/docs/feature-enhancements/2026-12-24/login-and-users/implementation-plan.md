@@ -1,6 +1,6 @@
 # Login and users: implementation plan
 
-**Status:** in progress
+**Status:** done. Trying the certificate on an iPhone and an Android device is left for later, and nothing waits for it
 
 Each layer is tested, committed and pushed before the next one. Server tests run on MySQL and on the server's MariaDB.
 
@@ -11,7 +11,7 @@ Each layer is tested, committed and pushed before the next one. Server tests run
 | 3 | Gateway UI | `/login` and `/account` in `app-home`; new `app-admin` with the Users page | Done |
 | 4 | Scripts | `aster-create-admin`, `aster-backup`, copy of the latest backup at each deployment | Done |
 | 5 | Records | `docs/design.md`, feature list, certificate steps in `deploy-notes.md` | Done |
-| 6 | Rollout | Backup, gateway 1.1.0, first admin, security checks, Caddy, certificates | Done, except trusting the certificate on each kind of device |
+| 6 | Rollout | Backup, gateway 1.1.0, first admin, security checks, Caddy, certificates | Done |
 
 ## Choices made while building
 
@@ -28,7 +28,7 @@ Run against gateway 1.1.0 on the server's own database, in a scratch schema, beh
 | Done when | Result |
 |---|---|
 | 1 to 9 | Passed over HTTPS. For 5, the two simultaneous requests are covered by the automated tests, on both databases |
-| 10 | From a second machine, `https://<server>/` works with the authority's certificate, and ports 9000 and 9101 don't answer. Trusted on a Mac. Open: iPhone and Android |
+| 10 | From a second machine, `https://<server>/` works with the authority's certificate, and ports 9000 and 9101 don't answer. Trusted on a Mac. iPhone and Android: later |
 | 11 | Home page and status pages and the services on other ports answer as before the change to Caddy |
 | 12 | Passed: a dump was loaded into an empty schema, and a user logged in with it |
 

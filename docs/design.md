@@ -679,7 +679,7 @@ the gateway has no login, so Caddy doesn't forward to it; testing uses an SSH tu
 | Anything running as the same user on the server can call applications directly and claim to be any user | Accepted for a home server; revisit if untrusted software runs there |
 | Development and server databases are different products | The SQL rules in section 9, and tests on the server's MariaDB before deploying migrations |
 | Core grows into a dumping ground | The entry rule in section 6 |
-| Some devices may be awkward about trusting the local certificate | Try each type of device during step 4 |
+| Some devices may be awkward about trusting the local certificate | Works on a Mac. iPhone and Android will be tried later; nothing waits for it |
 
 ## 16. Decision log
 

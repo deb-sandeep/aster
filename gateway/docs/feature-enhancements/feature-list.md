@@ -6,6 +6,7 @@
 |---------|--------------|
 | [Routing and launchpad](#routing-and-launchpad) | One address and one home page for every application |
 | [Login and users](#login-and-users) | One login for every application, managed by admins |
+| [Admin pages](#admin-pages) | Applications, logs, history and the launchpad, managed from the browser |
 
 ## Routing and launchpad
 
@@ -22,3 +23,11 @@ Login, sessions, users, roles and history, and access from the home network.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-24 | **First version.** | [feature-design](2026-12-24/login-and-users/feature-design.md), [implementation-plan](2026-12-24/login-and-users/implementation-plan.md), [api-changes](2026-12-24/login-and-users/api-changes.md), [deploy-notes](2026-12-24/login-and-users/deploy-notes.md) |
+
+## Admin pages
+
+Control of applications, logs, history, tiles and external links.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-25 | **First version.** | [feature-design](2026-12-25/admin-pages/feature-design.md), [api-changes](2026-12-25/admin-pages/api-changes.md) |
