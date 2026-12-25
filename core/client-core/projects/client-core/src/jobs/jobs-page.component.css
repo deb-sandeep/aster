@@ -44,7 +44,6 @@
 .details {
     height: 530px;
     overflow: auto;
-    color: lightgrey;
 }
 
 .details pre {
@@ -55,10 +54,9 @@
 .details .trace {
     white-space: pre;
     overflow: visible;
-    color: #ff9d9d;
+    color: #a00;
 }
 
 .question {
-    color: lightgrey;
     font-size: 16px;
 }

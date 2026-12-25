@@ -99,7 +99,7 @@ The header's logo links to the launchpad, and its right side shows the user's na
 | `PageTitle`, `PageToolbar`, `CloseableBadge`, `EditableInput` | Signal inputs, same look |
 | `ToolbarAction` | Outputs renamed from `click` and `change`, which clash with browser events of the same name, to `action` and `toggled`. Input `style` renamed to `bsStyle` |
 | `AlertsDisplay`, `AlertService` | List held in a signal |
-| `ModalDialog` | Closes on Escape and keeps keyboard focus inside |
+| `ModalDialog` | Closes on Escape and keeps keyboard focus inside. Light grey with dark text since 1.4.0 |
 | `ModalWait` | Counts open requests. A single flag lets the first of two calls hide the dialog too early |
 
 ## Services
@@ -173,3 +173,4 @@ Appearance is checked in the browser, side by side with SConsoleNxtUI.
 | 3   | 2026-12-24 | Shared jobs page |
 | 4   | 2026-12-24 | Angular's own library builder instead of `ng-packagr` |
 | 5   | 2026-12-24 | `bsStyle`; gateway stand-in for development |
+| 6   | 2026-12-25 | Light dialogs |

@@ -38,7 +38,6 @@ import { ASTER_APP } from './app-config' ;
   `,
   styles: `
     .expired-text {
-        color: lightgrey;
         font-size: 15px;
     }
   `
