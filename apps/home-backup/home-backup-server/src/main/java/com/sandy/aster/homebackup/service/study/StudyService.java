@@ -33,6 +33,8 @@ public class StudyService {
     private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern( "uuuu-MM-dd HHmmss" ) ;
     // The next image after a session shows what it achieved. They are 5 minutes apart
     private static final int RESULT_MINUTES = 6 ;
+    // So close to the start or end of a session, the screen can still show the dashboard
+    private static final int CHANGE_SECONDS = 2 ;
 
     /**
      * @param subjects Seconds by subject
@@ -95,7 +97,7 @@ public class StudyService {
                 day.atStartOfDay(), day.plusDays( 1 ).atStartOfDay() ) ;
         List<String> times = images.getOrDefault( day.toString(), List.of() ) ;
         if( times.isEmpty() && sessions.isEmpty() ) throw new NotFoundException( "There is nothing of " + day ) ;
-        return new DayDetail( day.toString(), times, withImages( sessions, momentsOf( images ) ),
+        return new DayDetail( day.toString(), times, withResults( sessions, momentsOf( images ) ),
                               images.lowerKey( day.toString() ), images.higherKey( day.toString() ) ) ;
     }
 
@@ -103,10 +105,11 @@ public class StudyService {
         List<StudySession> sessions = repo.findByTopicIdOrderByStartedAt( id ).stream()
                 .filter( s -> s.getSeconds() > 0 ).toList() ;
         if( sessions.isEmpty() ) throw new NotFoundException( "There are no sessions of topic " + id ) ;
-        return new TopicDetail( topicOf( sessions ), withImages( sessions, momentsOf( imagesByDay() ) ) ) ;
+        return new TopicDetail( topicOf( sessions ), withoutDashboards( sessions, momentsOf( imagesByDay() ) ) ) ;
     }
 
-    private static List<Session> withImages( List<StudySession> sessions, NavigableSet<String> moments ) {
+    /** For a day: also the image after each session, which often is the dashboard with the result. */
+    private static List<Session> withResults( List<StudySession> sessions, NavigableSet<String> moments ) {
         return sessions.stream().map( s -> {
             String end = MOMENT.format( s.getEndedAt() ) ;
             List<String> images = new ArrayList<>( moments.subSet( MOMENT.format( s.getStartedAt() ), true, end, true ) ) ;
@@ -114,9 +117,23 @@ public class StudyService {
             if( result != null && result.compareTo( MOMENT.format( s.getEndedAt().plusMinutes( RESULT_MINUTES ) ) ) <= 0 ) {
                 images.add( result ) ;
             }
-            return new Session( s.getId(), s.getStartedAt(), s.getEndedAt(), s.getSeconds(), s.getSessionType(),
-                                s.getTopicId(), s.getTopic(), s.getSubject(), images ) ;
+            return sessionOf( s, images ) ;
         } ).toList() ;
+    }
+
+    /** For a topic: only while the screen shows the session, and not the dashboard. */
+    private static List<Session> withoutDashboards( List<StudySession> sessions, NavigableSet<String> moments ) {
+        return sessions.stream().map( s -> {
+            LocalDateTime from = s.getStartedAt().plusSeconds( CHANGE_SECONDS ) ;
+            LocalDateTime to = s.getEndedAt().minusSeconds( CHANGE_SECONDS ) ;
+            return sessionOf( s, from.isAfter( to ) ? List.of() : List.copyOf(
+                    moments.subSet( MOMENT.format( from ), false, MOMENT.format( to ), false ) ) ) ;
+        } ).toList() ;
+    }
+
+    private static Session sessionOf( StudySession s, List<String> images ) {
+        return new Session( s.getId(), s.getStartedAt(), s.getEndedAt(), s.getSeconds(), s.getSessionType(),
+                            s.getTopicId(), s.getTopic(), s.getSubject(), images ) ;
     }
 
     private static Topic topicOf( List<StudySession> sessions ) {

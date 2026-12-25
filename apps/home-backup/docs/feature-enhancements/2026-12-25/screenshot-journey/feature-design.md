@@ -35,7 +35,8 @@ The page of a week is gone. Its addresses lead to the month.
 The job `study-sessions` reads the sessions and their topics each hour from the original database, with the login of the database backup, into the table
 `study_session`. It changes nothing there. An empty answer is a failure and leaves the table as it is.
 
-An image belongs to a session if it was taken while it ran, or up to 6 minutes after it, as that one shows its result. All times are on the wall clock, as in
+An image belongs to a session if it was taken while it ran. In the film of a day, the next one within 6 minutes belongs to it too, as it often is the
+dashboard with the result. The film of a topic leaves that one out, and any within 2 seconds of the start or end, so that it shows sessions only. All times are on the wall clock, as in
 the names of the images.
 
 | Endpoint | Gives |

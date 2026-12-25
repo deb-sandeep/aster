@@ -203,7 +203,8 @@ class HomeBackupServerTest {
         assertThat( run( "study-sessions" ).at( "/remarks" ).asString() )
                 .isEqualTo( "3 sessions, 3 new or changed, 0 removed" ) ;
         for( LocalDateTime at : new LocalDateTime[]{
-                LocalDateTime.of( 2026, 1, 31, 23, 45 ), LocalDateTime.of( 2026, 1, 31, 23, 55 ),
+                LocalDateTime.of( 2026, 1, 31, 23, 45 ), LocalDateTime.of( 2026, 1, 31, 23, 50, 1 ),
+                LocalDateTime.of( 2026, 1, 31, 23, 55 ),
                 LocalDateTime.of( 2026, 2, 1, 0, 0 ), LocalDateTime.of( 2026, 2, 1, 0, 5 ),
                 LocalDateTime.of( 2026, 2, 1, 0, 10 ), LocalDateTime.of( 2026, 2, 1, 10, 40 ) } ) image( at ) ;
 
@@ -215,9 +216,12 @@ class HomeBackupServerTest {
         assertThat( journey.at( "/topics/0/name" ).asString() ).isEqualTo( "Numbers" ) ;
         assertThat( journey.at( "/topics" ).size() ).isEqualTo( 2 ) ;
 
-        // Across midnight, and with the first image after the end
+        // Across midnight, without the dashboards at the start and after the end
         assertThat( get( "/Study/Topic/7" ).at( "/sessions/0/images" ).toString() )
-                .isEqualTo( "[\"2026-01-31 235500\",\"2026-02-01 000000\",\"2026-02-01 000500\"]" ) ;
+                .isEqualTo( "[\"2026-01-31 235500\",\"2026-02-01 000000\"]" ) ;
+        // The film of a day has them
+        assertThat( get( "/Study/Day/2026-01-31" ).at( "/sessions/0/images" ).toString() )
+                .isEqualTo( "[\"2026-01-31 235001\",\"2026-01-31 235500\",\"2026-02-01 000000\",\"2026-02-01 000500\"]" ) ;
         JsonNode day = get( "/Study/Day/2026-02-01" ) ;
         assertThat( day.at( "/times" ).size() ).isEqualTo( 4 ) ;
         assertThat( day.at( "/sessions" ).size() ).isEqualTo( 2 ) ;
