@@ -32,7 +32,7 @@ Control of applications, logs, history, tiles and external links.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-25 | **First version.** | [feature-design](2026-12-25/admin-pages/feature-design.md), [implementation-plan](2026-12-25/admin-pages/implementation-plan.md), [api-changes](2026-12-25/admin-pages/api-changes.md) |
-| 2026-12-25 | **Docs.** A guide to Aster's scripts as a tree of pages, with a search. | [feature-design](2026-12-25/admin-docs/feature-design.md) |
+| 2026-12-25 | **Docs.** Aster's scripts and architecture as a tree of pages, with a search. | [feature-design](2026-12-25/admin-docs/feature-design.md) |
 
 ## UI structure
 

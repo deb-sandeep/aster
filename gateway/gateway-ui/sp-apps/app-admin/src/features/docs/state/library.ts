@@ -1,9 +1,11 @@
+import architecture from '../content/architecture.md' ;
 import scripts from '../content/scripts.md' ;
 import { bookOf, Topic } from './book' ;
 
 /** The documentation, in the order of the tree. Each book is a file in content/. */
 export const BOOKS:Topic[] = [
   bookOf( scripts ),
+  bookOf( architecture ),
 ] ;
 
 /** Every topic in reading order. */

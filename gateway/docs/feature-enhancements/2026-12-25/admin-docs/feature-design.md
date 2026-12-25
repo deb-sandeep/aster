@@ -8,8 +8,8 @@ A feature **Docs** in `app-admin`, for whoever runs Aster: a tree of contents, o
 
 ## Content
 
-- **The text is in Markdown files in `content/`** of the feature, and nowhere else. The first is `scripts.md`.
-- Scripts come first. The admin pages themselves aren't described: they should explain themselves.
+- **The text is in Markdown files in `content/`** of the feature, and nowhere else. `scripts.md` describes the scripts, and `architecture.md` the platform.
+- The admin pages themselves aren't described: they should explain themselves.
 - The text is built in. A change to it reaches the server with the next release of the gateway.
 - `CLAUDE.md` asks for it to be updated together with whatever it describes.
 
@@ -44,3 +44,4 @@ Each topic starts with a summary of one line, without links.
 | 1   | 2026-12-25 | Initial version |
 | 2   | 2026-12-25 | The text moved here from `docs/operations-guide.md`, which is gone |
 | 3   | 2026-12-25 | Summaries, in a table on the page above |
+| 4   | 2026-12-25 | Aster Architecture |
