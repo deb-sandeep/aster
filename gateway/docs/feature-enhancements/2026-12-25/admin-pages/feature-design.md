@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** approved
+**Status:** built, in gateway 1.2.0
 
 Step 5 of the [platform design](../../../../../docs/design.md), and the last large part of the gateway in iteration 1. An admin controls the applications,
 reads their logs, sees the history and arranges the launchpad, all from the browser.
