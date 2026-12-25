@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stands in for mariadb-dump. The last argument is the database
+for db; do :; done
+[ "$db" != broken ] || { echo "Got error: 2002: Can't connect" >&2 ; exit 2 ; }
+echo "CREATE DATABASE \`$db\`;"
+echo "USE \`$db\`;"
+echo "INSERT INTO \`t\` VALUES (1),(2);"
+[ "$db" = cutoff ] || echo "-- Dump completed on 2026-01-01"

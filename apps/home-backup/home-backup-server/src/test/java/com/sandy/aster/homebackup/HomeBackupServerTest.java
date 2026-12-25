@@ -1,0 +1,221 @@
+package com.sandy.aster.homebackup;
+
+import com.sandy.aster.core.manifest.Manifest;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.env.Environment;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.util.FileSystemUtils;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Calls the running server over HTTP. The programs it runs are stand-ins. */
+@SpringBootTest( webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+                 properties = "aster.home=target/aster-home" )
+class HomeBackupServerTest {
+
+    private static final Path FOLDER = Path.of( "target/backup-test" ).toAbsolutePath() ;
+    private static final Path REPOSITORY = FOLDER.resolve( "repository" ) ;
+    private static final Path ARCHIVE = FOLDER.resolve( "archive" ) ;
+
+    private static TestDb db ;
+
+    @DynamicPropertySource
+    static void setup( DynamicPropertyRegistry registry ) throws Exception {
+        db = TestDb.fresh( "aster_home_backup_test" ) ;
+        registry.add( "spring.datasource.url", db::url ) ;
+        registry.add( "spring.datasource.username", db::username ) ;
+        registry.add( "spring.datasource.password", db::password ) ;
+
+        FileSystemUtils.deleteRecursively( FOLDER ) ;
+        Files.createDirectories( REPOSITORY ) ;
+        Files.createDirectories( ARCHIVE ) ;
+        Files.writeString( FOLDER.resolve( "password" ), "x" ) ;
+        // The stand-ins know the folder by this wrapper
+        for( String program : new String[]{ "mariadb", "mariadb-dump", "restic" } ) {
+            Path script = FOLDER.resolve( program ) ;
+            Files.writeString( script, "#!/bin/sh\nexport TEST_FOLDER='" + FOLDER + "'\nexec sh '" +
+                               Path.of( "src/test/resources/programs", program ).toAbsolutePath() + "' \"$@\"\n" ) ;
+            script.toFile().setExecutable( true ) ;
+            registry.add( "home-backup.programs." + program, script::toString ) ;
+        }
+        String database = "home-backup.database." ;
+        registry.add( database + "repository", REPOSITORY::toString ) ;
+        registry.add( database + "password-file", () -> FOLDER.resolve( "password" ).toString() ) ;
+        registry.add( database + "servers.first.credentials-file", () -> "/none/first.cnf" ) ;
+        registry.add( database + "servers.first.databases", () -> "one" ) ;
+        registry.add( database + "servers.second.credentials-file", () -> "/none/second.cnf" ) ;
+        registry.add( database + "servers.second.databases", () -> "two" ) ;
+        registry.add( database + "restore-test.credentials-file", () -> "/none/test.cnf" ) ;
+        registry.add( database + "restore-test.schema-prefix", () -> "aster_try_" ) ;
+        registry.add( "home-backup.screenshots.archive", ARCHIVE::toString ) ;
+        registry.add( "aster.jobs.databases.active", () -> "true" ) ;
+        registry.add( "aster.jobs.restore-test.active", () -> "true" ) ;
+    }
+
+    @AfterAll
+    static void dropSchema() throws Exception {
+        db.drop() ;
+    }
+
+    @LocalServerPort int port ;
+    @Autowired ObjectMapper mapper ;
+    @Autowired Environment env ;
+
+    private final HttpClient client = HttpClient.newHttpClient() ;
+
+    @BeforeEach
+    void noResults() throws Exception {
+        db.execute( "DELETE FROM backup_result" ) ;
+        FileSystemUtils.deleteRecursively( ARCHIVE ) ;
+        Files.createDirectories( ARCHIVE ) ;
+    }
+
+    @Test
+    void theManifestMatchesTheServer() throws Exception {
+        Manifest manifest = Manifest.read( Path.of( "../app.json" ) ) ;
+        assertThat( manifest.id() ).isEqualTo( env.getProperty( "aster.app-id" ) ) ;
+        assertThat( Files.readString( Path.of( "src/main/resources/config/application.properties" ) ) )
+                .contains( "server.port=" + manifest.server().port() + "\n" ) ;
+    }
+
+    @Test
+    void databasesAreBackedUpAndCanBeRestored() throws Exception {
+        assertThat( kind( "databases" ).at( "/status/state" ).asString() ).isEqualTo( "NEVER" ) ;
+        assertThat( run( "freshness" ).at( "/result" ).asString() ).isEqualTo( "FAILURE" ) ;
+
+        JsonNode backup = run( "databases" ) ;
+        assertThat( backup.at( "/result" ).asString() ).as( backup.toString() ).isEqualTo( "SUCCESS" ) ;
+        assertThat( Files.readString( REPOSITORY.resolve( "one" ) ) ).contains( "INSERT" ) ;
+        assertThat( Files.readString( REPOSITORY.resolve( "calls" ) ) )
+                .contains( "unlock", "--tag mariadb --tag two", "--keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune" ) ;
+        try( var left = Files.list( Path.of( "target/aster-home/data/home-backup/work" ) ) ) {
+            assertThat( left ).isEmpty() ;
+        }
+        JsonNode state = kind( "databases" ) ;
+        assertThat( state.at( "/status/state" ).asString() ).isEqualTo( "OK" ) ;
+        assertThat( state.at( "/nextRun" ).asString() ).isNotBlank() ;
+
+        JsonNode databases = get( "/Database" ) ;
+        assertThat( databases.at( "/databases/0/restorePoints" ).size() ).isEqualTo( 1 ) ;
+        assertThat( databases.at( "/databases/0/restorePoints/0/takenAt" ).asString() )
+                .isEqualTo( "2026-01-01T21:34:05.678Z" ) ;
+        assertThat( databases.at( "/error" ).isNull() ).isTrue() ;
+        assertThat( get( "/Result/databases" ).size() ).isEqualTo( 2 ) ;
+
+        JsonNode test = run( "restore-test" ) ;
+        assertThat( test.at( "/result" ).asString() ).as( test.toString() ).isEqualTo( "SUCCESS" ) ;
+        assertThat( Files.readString( FOLDER.resolve( "loaded-aster_try_one.sql" ) ) )
+                .startsWith( "SET FOREIGN_KEY_CHECKS=0;\n" ).contains( "INSERT" ).doesNotContain( "USE " ) ;
+        assertThat( get( "/Result/restore-test" ).at( "/0/message" ).asString() )
+                .isEqualTo( "1 tables, 2 rows, all as at the source" ) ;
+    }
+
+    @Test
+    void anOldBackupIsNoticed() throws Exception {
+        run( "databases" ) ;
+        image( LocalDateTime.now().minusHours( 1 ) ) ;
+        assertThat( run( "freshness" ).at( "/result" ).asString() ).isEqualTo( "SUCCESS" ) ;
+
+        db.execute( "UPDATE backup_result SET ended_at = '2020-01-01' WHERE item = 'two'" ) ;
+        assertThat( kind( "databases" ).at( "/status/state" ).asString() ).isEqualTo( "STALE" ) ;
+        JsonNode run = run( "freshness" ) ;
+        assertThat( run.at( "/result" ).asString() ).isEqualTo( "FAILURE" ) ;
+        assertThat( run.toString() ).contains( "26 hours: two" ).doesNotContain( "Screenshots:" ) ;
+    }
+
+    @Test
+    void screenshotsAreShown() throws Exception {
+        assertThat( kind( "screenshots" ).at( "/status/state" ).asString() ).isEqualTo( "NEVER" ) ;
+        image( LocalDateTime.of( 2026, 1, 31, 23, 55 ) ) ;
+        image( LocalDateTime.of( 2026, 2, 1, 0, 0 ) ) ;
+        image( LocalDateTime.of( 2026, 2, 1, 0, 5 ) ) ;
+        Files.writeString( ARCHIVE.resolve( "2026-02/index.html" ), "not an image" ) ;
+        Files.writeString( ARCHIVE.resolve( "2026-02/._2026-02-01 000000.png" ), "not one either" ) ;
+
+        JsonNode summary = get( "/Screenshot" ) ;
+        assertThat( summary.at( "/count" ).asInt() ).isEqualTo( 3 ) ;
+        assertThat( summary.at( "/newest" ).asString() ).isEqualTo( "2026-02-01T00:05:00" ) ;
+        assertThat( summary.at( "/months/0/month" ).asString() ).isEqualTo( "2026-02" ) ;
+        assertThat( get( "/Screenshot/Month/2026-02" ).at( "/days" ).toString() )
+                .isEqualTo( "{\"2026-02-01\":[\"000000\",\"000500\"]}" ) ;
+        assertThat( kind( "screenshots" ).at( "/status/state" ).asString() ).isEqualTo( "STALE" ) ;
+
+        // A new image shows at once, although the months are kept in memory
+        image( LocalDateTime.of( 2026, 2, 1, 0, 10 ) ) ;
+        assertThat( get( "/Screenshot" ).at( "/count" ).asInt() ).isEqualTo( 4 ) ;
+
+        HttpResponse<String> image = call( "GET", "/Screenshot/Image/2026-02-01/000500" ) ;
+        assertThat( image.statusCode() ).isEqualTo( 200 ) ;
+        assertThat( image.body() ).isEqualTo( "image" ) ;
+        assertThat( image.headers().firstValue( "Content-Type" ) ).contains( "image/png" ) ;
+        assertThat( image.headers().firstValue( "Cache-Control" ).orElse( "" ) ).contains( "private" ) ;
+    }
+
+    @Test
+    void onlyScreenshotsAreServed() throws Exception {
+        Files.writeString( FOLDER.resolve( "secret.png" ), "secret" ) ;
+        for( String path : new String[]{ "/Image/2026-02-01/999999", "/Image/2026-02-30/000000",
+                                         "/Image/2026-02-01/000000", "/Image/..%2F..%2Fsecret/x",
+                                         "/Image/2026-02-01/..%2F..%2F..%2Fpassword",
+                                         "/Month/2026-13", "/Month/incoming", "/Month/..%2F" } ) {
+            assertThat( call( "GET", "/Screenshot" + path ).statusCode() ).as( path ).isIn( 400, 404 ) ;
+        }
+    }
+
+    // ---------------- Helpers ------------------------------------------------
+
+    private void image( LocalDateTime at ) throws Exception {
+        String name = at.format( DateTimeFormatter.ofPattern( "yyyy-MM-dd HHmmss" ) ) + ".png" ;
+        Path folder = Files.createDirectories( ARCHIVE.resolve( name.substring( 0, 7 ) ) ) ;
+        Files.writeString( folder.resolve( name ), "image" ) ;
+    }
+
+    private JsonNode kind( String id ) throws Exception {
+        for( JsonNode kind : get( "/Overview" ) ) {
+            if( kind.at( "/id" ).asString().equals( id ) ) return kind ;
+        }
+        throw new AssertionError( "No kind " + id ) ;
+    }
+
+    private JsonNode run( String job ) throws Exception {
+        long id = mapper.readTree( call( "POST", "/Job/" + job + "/Run" ).body() ).at( "/data" ).asLong() ;
+        for( int i = 0; i < 200; i++ ) {
+            JsonNode run = get( "/Job/Run/" + id ) ;
+            if( !run.at( "/result" ).asString().equals( "RUNNING" ) ) return run ;
+            Thread.sleep( 50 ) ;
+        }
+        throw new AssertionError( "The run didn't end" ) ;
+    }
+
+    private JsonNode get( String path ) throws Exception {
+        HttpResponse<String> response = call( "GET", path ) ;
+        assertThat( response.statusCode() ).as( path + " " + response.body() ).isEqualTo( 200 ) ;
+        return mapper.readTree( response.body() ).at( "/data" ) ;
+    }
+
+    private HttpResponse<String> call( String method, String path ) throws Exception {
+        return client.send( HttpRequest.newBuilder( URI.create( "http://127.0.0.1:" + port + path ) )
+                                    .header( "X-Aster-User-Id", "1" )
+                                    .header( "X-Aster-User", "asha" )
+                                    .header( "X-Aster-Roles", "operator" )
+                                    .method( method, HttpRequest.BodyPublishers.noBody() ).build(),
+                            HttpResponse.BodyHandlers.ofString() ) ;
+    }
+}

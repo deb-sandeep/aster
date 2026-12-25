@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stands in for mariadb. Without a query, keeps what it is sent beside the repository
+case "$*" in
+    *information_schema*) echo t ;;
+    *COUNT*)              printf 't\t2\n' ;;
+    *DROP*|*CREATE*)      ;;
+    *)                    for db; do :; done ; cat > "$TEST_FOLDER/loaded-$db.sql" ;;
+esac

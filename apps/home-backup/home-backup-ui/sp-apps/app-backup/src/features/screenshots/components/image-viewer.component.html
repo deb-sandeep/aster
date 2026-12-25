@@ -1,0 +1,38 @@
+@if( image(); as image ) {
+  <div class="viewer"
+       role="dialog"
+       aria-modal="true"
+       aria-label="Screenshot">
+    <div class="bar">
+      <span class="caption">
+        {{ image.date | date:'EEE d MMM y' }}, {{ image.time }}
+        ({{ index()! + 1 }} of {{ shots().length }})
+      </span>
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="index() === 0"
+              (click)="step( -1 )">
+        Previous
+      </button>
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="index() === shots().length - 1"
+              (click)="step( 1 )">
+        Next
+      </button>
+      <a class="btn btn-sm btn-secondary"
+         [href]="image.url"
+         [download]="image.fileName">
+        Save
+      </a>
+      <button #closeButton
+              type="button"
+              class="btn btn-sm btn-secondary"
+              (click)="index.set( null )">
+        Close
+      </button>
+    </div>
+    <img [alt]="'Screenshot at ' + image.time"
+         [src]="image.url">
+  </div>
+}

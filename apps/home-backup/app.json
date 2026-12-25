@@ -1,0 +1,28 @@
+{
+  "contract": 1,
+  "id": "home-backup",
+  "name": "Home Backup",
+  "version": "1.0.0",
+  "section": "Backups",
+  "server": { "port": 9102 },
+  "spas": [
+    { "id": "backup", "name": "Overview", "icon": "shield-check", "color": "#d5f5dc", "access": "login" }
+  ],
+  "tiles": [
+    { "spa": "backup", "path": "/databases", "name": "Databases", "icon": "database", "color": "#c7f3fd", "access": "login" },
+    { "spa": "backup", "path": "/screenshots", "name": "Screenshots", "icon": "images", "color": "#fde9c7", "access": "login" }
+  ],
+  "roles": [ "operator" ],
+  "api": {
+    "access": "role:operator",
+    "rules": [
+      { "methods": [ "GET" ], "path": "/Overview/**", "access": "login" },
+      { "methods": [ "GET" ], "path": "/Result/**", "access": "login" },
+      { "methods": [ "GET" ], "path": "/Database/**", "access": "login" },
+      { "methods": [ "GET" ], "path": "/Screenshot/**", "access": "login" },
+      { "path": "/ClientDataStore/Personal/**", "access": "login" },
+      { "methods": [ "GET" ], "path": "/NVPConfig/**", "access": "login" },
+      { "methods": [ "GET" ], "path": "/Job/**", "access": "login" }
+    ]
+  }
+}

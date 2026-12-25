@@ -1,0 +1,36 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="refresh()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <a routerLink="/screenshots">All months</a>
+
+  @if( store.month(); as month ) {
+    <div class="head">
+      <h1>{{ month.month + '-01' | date:'MMMM y' }}</h1>
+      <span class="text-secondary">{{ month.count | number }} screenshots</span>
+      <span class="neighbours">
+        @if( store.previousMonth(); as previous ) {
+          <a [routerLink]="[ '/screenshots', previous ]">
+            <span class="bi bi-chevron-left"
+                  aria-hidden="true"></span>
+            {{ previous + '-01' | date:'MMM y' }}
+          </a>
+        }
+
+        @if( store.nextMonth(); as next ) {
+          <a [routerLink]="[ '/screenshots', next ]">
+            {{ next + '-01' | date:'MMM y' }}
+            <span class="bi bi-chevron-right"
+                  aria-hidden="true"></span>
+          </a>
+        }
+      </span>
+    </div>
+    <month-calendar [month]="month"></month-calendar>
+  }
+</div>

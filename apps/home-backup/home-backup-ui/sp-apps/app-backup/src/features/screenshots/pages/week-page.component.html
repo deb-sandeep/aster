@@ -1,0 +1,74 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="refresh()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <a routerLink="/screenshots">All months</a>
+  &rsaquo;
+  <a [routerLink]="[ '/screenshots', monthName() ]">{{ monthName() + '-01' | date:'MMMM y' }}</a>
+
+  <div class="head">
+    <h1>Week {{ weekNumber() }}</h1>
+    <span class="text-secondary">
+      {{ dates()[ 0 ] | date:'d MMM' }} to {{ dates().at( -1 ) | date:'d MMM' }}
+    </span>
+    <span class="neighbours">
+      @if( weekNumber() > 1 ) {
+        <a [routerLink]="[ '/screenshots', monthName(), 'week', weekNumber() - 1 ]">
+          <span class="bi bi-chevron-left"
+                aria-hidden="true"></span>
+          Week {{ weekNumber() - 1 }}
+        </a>
+      }
+
+      @if( weekNumber() < weekCount() ) {
+        <a [routerLink]="[ '/screenshots', monthName(), 'week', weekNumber() + 1 ]">
+          Week {{ weekNumber() + 1 }}
+          <span class="bi bi-chevron-right"
+                aria-hidden="true"></span>
+        </a>
+      }
+    </span>
+  </div>
+
+  @if( store.month(); as month ) {
+    <hour-table [dates]="dates()"
+                [days]="month.days"
+                [selected]="selectedHour()"
+                (hourSelected)="openHour( $event )"></hour-table>
+
+    @if( shots().length > 0 ) {
+      <div class="hour">
+        <h2>
+          {{ shots()[ 0 ].date | date:'EEE d MMM' }}, {{ shots()[ 0 ].time.slice( 0, 2 ) }}:00
+        </h2>
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                [disabled]="!previousHour()"
+                (click)="openHour( previousHour() )">
+          Previous hour
+        </button>
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                [disabled]="!nextHour()"
+                (click)="openHour( nextHour() )">
+          Next hour
+        </button>
+      </div>
+      <image-grid [shots]="shots()"
+                  (opened)="enlarged.set( $event )"></image-grid>
+    }
+    @else {
+      <p class="mt-3 text-secondary">Pick an hour to see its screenshots.</p>
+    }
+  }
+
+  @if( enlarged() !== null ) {
+    <image-viewer [shots]="shots()"
+                  [(index)]="enlarged"></image-viewer>
+  }
+</div>

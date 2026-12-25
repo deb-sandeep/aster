@@ -1,0 +1,35 @@
+table {
+    background-color: white;
+    border: 1px solid lightgray;
+    width: 100%;
+}
+
+th {
+    font-size: 11px;
+    padding: 2px 6px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+td {
+    padding: 1px;
+}
+
+button {
+    border: 0;
+    border-radius: 3px;
+    font-size: 11px;
+    min-width: 22px;
+    padding: 3px 0;
+    width: 100%;
+}
+
+.level-1 { background-color: #dfe9fb; }
+.level-2 { background-color: #b5cdf6; }
+.level-3 { background-color: #7ea8ee; }
+.level-4 { background-color: #2f6fdf; color: white; }
+
+button:hover,
+button.selected {
+    outline: 2px solid #1f1f1f;
+}

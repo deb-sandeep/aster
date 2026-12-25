@@ -1,0 +1,18 @@
+#!/bin/sh
+# Stands in for restic, with one restore point for each database
+echo "$*" >> "$RESTIC_REPOSITORY/calls"
+[ -f "$RESTIC_PASSWORD_FILE" ] || { echo "no password" >&2 ; exit 1 ; }
+case "$1" in
+    backup)
+        shift 6 ; db="$2" ; [ -n "$db" ] || exit 1
+        cat > "$RESTIC_REPOSITORY/$db"
+        echo '{"message_type":"status"}'
+        echo '{"message_type":"summary","snapshot_id":"id-'$db'"}' ;;
+    snapshots)
+        echo '['
+        for db in one two; do
+            [ ! -f "$RESTIC_REPOSITORY/$db" ] || echo '{"id":"id-'$db'","time":"2026-01-02T03:04:05.678+05:30","tags":["mariadb","'$db'"],"summary":{"total_bytes_processed":12}},'
+        done
+        echo '{"id":"x","time":"2025-01-02T03:04:05Z","tags":["mariadb","gone"]}]' ;;
+    dump) cat "$RESTIC_REPOSITORY/${3#id-}" ;;
+esac

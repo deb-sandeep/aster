@@ -1,0 +1,79 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "sp-apps",
+  "projects": {
+    "app-backup": {
+      "projectType": "application",
+      "root": "sp-apps/app-backup",
+      "sourceRoot": "sp-apps/app-backup/src",
+      "prefix": "",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "sp-apps/app-backup/src/main.ts",
+            "index": "sp-apps/app-backup/src/index.html",
+            "tsConfig": "sp-apps/app-backup/tsconfig.app.json",
+            "baseHref": "/apps/home-backup/backup/",
+            "outputPath": {
+              "base": "dist/backup",
+              "browser": ""
+            },
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/bootstrap-icons/font/bootstrap-icons.min.css",
+              "node_modules/@aster/client-core/assets/bootstrap-overrides.css",
+              "node_modules/@aster/client-core/assets/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "4MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4204,
+            "proxyConfig": "proxy.backup.json"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "app-backup:build:production"
+            },
+            "development": {
+              "buildTarget": "app-backup:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  }
+}

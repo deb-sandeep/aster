@@ -1,0 +1,21 @@
+h2 {
+    font-size: 16px;
+    margin: 20px 0 6px;
+}
+
+.count {
+    padding: 0;
+    font-size: inherit;
+}
+
+.points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+
+pre {
+    background-color: white;
+    border: 1px solid lightgray;
+    padding: 8px;
+}

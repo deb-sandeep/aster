@@ -23,5 +23,6 @@
         <module>core/server-core</module>
         <module>gateway/gateway-server</module>
         <module>apps/sample-app/sample-app-server</module>
+        <module>apps/home-backup/home-backup-server</module>
     </modules>
 </project>

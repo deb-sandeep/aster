@@ -1,0 +1,84 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  @if( store.info(); as info ) {
+    @if( info.configured ) {
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Database</th>
+              <th>Server</th>
+              <th>Latest</th>
+              <th>Oldest</th>
+              <th class="text-end">Size</th>
+              <th class="text-end">Restore points</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for( db of info.databases; track db.name ) {
+              <tr>
+                <td>{{ db.name }}</td>
+                <td>{{ db.server }}</td>
+                <td>{{ db.restorePoints[ 0 ]?.takenAt | date:'d MMM, HH:mm' }}</td>
+                <td>{{ db.restorePoints.at( -1 )?.takenAt | date:'d MMM y' }}</td>
+                <td class="text-end">{{ db.restorePoints[ 0 ]?.bytes ?? null | bytes }}</td>
+                <td class="text-end">
+                  <button type="button"
+                          class="btn btn-link count"
+                          [disabled]="db.restorePoints.length === 0"
+                          [attr.aria-expanded]="store.opened() === db.name"
+                          (click)="store.toggle( db.name )">
+                    {{ db.restorePoints.length }}
+                  </button>
+                </td>
+              </tr>
+
+              @if( store.opened() === db.name ) {
+                <tr>
+                  <td colspan="6">
+                    <div class="points">
+                      @for( point of db.restorePoints; track point.id ) {
+                        <span>
+                          {{ point.takenAt | date:'EEE d MMM y, HH:mm' }}
+                          <code>{{ point.id.slice( 0, 8 ) }}</code>
+                        </span>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-secondary">
+        Kept: {{ info.retention }}. All restore points together take {{ info.repositoryBytes | bytes }}.
+      </p>
+
+      <h2>Runs</h2>
+      <results-table itemName="Database"
+                     [results]="store.results()"></results-table>
+
+      <h2>Restore tests</h2>
+      <results-table itemName="Database"
+                     [results]="store.restoreTests()"></results-table>
+
+      <h2>Restoring by hand</h2>
+      <p>
+        On the server, with the repository and password file from the application's configuration. The file says
+        which database it is for, so loading it <strong>replaces that database's tables</strong>.
+      </p>
+      <pre>restic -r &lt;repository&gt; -p &lt;password file&gt; dump &lt;id&gt; /mariadb/&lt;database&gt;.sql &gt; &lt;database&gt;.sql</pre>
+    }
+    @else {
+      <p>Backing up databases isn't set up on this server.</p>
+    }
+  }
+</div>

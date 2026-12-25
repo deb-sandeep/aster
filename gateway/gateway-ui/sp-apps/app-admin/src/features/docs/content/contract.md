@@ -704,6 +704,58 @@ public class ReportFiles {
 - **Other machines on the network:** macOS can block a background program from reaching them until somebody allows it, once, at the server's own screen. The sample's
   `reach` job tests this.
 
+### Running other programs
+
+How a job uses programs such as `restic` or `rsync`, without surprises when they hang or the server stops.
+
+Copy the package `service/command` from `apps/home-backup`. It moves to server core when a second application needs it. The paths are settings with defaults:
+
+```java
+@ConfigurationProperties( "home-backup.programs" )
+public record ProgramPaths( @DefaultValue( "/opt/homebrew/bin/mariadb" ) String mariadb,
+                            @DefaultValue( "/opt/homebrew/bin/mariadb-dump" ) String mariadbDump,
+                            @DefaultValue( "/opt/homebrew/bin/restic" ) String restic,
+                            @DefaultValue( "/usr/bin/rsync" ) String rsync,
+                            @DefaultValue( "/usr/bin/ssh" ) String ssh ) {}
+```
+
+A class for each program hides its arguments from the rest:
+
+```java
+public String query( Path credentials, String sql ) throws IOException, InterruptedException {
+    return runner.run( Command.of( programs.mariadb(), login( credentials ), "-N", "-e", sql ) ) ;
+}
+```
+
+- **`run` returns what the program printed, and throws if it fails**, with the end of its error output as the message. `Command` also takes files for input and output, and a time limit.
+- **There is no shell in between**, so nothing in an argument can become a command.
+- **Never put a password into an argument.** Every user of the machine can see it. Name a file that contains it.
+- **Programs that Java starts reach other machines** if Java itself may. This was tried with programs from Homebrew, which macOS blocks when `launchd` starts them
+  directly.
+- For tests, name small scripts as the programs, as in `src/test/resources/programs/` of `home-backup`.
+
+### Answering with a file
+
+An API for a picture or a download, instead of data.
+
+```java
+@GetMapping( "/Image/{date}/{time}" )
+public ResponseEntity<Resource> getImage( @PathVariable String date, @PathVariable String time ) {
+    Path file = screenshotService.getImage( date, time ) ;
+    ContentDisposition name = ContentDisposition.inline().filename( file.getFileName().toString() ).build() ;
+    // An image never changes. Private, since only users who are logged in may see it
+    return ResponseEntity.ok()
+            .contentType( MediaType.IMAGE_PNG )
+            .cacheControl( CacheControl.maxAge( Duration.ofDays( 30 ) ).cachePrivate() )
+            .header( HttpHeaders.CONTENT_DISPOSITION, name.toString() )
+            .body( new FileSystemResource( file ) ) ;
+}
+```
+
+- This is from `home-backup`. Only success looks like this: an exception still gives the [usual answer](#answers-and-errors).
+- **Never make a path from what the browser sent.** Read it as what it should be, here a date and a time, and build the file name from that.
+- In a page, use the address as the `src` of an image: `/api/<id>/...`. The browser sends the session along.
+
 ### Tests that every server has
 
 Three that keep the contract, beside those for the application's own logic.

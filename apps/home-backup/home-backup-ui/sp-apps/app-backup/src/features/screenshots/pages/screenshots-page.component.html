@@ -1,0 +1,65 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.loadSummary()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  @if( store.summary(); as summary ) {
+    @if( summary.configured ) {
+      <div class="top">
+        @if( newest(); as newest ) {
+          <a class="newest"
+             [routerLink]="newest.link"
+             [queryParams]="newest.query">
+            <img alt="The newest screenshot"
+                 [src]="newest.imageUrl">
+          </a>
+        }
+        <dl>
+          <dt>Newest</dt>
+          <dd>{{ summary.newest | date:'EEE d MMM, HH:mm' }}</dd>
+          <dt>Screenshots</dt>
+          <dd>{{ summary.count | number }}</dd>
+          <dt>Size</dt>
+          <dd>{{ summary.bytes | bytes }}</dd>
+          <dt>Fetched, but not filed</dt>
+          <dd>{{ summary.waiting }}</dd>
+        </dl>
+      </div>
+
+      <h2>Months</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="text-end">Screenshots</th>
+              <th class="text-end">Size</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for( month of summary.months; track month.month ) {
+              <tr>
+                <td>
+                  <a [routerLink]="[ month.month ]">{{ month.month + '-01' | date:'MMMM y' }}</a>
+                </td>
+                <td class="text-end">{{ month.count | number }}</td>
+                <td class="text-end">{{ month.bytes | bytes }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Runs with new screenshots</h2>
+      <results-table [results]="store.results()"
+                     [showFiles]="true"></results-table>
+    }
+    @else {
+      <p>Backing up screenshots isn't set up on this server.</p>
+    }
+  }
+</div>

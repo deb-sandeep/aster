@@ -1,0 +1,22 @@
+aster:
+  jobs:
+    # The first three need settings in the external configuration, which also turns them on
+    databases:
+      type: DatabasesJob
+      description: Backs up the databases, and removes old restore points
+      schedule: 0 0 2 * * ?
+      active: false
+    screenshots:
+      type: ScreenshotsJob
+      description: Fetches new screenshots, checks them, and files them by month
+      schedule: 0 10 * * * ?
+      active: false
+    restore-test:
+      type: RestoreTestJob
+      description: Restores the latest restore point of each database into a test schema, and compares it
+      schedule: 0 0 4 1 * ?
+      active: false
+    freshness:
+      type: FreshnessJob
+      description: Fails if a backup is too old, for example because the server was down
+      schedule: 0 30 * * * ?

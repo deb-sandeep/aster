@@ -1,0 +1,49 @@
+# Backups: deploy notes
+
+> Format: see [Feature enhancements README](../../README.md)
+
+## First deployment
+
+1. On the server, `aster-create-db home-backup`.
+2. Create a restic repository with `restic init`, and its password file in `config/home-backup/`, where the nightly backup saves it.
+3. Create the login for the restore test and its credentials file, also there. It may use only its test schemas:
+
+   ```sql
+   CREATE USER aster_restore_test@localhost IDENTIFIED BY '...' ;
+   GRANT ALL ON `aster\_restore\_test\_%`.* TO aster_restore_test@localhost ;
+   ```
+
+4. Add the settings that `config.example/` lists. While the old jobs run, leave `aster.jobs.screenshots.active` out, and set another time with
+   `aster.jobs.databases.schedule`.
+5. `aster-deploy home-backup`, then run the jobs `databases` and `restore-test` once.
+
+## Taking over
+
+One kind at a time. The old and the new job must never both be on.
+
+**Databases:**
+
+1. Turn off the old job. This needs `sudo`: `sudo launchctl bootout system/<label>`.
+2. Change `repository`, `password-file` and `restic-host` to those of the old job, so that its restore points go on. The host must be the same, as retention goes
+   by it.
+3. Remove `aster.jobs.databases.schedule`, restart the application, run the job, and compare the restore points.
+
+**Screenshots:**
+
+1. Turn off the old job with `launchctl bootout`.
+2. Set `aster.jobs.screenshots.active`, `ssh-host` and `source-folder`. Restart, and run the job. It only copies.
+3. If the images are right, set `delete-at-source` and restart.
+
+**Going back:** turn the new job off, and the old one on.
+
+Then remove the old pages, and change the links on the home page.
+
+## Rolling back
+
+Version 1.0.0 is the first. There is nothing to go back to: `aster-ctl stop home-backup` stops it, and the old jobs don't depend on it.
+
+## Revision log
+
+| Rev | Date       | Change          |
+|-----|------------|-----------------|
+| 1   | 2026-12-25 | Initial version |

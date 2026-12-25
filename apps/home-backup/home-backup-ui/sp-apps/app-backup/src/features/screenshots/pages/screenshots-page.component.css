@@ -1,0 +1,29 @@
+h2 {
+    font-size: 16px;
+    margin: 20px 0 6px;
+}
+
+.top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.newest img {
+    display: block;
+    width: 320px;
+    max-width: 100%;
+    border: 1px solid lightgray;
+}
+
+dl {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px 16px;
+    margin: 0;
+}
+
+dd {
+    margin: 0;
+}

@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** approved, not built yet
+**Status:** built, version 1.0.0. The old jobs still run: see [decisions to review](decisions.md)
 
 The first version of home-backup. It replaces two sets of scripts, their `launchd` jobs and their status pages. Each kind of backup is a feature with its own
 page and job, and more kinds can follow.
@@ -39,8 +39,8 @@ scripts could take over again. The history of runs starts anew.
 
 Weeks run from Sunday to Saturday, and one that spans two months is split, as today. Day and hour are in the address, so they can be bookmarked.
 
-**Images need a login.** Today everybody on the home network can see them. They go through the API, `/Screenshot/Image/{name}`, which accepts only names of the
-form `YYYY-MM-DD HHMMSS.png`. The folder is the only record of which images exist: there is no table to disagree with it.
+**Images need a login.** Today everybody on the home network can see them. They go through the API, `/Screenshot/Image/{date}/{time}`, which accepts nothing but a
+date and a time. The folder is the only record of which images exist: there is no table to disagree with it.
 
 ## Jobs
 
@@ -83,20 +83,21 @@ happened, so nobody would notice.
 
 ```
 com.sandy.aster.homebackup
-├── dao/run/                    BackupResult
+├── dao/result/                 BackupResult
 ├── service/
 │   ├── command/                CommandRunner
-│   ├── database/               DatabaseBackup, Restic, DatabasesJob
-│   ├── screenshot/             ScreenshotPull, ScreenshotArchive, ScreenshotsJob
-│   └── overview/               FreshnessJob
-└── endpoints/rest/             overview, database, screenshot
+│   ├── result/                 ResultService
+│   ├── database/               DatabaseBackup, MariaDb, Restic, RestoreTest, their jobs
+│   ├── screenshot/             ScreenshotPull, ScreenshotArchive, ScreenshotSource, its job
+│   └── overview/               BackupKind, FreshnessJob
+└── endpoints/rest/             overview, result, database, screenshot
 ```
 
 - **`CommandRunner`** runs `mariadb-dump`, `mariadb`, `restic`, `rsync` and `ssh`: separate arguments and never a shell, full paths, a time limit, and no password on
   a command line. It ends them when the server stops. It moves to server core if a second application needs it.
 - **`backup_result`** has a row for each database or pull: kind, item, start, end, result, bytes, files and message. Pulls that found nothing are left out. Core's
   job history has every run.
-- There is no common framework for kinds of backup. What the two share is extracted once both exist.
+- **`BackupKind`** is all that kinds of backup have in common: a name, a job and a state. A new one with such a bean is on the Overview, and its age is watched.
 
 ## Configuration
 
@@ -165,3 +166,4 @@ Turning off the database job needs `sudo` on the server.
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
 | 2   | 2026-12-25 | Prototype on the server: no root job needed. Restore test instead of live copies. Open points decided |
+| 3   | 2026-12-25 | As built: results for all kinds, `BackupKind`, address of an image |

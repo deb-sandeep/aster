@@ -1,0 +1,47 @@
+.calendar {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 640px;
+    background-color: white;
+}
+
+th {
+    padding: 4px;
+    text-align: center;
+}
+
+th:first-child {
+    width: 64px;
+}
+
+td {
+    border: 1px solid lightgray;
+    padding: 4px;
+    vertical-align: top;
+}
+
+.day {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.day:hover {
+    background-color: #eef3fc;
+}
+
+.numbers {
+    display: flex;
+    justify-content: space-between;
+}
+
+img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.outside {
+    opacity: 0.3;
+}
