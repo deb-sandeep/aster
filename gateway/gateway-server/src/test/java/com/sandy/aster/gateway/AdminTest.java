@@ -38,6 +38,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -175,7 +176,9 @@ class AdminTest {
 
     @Test
     void groupsTheTilesOfAnApplication() throws Exception {
-        assertThat( shown( ADMIN ) ).containsExactly( "Aster Platform: Admin", "Tests: Alone",
+        assertThat( shown( ADMIN ) ).containsExactly( "Aster Platform: Applications", "Aster Platform: Docs",
+                                                      "Aster Platform: History", "Aster Platform: Launchpad",
+                                                      "Aster Platform: Users", "Tests: Alone",
                                                       "Tests: Demo[A page, Jobs, Main]" ) ;
         assertThat( shown( USER ) ).containsExactly( "Tests: Alone", "Tests: Demo[A page, Main]" ) ;
         // 'A page' says open, but its SPA needs a login
@@ -186,9 +189,11 @@ class AdminTest {
     void keepsTheOrderThatWasChosen() throws Exception {
         List<Map<String, Object>> items = items() ;
         Collections.reverse( items ) ;
-        items.stream().filter( i -> i.get( "key" ).equals( "tile:demo/main/jobs" ) ).forEach( i -> i.put( "hidden", true ) ) ;
+        items.stream().filter( i -> Set.of( "tile:demo/main/jobs", "tile:gateway/admin/docs" ).contains( i.get( "key" ) ) )
+             .forEach( i -> i.put( "hidden", true ) ) ;
         assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items ).statusCode() ).isEqualTo( 200 ) ;
-        List<String> expected = List.of( "Tests: Demo[Main, A page]", "Tests: Alone", "Aster Platform: Admin" ) ;
+        List<String> expected = List.of( "Tests: Demo[Main, A page]", "Tests: Alone", "Aster Platform: Users",
+                                         "Aster Platform: Launchpad", "Aster Platform: History", "Aster Platform: Applications" ) ;
         assertThat( shown( ADMIN ) ).isEqualTo( expected ) ;
 
         apps.release( "demo", "2", grouped( "1.1.0" ) ) ;
@@ -199,7 +204,7 @@ class AdminTest {
 
         items.stream().filter( i -> i.get( "key" ).equals( "section:Tests" ) ).forEach( i -> i.put( "hidden", true ) ) ;
         send( ADMIN, "PUT", "/Admin/Launchpad", items ) ;
-        assertThat( shown( ADMIN ) ).containsExactly( "Aster Platform: Admin" ) ;
+        assertThat( shown( ADMIN ) ).isEqualTo( expected.subList( 2, 6 ) ) ;
         assertThat( items() ).hasSameSizeAs( items ) ;
     }
 
@@ -225,7 +230,7 @@ class AdminTest {
             assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", List.of( Map.of( "key", key, "hidden", false ) ) ).statusCode() )
                     .isEqualTo( 400 ) ;
         }
-        assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", List.of( Map.of( "key", "tile:gateway/admin", "hidden", true ) ) )
+        assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", List.of( Map.of( "key", "tile:gateway/admin/launchpad", "hidden", true ) ) )
                             .statusCode() ).isEqualTo( 400 ) ;
         assertThat( db.value( "SELECT COUNT(*) FROM launchpad_setting" ) ).isEqualTo( "0" ) ;
     }

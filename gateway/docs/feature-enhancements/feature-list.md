@@ -17,6 +17,7 @@ Finds applications, checks access, forwards requests, serves SPAs and shows them
 |------|-------------|-------|
 | 2026-12-24 | **First version.** Registry, routing, access rules, status and launchpad. | [feature-design](2026-12-24/routing-and-launchpad/feature-design.md), [implementation-plan](2026-12-24/routing-and-launchpad/implementation-plan.md), [api-changes](2026-12-24/routing-and-launchpad/api-changes.md) |
 | 2026-12-25 | **Groups of links, and a denser page.** Links can form groups. Sections in two columns, with smaller tiles. | [feature-design](2026-12-25/link-groups/feature-design.md), [api-changes](2026-12-25/link-groups/api-changes.md) |
+| 2026-12-25 | **Tiles for the pages of Aster itself**, instead of one Admin tile. | [feature-design](2026-12-25/platform-tiles/feature-design.md) |
 
 ## Login and users
 

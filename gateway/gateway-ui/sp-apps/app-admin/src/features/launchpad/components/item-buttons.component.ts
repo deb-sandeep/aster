@@ -3,7 +3,7 @@ import { Item } from '../api/launchpad-admin-api.service' ;
 import { LaunchpadAdminStore } from '../state/launchpad-admin.store' ;
 
 // Hiding it would leave no way back
-const ALWAYS_SHOWN = 'tile:gateway/admin' ;
+const ALWAYS_SHOWN = 'tile:gateway/admin/launchpad' ;
 
 /** Up, down and hide, for one section, group or tile. */
 @Component( {

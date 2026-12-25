@@ -44,8 +44,16 @@ public class LaunchpadService {
 
     private static final String OWN_SECTION = "Aster Platform" ;
     private static final String FOR_ADMINS = Access.ROLE + UserRoles.ADMIN ;
-    private static final Tile ADMIN = new Tile( "tile:gateway/admin", UserRoles.GATEWAY, "Admin", false, "gear", "#e4d9fa",
-                                                "/admin/", false, List.of( FOR_ADMINS ), null ) ;
+
+    // The pages of app-admin, as in its menu
+    private static final List<Tile> OWN_TILES = List.of( ownTile( "apps", "Applications", "hdd-stack" ),
+                                                         ownTile( "launchpad", "Launchpad", "grid" ),
+                                                         ownTile( "users", "Users", "people" ),
+                                                         ownTile( "history", "History", "clock-history" ),
+                                                         ownTile( "docs", "Docs", "book" ) ) ;
+
+    // Leads to the page that shows hidden tiles again
+    private static final String ALWAYS_SHOWN = "tile:gateway/admin/launchpad" ;
 
     // So that a rollback doesn't lose what was decided about a new tile
     private static final Duration KEEP_UNSEEN = Duration.ofDays( 90 ) ;
@@ -108,7 +116,8 @@ public class LaunchpadService {
             }
         }
         addLinks( sections, settings ) ;
-        sections.computeIfAbsent( OWN_SECTION, n -> new ArrayList<>() ).add( alone( ADMIN ) ) ;
+        OWN_TILES.forEach( t -> sections.computeIfAbsent( OWN_SECTION, n -> new ArrayList<>() )
+                                        .add( alone( withSetting( t, settings ) ) ) ) ;
 
         List<Section> all = sections.entrySet().stream().map( e -> {
             String key = "section:" + e.getKey() ;
@@ -162,6 +171,16 @@ public class LaunchpadService {
                                  t.access() == null ? List.of( spaAccess ) : List.of( spaAccess, t.access() ), problem ) ) ;
         }
         return tiles ;
+    }
+
+    private static Tile ownTile( String page, String name, String icon ) {
+        return new Tile( "tile:gateway/admin/" + page, UserRoles.GATEWAY, name, false, icon, "#e4d9fa",
+                         "/admin/" + page, false, List.of( FOR_ADMINS ), null ) ;
+    }
+
+    private Tile withSetting( Tile t, Map<String, LaunchpadSetting> settings ) {
+        return new Tile( t.key(), t.appId(), t.name(), isHidden( settings, t.key() ), t.icon(), t.color(), t.url(),
+                         t.isExternal(), t.access(), t.problem() ) ;
     }
 
     private Tile toTile( ExternalLink l, Map<String, LaunchpadSetting> settings ) {
@@ -218,8 +237,8 @@ public class LaunchpadService {
             if( !known.contains( a.key() ) || !done.add( a.key() ) ) {
                 throw new InvalidRequestException( "The launchpad has changed meanwhile. Load it again." ) ;
             }
-            if( a.hidden() && a.key().equals( ADMIN.key() ) ) {
-                throw new InvalidRequestException( "The Admin tile can't be hidden" ) ;
+            if( a.hidden() && a.key().equals( ALWAYS_SHOWN ) ) {
+                throw new InvalidRequestException( "The Launchpad tile can't be hidden" ) ;
             }
             if( a.column() != null && a.column() != 1 && a.column() != 2 ) {
                 throw new InvalidRequestException( "The column must be 1 or 2" ) ;

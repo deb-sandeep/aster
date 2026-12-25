@@ -286,6 +286,7 @@ business logic or combines data from several applications.
 - Applications propose tiles. An admin can hide and reorder them, and choose between two columns for their sections, but nobody registers them by hand.
 - Tiles for external links, such as other services on the server, with an
   optional health address. Links of a section can form groups too.
+- The admin pages have tiles of their own, for admins, in the section "Aster Platform".
 - Shows only what the current user may open. Open applications appear without login.
 - Each tile shows application health. A failed or overdue job marks its application's tile red. One that an admin has stopped, or
   that is starting, has a grey marker.
