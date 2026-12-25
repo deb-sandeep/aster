@@ -1,0 +1,31 @@
+<ul>
+  @for( topic of topics(); track topic.id ) {
+    @let isOpen = store.expanded().has( topic.id ) ;
+    <li>
+      <div class="entry">
+        @if( topic.children.length > 0 ) {
+          <button type="button"
+                  [attr.aria-expanded]="isOpen"
+                  [attr.aria-label]="'Contents of ' + topic.title"
+                  (click)="store.toggle( topic )">
+            <i class="bi"
+               [class.bi-chevron-down]="isOpen"
+               [class.bi-chevron-right]="!isOpen"></i>
+          </button>
+        }
+        @else {
+          <span class="no-button"></span>
+        }
+        <a [routerLink]="[ '/docs', topic.id ]"
+           routerLinkActive="current"
+           ariaCurrentWhenActive="page">
+          {{ topic.title }}
+        </a>
+      </div>
+
+      @if( isOpen && topic.children.length > 0 ) {
+        <doc-tree [topics]="topic.children"></doc-tree>
+      }
+    </li>
+  }
+</ul>

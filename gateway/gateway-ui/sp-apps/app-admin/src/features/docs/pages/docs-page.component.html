@@ -1,0 +1,68 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Contents"
+                  icon="list-nested"
+                  (action)="showsContents.set( !showsContents() )"></toolbar-action>
+  <toolbar-action name="Previous"
+                  icon="arrow-left"
+                  [disabled]="!store.previous()"
+                  (action)="go( store.previous() )"></toolbar-action>
+  <toolbar-action name="Next"
+                  icon="arrow-right"
+                  [disabled]="!store.next()"
+                  (action)="go( store.next() )"></toolbar-action>
+</page-toolbar>
+
+<div class="docs"
+     [class.with-contents]="showsContents()">
+  <nav aria-label="Contents">
+    <input type="search"
+           class="form-control form-control-sm"
+           placeholder="Search"
+           aria-label="Search the documentation"
+           [value]="store.query()"
+           (input)="store.query.set( valueOf( $event ) )">
+
+    @if( store.found(); as found ) {
+      <p class="count">{{ found.length === 1 ? '1 page' : found.length + ' pages' }}</p>
+      @for( topic of found; track topic.id ) {
+        <a class="result"
+           [routerLink]="[ '/docs', topic.id ]">
+          {{ topic.title }}
+          @if( topic.path.at( -1 ); as parent ) {
+            <small>{{ parent.title }}</small>
+          }
+        </a>
+      }
+    }
+    @else {
+      <doc-tree [topics]="store.books"></doc-tree>
+    }
+  </nav>
+  <main #article>
+    @if( store.topic(); as topic ) {
+      <div class="path">
+        @for( parent of topic.path; track parent.id ) {
+          <a [routerLink]="[ '/docs', parent.id ]">{{ parent.title }}</a>
+          <span> / </span>
+        }
+      </div>
+      <h1>{{ topic.title }}</h1>
+      <doc-article [topic]="topic"></doc-article>
+
+      @if( topic.children.length > 0 ) {
+        <h2>In this section</h2>
+        <ul>
+          @for( child of topic.children; track child.id ) {
+            <li>
+              <a [routerLink]="[ '/docs', child.id ]">{{ child.title }}</a>
+            </li>
+          }
+        </ul>
+      }
+    }
+    @else {
+      <p>This page doesn't exist. Choose another one from the contents.</p>
+    }
+  </main>
+</div>

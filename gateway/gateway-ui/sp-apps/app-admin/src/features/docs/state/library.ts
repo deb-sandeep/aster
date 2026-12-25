@@ -1,0 +1,26 @@
+import operationsGuide from '../../../../../../../../docs/operations-guide.md' ;
+import { bookOf, Topic } from './book' ;
+
+/** The documentation, in the order of the tree. Each book is a Markdown file in docs/. */
+export const BOOKS:Topic[] = [
+  bookOf( operationsGuide ),
+] ;
+
+/** Every topic in reading order. */
+export const TOPICS:Topic[] = BOOKS.flatMap( withDescendants ) ;
+
+export const FIRST_TOPIC = TOPICS[ 0 ] ;
+
+const BY_ID = new Map( TOPICS.map( t => [ t.id, t ] ) ) ;
+
+if( BY_ID.size !== TOPICS.length ) {
+  throw new Error( 'Two topics of the documentation have the same heading' ) ;
+}
+
+export function topicOf( id:string ):Topic | undefined {
+  return BY_ID.get( id ) ;
+}
+
+function withDescendants( topic:Topic ):Topic[] {
+  return [ topic, ...topic.children.flatMap( withDescendants ) ] ;
+}

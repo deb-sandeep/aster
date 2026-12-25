@@ -88,6 +88,9 @@
             "index": "sp-apps/app-admin/src/index.html",
             "tsConfig": "sp-apps/app-admin/tsconfig.app.json",
             "baseHref": "/admin/",
+            "loader": {
+              ".md": "text"
+            },
             "outputPath": {
               "base": "dist/admin",
               "browser": ""

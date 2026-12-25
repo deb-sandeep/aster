@@ -19,6 +19,7 @@ bootstrapAsterApp( {
     { routePath: 'launchpad', iconName: 'grid', label: 'Launchpad' },
     { routePath: 'users', iconName: 'people', label: 'Users' },
     { routePath: 'history', iconName: 'clock-history', label: 'History' },
+    { routePath: 'docs', iconName: 'book', label: 'Docs' },
   ],
   routes: [
     {
@@ -56,6 +57,11 @@ bootstrapAsterApp( {
       title: 'History',
       component: HistoryPageComponent,
       providers: [ HistoryStore, Alert.AlertService ],
+    },
+    {
+      path: 'docs',
+      // Loaded when it is opened: the other pages don't need the text
+      loadChildren: () => import( './features/docs/docs.routes' ).then( m => m.DOCS_ROUTES ),
     },
     { path: '**', redirectTo: 'apps' },
   ],

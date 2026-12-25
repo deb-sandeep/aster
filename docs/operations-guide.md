@@ -3,7 +3,8 @@
 The scripts that build, deploy, run and look after Aster: what each one is for, what it does and what you can pass to it. The reasons behind them
 are in sections 10 to 12 of the [platform design](design.md).
 
-When a script changes, update this guide in the same commit. The comment at the top of each script has the same facts in short.
+This guide is also in the application, under **Admin > Docs**, as of the gateway's last release. When a script changes, update the guide in the same
+commit.
 
 ## Overview
 
@@ -159,8 +160,7 @@ Replaces the local schemas with a fresh copy of the server's. **Local data in th
 It only reads from the server. The dumps and the old local data of the last 5 refreshes are in `~/.aster/data-refresh/<time>/`. The copy includes
 users, password hashes and history, so these files are readable only by you. Files in the server's `data/` folders aren't copied.
 
-If it fails while replacing, applications it had already finished keep the new data. More in its
-[feature design](../core/docs/feature-enhancements/2026-12-25/data-refresh/feature-design.md).
+If it fails while replacing, applications it had already finished keep the new data.
 
 ### aster-test-server-db
 

@@ -22,6 +22,12 @@ Follow `docs/feature-enhancements-guide.md`. Core, gateway and each application
 keep their own records under `<scope>/docs/feature-enhancements/`. Record a feature
 in the scope it changes, and add it to that scope's `feature-list.md`.
 
+## Documentation for admins
+
+`docs/operations-guide.md` is also what Admin > Docs shows. Update it in the same commit as
+any script, server setting or procedure that it describes, or should. It covers scripts and
+operations, not the pages of the UI. Each `##` and `###` heading is a page, and must be unique.
+
 ## UI code
 
 - State lives in route-scoped `@Injectable()` stores, as in SConsoleNxtUI, but in signals: anything a template shows is a signal, a `computed` or
