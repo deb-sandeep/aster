@@ -23,9 +23,7 @@ public class LaunchpadAPIs {
 
     @GetMapping
     public ResponseEntity<AR<List<SectionVO>>> getSections( HttpServletRequest request ) {
-        return AR.success( launchpad.getTiles( sessionUsers.get( request ).orElse( null ) )
-                .entrySet().stream()
-                .map( e -> SectionVO.of( e.getKey(), e.getValue() ) )
-                .toList() ) ;
+        return AR.success( launchpad.get( sessionUsers.get( request ).orElse( null ) )
+                .sections().stream().map( SectionVO::new ).toList() ) ;
     }
 }

@@ -2,9 +2,14 @@ package com.sandy.aster.gateway;
 
 import com.sandy.aster.core.security.CurrentUser;
 import com.sandy.aster.gateway.routing.GatewayApiInterceptor;
+import com.sandy.aster.gateway.service.control.AppControl;
+import com.sandy.aster.gateway.service.control.LaunchdControl;
+import com.sandy.aster.gateway.service.control.NoControl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,6 +19,7 @@ import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.net.http.HttpClient;
+import java.nio.file.Path;
 import java.time.Duration;
 
 @Configuration
@@ -23,6 +29,12 @@ public class GatewayConfig implements WebMvcConfigurer {
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds( 2 ) ;
 
     private final CurrentUser currentUser ;
+
+    @Bean
+    AppControl appControl( Environment env ) {
+        if( env.acceptsProfiles( Profiles.of( "dev" ) ) ) return new NoControl() ;
+        return new LaunchdControl( Path.of( System.getProperty( "user.home" ), "Library/LaunchAgents" ), "aster." ) ;
+    }
 
     /** Every API of the gateway, including those that come with core. */
     @Override

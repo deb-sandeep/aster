@@ -13,8 +13,10 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -26,22 +28,27 @@ public class HealthChecker {
 
     private static final Duration TIMEOUT = Duration.ofSeconds( 2 ) ;
 
+    /** @param failures How many checks in a row have failed */
+    public record Check( Instant at, int failures ) {
+        public boolean isOk() { return failures == 0 ; }
+    }
+
     private final AppRegistry registry ;
 
     private final HttpClient client = HttpClient.newBuilder()
             .version( HttpClient.Version.HTTP_1_1 ).connectTimeout( TIMEOUT ).build() ;
-    private final Map<String, Boolean> healthy = new ConcurrentHashMap<>() ;
+    private final Map<String, Check> checks = new ConcurrentHashMap<>() ;
 
-    /** False for one that hasn't been checked yet, or has no server. */
-    public boolean isDown( String appId ) {
-        return Boolean.FALSE.equals( healthy.get( appId ) ) ;
+    /** Empty for one that hasn't been checked yet, or has no server. */
+    public Optional<Check> last( String appId ) {
+        return Optional.ofNullable( checks.get( appId ) ) ;
     }
 
-    @Scheduled( fixedDelay = 10_000, initialDelay = 0 )
+    @Scheduled( fixedDelay = 5_000, initialDelay = 0 )
     public void checkAll() {
         List<HostedApp> apps = registry.all().stream()
                 .filter( a -> a.manifest().server() != null ).toList() ;
-        healthy.keySet().retainAll( apps.stream().map( HostedApp::id ).toList() ) ;
+        checks.keySet().retainAll( apps.stream().map( HostedApp::id ).toList() ) ;
         // At the same time, so that one that hangs doesn't delay the others
         CompletableFuture.allOf( apps.stream().map( this::check )
                                      .toArray( CompletableFuture[]::new ) ).join() ;
@@ -58,8 +65,9 @@ public class HealthChecker {
     }
 
     private void record( String id, boolean ok ) {
-        Boolean before = healthy.put( id, ok ) ;
-        if( before != null && before == ok ) return ;
+        Check before = checks.get( id ) ;
+        checks.put( id, new Check( Instant.now(), ok ? 0 : before == null ? 1 : before.failures() + 1 ) ) ;
+        if( before != null && before.isOk() == ok ) return ;
         if( ok ) log.info( "{} is healthy", id ) ;
         else     log.warn( "{} is down", id ) ;
     }

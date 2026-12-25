@@ -1,22 +1,28 @@
 package com.sandy.aster.gateway.endpoints.rest.launchpad.vo;
 
-import com.sandy.aster.gateway.service.launchpad.LaunchpadService.Tile;
+import com.sandy.aster.gateway.service.launchpad.Launchpad;
 import com.sandy.aster.gateway.service.status.Problem;
 
 import java.util.List;
 
-public record SectionVO( String section, List<TileVO> tiles ) {
+public record SectionVO( String section, List<EntryVO> entries ) {
 
-    /** @param problem Null if there is none */
-    public record TileVO( String appId, String name, String icon, String color,
-                          String url, Problem problem ) {
+    /** @param name Null for a tile by itself. A group has a name, and its problem instead of its tiles. */
+    public record EntryVO( String name, Problem problem, List<TileVO> tiles ) {
 
-        TileVO( Tile tile ) {
-            this( tile.appId(), tile.name(), tile.icon(), tile.color(), tile.url(), tile.problem() ) ;
+        EntryVO( Launchpad.Entry e ) {
+            this( e.name(), e.problem(), e.tiles().stream().map( t -> new TileVO( t, e.name() != null ) ).toList() ) ;
         }
     }
 
-    public static SectionVO of( String section, List<Tile> tiles ) {
-        return new SectionVO( section, tiles.stream().map( TileVO::new ).toList() ) ;
+    public record TileVO( String name, String icon, String color, String url, boolean newTab, Problem problem ) {
+
+        TileVO( Launchpad.Tile t, boolean isInGroup ) {
+            this( t.name(), t.icon(), t.color(), t.url(), t.isExternal(), isInGroup ? null : t.problem() ) ;
+        }
+    }
+
+    public SectionVO( Launchpad.Section s ) {
+        this( s.name(), s.entries().stream().map( EntryVO::new ).toList() ) ;
     }
 }

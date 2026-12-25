@@ -1,5 +1,6 @@
 package com.sandy.aster.gateway;
 
+import com.sandy.aster.gateway.service.control.AppSupervisor;
 import com.sandy.aster.gateway.service.registry.AppScanner;
 import com.sandy.aster.gateway.service.status.HealthChecker;
 import com.sun.net.httpserver.HttpServer;
@@ -86,6 +87,7 @@ class GatewayServerTest {
     @Autowired ObjectMapper mapper ;
     @Autowired AppScanner scanner ;
     @Autowired HealthChecker health ;
+    @Autowired AppSupervisor supervisor ;
 
     private final HttpClient client = HttpClient.newHttpClient() ;
 
@@ -250,6 +252,7 @@ class GatewayServerTest {
     void theLaunchpadShowsWhatTheUserMayOpen() throws Exception {
         apps.status( "demo", "tidy", "{\"overall\":\"failed\"}" ) ;
         health.checkAll() ;
+        supervisor.refresh() ;
         assertThat( tiles( GUEST ) ).containsExactly( "/apps/dead/main/ DOWN", "/apps/demo/main/ JOB_FAILED",
                                                       "/apps/live/main/ DOWN" ) ;
         assertThat( tiles( "user" ) ).hasSize( 6 ).contains( "/apps/demo/inner/ JOB_FAILED" ) ;
@@ -296,9 +299,10 @@ class GatewayServerTest {
         // Only an admin also gets the gateway's own section
         assertThat( sections.valueStream().map( s -> s.at( "/section" ).asString() ).toList() )
                 .isEqualTo( user.equals( "operator" ) ? List.of( "Aster", "Tests" ) : List.of( "Tests" ) ) ;
-        return sections.at( "/" + ( sections.size() - 1 ) + "/tiles" ).valueStream()
-                .map( t -> t.at( "/url" ).asString() + " " +
-                           ( t.at( "/problem" ).isNull() ? null : t.at( "/problem" ).asString() ) )
+        // These are groups, which have the problem instead of their tiles
+        return sections.at( "/" + ( sections.size() - 1 ) + "/entries" ).valueStream()
+                .flatMap( e -> e.at( "/tiles" ).valueStream().map( t -> t.at( "/url" ).asString() + " " +
+                           ( e.at( "/problem" ).isNull() ? null : e.at( "/problem" ).asString() ) ) )
                 .sorted().toList() ;
     }
 

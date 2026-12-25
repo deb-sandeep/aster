@@ -27,7 +27,7 @@ class AppScannerTest {
     }
 
     private AppScanner newScanner( AppRegistry registry ) {
-        return new AppScanner( registry, new AsterProperties( "gateway", home, null ), 9000 ) ;
+        return new AppScanner( registry, new AsterProperties( "gateway", home, null ), 9000, e -> {} ) ;
     }
 
     private String versionOf( String id ) {

@@ -13,6 +13,7 @@ import java.util.TreeMap;
 public class AppRegistry {
 
     private volatile Map<String, HostedApp> apps = Map.of() ;
+    private volatile Map<String, String> problems = Map.of() ;
 
     public Optional<HostedApp> find( String id ) {
         return Optional.ofNullable( apps.get( id ) ) ;
@@ -23,11 +24,17 @@ public class AppRegistry {
         return apps.values() ;
     }
 
+    /** By application ID: why its current release isn't the one in use. */
+    public Map<String, String> problems() {
+        return problems ;
+    }
+
     Map<String, HostedApp> asMap() {
         return apps ;
     }
 
-    void replace( Map<String, HostedApp> next ) {
+    void replace( Map<String, HostedApp> next, Map<String, String> problems ) {
+        this.problems = Map.copyOf( problems ) ;
         // Not Map.copyOf, which would lose the order
         apps = Collections.unmodifiableMap( new TreeMap<>( next ) ) ;
     }

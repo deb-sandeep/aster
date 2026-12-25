@@ -7,6 +7,7 @@ import com.sandy.aster.gateway.service.access.AccessRules;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.pattern.PatternParseException;
@@ -41,21 +42,27 @@ public class AppScanner implements SmartInitializingSingleton {
     private final AppRegistry registry ;
     private final Path appsFolder ;
     private final int gatewayPort ;
+    private final ApplicationEventPublisher events ;
 
     private final Map<String, Version> versions = new HashMap<>() ;
     private final Map<String, String> problems = new HashMap<>() ;
 
+    // What is found at the start isn't news
+    private boolean started = false ;
+
     public AppScanner( AppRegistry registry, AsterProperties aster,
-                       @Value( "${server.port}" ) int gatewayPort ) {
+                       @Value( "${server.port}" ) int gatewayPort, ApplicationEventPublisher events ) {
         this.registry = registry ;
         this.appsFolder = aster.home().resolve( "apps" ) ;
         this.gatewayPort = gatewayPort ;
+        this.events = events ;
     }
 
     /** The first scan ends before the gateway accepts requests. */
     @Override
     public void afterSingletonsInstantiated() {
         scan() ;
+        started = true ;
     }
 
     @Scheduled( fixedDelay = 2000, initialDelay = 2000 )
@@ -86,22 +93,27 @@ public class AppScanner implements SmartInitializingSingleton {
                 if( version != null && version.equals( versions.get( id ) ) ) return ;
 
                 HostedApp app = load( id, release, next ) ;
-                next.put( id, app ) ;
+                HostedApp before = next.put( id, app ) ;
                 versions.put( id, version ) ;
                 report( id, null ) ;
                 log.info( "{} {} is live", id, app.manifest().version() ) ;
+                publish( id, RegistryEvent.Kind.VERSION,
+                         ( before == null ? "" : before.manifest().version() + " to " ) + app.manifest().version() ) ;
             }
             catch( ProblemException | IOException e ) {
                 versions.remove( id ) ;
                 report( id, e instanceof ProblemException ? e.getMessage() : e.toString() ) ;
             }
         } ) ;
-        registry.replace( next ) ;
+        Map<String, String> found = new HashMap<>( problems ) ;
+        found.remove( "" ) ;
+        registry.replace( next, found ) ;
     }
 
     private boolean gone( String id, Map<String, Path> releases ) {
         if( releases.containsKey( id ) ) return false ;
         log.info( "{} is no longer there", id ) ;
+        publish( id, RegistryEvent.Kind.REMOVED, null ) ;
         return true ;
     }
 
@@ -164,6 +176,10 @@ public class AppScanner implements SmartInitializingSingleton {
         }
     }
 
+    private void publish( String id, RegistryEvent.Kind kind, String detail ) {
+        if( started ) events.publishEvent( new RegistryEvent( id, kind, detail ) ) ;
+    }
+
     /** Logs a problem when it appears and when it is solved, not at every scan. */
     private void report( String id, String problem ) {
         String name = id.isEmpty() ? "Applications" : id ;
@@ -173,6 +189,7 @@ public class AppScanner implements SmartInitializingSingleton {
         else if( !problem.equals( problems.put( id, problem ) ) ) {
             log.error( "{}: {}{}", name, problem,
                        registry.find( id ).isPresent() ? ". The previous version stays in use." : "" ) ;
+            if( !id.isEmpty() ) publish( id, RegistryEvent.Kind.REFUSED, problem ) ;
         }
     }
 }

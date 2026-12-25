@@ -1,7 +1,17 @@
 package com.sandy.aster.gateway.service.launchpad;
 
+import com.sandy.aster.core.api.InvalidRequestException;
 import com.sandy.aster.core.manifest.Manifest;
+import com.sandy.aster.gateway.dao.launchpad.ExternalLink;
+import com.sandy.aster.gateway.dao.launchpad.LaunchpadSetting;
+import com.sandy.aster.gateway.dao.launchpad.repo.LaunchpadSettingRepo;
 import com.sandy.aster.gateway.service.access.Access;
+import com.sandy.aster.gateway.service.audit.AuditService;
+import com.sandy.aster.gateway.service.control.AppState;
+import com.sandy.aster.gateway.service.control.AppSupervisor;
+import com.sandy.aster.gateway.service.launchpad.Launchpad.Entry;
+import com.sandy.aster.gateway.service.launchpad.Launchpad.Section;
+import com.sandy.aster.gateway.service.launchpad.Launchpad.Tile;
 import com.sandy.aster.gateway.service.registry.AppRegistry;
 import com.sandy.aster.gateway.service.registry.HostedApp;
 import com.sandy.aster.gateway.service.session.GatewayUser;
@@ -10,57 +20,206 @@ import com.sandy.aster.gateway.service.status.HealthChecker;
 import com.sandy.aster.gateway.service.status.JobStatusReader;
 import com.sandy.aster.gateway.service.status.Problem;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
+/** Puts the tiles of applications and the external links together, in the order an admin has chosen. */
 @Service
 @RequiredArgsConstructor
 public class LaunchpadService {
 
     private static final String OWN_SECTION = "Aster" ;
-    private static final Tile ADMIN = new Tile( UserRoles.GATEWAY, "Admin", "people", "#e4d9fa", "/admin/", null ) ;
+    private static final String FOR_ADMINS = Access.ROLE + UserRoles.ADMIN ;
+    private static final Tile ADMIN = new Tile( "tile:gateway/admin", UserRoles.GATEWAY, "Admin", false, "gear", "#e4d9fa",
+                                                "/admin/", false, List.of( FOR_ADMINS ), null ) ;
 
-    /** @param problem Null if there is none */
-    public record Tile( String appId, String name, String icon, String color, String url, Problem problem ) {}
+    // So that a rollback doesn't lose what was decided about a new tile
+    private static final Duration KEEP_UNSEEN = Duration.ofDays( 90 ) ;
+
+    /** @param key Of a section, entry or tile */
+    public record Arrangement( String key, boolean hidden ) {}
 
     private final AppRegistry registry ;
     private final UserRoles userRoles ;
+    private final AppSupervisor supervisor ;
     private final HealthChecker health ;
     private final JobStatusReader jobs ;
+    private final LinkService links ;
+    private final LaunchpadSettingRepo settingRepo ;
+    private final AuditService audit ;
+
+    // ---------------- Showing ------------------------------------------------
 
     /**
-     * The SPAs that the user may open, by section.
+     * What a user may open and isn't hidden.
      *
      * @param user Null for a guest
      */
-    public Map<String, List<Tile>> getTiles( GatewayUser user ) {
-        Map<String, List<Tile>> sections = new TreeMap<>( String.CASE_INSENSITIVE_ORDER ) ;
-        for( HostedApp app : registry.all() ) {
-            Set<String> roles = user == null ? null : userRoles.rolesIn( app.id(), user ) ;
-            List<Manifest.Spa> spas = app.manifest().spas().stream()
-                    .filter( s -> Access.allows( s.access(), roles ) ).toList() ;
-            if( spas.isEmpty() ) continue ;
+    public Launchpad get( GatewayUser user ) {
+        Map<String, Set<String>> roles = new HashMap<>() ;
+        Function<Tile, Boolean> isShown = t -> !t.isHidden() && t.access().stream().allMatch( a -> Access.allows(
+                a, user == null ? null : roles.computeIfAbsent( t.appId(), id -> userRoles.rolesIn( id, user ) ) ) ) ;
 
-            Problem problem = findProblem( app.id() ) ;
-            List<Tile> tiles = sections.computeIfAbsent( app.manifest().section(), s -> new ArrayList<>() ) ;
-            spas.forEach( s -> tiles.add( new Tile( app.id(), s.name(), s.icon(), s.color(),
-                                                   "/apps/" + app.id() + "/" + s.id() + "/", problem ) ) ) ;
+        List<Section> sections = new ArrayList<>() ;
+        for( Section s : getAll().sections() ) {
+            if( s.isHidden() ) continue ;
+            List<Entry> entries = s.entries().stream().filter( e -> !e.isHidden() )
+                    .map( e -> new Entry( e.key(), e.name(), false, e.problem(),
+                                          e.tiles().stream().filter( isShown::apply ).toList() ) )
+                    .filter( e -> !e.tiles().isEmpty() ).toList() ;
+            if( !entries.isEmpty() ) sections.add( new Section( s.key(), s.name(), false, entries ) ) ;
         }
-        if( user != null && user.isAdmin() ) {
-            sections.computeIfAbsent( OWN_SECTION, s -> new ArrayList<>() ).add( ADMIN ) ;
-        }
-        sections.values().forEach( tiles -> tiles.sort(
-                Comparator.comparing( Tile::name, String.CASE_INSENSITIVE_ORDER ) ) ) ;
-        return sections ;
+        return new Launchpad( sections ) ;
     }
 
-    private Problem findProblem( String appId ) {
-        return health.isDown( appId ) ? Problem.DOWN : jobs.findProblem( appId ).orElse( null ) ;
+    /** Everything, for admins. */
+    public Launchpad getAll() {
+        Map<String, LaunchpadSetting> settings = new HashMap<>() ;
+        settingRepo.findAll().forEach( s -> settings.put( s.getItemKey(), s ) ) ;
+
+        Map<String, List<Entry>> sections = new TreeMap<>( String.CASE_INSENSITIVE_ORDER ) ;
+        for( HostedApp app : registry.all() ) {
+            List<Tile> tiles = tilesOf( app, settings ) ;
+            if( tiles.isEmpty() ) continue ;
+            List<Entry> entries = sections.computeIfAbsent( app.manifest().section(), n -> new ArrayList<>() ) ;
+            if( tiles.size() == 1 ) {
+                entries.add( alone( tiles.getFirst() ) ) ;
+            }
+            else {
+                String key = "app:" + app.id() ;
+                entries.add( new Entry( key, app.manifest().name(), isHidden( settings, key ), tiles.getFirst().problem(),
+                                        sorted( tiles, Tile::key, Tile::name, settings ) ) ) ;
+            }
+        }
+        for( ExternalLink link : links.getAll() ) {
+            sections.computeIfAbsent( link.getSection(), n -> new ArrayList<>() ).add( alone( toTile( link, settings ) ) ) ;
+        }
+        sections.computeIfAbsent( OWN_SECTION, n -> new ArrayList<>() ).add( alone( ADMIN ) ) ;
+
+        List<Section> all = sections.entrySet().stream().map( e -> {
+            String key = "section:" + e.getKey() ;
+            return new Section( key, e.getKey(), isHidden( settings, key ),
+                                sorted( e.getValue(), Entry::key, this::nameOf, settings ) ) ;
+        } ).toList() ;
+        return new Launchpad( sorted( all, Section::key, Section::name, settings ) ) ;
+    }
+
+    private List<Tile> tilesOf( HostedApp app, Map<String, LaunchpadSetting> settings ) {
+        Manifest m = app.manifest() ;
+        Problem problem = findProblem( app ) ;
+        String root = "/apps/" + app.id() + "/" ;
+        List<Tile> tiles = new ArrayList<>() ;
+        for( Manifest.Spa s : m.spas() ) {
+            if( !s.tile() ) continue ;
+            String key = "tile:" + app.id() + "/" + s.id() + "/" ;
+            tiles.add( new Tile( key, app.id(), s.name(), isHidden( settings, key ), s.icon(), s.color(),
+                                 root + s.id() + "/", false, List.of( s.access() ), problem ) ) ;
+        }
+        for( Manifest.Tile t : m.tiles() ) {
+            String key = "tile:" + app.id() + "/" + t.spa() + t.path() ;
+            String spaAccess = app.spa( t.spa() ).orElseThrow().access() ;
+            tiles.add( new Tile( key, app.id(), t.name(), isHidden( settings, key ), t.icon(), t.color(),
+                                 root + t.spa() + t.path(), false,
+                                 t.access() == null ? List.of( spaAccess ) : List.of( spaAccess, t.access() ), problem ) ) ;
+        }
+        return tiles ;
+    }
+
+    private Tile toTile( ExternalLink l, Map<String, LaunchpadSetting> settings ) {
+        String key = "link:" + l.getId() ;
+        return new Tile( key, UserRoles.GATEWAY, l.getName(), isHidden( settings, key ), l.getIcon(), l.getColor(), l.getUrl(),
+                         true, List.of( l.getAccess() ), links.isDown( l ) ? Problem.DOWN : null ) ;
+    }
+
+    // Hidden or not is the same thing for the entry and its only tile
+    private Entry alone( Tile t ) {
+        return new Entry( t.key(), null, t.isHidden(), null, List.of( t ) ) ;
+    }
+
+    private String nameOf( Entry e ) {
+        return e.name() != null ? e.name() : e.tiles().getFirst().name() ;
+    }
+
+    private Problem findProblem( HostedApp app ) {
+        AppState state = supervisor.last( app.id() ).map( s -> s.state() ).orElse( null ) ;
+        boolean isDown = health.last( app.id() ).map( c -> !c.isOk() ).orElse( false ) ;
+        if( state == AppState.STOPPED || state == AppState.STOPPING ) return Problem.STOPPED ;
+        if( state == AppState.STARTING && isDown ) return Problem.STARTING ;
+        return isDown ? Problem.DOWN : jobs.findProblem( app.id() ).orElse( null ) ;
+    }
+
+    private boolean isHidden( Map<String, LaunchpadSetting> settings, String key ) {
+        return settings.containsKey( key ) && settings.get( key ).isHidden() ;
+    }
+
+    // What is new comes at the end, by name
+    private <T> List<T> sorted( List<T> items, Function<T, String> key, Function<T, String> name,
+                                Map<String, LaunchpadSetting> settings ) {
+        return items.stream().sorted( Comparator.comparingInt( ( T t ) -> {
+            LaunchpadSetting s = settings.get( key.apply( t ) ) ;
+            return s == null ? Integer.MAX_VALUE : s.getSortOrder() ;
+        } ).thenComparing( name, String.CASE_INSENSITIVE_ORDER ) ).toList() ;
+    }
+
+    // ---------------- Arranging ----------------------------------------------
+
+    /** @param wanted Every item, in the wanted order. Only the order among neighbours counts. */
+    @Transactional
+    public void arrange( List<Arrangement> wanted ) {
+        Set<String> known = new HashSet<>( keys().toList() ) ;
+        Map<String, LaunchpadSetting> settings = new HashMap<>() ;
+        settingRepo.findAll().forEach( s -> settings.put( s.getItemKey(), s ) ) ;
+        Set<String> done = new HashSet<>() ;
+        for( int i = 0; i < wanted.size(); i++ ) {
+            Arrangement a = wanted.get( i ) ;
+            if( !known.contains( a.key() ) || !done.add( a.key() ) ) {
+                throw new InvalidRequestException( "The launchpad has changed meanwhile. Load it again." ) ;
+            }
+            if( a.hidden() && a.key().equals( ADMIN.key() ) ) {
+                throw new InvalidRequestException( "The Admin tile can't be hidden" ) ;
+            }
+            LaunchpadSetting s = settings.computeIfAbsent( a.key(), k -> new LaunchpadSetting() ) ;
+            s.setItemKey( a.key() ) ;
+            s.setHidden( a.hidden() ) ;
+            s.setSortOrder( i ) ;
+            s.setLastSeenAt( Instant.now() ) ;
+            settingRepo.save( s ) ;
+        }
+        audit.record( "LAUNCHPAD_CHANGED", null, null ) ;
+    }
+
+    private Stream<String> keys() {
+        return getAll().sections().stream().flatMap( s -> Stream.concat( Stream.of( s.key() ),
+                s.entries().stream().flatMap( e -> Stream.concat( Stream.of( e.key() ), e.tiles().stream().map( Tile::key ) ) ) ) )
+                .distinct() ;
+    }
+
+    @Scheduled( fixedDelay = 6 * 3600_000, initialDelay = 120_000 )
+    public void forgetUnseen() {
+        Instant now = Instant.now() ;
+        Set<String> known = new HashSet<>( keys().toList() ) ;
+        for( LaunchpadSetting s : settingRepo.findAll() ) {
+            if( known.contains( s.getItemKey() ) ) {
+                s.setLastSeenAt( now ) ;
+                settingRepo.save( s ) ;
+            }
+            else if( s.getLastSeenAt().plus( KEEP_UNSEEN ).isBefore( now ) ) {
+                settingRepo.deleteById( s.getId() ) ;
+            }
+        }
     }
 }
