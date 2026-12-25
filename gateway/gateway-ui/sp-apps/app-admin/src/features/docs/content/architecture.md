@@ -32,6 +32,154 @@ The common services and management that an application gets by docking.
 | Its data | A schema and login of its own, and a nightly backup of the schema and configuration |
 | Its developers | Optional libraries for errors, jobs, settings and logs, and for pages that look and behave alike |
 
+The gateway and the scripts provide most of this to any application that meets the contract. The rest comes with server core, so only applications that use that
+library have it: jobs, settings, and some features of logs and database. Their pages say which.
+
+#### Login
+
+One account and one login for every application.
+
+- **Log in once.** The login holds for all applications, and survives a restart of the gateway. It ends after 30 days without use, and after 180 days at
+  the latest.
+- **Two levels of roles.** A user of Aster is a normal user or an admin. Each application can add roles of its own, which admins grant to users.
+- **The application doesn't handle passwords.** It gets the user's ID, name and roles with each request.
+- **Accounts are managed in one place.** Admins create, disable and delete users, and reset passwords. A new or reset password is generated, and the user has
+  to replace it before doing anything else.
+- **Users look after themselves.** They change their password, see where they are logged in, and end those sessions.
+- **Guessing is slowed down.** From the fifth wrong password on, the user name and the device have to wait, from 5 seconds up to 15 minutes.
+- **A history of who did what.** Logins, changes to users and roles, and starts and stops are kept for a year.
+
+How roles become access is in [Users and access](#users-and-access).
+
+#### Launchpad
+
+The home page, with a tile for everything that a user may open.
+
+- **Tiles appear by themselves.** They come from the application's manifest: one for each SPA, and more for single pages inside one.
+- **Each user sees only what they may open.** Guests see the open tiles.
+- **Trouble shows on the tile:** down, starting, stopped, or a job that failed or is overdue.
+- **Tiles are in sections.** An application names its section. If it has several tiles, they form a group.
+- **Admins arrange it.** They set the order, and hide tiles, groups or whole sections. Hiding is only tidiness: access rules do the protecting.
+- **Links to other things** can have tiles too, such as a router's page, a shared folder or a remote screen. The gateway can check each minute whether a web
+  address is up.
+
+#### Routing
+
+One address for everything, and the path to the right application.
+
+- **One address and one certificate.** Pages are at `/apps/<id>/<spa>/` and APIs at `/api/<id>/`. No application needs an address or HTTPS of its own.
+- **Routes come from the manifest.** A new release or application is found within seconds, without a restart of the gateway.
+- **Access is checked before the application is asked**, for each SPA and by rules for the API.
+- **Pages are served by the gateway**, straight from the release. They can be opened even while the application's server is down.
+- **Browsers always get the current pages.** Files whose name changes with each build are kept by the browser for a year. It asks about all others each time.
+- **WebSockets and long answers work.** The gateway sets no limit on how long an answer takes.
+
+The checks are in [The way of a request](#the-way-of-a-request).
+
+#### Control
+
+See what runs, and start, stop or restart it.
+
+- **The state of every application** on one page, with its version, running time, memory and last exit.
+- **Start, stop and restart** from the admin pages, or with `aster-ctl`. A stopped application stays stopped, also after a reboot.
+- **A crashed application is started again** by `launchd`. The crash is in the history.
+- **Health is more than running.** An application that runs but doesn't answer properly is shown as unhealthy.
+- **Stopping is gentle.** Requests and jobs in progress get some seconds to finish.
+
+| State | Meaning |
+|---|---|
+| Running | It runs and says it is healthy |
+| Starting, stopping | On its way. It may take 60 seconds to become healthy |
+| Unhealthy | It runs, but three health checks in a row failed |
+| Crashing | It ended unexpectedly three times within 10 minutes |
+| Down | It should run, but doesn't |
+| Stopped | Somebody stopped it |
+| Invalid | It never had a manifest that the gateway accepts |
+
+The gateway itself can only be restarted there, since nothing on the page could start it again.
+
+#### Logs
+
+Every application's log, in the browser and in one format.
+
+- **Read them on the admin pages:** follow new entries as they are written, show only warnings or errors, search all files, and download or clean them.
+- **Tracing a request.** The gateway gives each request an ID, and passes it to the application. With it in both logs, one request can be followed through both.
+- **What was printed before logging began** is kept in `launchd.log`, such as the reason why a server didn't start.
+
+**With server core**, an application needs no setup for this:
+
+- Each line has the time, level, request ID and origin. Each run of a job has an ID of its own too.
+- A new file begins each day and after 10 MB. Files are kept for 14 days, up to 200 MB for each application.
+
+#### Jobs
+
+Work on a schedule, with a history and a warning when it fails. Comes with server core.
+
+- **The developer writes only the work.** The schedule, the description and the job's data are in the configuration, so they change without a new build. The
+  same job can be set up several times with different data.
+- **Runs on a schedule, or when asked.** A job never overlaps itself.
+- **A job remembers.** It can save where it got to, such as the last date imported. A failed run doesn't lose or spoil that.
+- **Every run is recorded** with its result, remarks, and the error if it failed. The history is kept for 90 days, and has an API for the application's pages.
+- **Trouble is noticed.** A job that failed, or is more than 5 minutes late, shows on the launchpad and the admin pages, even if the application is stopped.
+- **Restarts are safe.** A running job gets 18 seconds to finish. If it can't, the run is recorded as failed.
+
+An application without server core can report its jobs too, by writing the same status files.
+
+#### Settings
+
+Values that can change while an application runs. Comes with server core.
+
+| Kind | Where | For |
+|---|---|---|
+| Configuration | `config/<id>/application.properties` | Passwords, addresses, schedules. Read when the server starts |
+| Settings | The application's database | Values to change while it runs, such as a limit or a list |
+| Saved choices | The application's database | What pages remember, for one user or for all |
+
+- **A setting is one marked field in the code.** Its first value is the default, and it is saved the first time the application starts.
+- **A change applies at once**, without a restart, and the application can react to it. A value that doesn't fit the field is refused.
+- **An API comes with it**, on which an application can build its settings page.
+- **Saved choices** hold any small piece of data, up to 256 KB each, such as a filter or the layout of a page.
+
+#### Database
+
+A schema for each application, kept apart from all others.
+
+- **Its own schema and login.** `aster-create-db` makes both, with a generated password. The login can use only that schema.
+- **Tested on both databases.** `aster-build --server-db`, and so each deployment, runs the tests on the development database and on the server's.
+- **Real data for development.** `aster-datarefresh` copies the server's databases to the development machine.
+
+**With server core**, the schema also looks after itself:
+
+- **It is brought up to date** when the server starts, by numbered scripts that come with the release.
+- **A wrong address does no harm.** A server refuses to start on a schema whose name doesn't begin with `aster_`.
+
+What is where is in [Databases](#databases).
+
+#### Deployment
+
+From the last commit to the running application, with one command.
+
+- **One command.** `aster-deploy <id>` builds, tests, copies and switches. `aster-rollback <id>` goes back.
+- **Only what was committed and tested** gets to the server, and each version only once.
+- **A bad release undoes itself.** If the application isn't healthy within 60 seconds, the server returns to the release before.
+- **As little interruption as possible.** If only pages changed, nothing restarts. If the server changed, the application is away for some seconds, and
+  the others aren't affected.
+- **Data is saved first.** Before a restart, the schema is saved on the server.
+- **Earlier releases stay on the server.** The last 5 are kept.
+
+Going back doesn't undo changes to the database.
+
+#### Backup
+
+A copy of every schema and the configuration, each night.
+
+- **Automatic.** A new application is included from the night after its configuration was created. There is nothing to set up.
+- **At 01:30, all schemas and the configuration.** The last 14 backups are kept.
+- **Before each deployment that restarts**, that application's schema. The last 5 are kept.
+- **A copy elsewhere.** Each deployment fetches the server's latest nightly backup to the development machine, which keeps 5.
+
+**Not covered yet:** files in `data/<id>/` aren't in any backup, and without deployments no new copies leave the server.
+
 ### What an application must do
 
 The few constraints, all part of one small contract.

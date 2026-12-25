@@ -26,7 +26,7 @@ in the scope it changes, and add it to that scope's `feature-list.md`.
 
 Admin > Docs shows the Markdown files in `features/docs/content/` of `app-admin`. Update them in
 the same commit as any script, server setting, procedure or part of the architecture that they
-describe, or should. They don't cover the pages of the UI. Each `##` and `###` heading is a page, and must be unique.
+describe, or should. They don't cover the pages of the UI. Each `##`, `###` and `####` heading is a page, and must be unique.
 Start each one with a one-line summary without links: the page above shows it in a table.
 
 Figures are TikZ, in `content/figures/src/`, with the common style `aster-figure.sty`. Build them

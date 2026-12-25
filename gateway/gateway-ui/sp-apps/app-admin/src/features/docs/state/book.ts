@@ -16,7 +16,7 @@ export interface Topic {
 }
 
 // Deeper headings stay inside the page
-const DEEPEST_TOPIC = 3 ;
+const DEEPEST_TOPIC = 4 ;
 
 /**
  * Splits a Markdown file into topics, one for each heading. The file's title is

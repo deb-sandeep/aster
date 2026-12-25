@@ -18,7 +18,7 @@ A feature **Docs** in `app-admin`, for whoever runs Aster: a tree of contents, o
 | In the file | In the application |
 |---|---|
 | The title | A book, at the top of the tree |
-| Headings `##` and `###` | A topic each, with an address such as `/admin/docs/aster-ctl` |
+| Headings `##` to `####` | A topic each, with an address such as `/admin/docs/aster-ctl` |
 | Deeper headings | Part of the page |
 | The first paragraph below a heading | The topic's summary. A page with topics below it lists them in a table, each with its summary |
 | A link to a heading, `#aster-ctl` | Opens that topic |
@@ -54,3 +54,4 @@ Each topic starts with a summary of one line, without links.
 | 3   | 2026-12-25 | Summaries, in a table on the page above |
 | 4   | 2026-12-25 | Aster Architecture |
 | 5   | 2026-12-25 | Figures |
+| 6   | 2026-12-25 | A page for each service of the platform, so topics go one level deeper |
