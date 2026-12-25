@@ -26,12 +26,10 @@ import { ModalDialogComponent } from '@aster/client-core' ;
   `,
   styles: `
     .text {
-        color: lightgrey;
         font-size: 15px;
     }
 
     .password {
-        color: white;
         font-family: Courier, monospace;
         font-size: 20px;
         user-select: all;

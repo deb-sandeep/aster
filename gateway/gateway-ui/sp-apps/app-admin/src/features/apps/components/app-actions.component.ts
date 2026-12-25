@@ -13,7 +13,6 @@ import { AppsStore } from '../state/apps.store' ;
     }
 
     .question {
-        color: lightgrey;
         font-size: 15px;
         white-space: normal;
     }
