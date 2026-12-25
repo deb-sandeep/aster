@@ -20,7 +20,7 @@ Made while building and deploying version 1.0.0. Each can still be changed.
 
 | # | Decision | Why |
 |---|---|---|
-| 6 | No live copies, as understood from the review. The old job still refreshes them until it is turned off | To be confirmed |
+| 6 | No live copies. The old job still refreshes them until it is turned off | Confirmed: nothing reads them |
 | 7 | All jobs that need settings are inactive until the external configuration turns them on | A copy without settings must not do anything |
 | 8 | Old restore points are removed only after a run in which every database succeeded | After a failure, they could be needed |
 | 9 | The age of screenshots is that of the newest image, whoever fetched it | Also notices if the source stops making them |
@@ -55,3 +55,4 @@ On 2026-12-25, after the deployment:
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
 | 2   | 2026-12-25 | Results of the first runs |
+| 3   | 2026-12-25 | No live copies: confirmed |

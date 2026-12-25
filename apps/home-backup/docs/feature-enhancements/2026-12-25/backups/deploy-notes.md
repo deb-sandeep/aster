@@ -23,18 +23,24 @@ One kind at a time. The old and the new job must never both be on.
 
 **Databases:**
 
-1. Turn off the old job. This needs `sudo`: `sudo launchctl bootout system/<label>`.
+1. Turn off the old job. This needs `sudo`. Without `disable`, it would come back at the next start of the machine:
+
+   ```bash
+   sudo launchctl disable system/<label>
+   sudo launchctl bootout system/<label>
+   ```
+
 2. Change `repository`, `password-file` and `restic-host` to those of the old job, so that its restore points go on. The host must be the same, as retention goes
    by it.
 3. Remove `aster.jobs.databases.schedule`, restart the application, run the job, and compare the restore points.
 
 **Screenshots:**
 
-1. Turn off the old job with `launchctl bootout`.
+1. Turn off the old job in the same way, with `gui/<user id>/<label>` and without `sudo`.
 2. Set `aster.jobs.screenshots.active`, `ssh-host` and `source-folder`. Restart, and run the job. It only copies.
 3. If the images are right, set `delete-at-source` and restart.
 
-**Going back:** turn the new job off, and the old one on.
+**Going back:** turn the new job off, and the old one on with `launchctl enable` and `launchctl bootstrap`.
 
 Then remove the old pages, and change the links on the home page.
 
@@ -47,3 +53,4 @@ Version 1.0.0 is the first. There is nothing to go back to: `aster-ctl stop home
 | Rev | Date       | Change          |
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
+| 2   | 2026-12-25 | Old jobs must also be disabled, or they return after a restart |
