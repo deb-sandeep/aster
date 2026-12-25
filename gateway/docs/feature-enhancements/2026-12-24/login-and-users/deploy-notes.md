@@ -26,10 +26,18 @@ Then open `http://<server>/aster-ca.crt` on the device, or copy the file there.
 
 | Device | Steps |
 |---|---|
-| Mac | Open the file, which adds it to **Keychain Access** (choose the login keychain). Find "Caddy Local Authority", open it, and under **Trust** set "When using this certificate" to **Always Trust** |
+| Mac | Run the command below, then restart the browser |
 | iPhone | Open the address in **Safari** and allow the download. **Settings > General > VPN & Device Management**: install the profile. Then **Settings > General > About > Certificate Trust Settings**: switch it on. Without this last step, warnings remain |
 | Android | Download the file. **Settings**, search for "CA certificate", choose **Install anyway**, and pick the file. The menu's place depends on the phone. Android then says that the network may be monitored, which is its usual message for any own certificate |
 | Linux (Debian, Raspberry Pi OS) | `sudo cp aster-ca.crt /usr/local/share/ca-certificates/ && sudo update-ca-certificates`. For programs such as `curl`. Java and Firefox keep lists of their own |
+
+On a Mac, this adds the certificate to the login keychain and trusts it for web sites only. macOS asks for the user's password:
+
+```
+security add-trusted-cert -r trustRoot -p ssl -k ~/Library/Keychains/login.keychain-db ~/Downloads/aster-ca.crt
+```
+
+Opening the file instead can fail with error -25294, if Keychain Access picks a keychain that can't hold it.
 
 Firefox on a Mac uses the system's list. On Linux, import the file under **Settings > Privacy & Security > View Certificates > Authorities**.
 

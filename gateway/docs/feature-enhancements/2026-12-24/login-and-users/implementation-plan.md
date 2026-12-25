@@ -28,7 +28,7 @@ Run against gateway 1.1.0 on the server's own database, in a scratch schema, beh
 | Done when | Result |
 |---|---|
 | 1 to 9 | Passed over HTTPS. For 5, the two simultaneous requests are covered by the automated tests, on both databases |
-| 10 | From a second machine, `https://<server>/` works with the authority's certificate, and ports 9000 and 9101 don't answer. Open: trusting it on a real Mac, iPhone and Android device |
+| 10 | From a second machine, `https://<server>/` works with the authority's certificate, and ports 9000 and 9101 don't answer. Trusted on a Mac. Open: iPhone and Android |
 | 11 | Home page and status pages and the services on other ports answer as before the change to Caddy |
 | 12 | Passed: a dump was loaded into an empty schema, and a user logged in with it |
 
