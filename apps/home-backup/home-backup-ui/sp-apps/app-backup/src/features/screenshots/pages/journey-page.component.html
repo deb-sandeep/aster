@@ -98,27 +98,32 @@
         </div>
 
         <h2>Topics, each with its own film</h2>
-        <div class="topics">
-          @for( topic of topics(); track topic.id ) {
-            <a class="topic"
-               [routerLink]="[ '/screenshots/topic', topic.id ]">
-              <span class="bi bi-play-circle"
-                    aria-hidden="true"></span>
-              <span class="name">
-                {{ topic.name }}
-                <span class="quiet">{{ topic.subject }}</span>
-              </span>
-              <span class="hours">{{ topic.hours | number:'1.0-0' }} h</span>
-              <span class="length">
-                <span [style.width.%]="topic.percent"
-                      [style.background-color]="topic.color"></span>
-              </span>
-            </a>
+        <div class="subjects">
+          @for( subject of subjects(); track subject.name ) {
+            <section>
+              <h3 [style.border-color]="subject.color">
+                {{ subject.name }}
+                <span class="quiet">{{ subject.hours | number:'1.0-0' }} hours</span>
+              </h3>
+              @for( topic of subject.topics; track topic.id ) {
+                <a class="topic"
+                   [routerLink]="[ '/screenshots/topic', topic.id ]">
+                  <span class="bi bi-play-circle"
+                        aria-hidden="true"></span>
+                  <span>{{ topic.name }}</span>
+                  <span class="hours">{{ topic.hours | number:'1.0-0' }} h</span>
+                  <span class="length">
+                    <span [style.width.%]="topic.percent"
+                          [style.background-color]="subject.color"></span>
+                  </span>
+                </a>
+              }
+            </section>
           }
         </div>
-        @if( journey.topics.length > 12 ) {
+        @if( hasMoreTopics() ) {
           <button type="button"
-                  class="pill mt-2"
+                  class="pill mt-3"
                   (click)="showAllTopics.set( !showAllTopics() )">
             {{ showAllTopics() ? 'Fewer topics' : 'All ' + journey.topics.length + ' topics' }}
           </button>

@@ -10,12 +10,14 @@ import { FilmPlayerComponent } from '../components/film-player.component' ;
 import { StudyHeatmapComponent } from '../components/study-heatmap.component' ;
 import { plusMonths } from '../state/calendar' ;
 import { StudyStore } from '../state/study.store' ;
-import { colorOf, shortName } from '../state/subjects' ;
+import { colorOf, orderOf, shortName } from '../state/subjects' ;
 
 const HOUR = 3600 ;
 const NEXT_GOAL = 500 ;
 // The film takes about a minute
 const FILM_SECONDS = 60 ;
+// Of each subject
+const TOPICS_AT_FIRST = 8 ;
 
 const TITLES:Record<MilestoneKind, string> = {
   CURRENT_STREAK: 'The streak right now',
@@ -126,17 +128,28 @@ export class JourneyPageComponent implements OnInit {
               } ) ) ;
   } ) ;
 
-  protected topics = computed( () => {
+  /** The topics of each subject, the ones with the most time first. */
+  protected subjects = computed( () => {
     const topics = this.store.journey()?.topics ?? [] ;
     const most = topics[ 0 ]?.seconds ?? 1 ;
-    return ( this.showAllTopics() ? topics : topics.slice( 0, 12 ) ).map( topic => ( {
-      ...topic,
-      hours: topic.seconds / HOUR,
-      percent: topic.seconds * 100 / most,
-      color: colorOf( topic.subject ),
-      subject: shortName( topic.subject ),
-    } ) ) ;
+    const names = [ ...new Set( topics.map( topic => topic.subject ) ) ] ;
+    return names.sort( ( a, b ) => orderOf( a ) - orderOf( b ) ).map( subject => {
+      const all = topics.filter( topic => topic.subject === subject ) ;
+      return {
+        name: shortName( subject ),
+        color: colorOf( subject ),
+        hours: all.reduce( ( sum, topic ) => sum + topic.seconds, 0 ) / HOUR,
+        hidden: Math.max( 0, all.length - TOPICS_AT_FIRST ),
+        topics: ( this.showAllTopics() ? all : all.slice( 0, TOPICS_AT_FIRST ) ).map( topic => ( {
+          id: topic.id,
+          name: topic.name,
+          hours: topic.seconds / HOUR,
+          percent: topic.seconds * 100 / most,
+        } ) ),
+      } ;
+    } ) ;
   } ) ;
+  protected hasMoreTopics = computed( () => this.subjects().some( subject => subject.hidden > 0 ) ) ;
 
   /** The newest finished day beside earlier ones. */
   protected thenAndNow = computed( () => {

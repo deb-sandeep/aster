@@ -105,10 +105,31 @@ study-heatmap h2 {
     color: #7fd6a0;
 }
 
-.topics {
+/* Further subjects begin a second row */
+.subjects {
     display: grid;
-    grid-template-columns: repeat( auto-fill, minmax( 300px, 1fr ) );
-    gap: 4px 28px;
+    grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+    gap: 24px 32px;
+}
+
+.subjects h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 6px;
+    padding: 0 6px 6px;
+    border-bottom: 2px solid;
+    font-size: 17px;
+}
+
+.subjects h3 .quiet {
+    font-size: 13px;
+}
+
+@media ( max-width: 800px ) {
+    .subjects {
+        grid-template-columns: minmax( 0, 1fr );
+    }
 }
 
 .cinema .topic {

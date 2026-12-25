@@ -17,3 +17,4 @@
 | 9 | Everybody with a login sees the pages | As before |
 | 10 | On the journey, the player is only as large as the heatmap below it allows, so that both are on the screen together. `f` still fills the screen | Asked for. The mark on the heatmap moves with the film |
 | 11 | The film of a topic has no dashboards. They are recognised by their time, not by looking at the picture | Asked for. In the whole archive, this leaves about 5 among 39,800 images |
+| 12 | The topics are in three columns: Physics, Chemistry and Maths. Other subjects follow in a second row. Eight topics of each are shown at first | Asked for. All 52 at once would push the rest of the page far down |
