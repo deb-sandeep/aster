@@ -27,6 +27,8 @@ import java.util.Map;
 public class Restic {
 
     private static final String TAG = "mariadb" ;
+    // A restore test reads the repository for about a minute, and nothing can be removed meanwhile
+    private static final String LOCK_WAIT = "10m" ;
 
     /** @param bytes Size of the dump. Null in restore points of old versions of restic */
     public record RestorePoint( String id, String database, Instant takenAt, Long bytes ) {}
@@ -90,6 +92,7 @@ public class Restic {
     private Command restic( String... args ) {
         List<String> all = new ArrayList<>( List.of( programs.restic() ) ) ;
         all.addAll( List.of( args ) ) ;
+        all.addAll( List.of( "--retry-lock", LOCK_WAIT ) ) ;
         Path cache = aster.home().resolve( "data" ).resolve( aster.appId() ).resolve( "restic-cache" ) ;
         return Command.of( all ).withEnv( Map.of(
                 "RESTIC_REPOSITORY", props.repository().toString(),

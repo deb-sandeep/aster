@@ -51,9 +51,8 @@ On 2026-12-25, after the deployment:
 
 With Aster's three databases, 7 were backed up in 171 seconds, and all restored as at the source.
 
-**Known limit:** removing old restore points fails while a restore test is reading the repository. The schedules are two hours apart, so this
-only happens when both are started by hand. The new restore points are safe, and the next run removes the old ones. Waiting for the lock, with
-restic's `--retry-lock`, would solve it.
+**Jobs at the same time:** removing old restore points failed while a restore test was reading the repository. Since version 1.0.1, restic waits
+up to 10 minutes for the other one.
 
 **Fetching screenshots** was tried when it was taken over: 6 images, all the same as at the source. **Not tried yet:** deleting at the real source.
 
@@ -70,3 +69,4 @@ restic's `--retry-lock`, would solve it.
 | 7   | 2026-12-25 | Static site retired |
 | 8   | 2026-12-25 | Aster's own databases added |
 | 9   | 2026-12-25 | First repository deleted |
+| 10  | 2026-12-25 | Restic waits for a lock |

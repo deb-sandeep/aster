@@ -104,7 +104,7 @@ class HomeBackupServerTest {
         assertThat( backup.at( "/result" ).asString() ).as( backup.toString() ).isEqualTo( "SUCCESS" ) ;
         assertThat( Files.readString( REPOSITORY.resolve( "one" ) ) ).contains( "INSERT" ) ;
         assertThat( Files.readString( REPOSITORY.resolve( "calls" ) ) )
-                .contains( "unlock", "--tag mariadb --tag two", "--keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune" ) ;
+                .contains( "unlock", "--tag mariadb --tag two", "--keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune --retry-lock 10m" ) ;
         try( var left = Files.list( Path.of( "target/aster-home/data/home-backup/work" ) ) ) {
             assertThat( left ).isEmpty() ;
         }

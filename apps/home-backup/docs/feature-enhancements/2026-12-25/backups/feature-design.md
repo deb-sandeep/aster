@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed, version 1.0.0. Has taken over from both old jobs. Deleting at the source is still off: see
+**Status:** deployed, version 1.0.1. Has taken over from both old jobs. Deleting at the source is still off: see
 [decisions to review](decisions.md)
 
 The first version of home-backup. It replaces two sets of scripts, their `launchd` jobs and their status pages. Each kind of backup is a feature with its own
