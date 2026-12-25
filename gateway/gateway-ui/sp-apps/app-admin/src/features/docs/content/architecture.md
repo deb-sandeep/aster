@@ -1,6 +1,64 @@
 # Aster Architecture
 
-How the platform is put together: its parts, how a request travels through them, and where everything lives.
+What Aster is for, how it is put together, and where everything lives.
+
+## Purpose and vision
+
+A platform where many applications dock, share common services, and otherwise stay free.
+
+Think of a harbour. Each application is a ship with a purpose and crew of its own. The harbour gives it a berth, and what every ship needs: a way in,
+security, power and someone watching over it. It doesn't tell the ship what to carry.
+
+```
+   notes        backup        ...  the next one      applications: free inside
+ ────┴────────────┴──────────────────┴────────       the contract: small and stable
+  login · launchpad · routing · control · logs
+  jobs · settings · deployment · backup              Aster: the same for all
+```
+
+Without a platform, every new application at home needs its own login, address, start script, backup and way to see whether it still works. Aster solves these
+once. What we want to accomplish:
+
+- **A new application is only about its own subject.** Everything around it is already there.
+- **Everything is in one place** for the people who use it: one address, one login, one launchpad.
+- **Everything is managed in one way** by whoever runs it: the same pages and scripts for every application.
+- **Applications stay independent.** Each is developed, deployed, stopped and rolled back alone, and a fault in one doesn't affect the others.
+- **The platform asks for little.** A constraint is added only if the platform can't do its work without it.
+
+### What the platform provides
+
+The common services and management that an application gets by docking.
+
+| For | An application gets |
+|---|---|
+| Its users | A tile on the launchpad, the shared login, roles, and HTTPS |
+| Its administrators | Start, stop and restart, health, logs, history of events, and a warning when a job fails |
+| Its releases | Build, tests on both databases, deployment with a health check, and a way back |
+| Its data | A schema and login of its own, and a nightly backup of the schema and configuration |
+| Its developers | Optional libraries for errors, jobs, settings and logs, and for pages that look and behave alike |
+
+### What an application must do
+
+The few constraints, all part of one small contract.
+
+1. **Describe itself** in a manifest, `app.json`: its ID, port, pages, roles and access rules.
+2. **Listen only on its own port** on `127.0.0.1`, and say there whether it is healthy.
+3. **Take the user from the gateway's headers**, instead of having a login of its own.
+4. **Keep to its own schema and folders**, and use other applications only through their APIs.
+
+Everything else is up to the application: its subject, data model, pages, jobs, and when it is released. Using server core and client core is the easy way to
+meet the contract, not a part of it. The contract only ever grows by additions, so an application that works today goes on working.
+
+Aster's scripts are narrower than the contract at present: they build and deploy a Java server with Angular pages.
+
+### What it doesn't aim for
+
+Limits that keep the platform small.
+
+- Access from outside the home network.
+- More than one server, load balancing or containers.
+- Mixing pages of several applications on one screen. They link to each other instead.
+- Business logic. That belongs in the applications.
 
 ## The big picture
 
