@@ -18,12 +18,18 @@
 \node[box, fill=aster, draw=aster, text=white, minimum width=120mm, minimum height=8mm]
   at (4.1,0.95) {\textbf{The contract:} manifest, port, health, user from the gateway};
 % Services
-\node[draw=ink, fill=tileviolet, rounded corners=2pt, minimum width=120mm, minimum height=25mm]
-  at (4.1,-0.95) {};
+\node[draw=ink, fill=tileviolet, rounded corners=2pt, minimum width=120mm, minimum height=42mm]
+  at (4.1,-1.8) {};
 \node at (4.1,-0.05) {\textbf{Aster:} the same for every application};
 \foreach \x/\s in {-0.5/Login, 1.8/Launchpad, 4.1/Routing, 6.4/Control, 8.7/Logs}
   \node[box, minimum width=20mm, minimum height=6mm, inner sep=2pt, text height=1.6ex, text depth=0.4ex] at (\x,-0.8) {\s};
 \foreach \x/\s in {-0.5/Jobs, 1.8/Settings, 4.1/Database, 6.4/Deployment, 8.7/Backup}
   \node[box, minimum width=20mm, minimum height=6mm, inner sep=2pt, text height=1.6ex, text depth=0.4ex] at (\x,-1.65) {\s};
+% Libraries
+\node at (4.1,-2.35) {\textbf{Core libraries} to build applications with, optional};
+\node[box, fill=tileorange, minimum width=55mm, minimum height=9mm, inner sep=3pt] at (1.2,-3.2)
+  {\textbf{Server core}\\ \sub{errors, user, jobs, settings, logs}};
+\node[box, fill=tileorange, minimum width=55mm, minimum height=9mm, inner sep=3pt] at (7,-3.2)
+  {\textbf{Client core}\\ \sub{frame, components, server calls}};
 \end{tikzpicture}
 \end{document}

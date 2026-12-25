@@ -9,7 +9,7 @@ A platform where many applications dock, share common services, and otherwise st
 Think of a harbour. Each application is a ship with a purpose and crew of its own. The harbour gives it a berth, and what every ship needs: a way in,
 security, power and someone watching over it. It doesn't tell the ship what to carry.
 
-![Applications dock on the contract. Below it, Aster offers all of them the same services: login, launchpad, routing, control, logs, jobs, settings, database, deployment and backup](figures/fig-platform.svg)
+![Applications dock on the contract. Below it, Aster offers all of them the same services: login, launchpad, routing, control, logs, jobs, settings, database, deployment and backup. It also has two core libraries to build applications with](figures/fig-platform.svg)
 
 Without a platform, every new application at home needs its own login, address, start script, backup and way to see whether it still works. Aster solves these
 once. What we want to accomplish:
@@ -30,10 +30,11 @@ The common services and management that an application gets by docking.
 | Its administrators | Start, stop and restart, health, logs, history of events, and a warning when a job fails |
 | Its releases | Build, tests on both databases, deployment with a health check, and a way back |
 | Its data | A schema and login of its own, and a nightly backup of the schema and configuration |
-| Its developers | Optional libraries for errors, jobs, settings and logs, and for pages that look and behave alike |
+| Its developers | [Core libraries](#core-libraries) for errors, jobs, settings and logs, and for pages that look and behave alike |
 
-The gateway and the scripts provide most of this to any application that meets the contract. The rest comes with server core, so only applications that use that
-library have it: jobs, settings, and some features of logs and database. Their pages say which.
+The gateway and the scripts provide most of this to any application that meets the contract. The rest comes with the
+[core libraries](#core-libraries), so only applications that use server core have it: jobs, settings, and some features of logs and database. Their pages
+say which.
 
 #### Login
 
@@ -179,6 +180,114 @@ A copy of every schema and the configuration, each night.
 - **A copy elsewhere.** Each deployment fetches the server's latest nightly backup to the development machine, which keeps 5.
 
 **Not covered yet:** files in `data/<id>/` aren't in any backup, and without deployments no new copies leave the server.
+
+### Core libraries
+
+Ready-made services that applications build on, instead of each writing its own.
+
+There is one library for each side of an application. The gateway is built on them too.
+
+| Library | For | Gives an application |
+|---|---|---|
+| Server core | Java servers | Errors, current user, settings, saved choices, jobs, logs, database setup |
+| Client core | Angular pages | The frame around every page, components, server calls, login handling, a jobs page |
+
+- **Optional.** The contract doesn't ask for them, but they meet most of it without any code.
+- **Each application chooses its version**, and contains the one it was built with. A new release of a library changes nothing until the application takes it.
+- **Only what is shared gets in:** what the contract needs, or what two applications need.
+- **Made to work together.** What server core reports, client core can show: errors, jobs and saved choices.
+
+The sample application in `apps/sample-app` uses both, and is the pattern for new ones.
+
+#### Server core
+
+What a Java server gets by adding one dependency, `server-core`.
+
+It sets itself up when the server starts. The application needs only its ID, port and database in its configuration.
+
+| Service | What the application can leave to it | Used through |
+|---|---|---|
+| Answers and errors | One form for every answer. An exception becomes the right status, with a message for the user and an ID that finds it in the log. Details of unexpected errors stay in the log | `AR`, `NotFoundException`, `ConflictException` and others |
+| Current user | Who is asking, and with which roles | `CurrentUser` |
+| Settings | Values in the database that change while the server runs | `@NVPConfig`, `NVPManager` |
+| Saved choices | Any small piece of data that pages want to keep, for one user or for all | `ClientDataStore`, and its API |
+| Jobs | Schedule, history, memory between runs, status for the gateway | `AsterJob`, `JobManager` |
+| Logs | Files, format, clean-up, and an ID for each request and run | Nothing to do |
+| Database | Core's own tables, then the application's numbered scripts | Scripts in `db/migration` |
+| Safe defaults | Listens only on `127.0.0.1`, answers health checks, and lets requests finish before it stops | Nothing to do |
+
+**A setting** is a field with its default value:
+
+```
+@NVPConfig( description = "Days to keep a finished note" )
+private int keepDoneDays = 30 ;
+```
+
+**A job** is a class with one method. What it returns goes into the history, and an exception marks the run as failed:
+
+```
+@Component
+@RequiredArgsConstructor
+public class TidyJob extends AsterJob {
+
+    private final NoteService noteService ;
+
+    @Override
+    public String executeJob( JobContext ctx, JobState state ) {
+        return noteService.deleteOldNotes() + " notes deleted" ;
+    }
+}
+```
+
+**An error** is only thrown. The user sees the message:
+
+```
+throw new NotFoundException( "Note " + id + " not found" ) ;
+```
+
+A small companion, `server-rules`, checks in each build that the server keeps to the [server layers](#server-layers).
+
+#### Client core
+
+What Angular pages get from the package `@aster/client-core`.
+
+| Service | What the application can leave to it | Used through |
+|---|---|---|
+| Frame | Header, menu on the left, user name and logout, page titles, common look and fonts | `bootstrapAsterApp` |
+| Login handling | Who is logged in. When a session ends, it leads to the login and back to the same page, and warns first if a page reports unsaved work | `SessionService` |
+| Server calls | Addresses, unpacking answers, a wait dialog, and errors as messages fit for the user | `RemoteService`, `DownloadService` |
+| Page parts | Title, toolbar, messages, dialogs, text that can be edited in place | `page-title`, `page-toolbar`, `alerts-display`, `modal-dialog`, `editable-input` |
+| Saved choices | Reading and writing what server core keeps, also as a tree of settings | `ClientDataStoreService`, `ClientDataTree` |
+| Jobs page | A complete page with jobs, history, and a button to run one | `jobsRoute` |
+
+**An SPA** is a title, a menu and its pages. This one gets the jobs page with a single line:
+
+```
+bootstrapAsterApp( {
+  appId: 'sample-app',
+  title: 'Sample > Control',
+  menu: [
+    { routePath: '/settings', iconName: 'sliders', label: 'Settings' },
+    { routePath: '/jobs', iconName: 'clock-history', label: 'Jobs' },
+  ],
+  routes: [
+    { path: 'settings', title: 'Settings', component: SettingsPageComponent },
+    jobsRoute( 'jobs', 'operator' ),
+  ],
+} )
+```
+
+**A call to the server** needs only the path within the application:
+
+```
+@Injectable( { providedIn: 'root' } )
+export class NoteApiService extends RemoteService {
+
+  getNotes():Promise<Note[]> {
+    return this.getPromise( '/Board/Note' ) ;
+  }
+}
+```
 
 ### What an application must do
 

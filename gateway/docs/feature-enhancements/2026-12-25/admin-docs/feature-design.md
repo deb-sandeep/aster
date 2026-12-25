@@ -55,3 +55,4 @@ Each topic starts with a summary of one line, without links.
 | 4   | 2026-12-25 | Aster Architecture |
 | 5   | 2026-12-25 | Figures |
 | 6   | 2026-12-25 | A page for each service of the platform, so topics go one level deeper |
+| 7   | 2026-12-25 | Core libraries |
