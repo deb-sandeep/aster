@@ -1,28 +1,35 @@
-@if( app().canControl ) {
-  @if( app().state === 'STOPPED' ) {
-    <button type="button"
-            class="btn btn-sm btn-primary"
-            (click)="perform( 'Start' )">
-      Start
-    </button>
-  }
-  @else {
-    <button type="button"
-            class="btn btn-sm btn-secondary"
-            [disabled]="app().state === 'STOPPING'"
-            (click)="question.set( 'Restart' )">
-      Restart
-    </button>
-
-    @if( !isGateway() ) {
+@if( hasServer() ) {
+  <!-- Disabled buttons don't notice the mouse or the keyboard, so the note is on what surrounds them -->
+  <span class="buttons"
+        container="body"
+        [ngbTooltip]="app().canControl ? null : NOT_HERE"
+        [attr.tabindex]="app().canControl ? null : 0">
+    @if( app().state === 'STOPPED' ) {
       <button type="button"
-              class="btn btn-sm btn-secondary"
-              [disabled]="app().state === 'STOPPING'"
-              (click)="question.set( 'Stop' )">
-        Stop
+              class="btn btn-sm btn-primary"
+              [disabled]="!app().canControl"
+              (click)="perform( 'Start' )">
+        Start
       </button>
     }
-  }
+    @else {
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="!app().canControl || app().state === 'STOPPING'"
+              (click)="question.set( 'Restart' )">
+        Restart
+      </button>
+
+      @if( !isGateway() ) {
+        <button type="button"
+                class="btn btn-sm btn-secondary"
+                [disabled]="!app().canControl || app().state === 'STOPPING'"
+                (click)="question.set( 'Stop' )">
+          Stop
+        </button>
+      }
+    }
+  </span>
 }
 
 @if( question(); as action ) {
