@@ -1,0 +1,106 @@
+<div class="controls">
+  <select class="form-select form-select-sm"
+          aria-label="File"
+          (focus)="store.loadFiles()"
+          (change)="show( $event )">
+    @for( file of store.files(); track file.name ) {
+      <option [value]="file.name"
+              [selected]="file.name === store.file()">
+        {{ file.name }} ({{ sizeOf( file.size ) }})
+      </option>
+    }
+  </select>
+  <select class="form-select form-select-sm"
+          aria-label="Level"
+          (change)="setLevel( $event )">
+    <option value="">All levels</option>
+    <option value="INFO">Info and worse</option>
+    <option value="WARN">Warnings and errors</option>
+    <option value="ERROR">Errors</option>
+  </select>
+  <label>
+    <input type="checkbox"
+           [checked]="store.following()"
+           [disabled]="!store.canFollow() || !!store.result()"
+           (change)="toggleFollowing()">
+    Follow
+  </label>
+  <form (submit)="search( $event )">
+    <input type="search"
+           class="form-control form-control-sm"
+           placeholder="Search all files"
+           aria-label="Search all files"
+           [value]="text()"
+           (input)="text.set( valueOf( $event ) )">
+    <button type="submit"
+            class="btn btn-sm btn-secondary">
+      Search
+    </button>
+  </form>
+
+  @if( store.downloadUrl(); as url ) {
+    <a class="btn btn-sm btn-secondary"
+       download
+       [href]="url">
+      Download
+    </a>
+    <button type="button"
+            class="btn btn-sm btn-secondary"
+            (click)="cleaning.set( true )">
+      Clean
+    </button>
+  }
+</div>
+
+@if( store.result(); as result ) {
+  <p class="info">
+    {{ result.found.length }} found{{ result.hasMore ? ', and older ones that aren\'t shown' : '' }}, the newest first.
+    <button type="button"
+            class="btn btn-sm btn-link"
+            (click)="backToFile()">
+      Back to the file
+    </button>
+  </p>
+  <div class="lines"
+       tabindex="0"
+       role="region"
+       aria-label="Found entries">
+    @for( f of result.found; track f ) {
+      <div class="file">{{ f.file }}</div>
+      <div class="entry {{ f.entry.level }}">{{ f.entry.text }}</div>
+    }
+  </div>
+}
+@else {
+  <div #lines
+       class="lines"
+       tabindex="0"
+       role="region"
+       aria-label="Log"
+       (scroll)="scrolled( $event )">
+    @if( store.hasEarlier() ) {
+      <button type="button"
+              class="btn btn-sm btn-link"
+              (click)="loadEarlier()">
+        Load earlier entries
+      </button>
+    }
+
+    @for( entry of store.entries(); track entry ) {
+      <div class="entry {{ entry.level }}">{{ entry.text }}</div>
+    }
+    @empty {
+      <p>There is nothing here.</p>
+    }
+  </div>
+}
+
+<modal-dialog title="Clean the logs"
+              [width]="400"
+              [height]="190"
+              [show]="cleaning()"
+              (hide)="cleaning.set( false )"
+              (confirm)="clean()">
+  <p class="question">This empties the current files and deletes the older ones. It can't be undone.</p>
+  <span confirm-btn-text>Clean</span>
+</modal-dialog>

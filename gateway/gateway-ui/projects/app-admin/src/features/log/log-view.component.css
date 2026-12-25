@@ -1,0 +1,59 @@
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.controls select {
+    width: auto;
+    max-width: 100%;
+}
+
+.controls form {
+    display: flex;
+    gap: 5px;
+}
+
+.lines {
+    height: 60vh;
+    padding: 8px;
+    overflow: auto;
+    border: 1px solid #ccc;
+    background-color: #fafafa;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.entry {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ERROR {
+    color: #a00;
+}
+
+.WARN {
+    color: #850;
+}
+
+.DEBUG,
+.TRACE {
+    color: #666;
+}
+
+.file {
+    margin-top: 6px;
+    color: #666;
+}
+
+.info {
+    margin: 0;
+}
+
+.question {
+    color: lightgrey;
+    font-size: 15px;
+}

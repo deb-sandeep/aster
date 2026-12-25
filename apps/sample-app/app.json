@@ -2,12 +2,15 @@
   "contract": 1,
   "id": "sample-app",
   "name": "Sample",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "section": "Platform",
   "server": { "port": 9101 },
   "spas": [
     { "id": "board", "name": "Board", "icon": "journals", "color": "#c7fdca", "access": "open" },
     { "id": "control", "name": "Control", "icon": "sliders", "color": "#c7f3fd", "access": "login" }
+  ],
+  "tiles": [
+    { "spa": "control", "path": "/jobs", "name": "Jobs", "icon": "clock-history", "color": "#fde9c7", "access": "role:operator" }
   ],
   "roles": [ "operator" ],
   "api": {

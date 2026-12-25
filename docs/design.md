@@ -284,7 +284,8 @@ business logic or combines data from several applications.
 - Tiles for external links, such as other services on the server, with an
   optional health address.
 - Shows only what the current user may open. Open applications appear without login.
-- Each tile shows application health. A failed or overdue job marks its application's tile red.
+- Each tile shows application health. A failed or overdue job marks its application's tile red. One that an admin has stopped, or
+  that is starting, has a grey marker.
 
 ### 5.3 Login and users
 
@@ -324,6 +325,7 @@ All of this requires `ADMIN`.
 | State | Meaning |
 |---|---|
 | Stopped | An admin stopped it |
+| Stopping | A stop or restart is under way |
 | Starting | Process is up, not healthy yet, and within its start time limit |
 | Running | Healthy |
 | Unhealthy | Process is up, but its health check fails |
@@ -350,7 +352,8 @@ Under `/api/gateway`, following SConsoleNxt's naming:
 | `/Launchpad` | Sections and tiles for the current user |
 | `/Admin/User`, `/Admin/User/{id}/Role`, `/Admin/User/{id}/Session` | User management |
 | `/Admin/App`, `/Admin/App/{id}/{Start,Stop,Restart}` | Application control |
-| `/Admin/App/{id}/Log` | View, follow, download and clean logs |
+| `/Admin/App/{id}/Log` | View, follow, search, download and clean logs |
+| `/Admin/Launchpad` | Order and hidden items |
 | `/Admin/Link` | External link tiles |
 | `/Admin/Audit` | History |
 
@@ -501,15 +504,16 @@ therefore work with the previous release too: add first, and remove in a later r
 
 ### Gateway schema: `aster_gateway`
 
-`app.json` says what an application is. The database records what an admin decided about it.
+`app.json` says what an application is. The database records what an admin decided about it. Whether it should run is
+known only to `launchd`, so that the admin pages and `aster-ctl` can't disagree.
 Each table arrives with the build step that needs it.
 
 | Table | Main columns |
 |---|---|
 | `app_user` | `id`, `login_name` (unique), `display_name`, `password_hash`, `gateway_role`, `enabled`, `must_change_password`, `created_at`, `last_login_at` |
 | `app_user_role` | `user_id`, `app_id`, `role` (unique together) |
-| `app_state` | `app_id`, `desired_state`, `visible`, `sort_order` |
-| `external_link` | `id`, `section`, `name`, `url`, `icon`, `color`, `health_url`, `access`, `sort_order` |
+| `launchpad_setting` | `id`, `item_key` (unique), `hidden`, `sort_order`, `last_seen_at` |
+| `external_link` | `id`, `section`, `name`, `url`, `icon`, `color`, `health_url`, `access` |
 | `audit_log` | `id`, `at`, `user_id`, `login_name`, `action`, `target`, `result`, `detail` |
 | `app_session` | `id`, `token_hash` (unique), `user_id`, `device`, `address`, `created_at`, `last_used_at` |
 
@@ -619,7 +623,8 @@ until it is migrated.
   `core/scripts/aster-env`, so the versions other projects use never change.
 - `ng serve` proxies to `core/scripts/dev-gateway.mjs`, a stand-in for the gateway that reads the application's
   `app.json`, enforces its access rules, and lets the developer choose who to be. It holds no address of another machine.
-- Process control sits behind an interface: `launchd` on the server, and a simulated version for development.
+- Process control sits behind an interface: `launchd` on the server. In development the gateway only knows whether an
+  application is healthy, and has no buttons for it.
 
 | Level | Covers |
 |---|---|

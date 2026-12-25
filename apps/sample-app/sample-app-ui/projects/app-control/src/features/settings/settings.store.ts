@@ -62,10 +62,22 @@ export class SettingsStore {
     }
   }
 
-  async failNextTidy():Promise<void> {
+  failNextTidy():Promise<void> {
+    return this.causeTrouble( () => this.api.failNextTidy(), 'The next run of the tidy job will fail.' ) ;
+  }
+
+  crash():Promise<void> {
+    return this.causeTrouble( () => this.api.crash(), 'The server has crashed, and should be back in a moment.' ) ;
+  }
+
+  becomeUnhealthy():Promise<void> {
+    return this.causeTrouble( () => this.api.becomeUnhealthy(), 'The server says it is unhealthy until it is restarted.' ) ;
+  }
+
+  private async causeTrouble( call:() => Promise<string>, message:string ):Promise<void> {
     try {
-      await this.api.failNextTidy() ;
-      this.alerts.info( 'The next run of the tidy job will fail.' ) ;
+      await call() ;
+      this.alerts.info( message ) ;
     }
     catch( e ) {
       this.alerts.error( String( e ) ) ;

@@ -1,0 +1,177 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="New link"
+                  icon="plus-lg"
+                  bsStyle="primary"
+                  (action)="edit()"></toolbar-action>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="arrangement">
+  @for( section of store.sections(); track section.key ) {
+    <div class="row section"
+         [class.is-hidden]="section.hidden">
+      <span class="name">{{ section.name }}</span>
+      <item-buttons [item]="section"
+                    [name]="section.name"
+                    [isFirst]="$first"
+                    [isLast]="$last"></item-buttons>
+    </div>
+
+    @for( entry of section.entries; track entry.key ) {
+      <div class="row entry"
+           [class.is-hidden]="section.hidden || entry.hidden">
+        @if( entry.name ) {
+          <span class="name">{{ entry.name }}</span>
+        }
+        @else {
+          <span class="name">
+            <span class="bi bi-{{ entry.tiles[ 0 ].icon }} icon"
+                  [style.background-color]="entry.tiles[ 0 ].color"></span>
+            {{ entry.tiles[ 0 ].name }}
+          </span>
+          <span class="access">{{ whoSees( entry.tiles[ 0 ] ) }}</span>
+        }
+        <item-buttons [item]="entry"
+                      [name]="entry.name ?? entry.tiles[ 0 ].name"
+                      [isFirst]="$first"
+                      [isLast]="$last"></item-buttons>
+      </div>
+
+      @if( entry.name ) {
+        @for( tile of entry.tiles; track tile.key ) {
+          <div class="row tile"
+               [class.is-hidden]="section.hidden || entry.hidden || tile.hidden">
+            <span class="name">
+              <span class="bi bi-{{ tile.icon }} icon"
+                    [style.background-color]="tile.color"></span>
+              {{ tile.name }}
+            </span>
+            <span class="access">{{ whoSees( tile ) }}</span>
+            <item-buttons [item]="tile"
+                          [name]="tile.name"
+                          [isFirst]="$first"
+                          [isLast]="$last"></item-buttons>
+          </div>
+        }
+      }
+    }
+  }
+
+  <h3>Links</h3>
+  @for( link of store.links(); track link.id ) {
+    <div class="row entry">
+      <span class="name">
+        {{ link.name }}
+        <span class="url">{{ link.url }}</span>
+      </span>
+      <button type="button"
+              class="btn btn-sm btn-light"
+              [attr.aria-label]="'Change ' + link.name"
+              (click)="edit( link )">
+        <span class="bi bi-pencil"></span>
+      </button>
+      <button type="button"
+              class="btn btn-sm btn-light"
+              [attr.aria-label]="'Delete ' + link.name"
+              (click)="deleting.set( link )">
+        <span class="bi bi-trash"></span>
+      </button>
+    </div>
+  }
+  @empty {
+    <p>There are no links to other sites.</p>
+  }
+</div>
+
+@if( editing(); as link ) {
+  <modal-dialog title="{{ link.id === null ? 'New link' : 'Change link' }}"
+                [width]="400"
+                [height]="575"
+                [show]="true"
+                [(messages)]="messages"
+                (hide)="editing.set( null )"
+                (confirm)="save( link )">
+    <div class="link">
+      <label>
+        Name
+        <input type="text"
+               class="form-control form-control-sm"
+               [value]="link.name"
+               (input)="change( { name: valueOf( $event ) } )">
+      </label>
+      <label>
+        Address
+        <input type="text"
+               class="form-control form-control-sm"
+               autocapitalize="none"
+               [value]="link.url"
+               (input)="change( { url: valueOf( $event ) } )">
+      </label>
+      <label>
+        Section
+        <input type="text"
+               class="form-control form-control-sm"
+               list="sections"
+               [value]="link.section"
+               (input)="change( { section: valueOf( $event ) } )">
+      </label>
+      <datalist id="sections">
+        @for( section of store.sections(); track section.key ) {
+          <option [value]="section.name"></option>
+        }
+      </datalist>
+      <label>
+        Icon, by its Bootstrap name
+        <input type="text"
+               class="form-control form-control-sm"
+               autocapitalize="none"
+               [value]="link.icon"
+               (input)="change( { icon: valueOf( $event ) } )">
+      </label>
+      <label>
+        Colour
+        <input type="color"
+               class="form-control form-control-sm form-control-color"
+               [value]="link.color"
+               (input)="change( { color: valueOf( $event ) } )">
+      </label>
+      <label>
+        Shown to
+        <select class="form-select form-select-sm"
+                (change)="change( { access: accessOf( $event ) } )">
+          <option value="open"
+                  [selected]="link.access === 'open'">Everyone</option>
+          <option value="login"
+                  [selected]="link.access === 'login'">Logged-in users</option>
+          <option value="role:admin"
+                  [selected]="link.access === 'role:admin'">Admins</option>
+        </select>
+      </label>
+      <label>
+        Address to check whether it is up, as seen from the server (optional)
+        <input type="text"
+               class="form-control form-control-sm"
+               autocapitalize="none"
+               [value]="link.healthUrl ?? ''"
+               (input)="change( { healthUrl: valueOf( $event ) || null } )">
+      </label>
+    </div>
+    <span confirm-btn-text>Save</span>
+  </modal-dialog>
+}
+
+@if( deleting(); as link ) {
+  <modal-dialog title="Delete link"
+                [width]="400"
+                [height]="180"
+                [show]="true"
+                (hide)="deleting.set( null )"
+                (confirm)="delete( link )">
+    <p class="link">{{ link.name }} disappears from the launchpad.</p>
+    <span confirm-btn-text>Delete</span>
+  </modal-dialog>
+}

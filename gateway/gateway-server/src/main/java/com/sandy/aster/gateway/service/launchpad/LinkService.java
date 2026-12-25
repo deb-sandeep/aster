@@ -102,7 +102,7 @@ public class LinkService {
         catch( URISyntaxException e ) {
             // Refused below
         }
-        throw new InvalidRequestException( "An address must begin with " + String.join( ", ", schemes.stream().sorted().toList() ) +
+        throw new InvalidRequestException( "An address must begin with " + String.join( " or ", schemes.stream().sorted().toList() ) +
                                            " and name a server, without a password" ) ;
     }
 

@@ -15,10 +15,11 @@ public record SectionVO( String section, List<EntryVO> entries ) {
         }
     }
 
+    /** @param newTab For other sites. File and screen sharing open an application instead. */
     public record TileVO( String name, String icon, String color, String url, boolean newTab, Problem problem ) {
 
         TileVO( Launchpad.Tile t, boolean isInGroup ) {
-            this( t.name(), t.icon(), t.color(), t.url(), t.isExternal(), isInGroup ? null : t.problem() ) ;
+            this( t.name(), t.icon(), t.color(), t.url(), t.isExternal() && t.url().startsWith( "http" ), isInGroup ? null : t.problem() ) ;
         }
     }
 

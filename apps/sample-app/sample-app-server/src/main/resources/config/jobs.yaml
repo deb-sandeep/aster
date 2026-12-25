@@ -10,3 +10,14 @@ aster:
       schedule: 0 0 * * * ?
       # Needs sample.reach-target in the external configuration
       active: false
+    # Two that only run when asked: one ends in time when the server stops, one is cut off
+    slow:
+      type: SlowJob
+      description: Takes 15 seconds
+      data:
+        seconds: 15
+    slower:
+      type: SlowJob
+      description: Takes 40 seconds
+      data:
+        seconds: 40

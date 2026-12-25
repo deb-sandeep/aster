@@ -1,0 +1,54 @@
+@if( app().canControl ) {
+  @if( app().state === 'STOPPED' ) {
+    <button type="button"
+            class="btn btn-sm btn-primary"
+            (click)="perform( 'Start' )">
+      Start
+    </button>
+  }
+  @else {
+    <button type="button"
+            class="btn btn-sm btn-secondary"
+            [disabled]="app().state === 'STOPPING'"
+            (click)="question.set( 'Restart' )">
+      Restart
+    </button>
+
+    @if( !isGateway() ) {
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="app().state === 'STOPPING'"
+              (click)="question.set( 'Stop' )">
+        Stop
+      </button>
+    }
+  }
+}
+
+@if( question(); as action ) {
+  <modal-dialog title="{{ action }} {{ app().name }}"
+                [width]="400"
+                [height]="230"
+                [show]="true"
+                (hide)="question.set( null )"
+                (confirm)="perform( action )">
+    <div class="question">
+      @if( isGateway() ) {
+        <p>
+          Nobody can use Aster for some seconds. Applications and their jobs go on running, and you stay logged in.
+        </p>
+      }
+      @else if( action === 'Stop' ) {
+        <p>It stays stopped until somebody starts it, also after a restart of the server.</p>
+      }
+      @else {
+        <p>It can't be used for some seconds.</p>
+      }
+
+      @if( runningJobs(); as jobs ) {
+        <p>Running now: {{ jobs }}. A job that takes longer than 18 seconds to finish is cut off.</p>
+      }
+    </div>
+    <span confirm-btn-text>{{ action }}</span>
+  </modal-dialog>
+}

@@ -1,0 +1,112 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load( 0 )"></toolbar-action>
+  <toolbar-action name="Show all"
+                  icon="x-lg"
+                  (action)="showAll()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="filters">
+  <label>
+    User
+    <input type="text"
+           class="form-control form-control-sm"
+           autocapitalize="none"
+           [value]="store.filter().user"
+           (change)="store.change( { user: valueOf( $event ) } )">
+  </label>
+  <label>
+    Action
+    <select class="form-select form-select-sm"
+            [value]="store.filter().action"
+            (change)="store.change( { action: valueOf( $event ) } )">
+      <option value="">All</option>
+      @for( action of store.actions(); track action ) {
+        <option [value]="action">{{ textOf( action ) }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Concerning
+    <input type="text"
+           class="form-control form-control-sm"
+           autocapitalize="none"
+           [value]="store.filter().target"
+           (change)="store.change( { target: valueOf( $event ) } )">
+  </label>
+  <label>
+    Result
+    <select class="form-select form-select-sm"
+            [value]="store.filter().result"
+            (change)="store.change( { result: valueOf( $event ) } )">
+      <option value="">All</option>
+      <option value="OK">OK</option>
+      <option value="REFUSED">Refused</option>
+      <option value="FAILED">Failed</option>
+    </select>
+  </label>
+  <label>
+    From
+    <input type="date"
+           class="form-control form-control-sm"
+           [value]="store.filter().from"
+           (change)="store.change( { from: valueOf( $event ) } )">
+  </label>
+  <label>
+    To
+    <input type="date"
+           class="form-control form-control-sm"
+           [value]="store.filter().to"
+           (change)="store.change( { to: valueOf( $event ) } )">
+  </label>
+</div>
+
+@if( store.page(); as page ) {
+  <div class="page-content">
+    <table class="table table-sm table-hover">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Concerning</th>
+          <th>Result</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for( entry of page.entries; track entry.id ) {
+          <tr>
+            <td class="time">{{ entry.at | date:'d MMM y, HH:mm:ss' }}</td>
+            <td>{{ entry.loginName }}</td>
+            <td>{{ textOf( entry.action ) }}</td>
+            <td>{{ entry.target }}</td>
+            <td [class.bad]="entry.result !== 'OK'">{{ entry.result === 'OK' ? 'OK' : textOf( entry.result ) }}</td>
+            <td class="detail">{{ entry.detail }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="pages">
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="page.page === 0"
+              (click)="store.load( page.page - 1 )">
+        Newer
+      </button>
+      <span>
+        {{ page.totalEntries }} entries{{ page.totalPages > 1 ? ', page ' + ( page.page + 1 ) + ' of ' + page.totalPages : '' }}
+      </span>
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="page.page + 1 >= page.totalPages"
+              (click)="store.load( page.page + 1 )">
+        Older
+      </button>
+    </div>
+  </div>
+}

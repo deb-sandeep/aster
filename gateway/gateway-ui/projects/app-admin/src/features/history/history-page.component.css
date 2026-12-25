@@ -1,0 +1,26 @@
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.time {
+    white-space: nowrap;
+}
+
+.bad {
+    color: #a00;
+}
+
+.detail {
+    overflow-wrap: anywhere;
+}
+
+.pages {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 10px;
+}

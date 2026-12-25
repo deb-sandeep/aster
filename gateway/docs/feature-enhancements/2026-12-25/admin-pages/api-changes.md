@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** yes, `/Launchpad` only. Its one client, the launchpad, is part of the same release
-**Status:** proposed
+**Status:** released in gateway 1.2.0
 
 ## Summary
 
@@ -17,7 +17,7 @@ Control of applications, their logs, the history, and the arrangement of the lau
 | GET | `/Admin/App/{id}` | role:admin | Details, jobs and last exit |
 | POST | `/Admin/App/{id}/{Start,Stop,Restart}` | role:admin | 202. 409 if something is under way |
 | GET | `/Admin/App/{id}/Log` | role:admin | Files with size and date |
-| GET | `/Admin/App/{id}/Log/{file}?before=&after=&level=` | role:admin | A part of a file |
+| GET | `/Admin/App/{id}/Log/{file}?before=&after=&key=&level=` | role:admin | A part of a file |
 | GET | `/Admin/App/{id}/Log/Search?text=&level=&file=` | role:admin | At most 500 entries |
 | GET | `/Admin/App/{id}/Log/{file}/Download` | role:admin | The file, unpacked |
 | DELETE | `/Admin/App/{id}/Log` | role:admin | Cleans the logs |
@@ -25,6 +25,7 @@ Control of applications, their logs, the history, and the arrangement of the lau
 | GET, POST | `/Admin/Link` | role:admin | External links |
 | PUT, DELETE | `/Admin/Link/{id}` | role:admin | External links |
 | GET | `/Admin/Audit?user=&action=&target=&result=&from=&to=&page=` | role:admin | History |
+| GET | `/Admin/Audit/Action` | role:admin | The actions that occur, to filter by |
 | GET | `/Launchpad` | open | **changed**: groups |
 
 ## Request / response

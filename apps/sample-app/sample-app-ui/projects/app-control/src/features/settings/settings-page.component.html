@@ -9,6 +9,16 @@
                   bsStyle="warning"
                   [disabled]="!isOperator"
                   (action)="store.failNextTidy()"></toolbar-action>
+  <toolbar-action name="Become unhealthy"
+                  icon="thermometer-high"
+                  bsStyle="warning"
+                  [disabled]="!isOperator"
+                  (action)="store.becomeUnhealthy()"></toolbar-action>
+  <toolbar-action name="Crash"
+                  icon="lightning"
+                  bsStyle="danger"
+                  [disabled]="!isOperator"
+                  (action)="store.crash()"></toolbar-action>
 </page-toolbar>
 <alerts-display></alerts-display>
 

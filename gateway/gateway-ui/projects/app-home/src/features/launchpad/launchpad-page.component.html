@@ -17,17 +17,25 @@
         <div ngbAccordionBody>
           <ng-template>
             <div class="tiles">
-              @for( tile of section.tiles; track tile.url ) {
-                <a class="tile"
-                   [href]="tile.url"
-                   [style.background-color]="tile.color">
-                  <span class="bi bi-{{ tile.icon }} tile-icon"
-                        aria-hidden="true"></span>
-                  <span class="tile-name">{{ tile.name }}</span>
-                  @if( tile.problem; as problem ) {
-                    <span class="problem">{{ problemTexts[ problem ] }}</span>
-                  }
-                </a>
+              @for( entry of section.entries; track entry.tiles[ 0 ].url ) {
+                @if( entry.name ) {
+                  <div class="group"
+                       role="group"
+                       [attr.aria-label]="entry.name">
+                    <div class="group-title">
+                      {{ entry.name }}
+                      <ng-container *ngTemplateOutlet="marker; context: { $implicit: entry.problem }"></ng-container>
+                    </div>
+                    <div class="group-tiles">
+                      @for( tile of entry.tiles; track tile.url ) {
+                        <ng-container *ngTemplateOutlet="tileLink; context: { $implicit: tile }"></ng-container>
+                      }
+                    </div>
+                  </div>
+                }
+                @else {
+                  <ng-container *ngTemplateOutlet="tileLink; context: { $implicit: entry.tiles[ 0 ] }"></ng-container>
+                }
               }
             </div>
           </ng-template>
@@ -40,3 +48,25 @@
 @if( store.sections()?.length === 0 ) {
   <p class="nothing">There is nothing here that you can open.</p>
 }
+
+<ng-template #tileLink
+             let-tile>
+  <a class="tile"
+     [href]="tile.url"
+     [attr.target]="tile.newTab ? '_blank' : null"
+     [attr.rel]="tile.newTab ? 'noopener' : null"
+     [style.background-color]="tile.color">
+    <span class="bi bi-{{ tile.icon }} tile-icon"
+          aria-hidden="true"></span>
+    <span class="tile-name">{{ tile.name }}</span>
+    <ng-container *ngTemplateOutlet="marker; context: { $implicit: tile.problem }"></ng-container>
+  </a>
+</ng-template>
+
+<ng-template #marker
+             let-problem>
+  @if( problem ) {
+    <span class="problem"
+          [class.expected]="problem === 'STOPPED' || problem === 'STARTING'">{{ textOf( problem ) }}</span>
+  }
+</ng-template>

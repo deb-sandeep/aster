@@ -1,10 +1,12 @@
 package com.sandy.aster.sample;
 
 import com.sandy.aster.core.manifest.Manifest;
+import com.sandy.aster.sample.service.trouble.TroubleMaker;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.health.contributor.Status;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.env.Environment;
@@ -54,6 +56,7 @@ class SampleServerTest {
     @LocalServerPort int port ;
     @Autowired ObjectMapper mapper ;
     @Autowired Environment env ;
+    @Autowired TroubleMaker trouble ;
 
     private final HttpClient client = HttpClient.newHttpClient() ;
 
@@ -145,6 +148,18 @@ class SampleServerTest {
                 Files.readString( Path.of( "target/aster-home/status/sample-app/tidy.json" ) ) ) ;
         assertThat( status.at( "/overall" ).asString() ).isEqualTo( "failed" ) ;
         assertThat( runTidy().at( "/result" ).asString() ).isEqualTo( "SUCCESS" ) ;
+    }
+
+    // Crash isn't tried here, since it would end the tests
+    @Test
+    void onlyAnOperatorCausesTrouble() throws Exception {
+        for( String path : new String[]{ "/Control/Crash", "/Control/BecomeUnhealthy" } ) {
+            assertThat( call( GUEST, "POST", path, null ).status() ).isEqualTo( 401 ) ;
+            assertThat( call( "ben", "POST", path, null ).status() ).isEqualTo( 403 ) ;
+        }
+        assertThat( trouble.health().getStatus() ).isEqualTo( Status.UP ) ;
+        assertThat( call( "asha", "POST", "/Control/BecomeUnhealthy", null ).status() ).isEqualTo( 200 ) ;
+        assertThat( trouble.health().getStatus() ).isEqualTo( Status.DOWN ) ;
     }
 
     // ---------------- Helpers ------------------------------------------------

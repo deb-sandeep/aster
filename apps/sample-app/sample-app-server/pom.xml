@@ -4,7 +4,7 @@
     <parent>
         <groupId>com.sandy.aster</groupId>
         <artifactId>aster-parent</artifactId>
-        <version>1.1.1</version>
+        <version>1.2.0</version>
         <relativePath/>
     </parent>
 
@@ -14,7 +14,7 @@
     <description>A test bed for the platform and the pattern for new applications</description>
 
     <properties>
-        <server-core.version>1.1.1</server-core.version>
+        <server-core.version>1.2.0</server-core.version>
         <!-- The same code gives the same jar, so a UI-only release needs no restart -->
         <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
     </properties>

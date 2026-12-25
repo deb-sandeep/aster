@@ -23,6 +23,15 @@ export class SettingsApiService extends RemoteService {
     return this.putPromise( `/NVPConfig/${GROUP}/${configName}`, { value } ) ;
   }
 
+  /** The process ends right after the answer. */
+  crash():Promise<string> {
+    return this.postPromise( '/Control/Crash' ) ;
+  }
+
+  becomeUnhealthy():Promise<string> {
+    return this.postPromise( '/Control/BecomeUnhealthy' ) ;
+  }
+
   failNextTidy():Promise<string> {
     return this.postPromise( '/Control/Tidy/FailNext' ) ;
   }

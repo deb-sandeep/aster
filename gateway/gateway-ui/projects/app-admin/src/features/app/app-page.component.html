@@ -1,0 +1,83 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="All applications"
+                  icon="arrow-left"
+                  (action)="back()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.error(); as error ) {
+  <p class="alert alert-warning error"
+     role="alert">
+    {{ error }}
+  </p>
+}
+
+@if( isMissing() ) {
+  <p class="app">This application isn't there any more.</p>
+}
+
+@if( app(); as app ) {
+  <div class="app">
+    <h2>{{ app.name }}</h2>
+    <app-actions [app]="app"></app-actions>
+
+    @if( app.manifestProblem; as problem ) {
+      <p class="bad">The current release can't be used. {{ problem }}</p>
+    }
+
+    <h3>State</h3>
+    <dl>
+      <dt>State</dt>
+      <dd>
+        <app-state [state]="app.state"></app-state>
+      </dd>
+      <dt>Version</dt>
+      <dd>{{ app.version ?? 'None' }}</dd>
+      @if( app.pid !== null ) {
+        <dt>Running for</dt>
+        <dd>{{ app.uptimeSeconds | uptime }}</dd>
+        <dt>Memory</dt>
+        <dd>{{ app.memoryMb }} MB</dd>
+        <dt>Process</dt>
+        <dd>{{ app.pid }}</dd>
+      }
+
+      @if( app.lastExit; as exit ) {
+        <dt>Last exit</dt>
+        <dd>{{ exit.reason }}{{ exit.at ? ', ' + ( exit.at | date:'d MMM y, HH:mm:ss' ) : '' }}</dd>
+      }
+    </dl>
+
+    @if( app.jobs.length > 0 ) {
+      <h3>Jobs</h3>
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>Job</th>
+            <th>Last result</th>
+            <th>Last run</th>
+            <th>Next run</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for( job of app.jobs; track job.name ) {
+            <tr>
+              <td>{{ job.name }}</td>
+              <td [class.bad]="job.problem">
+                {{ job.problem === 'JOB_OVERDUE' ? 'Overdue' : job.overall === 'running' ? 'Running' : job.headline }}
+              </td>
+              <td>{{ job.lastStart | date:'d MMM, HH:mm' }}</td>
+              <td>{{ job.nextRun | date:'d MMM, HH:mm' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    @if( app.state !== 'INVALID' ) {
+      <h3>Logs</h3>
+      <log-view [appId]="app.id"></log-view>
+    }
+  </div>
+}

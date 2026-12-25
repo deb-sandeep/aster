@@ -1,0 +1,52 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.error(); as error ) {
+  <p class="alert alert-warning error"
+     role="alert">
+    {{ error }}
+  </p>
+}
+
+<div class="page-content">
+  <table class="table table-sm table-hover">
+    <thead>
+      <tr>
+        <th>Application</th>
+        <th>State</th>
+        <th class="extra">Version</th>
+        <th class="extra">Running for</th>
+        <th class="extra">Memory</th>
+        <th>Jobs</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for( app of store.apps(); track app.id ) {
+        <tr>
+          <td>
+            <a [routerLink]="[ '/apps', app.id ]">{{ app.name }}</a>
+          </td>
+          <td>
+            <app-state [state]="app.state"></app-state>
+            @if( app.manifestProblem && app.state !== 'INVALID' ) {
+              <div class="bad">New release refused</div>
+            }
+          </td>
+          <td class="extra">{{ app.version }}</td>
+          <td class="extra">{{ app.uptimeSeconds | uptime }}</td>
+          <td class="extra">{{ app.memoryMb === null ? '' : app.memoryMb + ' MB' }}</td>
+          <td class="bad">{{ problemsOf( app ) }}</td>
+          <td class="buttons">
+            <app-actions [app]="app"></app-actions>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

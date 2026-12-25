@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common' ;
 import { Component, inject, OnDestroy, OnInit } from '@angular/core' ;
 import { NgbAccordionModule } from '@ng-bootstrap/ng-bootstrap' ;
 import { Problem } from './launchpad-api.service' ;
@@ -7,18 +8,19 @@ const PROBLEM_TEXTS:Record<Problem, string> = {
   DOWN: 'Down',
   JOB_FAILED: 'Job failed',
   JOB_OVERDUE: 'Job overdue',
+  STOPPED: 'Stopped',
+  STARTING: 'Starting',
 } ;
 
 @Component( {
   selector: 'launchpad-page',
-  imports: [ NgbAccordionModule ],
+  imports: [ NgbAccordionModule, NgTemplateOutlet ],
   templateUrl: './launchpad-page.component.html',
   styleUrl: './launchpad-page.component.css'
 } )
 export class LaunchpadPageComponent implements OnInit, OnDestroy {
 
   protected store = inject( LaunchpadStore ) ;
-  protected problemTexts = PROBLEM_TEXTS ;
 
   ngOnInit() {
     this.store.open() ;
@@ -26,5 +28,9 @@ export class LaunchpadPageComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.store.close() ;
+  }
+
+  protected textOf( problem:Problem ):string {
+    return PROBLEM_TEXTS[ problem ] ;
   }
 }

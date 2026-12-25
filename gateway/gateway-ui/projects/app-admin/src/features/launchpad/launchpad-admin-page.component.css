@@ -1,0 +1,79 @@
+.arrangement {
+    max-width: 700px;
+    padding: 15px;
+    font-size: 15px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 3px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.row > * {
+    width: auto;
+    padding: 0;
+}
+
+.row > .btn {
+    padding: 4px 8px;
+}
+
+.section {
+    margin-top: 15px;
+    font-size: 18px;
+}
+
+.entry {
+    padding-left: 20px;
+}
+
+.tile {
+    padding-left: 50px;
+}
+
+.is-hidden .name {
+    color: #888;
+    text-decoration: line-through;
+}
+
+.name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.icon {
+    display: inline-block;
+    width: 28px;
+    border-radius: 5px;
+    line-height: 28px;
+    text-align: center;
+}
+
+.access,
+.url {
+    color: #666;
+    font-size: 13px;
+}
+
+.url {
+    display: block;
+}
+
+h3 {
+    margin-top: 30px;
+    font-size: 18px;
+}
+
+.link {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: lightgrey;
+    font-size: 15px;
+}

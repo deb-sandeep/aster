@@ -3,6 +3,7 @@ package com.sandy.aster.sample.endpoints.rest.control;
 import com.sandy.aster.core.api.AR;
 import com.sandy.aster.core.security.CurrentUser;
 import com.sandy.aster.sample.service.note.TidyJob;
+import com.sandy.aster.sample.service.trouble.TroubleMaker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ControlAPIs {
 
     private final TidyJob tidyJob ;
+    private final TroubleMaker trouble ;
     private final CurrentUser currentUser ;
 
     /**
@@ -28,6 +30,20 @@ public class ControlAPIs {
         String user = currentUser.requireRole( "operator" ).loginName() ;
         tidyJob.failNext() ;
         log.info( "The next tidy run will fail, asked by {}", user ) ;
+        return AR.success() ;
+    }
+
+    @PostMapping( "/Crash" )
+    public ResponseEntity<AR<String>> crash() {
+        log.info( "Crash asked by {}", currentUser.requireRole( "operator" ).loginName() ) ;
+        trouble.crash() ;
+        return AR.success() ;
+    }
+
+    @PostMapping( "/BecomeUnhealthy" )
+    public ResponseEntity<AR<String>> becomeUnhealthy() {
+        log.info( "Bad health asked by {}", currentUser.requireRole( "operator" ).loginName() ) ;
+        trouble.becomeUnhealthy() ;
         return AR.success() ;
     }
 }
