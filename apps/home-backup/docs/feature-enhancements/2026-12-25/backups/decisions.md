@@ -14,7 +14,8 @@ Made while building and deploying version 1.0.0. Each can still be changed.
 | 2 | Databases: a repository of its own at first. Since 2026-12-25, the existing one, with its history | Removing old restore points shouldn't work on real history before a first try | |
 | 3 | They ran at 03:00 at first, and at 02:00 since the old job is off | Never two jobs at once | |
 | 4 | Screenshots were only shown at first. Since 2026-12-25 they are fetched, but not deleted at the source | Deleting begins when the copies have been checked for a while | `delete-at-source` |
-| 5 | The restore test has its own login, for schemas that begin with `aster_restore_test_` | Nothing it does can reach real data | |
+| 5 | The old pages, their status scripts and links were removed on 2026-12-25. Their addresses lead to the new pages | Everything is in the old project, and can be deployed from there again | |
+| 5a | The restore test has its own login, for schemas that begin with `aster_restore_test_` | Nothing it does can reach real data | |
 
 ## In the application
 
@@ -58,3 +59,4 @@ On 2026-12-25, after the deployment:
 | 3   | 2026-12-25 | No live copies: confirmed |
 | 4   | 2026-12-25 | Databases taken over from the old job |
 | 5   | 2026-12-25 | Screenshots taken over, without deleting |
+| 6   | 2026-12-25 | Old pages removed |

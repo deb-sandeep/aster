@@ -40,9 +40,9 @@ One kind at a time. The old and the new job must never both be on.
 2. Set `aster.jobs.screenshots.active`, `ssh-host` and `source-folder`. Restart, and run the job. It only copies.
 3. If the images are right, set `delete-at-source` and restart.
 
-**Going back:** turn the new job off, and the old one on with `launchctl enable` and `launchctl bootstrap`.
+**Going back:** turn the new job off. Then `launchctl enable` the old one, and run its project's deploy script.
 
-Then remove the old pages, and change the links on the home page.
+Then remove the old pages, and change the links on the home page. Done on 2026-12-25.
 
 ## Rolling back
 
@@ -54,3 +54,4 @@ Version 1.0.0 is the first. There is nothing to go back to: `aster-ctl stop home
 |-----|------------|-----------------|
 | 1   | 2026-12-25 | Initial version |
 | 2   | 2026-12-25 | Old jobs must also be disabled, or they return after a restart |
+| 3   | 2026-12-25 | Old pages removed |
