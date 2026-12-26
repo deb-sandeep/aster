@@ -132,6 +132,10 @@
                   @else {
                     In over a year
                   }
+
+                  @if( row.medicine.runsOut !== row.medicine.stockRunsOut ) {
+                    <div class="hint">with what is on its way</div>
+                  }
                 </td>
                 <td class="bar-column">
                   <time-line [from]="o.today"
@@ -151,6 +155,9 @@
       <p class="hint">
         Three months from today, with a line for each Monday and each month. The yellow part is from
         the next order until it can arrive. A red bar ends before that.
+        @if( store.isAnythingOnTheWay() ) {
+          <span class="swatch"></span> is ordered, but not in your stock yet.
+        }
       </p>
     }
   </div>

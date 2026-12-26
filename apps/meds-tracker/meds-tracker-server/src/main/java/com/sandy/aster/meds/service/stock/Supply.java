@@ -104,6 +104,29 @@ public class Supply {
         return firstShortDay( today, left, true ) ;
     }
 
+    /** As runsOut(), but only with what is really there. */
+    public LocalDate stockRunsOut() {
+        return firstShortDay( today, left, false ) ;
+    }
+
+    /** When the next delivery is expected. Null if nothing is on its way. */
+    public LocalDate nextArrival() {
+        return arrivals.stream().map( Arrival::on ).min( Comparator.naturalOrder() ).orElse( null ) ;
+    }
+
+    /**
+     * The first day with too little after the next delivery. Another result
+     * than runsOut() only if there is a gap until then.
+     *
+     * @return Null as for runsOut(), or if nothing is on its way
+     */
+    public LocalDate runsOutAfterArrival() {
+        LocalDate arrival = nextArrival() ;
+        if( arrival == null ) return null ;
+        // The delivery itself is added by firstShortDay()
+        return firstShortDay( arrival, on( arrival ).subtract( arrivingOn( arrival ) ), true ) ;
+    }
+
     /**
      * The first day with too little, if this much more is there on a day and
      * everything that is on its way. A gap before that day isn't counted.

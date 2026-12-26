@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed (1.3.0)
+**Status:** implemented (1.4.0)
 
 The pages of [stock and orders](feature-design.md). One SPA, `meds`, with client core's shell. All names and numbers here are examples.
 
@@ -45,6 +45,8 @@ Spray G             P1        136 puffs   28 February    =============|=======|=
 - The top line changes with the state: count, order, waiting for delivery, or "Nothing to do until 25 January".
 - Bars show three months from today, with a faint line for each Monday and a stronger one, with its date, for the 1st of each month.
 - A yellow part goes from the next order until it can arrive. Bars are red if they end before that, and otherwise neutral.
+- **What is on its way** is a lighter part after the stock, since it isn't there yet. If the stock ends before it arrives, the days between are red. "Runs out" counts it,
+  and says so.
 
 ## Order
 
@@ -108,6 +110,7 @@ Syrup F                220 ml   [ 1 ] bottle    [ 50 ] ml      (1/4) (1/2) (3/4)
 Spray G             136 puffs   [ 1 ] unit      [    ] puffs   as calculated: 16   136 puffs   as expected
 ```
 
+- **What is there now** has a column of its own, as prominent as the total after saving.
 - Full packs and the open one are entered separately, as they are in the box. Aster adds them up.
 - The words follow the medicine: strips and tablets, bottles and ml, units and puffs.
 - The buttons for a syrup fill in that part of a bottle. The puffs of an open spray can stay empty: then Aster's own number is used.
@@ -208,3 +211,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 20 | 2026-12-26 | Stronger colors for the bars, and the yellow part covers only their lower half |
 | 21 | 2026-12-26 | Order: what is bought is highlighted, and can be shown alone |
 | 22 | 2026-12-26 | Earlier orders on a page of their own, with details beside the list. What came is entered in Count |
+| 23 | 2026-12-26 | Overview: what is on its way is a lighter part of the bar. Count: the current stock has its own column |

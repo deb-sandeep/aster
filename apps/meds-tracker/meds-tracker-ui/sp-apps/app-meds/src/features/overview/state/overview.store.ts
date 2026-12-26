@@ -54,6 +54,9 @@ export class OverviewStore extends BaseStore {
             } ) ) ;
   } ) ;
 
+  readonly isAnythingOnTheWay = computed(
+    () => this.rows().some( r => r.medicine.nextArrival !== null ) ) ;
+
   readonly table = new TableView<ForecastRow>( () => this.rows(), r => r.medicine.id, {
     name: { value: r => r.medicine.name },
     takenBy: { value: r => r.takenBy },
@@ -72,14 +75,36 @@ export class OverviewStore extends BaseStore {
   }
 
   private segmentsOf( medicine:Medicine, o:Overview ):Segment[] {
-    const isShort = medicine.runsOut !== null && medicine.runsOut < o.next.arrivesOn ;
-    return [
+    const { runsOut, stockRunsOut, nextArrival, runsOutAfterArrival } = medicine ;
+    const isShort = runsOut !== null && runsOut < o.next.arrivesOn ;
+    const hasGap = nextArrival !== null && stockRunsOut !== null && stockRunsOut < nextArrival ;
+    const segments:Segment[] = [
       {
-        kind: isShort ? 'SHORT' : 'STOCK',
+        // With a gap, that is the red part
+        kind: isShort && !hasGap ? 'SHORT' : 'STOCK',
         from: o.today,
-        to: medicine.runsOut,
+        to: stockRunsOut,
         title: 'Stock',
       },
+    ] ;
+    if( hasGap ) {
+      segments.push( {
+        kind: 'GAP',
+        from: stockRunsOut,
+        to: nextArrival,
+        title: 'Nothing left until the order arrives',
+      } ) ;
+    }
+    if( nextArrival !== null && stockRunsOut !== null ) {
+      segments.push( {
+        kind: 'PLACED',
+        from: hasGap ? nextArrival : stockRunsOut,
+        to: runsOutAfterArrival,
+        title: 'Ordered, but not here yet',
+      } ) ;
+    }
+    return [
+      ...segments,
       {
         kind: 'GOAL',
         from: o.next.buyOn,

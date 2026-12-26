@@ -48,14 +48,15 @@
       <div class="medicine from-order">
         <div class="name">
           {{ row.item.name }}
-          <div class="hint">
-            @if( row.medicine ) {
-              Now: {{ stockText( row.medicine.left, row.medicine ) }}
-            }
-            @else {
-              Deleted since
-            }
-          </div>
+        </div>
+        <div class="now">
+          @if( row.medicine ) {
+            <strong>{{ stockText( row.medicine.left, row.medicine ) }}</strong>
+            <div class="hint">{{ row.medicine.counted ? 'now' : 'never counted' }}</div>
+          }
+          @else {
+            <div class="hint">Deleted since</div>
+          }
         </div>
         <label>
           {{ packText( 2, row.item ) }}
@@ -118,14 +119,15 @@
       <div class="medicine">
         <div class="name">
           {{ row.medicine.name }}
-          <div class="hint">
-            @if( row.medicine.counted ) {
-              {{ store.mode() === 'SET' ? 'Expected' : 'Now' }}: {{ stockText( row.medicine.left, row.medicine ) }}
-            }
-            @else {
-              Never counted
-            }
-          </div>
+        </div>
+        <div class="now">
+          @if( row.medicine.counted ) {
+            <strong>{{ stockText( row.medicine.left, row.medicine ) }}</strong>
+            <div class="hint">{{ store.mode() === 'SET' ? 'expected' : 'now' }}</div>
+          }
+          @else {
+            <div class="hint">Never counted</div>
+          }
         </div>
         <label>
           {{ store.mode() === 'SET' ? 'Full' : 'Add full' }} {{ packName( row.medicine.packType, 2 ) }} of {{ row.medicine.packSize }}

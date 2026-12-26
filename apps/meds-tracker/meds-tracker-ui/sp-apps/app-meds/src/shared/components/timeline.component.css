@@ -20,6 +20,10 @@
     background-color: var( --bar-order );
 }
 
+.placed {
+    background-color: var( --bar-placed );
+}
+
 .short,
 .gap {
     background-color: var( --bar-gap );

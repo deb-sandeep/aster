@@ -1,6 +1,8 @@
 /* The bars of the overview and the order, and their legend. They differ in brightness too */
 :root {
     --bar-stock: #1f5fa8;
+    /* On its way, so a light shade of the stock */
+    --bar-placed: #9cc6f0;
     --bar-order: #35b34a;
     --bar-gap: #a3001b;
     --bar-goal: #ffb400;

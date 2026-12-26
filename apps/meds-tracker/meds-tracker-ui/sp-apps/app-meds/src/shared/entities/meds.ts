@@ -19,8 +19,14 @@ export interface Medicine {
   packPrice:number | null ;
   left:number ;
   onTheWay:number ;
-  // Null if that is far away, or nobody takes it
+  // Null if that is far away, or nobody takes it. With what is on its way
   runsOut:Day | null ;
+  // The same, but only with what is really there
+  stockRunsOut:Day | null ;
+  // Null if nothing is on its way
+  nextArrival:Day | null ;
+  // As runsOut, but for the time after the next delivery. Null if there is none
+  runsOutAfterArrival:Day | null ;
   inUse:boolean ;
   // Whether anybody has said yet how much there is
   counted:boolean ;

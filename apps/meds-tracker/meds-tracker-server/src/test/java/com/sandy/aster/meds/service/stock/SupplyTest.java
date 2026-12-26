@@ -121,6 +121,31 @@ class SupplyTest {
     }
 
     @Test
+    void theStockAloneEndsBeforeWhatIsOnTheWay() {
+        Supply s = new Supply( List.of( count( "2027-01-01", "5" ) ), ONE_A_DAY,
+                               List.of( new Supply.Arrival( day( "2027-01-04" ), n( "15" ) ) ), day( "2027-01-01" ) ) ;
+        assertThat( s.stockRunsOut() ).isEqualTo( day( "2027-01-06" ) ) ;
+        assertThat( s.nextArrival() ).isEqualTo( day( "2027-01-04" ) ) ;
+        assertThat( s.runsOutAfterArrival() ).isEqualTo( s.runsOut() ).isEqualTo( day( "2027-01-21" ) ) ;
+    }
+
+    @Test
+    void aGapUntilTheDelivery() {
+        Supply s = new Supply( List.of( count( "2027-01-01", "2" ) ), ONE_A_DAY,
+                               List.of( new Supply.Arrival( day( "2027-01-06" ), n( "15" ) ) ), day( "2027-01-01" ) ) ;
+        assertThat( s.stockRunsOut() ).isEqualTo( s.runsOut() ).isEqualTo( day( "2027-01-03" ) ) ;
+        assertThat( s.runsOutAfterArrival() ).isEqualTo( day( "2027-01-21" ) ) ;
+    }
+
+    @Test
+    void nothingIsOnTheWay() {
+        Supply s = supply( "2027-01-01", ONE_A_DAY, count( "2027-01-01", "5" ) ) ;
+        assertThat( s.stockRunsOut() ).isEqualTo( s.runsOut() ) ;
+        assertThat( s.nextArrival() ).isNull() ;
+        assertThat( s.runsOutAfterArrival() ).isNull() ;
+    }
+
+    @Test
     void anOverdueDeliveryIsExpectedTomorrow() {
         Supply s = new Supply( List.of( count( "2027-01-09", "1" ) ), ONE_A_DAY,
                                List.of( new Supply.Arrival( day( "2027-01-04" ), n( "15" ) ) ), day( "2027-01-10" ) ) ;

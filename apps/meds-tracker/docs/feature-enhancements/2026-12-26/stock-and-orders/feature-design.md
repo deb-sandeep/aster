@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed (1.3.0)
+**Status:** implemented (1.4.0)
 
 Several adults take medicines for years. Each medicine runs out on its own day, so buying them interrupts more than once a week. Meds Tracker makes them all last
 until the same day, so that **one order a month** is enough. The pages are in [ui-design.md](ui-design.md).
@@ -266,3 +266,4 @@ The mail service comes first. The new schema has to be added to the external con
 | 9 | 2026-12-26 | Tables for chemicals and compositions, instead of three texts of a medicine. A skill that fills them |
 | 10 | 2026-12-26 | Monthly doses, 1.1.0 |
 | 11 | 2026-12-26 | The list of orders has their medicines, and begins with the last one placed, 1.3.0 |
+| 12 | 2026-12-26 | A medicine also tells how long the stock lasts without what is on its way, 1.4.0 |

@@ -2,7 +2,7 @@
   "contract": 1,
   "id": "meds-tracker",
   "name": "Meds Tracker",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "section": "Health",
   "server": { "port": 9103 },
   "spas": [

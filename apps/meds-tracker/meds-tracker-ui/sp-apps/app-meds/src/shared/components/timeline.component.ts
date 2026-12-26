@@ -3,8 +3,11 @@ import { Component, computed, input } from '@angular/core' ;
 import { daysBetween, mondays, monthStarts } from '../entities/day' ;
 import { Day } from '../entities/meds' ;
 
-/** STOCK and ORDER are covered days, SHORT ends too early, GAP has nothing, and GOAL lies over them. */
-export type SegmentKind = 'STOCK' | 'ORDER' | 'SHORT' | 'GAP' | 'GOAL' ;
+/**
+ * STOCK, ORDER and PLACED are covered days, the last by what is on its way. SHORT ends too early,
+ * GAP has nothing, and GOAL lies over them.
+ */
+export type SegmentKind = 'STOCK' | 'ORDER' | 'PLACED' | 'SHORT' | 'GAP' | 'GOAL' ;
 
 export interface Segment {
   kind:SegmentKind ;
