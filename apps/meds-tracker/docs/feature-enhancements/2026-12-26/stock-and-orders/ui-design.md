@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** implemented in 1.0.0, not deployed
+**Status:** deployed (1.0.0)
 
 The pages of [stock and orders](feature-design.md). One SPA, `meds`, with client core's shell. All names and numbers here are examples.
 

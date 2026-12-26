@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** implemented (gateway 1.5.0), not deployed
+**Status:** deployed (gateway 1.5.0)
 
 The gateway sends mails for applications and for other systems at home, and keeps each of them. See [api-changes.md](api-changes.md) for the API, and the
 [record in core](../../../../../core/docs/feature-enhancements/2026-12-26/mail-service/api-changes.md) for what applications use.
