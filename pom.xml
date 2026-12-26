@@ -24,5 +24,6 @@
         <module>gateway/gateway-server</module>
         <module>apps/sample-app/sample-app-server</module>
         <module>apps/home-backup/home-backup-server</module>
+        <module>apps/meds-tracker/meds-tracker-server</module>
     </modules>
 </project>

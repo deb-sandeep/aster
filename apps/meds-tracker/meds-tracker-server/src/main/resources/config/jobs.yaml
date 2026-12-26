@@ -1,0 +1,6 @@
+aster:
+  jobs:
+    reminders:
+      type: ReminderJob
+      description: Mails what has to be ordered, or was forgotten
+      schedule: 0 0 8 * * ?

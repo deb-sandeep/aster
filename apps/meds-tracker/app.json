@@ -1,0 +1,18 @@
+{
+  "contract": 1,
+  "id": "meds-tracker",
+  "name": "Meds Tracker",
+  "version": "1.0.0",
+  "section": "Health",
+  "server": { "port": 9103 },
+  "spas": [
+    { "id": "meds", "name": "Meds Tracker", "icon": "capsule", "color": "#fbd5e0", "access": "role:manager" }
+  ],
+  "roles": [ "manager" ],
+  "api": {
+    "access": "role:manager",
+    "rules": [
+      { "path": "/ClientDataStore/Personal/**", "access": "login" }
+    ]
+  }
+}

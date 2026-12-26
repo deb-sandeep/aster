@@ -1,0 +1,40 @@
+package com.sandy.aster.meds.service.order;
+
+import com.sandy.aster.meds.dao.medicine.Form;
+import com.sandy.aster.meds.dao.medicine.PackType;
+import com.sandy.aster.meds.dao.order.OrderKind;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * What to buy, before it is ordered.
+ *
+ * @param orderDate   The order day it belongs to
+ * @param buyOn       The order day, or today if that is over
+ * @param arrivesOn   If it is ordered on that day
+ * @param coversUntil The first day it doesn't have to last for
+ */
+public record Plan( OrderKind kind, LocalDate orderDate, LocalDate buyOn, LocalDate arrivesOn,
+                    LocalDate coversUntil, List<Line> lines ) {
+
+    /**
+     * @param left       On the day of buying
+     * @param onTheWay   Already ordered, and not there by then
+     * @param suggested  Packs
+     * @param packs      The same, unless it was changed by hand
+     * @param runsOut    If nothing is bought. Null if that is far away
+     * @param buyBy      The last day on which an order arrives in time. Null if it doesn't run out
+     * @param lastsUntil With these packs. Null if that is far away
+     * @param counted    If false, nobody has said yet how much there is
+     */
+    public record Line( long medicineId, String name, Form form, PackType packType, BigDecimal packSize,
+                        BigDecimal left, BigDecimal onTheWay, BigDecimal needed, int suggested, int packs,
+                        LocalDate runsOut, LocalDate buyBy, LocalDate lastsUntil, boolean counted ) {}
+
+    /** Without those of which nothing is bought. */
+    public List<Line> linesToBuy() {
+        return lines.stream().filter( l -> l.packs() > 0 ).toList() ;
+    }
+}

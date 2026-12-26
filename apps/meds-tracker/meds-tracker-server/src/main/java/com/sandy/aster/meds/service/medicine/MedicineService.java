@@ -1,0 +1,112 @@
+package com.sandy.aster.meds.service.medicine;
+
+import com.sandy.aster.core.api.ConflictException;
+import com.sandy.aster.core.api.InvalidRequestException;
+import com.sandy.aster.core.api.NotFoundException;
+import com.sandy.aster.meds.dao.medicine.Medicine;
+import com.sandy.aster.meds.dao.medicine.repo.MedicineRepo;
+import com.sandy.aster.meds.dao.order.repo.PurchaseItemRepo;
+import com.sandy.aster.meds.dao.regimen.Regimen;
+import com.sandy.aster.meds.dao.regimen.repo.RegimenRepo;
+import com.sandy.aster.meds.dao.stock.repo.StockEntryRepo;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class MedicineService {
+
+    private static final BigDecimal LARGEST_PACK = new BigDecimal( "10000" ) ;
+
+    private final MedicineRepo medicineRepo ;
+    private final RegimenRepo regimenRepo ;
+    private final StockEntryRepo entryRepo ;
+    private final PurchaseItemRepo itemRepo ;
+    private final Clock clock ;
+
+    @Transactional
+    public Medicine add( MedicineDraft draft ) {
+        return save( new Medicine(), draft ) ;
+    }
+
+    @Transactional
+    public Medicine change( long id, MedicineDraft draft ) {
+        Medicine medicine = get( id ) ;
+        if( draft.form() != medicine.getForm() && isFormFixed( id ) ) {
+            throw new ConflictException( "The form can't change any more: stock and doses are counted in it" ) ;
+        }
+        return save( medicine, draft ) ;
+    }
+
+    /** Once there is stock or somebody takes it, its numbers would change their meaning. */
+    public boolean isFormFixed( long id ) {
+        return entryRepo.existsByMedicineId( id ) || regimenRepo.existsByMedicineId( id )
+                || itemRepo.existsByMedicineId( id ) ;
+    }
+
+    private Medicine save( Medicine medicine, MedicineDraft draft ) {
+        String name = draft.name().strip() ;
+        String strength = clean( draft.strength() ) ;
+        if( draft.packSize().signum() <= 0 || draft.packSize().compareTo( LARGEST_PACK ) > 0
+                || draft.packSize().stripTrailingZeros().scale() > 0 ) {
+            throw new InvalidRequestException( "The pack size must be a whole number from 1 to 10000" ) ;
+        }
+        boolean isTaken = medicineRepo.findByDeletedAtIsNullOrderByNameAscStrengthAsc().stream()
+                .anyMatch( m -> !m.getId().equals( medicine.getId() ) && m.getName().equalsIgnoreCase( name )
+                             && Objects.equals( lower( m.getStrength() ), lower( strength ) )
+                             && m.getForm() == draft.form() ) ;
+        if( isTaken ) throw new ConflictException( "This medicine is already there" ) ;
+        medicine.setName( name ) ;
+        medicine.setStrength( strength ) ;
+        medicine.setForm( draft.form() ) ;
+        medicine.setPackType( draft.packType() ) ;
+        medicine.setPackSize( draft.packSize() ) ;
+        medicine.setComposition( clean( draft.composition() ) ) ;
+        medicine.setPurpose( clean( draft.purpose() ) ) ;
+        medicine.setMechanism( clean( draft.mechanism() ) ) ;
+        medicine.setNotes( clean( draft.notes() ) ) ;
+        return medicineRepo.save( medicine ) ;
+    }
+
+    /** With its stock. Older doses and orders still name it. */
+    @Transactional
+    public void delete( long id ) {
+        Medicine medicine = get( id ) ;
+        LocalDate today = LocalDate.now( clock ) ;
+        List<Regimen> regimens = regimenRepo.findByMedicineIdOrderByStartDateDesc( id ) ;
+        if( regimens.stream().anyMatch( r -> r.isCurrentOrLater( today ) ) ) {
+            throw new ConflictException( "Somebody takes " + medicine.getFullName() + ". Stop it there first." ) ;
+        }
+        if( regimens.isEmpty() && !itemRepo.existsByMedicineId( id ) ) medicineRepo.delete( medicine ) ;
+        else medicine.setDeletedAt( clock.instant() ) ;
+    }
+
+    public Medicine get( long id ) {
+        return medicineRepo.findById( id ).filter( m -> m.getDeletedAt() == null )
+                .orElseThrow( () -> new NotFoundException( "Medicine " + id + " not found" ) ) ;
+    }
+
+    /** Also deleted ones, by ID. */
+    public Map<Long, Medicine> getAllById() {
+        return medicineRepo.findAll().stream().collect( Collectors.toMap( Medicine::getId, Function.identity() ) ) ;
+    }
+
+    private static String clean( String text ) {
+        return text == null || text.isBlank() ? null : text.strip() ;
+    }
+
+    private static String lower( String text ) {
+        return text == null ? null : text.toLowerCase( Locale.ROOT ) ;
+    }
+}
