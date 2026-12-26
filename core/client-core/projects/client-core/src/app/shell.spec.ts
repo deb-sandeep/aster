@@ -19,6 +19,43 @@ const refuse = async ( http:HttpTestingController, url = '/api/test-app/Note' ) 
   await settle() ;
 } ;
 
+describe( 'alerts', () => {
+
+  const COUNT = '/api/gateway/Alert/Count' ;
+
+  const bell = async ( data:unknown ) => {
+    const { http } = await startTestApp( USER ) ;
+    const fixture = TestBed.createComponent( AppShellComponent ) ;
+    fixture.detectChanges() ;
+    http.expectOne( COUNT ).flush( ok( data ) ) ;
+    await settle() ;
+    fixture.detectChanges() ;
+    const link = fixture.nativeElement.querySelector( '.alerts-link' ) as HTMLElement | null ;
+    fixture.destroy() ;
+    return link ;
+  } ;
+
+  it( 'shows how many are unread, and whether it is urgent', async () => {
+    const link = await bell( { unread: 3, urgent: true } ) ;
+    expect( link?.getAttribute( 'href' ) ).toBe( '/alerts' ) ;
+    expect( link?.querySelector( '.alert-count.urgent' )?.textContent ).toBe( '3' ) ;
+  } ) ;
+
+  it( 'shows no number if all are read', async () => {
+    const link = await bell( { unread: 0, urgent: false } ) ;
+    expect( link ).not.toBeNull() ;
+    expect( link?.querySelector( '.alert-count' ) ).toBeNull() ;
+  } ) ;
+
+  it( 'shows no bell if there is no answer, and does not ask for a guest', async () => {
+    expect( await bell( null ) ).toBeNull() ;
+    TestBed.resetTestingModule() ;
+    const { http } = await startTestApp( null ) ;
+    TestBed.createComponent( AppShellComponent ).detectChanges() ;
+    http.expectNone( COUNT ) ;
+  } ) ;
+} ) ;
+
 describe( 'session', () => {
 
   it( 'leads from the name to the account', async () => {

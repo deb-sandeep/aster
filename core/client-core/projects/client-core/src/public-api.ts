@@ -6,6 +6,9 @@ export * from './app/bootstrap' ;
 export { BrowserPage } from './session/browser-page' ;
 export * from './session/session.service' ;
 
+// Alerts
+export * from './alerts/alert-count.service' ;
+
 // Components
 export * from './components/alerts-display/alert.service' ;
 export * from './components/alerts-display/alerts-display.component' ;

@@ -61,3 +61,33 @@
 .logout-failed {
     color: orange;
 }
+
+.alerts-link {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-right: 6px;
+    color: wheat;
+    font-size: 18px;
+    text-decoration: none;
+}
+
+.alerts-link:hover {
+    color: white;
+}
+
+.alert-count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background-color: #f5c542;
+    color: black;
+    font-weight: bold;
+    font-size: 12px;
+    text-align: center;
+}
+
+.alert-count.urgent {
+    background-color: #d00;
+    color: white;
+}

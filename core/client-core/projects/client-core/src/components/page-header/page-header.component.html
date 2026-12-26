@@ -60,6 +60,23 @@
       <span class="logout-failed">Logout failed</span>
     }
 
+    @if( alerts.count(); as count ) {
+      <a class="alerts-link"
+         href="/alerts"
+         [title]="count.unread ? count.unread + ' unread alerts' : 'Alerts'"
+         [attr.aria-label]="count.unread ? count.unread + ' unread alerts' : 'Alerts'">
+        <span class="bi"
+              [class.bi-bell]="!count.unread"
+              [class.bi-bell-fill]="count.unread"
+              aria-hidden="true"></span>
+
+        @if( count.unread ) {
+          <span class="alert-count"
+                [class.urgent]="count.urgent">{{ count.unread > 99 ? '99+' : count.unread }}</span>
+        }
+      </a>
+    }
+
     @if( session.user(); as user ) {
       <a class="account-link"
          href="/account"
