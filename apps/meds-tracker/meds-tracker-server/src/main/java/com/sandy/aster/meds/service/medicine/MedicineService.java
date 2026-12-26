@@ -79,9 +79,6 @@ public class MedicineService {
         medicine.setPackType( draft.packType() ) ;
         medicine.setPackSize( draft.packSize() ) ;
         medicine.setPackPrice( price ) ;
-        medicine.setComposition( clean( draft.composition() ) ) ;
-        medicine.setPurpose( clean( draft.purpose() ) ) ;
-        medicine.setMechanism( clean( draft.mechanism() ) ) ;
         medicine.setNotes( clean( draft.notes() ) ) ;
         return medicineRepo.save( medicine ) ;
     }

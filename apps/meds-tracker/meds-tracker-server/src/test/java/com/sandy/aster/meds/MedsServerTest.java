@@ -345,6 +345,17 @@ class MedsServerTest {
     }
 
     @Test
+    void aChangeLeavesTheDescriptionAlone() throws Exception {
+        long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
+        db.execute( "UPDATE medicine SET composition = 'C', purpose = 'P', mechanism = 'M'" ) ;
+        JsonNode changed = ok( "PUT", "/Medicine/" + a, priced( "A2", 10, 50 ) ) ;
+        assertThat( changed.at( "/medicine/name" ).asString() ).isEqualTo( "A2" ) ;
+        assertThat( changed.at( "/composition" ).asString() ).isEqualTo( "C" ) ;
+        assertThat( changed.at( "/purpose" ).asString() ).isEqualTo( "P" ) ;
+        assertThat( changed.at( "/mechanism" ).asString() ).isEqualTo( "M" ) ;
+    }
+
+    @Test
     void anOrderKeepsItsPrices() throws Exception {
         long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
         regimen( person( "P1" ), a, 1, "2026-12-01" ) ;

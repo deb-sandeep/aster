@@ -34,9 +34,6 @@ export interface MedicineInput {
   packSize:number ;
   // Of one pack, in rupees. Null if it isn't known
   packPrice:number | null ;
-  composition:string | null ;
-  purpose:string | null ;
-  mechanism:string | null ;
   notes:string | null ;
 }
 

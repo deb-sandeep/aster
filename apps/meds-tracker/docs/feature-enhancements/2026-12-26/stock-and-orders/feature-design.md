@@ -47,6 +47,8 @@ The form decides the unit. Doses, stock and pack size of a medicine are all in t
 - **Pack size is what can really be used.** If a spray needs some puffs before its first use, enter a little less than its label says.
 - Form and pack size are asked for when a medicine is added. Once it has stock or a regimen, its form is fixed, since its numbers would change their meaning. A new
   pack size applies from then on: stock is kept in units, not in packs.
+- **Composition, what it does and how it acts are static data.** They will be imported, which isn't built yet. Nobody edits them, and changing a medicine leaves them
+  as they are.
 - **There is no strength.** The brand name tells it. Later it will be part of the composition, for each chemical.
 - Forms are a list in the code. Another one, such as drops, needs a line there and no change to the database.
 - **A spray belongs to one person.** If two people use the same product, it is entered twice, with the person in its name. Otherwise one could run out while the
@@ -237,3 +239,4 @@ The mail service comes first. The new schema has to be added to the external con
 | 5 | 2026-12-26 | Prices, cost of an order, and the monthly need |
 | 6 | 2026-12-26 | Discount |
 | 7 | 2026-12-26 | Packs are rounded so that all medicines end close to the same day |
+| 8 | 2026-12-26 | The description is imported data |

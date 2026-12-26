@@ -4,7 +4,7 @@ import { MedsApiService } from '../api/meds-api.service' ;
 import { amountText, BOTTLE_PARTS, FORMS, infoOf, PACK_TYPES, packName } from '../entities/form' ;
 import { Form, MedicineDetail, MedicineInput, PackType } from '../entities/meds' ;
 
-/** Adds a medicine with its stock, or changes one. Its description can only be changed later. Create it only while it is open. */
+/** Adds a medicine with its stock, or changes one. Create it only while it is open. */
 @Component( {
   selector: 'medicine-dialog',
   imports: [ ModalDialogComponent ],
@@ -30,9 +30,6 @@ export class MedicineDialogComponent implements OnInit {
     packType: 'STRIP',
     packSize: 15,
     packPrice: null,
-    composition: null,
-    purpose: null,
-    mechanism: null,
     notes: null,
   } ) ;
   protected info = computed( () => infoOf( this.draft().form ) ) ;
@@ -56,9 +53,6 @@ export class MedicineDialogComponent implements OnInit {
         packType: d.medicine.packType,
         packSize: d.medicine.packSize,
         packPrice: d.medicine.packPrice,
-        composition: d.composition,
-        purpose: d.purpose,
-        mechanism: d.mechanism,
         notes: d.notes,
       } ) ;
     }

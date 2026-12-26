@@ -1,6 +1,6 @@
 <modal-dialog [title]="detail() ? 'Change medicine' : 'New medicine'"
               [width]="560"
-              [height]="detail() ? 610 : 460"
+              [height]="detail() ? 400 : 460"
               [show]="true"
               [(messages)]="messages"
               (hide)="closed.emit()"
@@ -68,30 +68,7 @@
       </label>
     </div>
 
-    @if( detail() ) {
-      <label>
-        Composition
-        <textarea class="form-control form-control-sm"
-                  rows="2"
-                  [value]="draft().composition ?? ''"
-                  (input)="change( { composition: textOf( $event ) || null } )"></textarea>
-      </label>
-      <label>
-        What it does
-        <textarea class="form-control form-control-sm"
-                  rows="2"
-                  [value]="draft().purpose ?? ''"
-                  (input)="change( { purpose: textOf( $event ) || null } )"></textarea>
-      </label>
-      <label>
-        How it acts
-        <textarea class="form-control form-control-sm"
-                  rows="2"
-                  [value]="draft().mechanism ?? ''"
-                  (input)="change( { mechanism: textOf( $event ) || null } )"></textarea>
-      </label>
-    }
-    @else {
+    @if( !detail() ) {
       <div class="line">
         <label>
           Full {{ packName( draft().packType, 2 ) }} you have now
