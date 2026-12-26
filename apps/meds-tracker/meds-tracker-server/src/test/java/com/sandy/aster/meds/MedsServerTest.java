@@ -115,7 +115,7 @@ class MedsServerTest {
         long s = medicine( "S", "SYRUP", "BOTTLE", 200 ) ;
         regimen( p1, a, 1, "2026-12-01" ) ;
         regimen( p1, s, 10, "2026-12-01" ) ;
-        count( Map.of( a, 12, s, 150 ) ) ;
+        count( Map.of( a, 12, s, 130 ) ) ;
 
         JsonNode plan = get( "/Order/Plan/MONTHLY" ) ;
         assertThat( plan.at( "/orderDate" ).asString() ).isEqualTo( "2027-01-01" ) ;
@@ -142,7 +142,7 @@ class MedsServerTest {
         ok( "POST", receive, Map.of( "day", "2027-01-04", "packs", Map.of( a, 2, s, 2 ) ) ) ;
         assertThat( stock( a, "left" ) ).isEqualTo( 38 ) ;
         assertThat( stock( a, "onTheWay" ) ).isEqualTo( 0 ) ;
-        assertThat( stock( s, "left" ) ).isEqualTo( 510 ) ;
+        assertThat( stock( s, "left" ) ).isEqualTo( 490 ) ;
         assertThat( call( "manager", "POST", receive, Map.of( "day", "2027-01-05", "packs", Map.of( a, 2, s, 2 ) ) ).status() ).isEqualTo( 409 ) ;
 
         // 12 + 30 - 31 tablets are left then, as in the design

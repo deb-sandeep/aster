@@ -33,7 +33,7 @@ class OrderPlannerTest {
 
     @ParameterizedTest
     @CsvSource( { "2027-01-01, 12, 41, 2", "2027-02-01, 11, 38, 2", "2027-03-01, 13, 41, 2", "2027-01-01, 41, 41, 0",
-                  "2027-01-01, 40, 41, 1" } )
+                  "2027-01-01, 40, 41, 0" } )
     void aTabletADay( String orderDay, String stock, String needed, int packs ) {
         Plan.Line line = monthly( orderDay, orderDay, medicine( Form.TABLET, "15", supply( orderDay, stock, "1" ) ) )
                 .lines().getFirst() ;
@@ -41,8 +41,26 @@ class OrderPlannerTest {
         assertThat( line.suggested() ).isEqualTo( packs ) ;
     }
 
+    /** All aim at 11 February, and the next order arrives on 4 February. */
     @ParameterizedTest
-    @CsvSource( { "TABLET, 15, 1, 12, 41, 2", "SYRUP, 200, 10, 150, 410, 2", "SPRAY, 120, 4, 60, 164, 1" } )
+    @CsvSource( {
+            // One less ends 6 days before it, and one more 9 days after it
+            "15, 5, 2, 2027-02-05", "15, 20, 1, 2027-02-05",
+            // One less is too early for the delivery
+            "15, 3, 3, 2027-02-18",
+            // One more is closer, and both are as close
+            "10, 5, 4, 2027-02-15", "10, 6, 3, 2027-02-06", "5, 0, 8, 2027-02-10",
+            // Exactly on the day of the delivery is enough
+            "30, 4, 1, 2027-02-04", "30, 3, 2, 2027-03-05" } )
+    void allMedicinesEndCloseToTheSameDay( String pack, String stock, int packs, String end ) {
+        Plan.Line line = monthly( "2027-01-01", "2027-01-01", medicine( Form.TABLET, pack, supply( "2027-01-01", stock, "1" ) ) )
+                .lines().getFirst() ;
+        assertThat( line.suggested() ).isEqualTo( packs ) ;
+        assertThat( line.lastsUntil() ).isEqualTo( day( end ) ) ;
+    }
+
+    @ParameterizedTest
+    @CsvSource( { "TABLET, 15, 1, 12, 41, 2", "SYRUP, 200, 10, 150, 410, 1", "SPRAY, 120, 4, 60, 164, 1" } )
     void eachForm( Form form, String pack, String dose, String stock, String needed, int packs ) {
         Plan.Line line = monthly( "2027-01-01", "2027-01-01",
                                   medicine( form, pack, supply( "2027-01-01", stock, dose ) ) ).lines().getFirst() ;

@@ -14,11 +14,12 @@ import java.util.List;
  * @param orderDate   The order day it belongs to
  * @param buyOn       The order day, or today if that is over
  * @param arrivesOn   If it is ordered on that day
- * @param coversUntil The first day it doesn't have to last for
+ * @param mustLastUntil When the following order arrives. Whatever is suggested lasts until then
+ * @param coversUntil The same with the margin. Everything should end close to this day
  * @param discountPercent Of the whole order. 0 if there is none
  */
 public record Plan( OrderKind kind, LocalDate orderDate, LocalDate buyOn, LocalDate arrivesOn,
-                    LocalDate coversUntil, int discountPercent, List<Line> lines ) {
+                    LocalDate mustLastUntil, LocalDate coversUntil, int discountPercent, List<Line> lines ) {
 
     /** What the pharmacy usually gives. */
     public static final int USUAL_DISCOUNT = 10 ;
@@ -40,7 +41,7 @@ public record Plan( OrderKind kind, LocalDate orderDate, LocalDate buyOn, LocalD
                         LocalDate runsOut, LocalDate buyBy, LocalDate lastsUntil, boolean counted ) {}
 
     public Plan withDiscount( int percent ) {
-        return new Plan( kind, orderDate, buyOn, arrivesOn, coversUntil, percent, lines ) ;
+        return new Plan( kind, orderDate, buyOn, arrivesOn, mustLastUntil, coversUntil, percent, lines ) ;
     }
 
     /** Without those of which nothing is bought. */

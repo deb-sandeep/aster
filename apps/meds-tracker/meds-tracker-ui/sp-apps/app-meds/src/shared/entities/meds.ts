@@ -115,6 +115,8 @@ export interface Plan {
   orderDate:Day ;
   buyOn:Day ;
   arrivesOn:Day ;
+  // When the following order arrives
+  mustLastUntil:Day ;
   coversUntil:Day ;
   // Of the whole order. 0 if there is none
   discountPercent:number ;

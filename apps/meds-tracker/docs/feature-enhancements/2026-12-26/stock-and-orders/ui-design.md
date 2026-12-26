@@ -71,8 +71,8 @@ Earlier orders:  1 January · received    ...
 Each medicine has a bar, to choose packs that make all medicines last equally long:
 
 - **From today on:** the days that the stock covers, then those that this order adds. A red part has nothing left until the order arrives.
-- **The goal** is a yellow part, from the next order day until the end of delivery and margin. A bar should reach its end.
-- **Lasts until** says how many days are to spare, or missing. Bar and date follow each change of the packs.
+- **The goal** is a yellow part, from the next order day until the end of delivery and margin. The suggested packs make each bar end as close to its end as possible.
+- **Lasts until** says how many days are to spare when the next order arrives, or missing. Bar and date follow each change of the packs.
 - Bars show four months, with lines as on Overview.
 
 In this example, the early strip of medicine B has arrived.
@@ -181,3 +181,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 12 | 2026-12-26 | Order: 10% discount |
 | 13 | 2026-12-26 | Count begins with adding, and its button says what it does |
 | 14 | 2026-12-26 | People: three cards in a row |
+| 15 | 2026-12-26 | Order: packs that make all medicines end close to the same day |

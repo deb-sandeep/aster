@@ -40,7 +40,7 @@ export class SettingsPageComponent implements OnInit {
     {
       id: 'marginDays',
       label: 'Margin in days',
-      hint: 'The stock lasts this much longer, for a late order or a wrong count',
+      hint: 'Medicines aim to last this much longer than the delivery. Large packs can end sooner',
       min: 0,
       max: 60,
     },

@@ -100,7 +100,14 @@ For each medicine, on the order day:
 
 > needed = all doses from this order day until the next one + delivery + margin
 >
-> packs = ( needed − stock − already on its way ) ÷ pack size, rounded up, and never below 0
+> packs = ( needed − stock − already on its way ) ÷ pack size, rounded up or down, and never below 0
+
+**All medicines aim at the same day:** the next order day + delivery + margin. Packs are rounded so that a medicine ends as close to it as possible:
+
+- **Down**, if one pack less ends closer to that day. A pack isn't bought only to fill the margin.
+- **Up**, if one pack less would end before the next order arrives, or if one more ends closer.
+
+So the margin is what medicines aim at, and the delivery what they always reach. With large packs, some end only a day after it.
 
 One tablet a day, in strips of 15:
 
@@ -115,7 +122,7 @@ On 1 January, for each form:
 | Medicine | Dose a day | Stock | Needed for 41 days | Missing | Buy |
 |---|---|---|---|---|---|
 | Tablet, strip of 15 | 1 tablet | 12 | 41 | 29 | 2 strips |
-| Syrup, bottle of 200 ml | 10 ml | 150 ml | 410 ml | 260 ml | 2 bottles |
+| Syrup, bottle of 200 ml | 10 ml | 150 ml | 410 ml | 260 ml | 1 bottle: ends on 5 February, and 2 only on 25 February |
 | Spray, unit of 120 puffs | 4 puffs | 60 puffs | 164 puffs | 104 puffs | 1 unit |
 
 - The first order brings everything into line. There is no special case for it.
@@ -229,3 +236,4 @@ The mail service comes first. The new schema has to be added to the external con
 | 4 | 2026-12-26 | No strength |
 | 5 | 2026-12-26 | Prices, cost of an order, and the monthly need |
 | 6 | 2026-12-26 | Discount |
+| 7 | 2026-12-26 | Packs are rounded so that all medicines end close to the same day |

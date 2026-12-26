@@ -27,7 +27,7 @@ export interface OrderRow {
   segments:Segment[] ;
   // Of these packs. Null if the price isn't known
   cost:number | null ;
-  // Days that it lasts longer than needed. Below 0 if it is too short, and null if it lasts very long
+  // Days left when the next order arrives. Below 0 if it is too short, and null if it lasts very long
   spare:number | null ;
 }
 
@@ -58,7 +58,7 @@ export class PlanStore extends BaseStore {
       line,
       segments: this.segmentsOf( line, plan ),
       cost: costOf( line.packPrice, line.packs ),
-      spare: line.lastsUntil === null ? null : daysBetween( plan.coversUntil, line.lastsUntil ),
+      spare: line.lastsUntil === null ? null : daysBetween( plan.mustLastUntil, line.lastsUntil ),
     } ) ) ;
   } ) ;
 

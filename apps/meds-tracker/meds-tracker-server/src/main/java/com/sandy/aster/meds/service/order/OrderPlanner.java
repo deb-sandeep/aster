@@ -8,6 +8,7 @@ import com.sandy.aster.meds.service.stock.Supply;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
@@ -42,7 +43,8 @@ public class OrderPlanner {
         Plan plan = plan( OrderKind.EARLY, orderDate, today, monthlyArrival.plusDays( schedule.marginDays() ),
                           tooShort, changedPacks ) ;
         // What is on its way can be enough, only late
-        return new Plan( plan.kind(), orderDate, today, plan.arrivesOn(), plan.coversUntil(), plan.discountPercent(),
+        return new Plan( plan.kind(), orderDate, today, plan.arrivesOn(), plan.mustLastUntil(),
+                         plan.coversUntil(), plan.discountPercent(),
                          plan.lines().stream().filter( l -> l.suggested() > 0 ).toList() ) ;
     }
 
@@ -54,7 +56,33 @@ public class OrderPlanner {
                        List<StockedMedicine> medicines, Map<Long, Integer> changedPacks ) {
         List<Plan.Line> lines = medicines.stream()
                 .map( m -> line( m, buyOn, coversUntil, changedPacks.get( m.medicine().getId() ) ) ).toList() ;
-        return new Plan( kind, orderDate, buyOn, schedule.arrivalOf( buyOn ), coversUntil, Plan.USUAL_DISCOUNT, lines ) ;
+        return new Plan( kind, orderDate, buyOn, schedule.arrivalOf( buyOn ),
+                         mustLastUntil( coversUntil ), coversUntil, Plan.USUAL_DISCOUNT, lines ) ;
+    }
+
+    /**
+     * The packs with which it ends closest to the day that all medicines aim
+     * at. That can be one less than would fill the margin, but it never ends
+     * before the following order arrives.
+     */
+    private int suggest( Medicine medicine, Supply supply, BigDecimal missing, LocalDate buyOn, LocalDate coversUntil ) {
+        int more = missing.divide( medicine.getPackSize(), 0, RoundingMode.CEILING ).intValueExact() ;
+        if( more == 0 ) return 0 ;
+        LocalDate endWithLess = lastsUntil( medicine, supply, buyOn, more - 1 ) ;
+        if( endWithLess == null ) return more - 1 ;
+        if( endWithLess.isBefore( mustLastUntil( coversUntil ) ) ) return more ;
+        LocalDate endWithMore = lastsUntil( medicine, supply, buyOn, more ) ;
+        boolean isLessCloser = endWithMore == null || ChronoUnit.DAYS.between( endWithLess, coversUntil )
+                                                      <= ChronoUnit.DAYS.between( coversUntil, endWithMore ) ;
+        return isLessCloser ? more - 1 : more ;
+    }
+
+    private LocalDate mustLastUntil( LocalDate coversUntil ) {
+        return coversUntil.minusDays( schedule.marginDays() ) ;
+    }
+
+    private LocalDate lastsUntil( Medicine medicine, Supply supply, LocalDate buyOn, int packs ) {
+        return supply.lastsUntil( buyOn, medicine.getPackSize().multiply( BigDecimal.valueOf( packs ) ) ) ;
     }
 
     private Plan.Line line( StockedMedicine m, LocalDate buyOn, LocalDate coversUntil, Integer changed ) {
@@ -64,14 +92,14 @@ public class OrderPlanner {
         BigDecimal onTheWay = supply.arrivingAfter( buyOn ) ;
         BigDecimal needed = supply.needed( buyOn, coversUntil ) ;
         BigDecimal missing = needed.subtract( left ).subtract( onTheWay ).max( BigDecimal.ZERO ) ;
-        int suggested = missing.divide( medicine.getPackSize(), 0, RoundingMode.CEILING ).intValueExact() ;
+        int suggested = suggest( medicine, supply, missing, buyOn, coversUntil ) ;
         int packs = changed == null ? suggested : changed ;
         LocalDate runsOut = supply.runsOut() ;
         return new Plan.Line(
                 medicine.getId(), medicine.getName(), medicine.getForm(), medicine.getPackType(),
                 medicine.getPackSize(), medicine.getPackPrice(), left, onTheWay, needed, suggested, packs,
                 runsOut, runsOut == null ? null : runsOut.minusDays( schedule.deliveryDays() ),
-                supply.lastsUntil( buyOn, medicine.getPackSize().multiply( BigDecimal.valueOf( packs ) ) ),
+                lastsUntil( medicine, supply, buyOn, packs ),
                 supply.isKnown() ) ;
     }
 }

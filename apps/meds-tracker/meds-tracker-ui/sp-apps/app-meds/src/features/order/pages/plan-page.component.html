@@ -24,7 +24,9 @@
     </h3>
     <p class="hint">
       If it is ordered on {{ plan.buyOn | date:'d MMMM' }}, it arrives on
-      {{ plan.arrivesOn | date:'d MMMM' }} and should last until {{ plan.coversUntil | date:'d MMMM' }}.
+      {{ plan.arrivesOn | date:'d MMMM' }} and has to last until
+      {{ plan.mustLastUntil | date:'d MMMM' }}, when the next one arrives. The suggested packs make all
+      medicines end as close as possible to {{ plan.coversUntil | date:'d MMMM' }}.
     </p>
 
     @if( store.uncounted() > 0 ) {
@@ -200,7 +202,7 @@
         <span class="swatch order"></span> This order
         <span class="swatch gap"></span> Nothing left
         <span class="swatch goal"></span> Next order on {{ store.nextOrder() | date:'d MMMM' }}, with
-        delivery and margin. Bars should reach the end of it.
+        delivery and margin. Bars should end close to the end of it.
       </p>
     }
 
