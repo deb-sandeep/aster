@@ -97,7 +97,12 @@ Syrup H                 1 bottle       80 ml   1 December      [Returned] [Throw
 Name [ Syrup F       ]   Strength [          ]
 Form ( ) Tablet  ( ) Capsule  (o) Syrup  ( ) Spray
 Pack [ Bottle v ] of [ 200 ] ml
+Full bottles you have now [ 1 ]   Other ml, in an open bottle [ 80 ]   (1/4) (1/2) (3/4)
+280 ml in all
 ```
+
+- **What is there now** is asked for at once, as full packs and what is left of an open one. It is the first count. Empty means that it is counted later.
+- **The description isn't asked for here.** Until there is a better way to fill it in, it can be changed on the page of the medicine.
 
 The page of one medicine has:
 
@@ -136,3 +141,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 1 | 2026-12-26 | Draft |
 | 2 | 2026-12-26 | Syrups and sprays: packs and units instead of strips and tablets |
 | 3 | 2026-12-26 | As built |
+| 4 | 2026-12-26 | A new medicine comes with its stock, and without a description |

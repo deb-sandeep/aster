@@ -292,14 +292,36 @@ class MedsServerTest {
     }
 
     @Test
+    void aNewMedicineCanComeWithItsStock() throws Exception {
+        // Two strips of 15 and 4.5 tablets
+        JsonNode counted = ok( "POST", "/Medicine", Map.of( "medicine", medicineReq( "A", "TABLET", "STRIP", 15 ), "stock", 34.5 ) ) ;
+        assertThat( counted.at( "/medicine/left" ).asDouble() ).isEqualTo( 34.5 ) ;
+        assertThat( counted.at( "/medicine/lastCounted" ).asString() ).isEqualTo( "2027-01-01" ) ;
+        assertThat( counted.at( "/entries" ).size() ).isEqualTo( 1 ) ;
+
+        // Less than one pack, and none at all
+        assertThat( ok( "POST", "/Medicine", Map.of( "medicine", medicineReq( "S", "SYRUP", "BOTTLE", 200 ), "stock", 80 ) )
+                .at( "/medicine/left" ).asInt() ).isEqualTo( 80 ) ;
+        assertThat( ok( "POST", "/Medicine", Map.of( "medicine", medicineReq( "Z", "SPRAY", "UNIT", 120 ), "stock", 0 ) )
+                .at( "/medicine/counted" ).asBoolean() ).isTrue() ;
+        assertThat( ok( "POST", "/Medicine", Map.of( "medicine", medicineReq( "N", "TABLET", "STRIP", 15 ) ) )
+                .at( "/medicine/counted" ).asBoolean() ).isFalse() ;
+
+        // With a wrong count, the medicine isn't added either
+        Map<String, Object> wrong = Map.of( "medicine", medicineReq( "W", "TABLET", "STRIP", 15 ), "stock", -1 ) ;
+        assertThat( call( "manager", "POST", "/Medicine", wrong ).status() ).isEqualTo( 400 ) ;
+        assertThat( get( "/Medicine" ).size() ).isEqualTo( 4 ) ;
+    }
+
+    @Test
     void theFormIsFixedOnceThereIsStock() throws Exception {
         long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
         ok( "PUT", "/Medicine/" + a, medicineReq( "A", "CAPSULE", "STRIP", 15 ) ) ;
         count( Map.of( a, 5 ) ) ;
         assertThat( call( "manager", "PUT", "/Medicine/" + a, medicineReq( "A", "TABLET", "STRIP", 15 ) ).status() ).isEqualTo( 409 ) ;
         ok( "PUT", "/Medicine/" + a, medicineReq( "A", "CAPSULE", "BOTTLE", 30 ) ) ;
-        assertThat( call( "manager", "POST", "/Medicine", medicineReq( "a", "CAPSULE", "STRIP", 10 ) ).status() ).isEqualTo( 409 ) ;
-        assertThat( call( "manager", "POST", "/Medicine", medicineReq( "B", "CAPSULE", "STRIP", 0 ) ).status() ).isEqualTo( 400 ) ;
+        assertThat( call( "manager", "POST", "/Medicine", Map.of( "medicine", medicineReq( "a", "CAPSULE", "STRIP", 10 ) ) ).status() ).isEqualTo( 409 ) ;
+        assertThat( call( "manager", "POST", "/Medicine", Map.of( "medicine", medicineReq( "B", "CAPSULE", "STRIP", 0 ) ) ).status() ).isEqualTo( 400 ) ;
     }
 
     @Test
@@ -345,7 +367,7 @@ class MedsServerTest {
     }
 
     private long medicine( String name, String form, String pack, int size ) throws Exception {
-        return ok( "POST", "/Medicine", medicineReq( name, form, pack, size ) ).at( "/medicine/id" ).asLong() ;
+        return ok( "POST", "/Medicine", Map.of( "medicine", medicineReq( name, form, pack, size ) ) ).at( "/medicine/id" ).asLong() ;
     }
 
     private Map<String, Object> dose( long medicine, double dose, String start ) {

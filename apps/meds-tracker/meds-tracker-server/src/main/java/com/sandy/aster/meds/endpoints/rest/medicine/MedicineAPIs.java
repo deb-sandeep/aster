@@ -5,6 +5,7 @@ import com.sandy.aster.meds.dao.medicine.Medicine;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.EntryVO;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.MedicineDetailVO;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.MedicineVO;
+import com.sandy.aster.meds.endpoints.rest.medicine.vo.reqres.AddMedicineReq;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.reqres.CountReq;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.reqres.EntryReq;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.reqres.MedicineReq;
@@ -62,8 +63,8 @@ public class MedicineAPIs {
     }
 
     @PostMapping
-    public ResponseEntity<AR<MedicineDetailVO>> addMedicine( @Valid @RequestBody MedicineReq req ) {
-        return getMedicine( medicineService.add( req.toDraft() ).getId() ) ;
+    public ResponseEntity<AR<MedicineDetailVO>> addMedicine( @Valid @RequestBody AddMedicineReq req ) {
+        return getMedicine( medicineService.add( req.medicine().toDraft(), req.stock() ).getId() ) ;
     }
 
     @PutMapping( "/{id}" )

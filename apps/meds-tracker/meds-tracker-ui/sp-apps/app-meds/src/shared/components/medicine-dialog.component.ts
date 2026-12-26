@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core' ;
 import { ModalDialogComponent } from '@aster/client-core' ;
 import { MedsApiService } from '../api/meds-api.service' ;
-import { FORMS, infoOf, PACK_TYPES, packName } from '../entities/form' ;
+import { amountText, BOTTLE_PARTS, FORMS, infoOf, PACK_TYPES, packName } from '../entities/form' ;
 import { Form, MedicineDetail, MedicineInput, PackType } from '../entities/meds' ;
 
-/** Adds a medicine, or changes one. Create it only while it is open. */
+/** Adds a medicine with its stock, or changes one. Its description can only be changed later. Create it only while it is open. */
 @Component( {
   selector: 'medicine-dialog',
   imports: [ ModalDialogComponent ],
@@ -35,7 +35,17 @@ export class MedicineDialogComponent implements OnInit {
     mechanism: null,
     notes: null,
   } ) ;
-  protected units = computed( () => infoOf( this.draft().form ).units ) ;
+  protected info = computed( () => infoOf( this.draft().form ) ) ;
+
+  // As entered. Both empty means that it wasn't counted
+  protected fullPacks = signal( '' ) ;
+  protected open = signal( '' ) ;
+  protected stock = computed( () => this.fullPacks() === '' && this.open() === ''
+    ? null : +this.fullPacks() * this.draft().packSize + +this.open() ) ;
+
+  protected readonly amountText = amountText ;
+  protected readonly packName = packName ;
+  protected readonly parts = BOTTLE_PARTS ;
 
   ngOnInit() {
     const d = this.detail() ;
@@ -65,6 +75,8 @@ export class MedicineDialogComponent implements OnInit {
       packType: info.usualPack,
       packSize: info.usualSize,
     } ) ;
+    // It was in the other unit
+    this.open.set( '' ) ;
   }
 
   protected setPackType( event:Event ) {
@@ -81,14 +93,17 @@ export class MedicineDialogComponent implements OnInit {
   }
 
   protected async save() {
-    if( !this.draft().name.trim() ) {
-      this.messages.set( [ 'ERROR: Enter a name' ] ) ;
+    const error = !this.draft().name.trim() ? 'Enter a name'
+      : !Number.isInteger( +this.fullPacks() ) || +this.fullPacks() < 0 || +this.open() < 0
+        ? 'Full packs must be a whole number, and nothing can be below 0' : null ;
+    if( error ) {
+      this.messages.set( [ `ERROR: ${error}` ] ) ;
       return ;
     }
     try {
       const d = this.detail() ;
       this.saved.emit( d ? await this.api.changeMedicine( d.medicine.id, this.draft() )
-                         : await this.api.addMedicine( this.draft() ) ) ;
+                         : await this.api.addMedicine( this.draft(), this.stock() ) ) ;
     }
     catch( e ) {
       this.messages.set( [ `ERROR: ${e}` ] ) ;

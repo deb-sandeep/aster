@@ -9,6 +9,7 @@ import com.sandy.aster.meds.dao.order.repo.PurchaseItemRepo;
 import com.sandy.aster.meds.dao.regimen.Regimen;
 import com.sandy.aster.meds.dao.regimen.repo.RegimenRepo;
 import com.sandy.aster.meds.dao.stock.repo.StockEntryRepo;
+import com.sandy.aster.meds.service.stock.StockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,11 +34,15 @@ public class MedicineService {
     private final RegimenRepo regimenRepo ;
     private final StockEntryRepo entryRepo ;
     private final PurchaseItemRepo itemRepo ;
+    private final StockService stockService ;
     private final Clock clock ;
 
+    /** @param stock What is there today. Null if it wasn't counted */
     @Transactional
-    public Medicine add( MedicineDraft draft ) {
-        return save( new Medicine(), draft ) ;
+    public Medicine add( MedicineDraft draft, BigDecimal stock ) {
+        Medicine medicine = save( new Medicine(), draft ) ;
+        if( stock != null ) stockService.count( LocalDate.now( clock ), Map.of( medicine.getId(), stock ) ) ;
+        return medicine ;
     }
 
     @Transactional

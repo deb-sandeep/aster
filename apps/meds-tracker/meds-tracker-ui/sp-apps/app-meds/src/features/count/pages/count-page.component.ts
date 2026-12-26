@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common' ;
 import { Component, inject, OnInit } from '@angular/core' ;
 import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
          ToolbarActionComponent } from '@aster/client-core' ;
-import { amountText, infoOf, packName } from '../../../shared/entities/form' ;
+import { amountText, BOTTLE_PARTS, infoOf, packName } from '../../../shared/entities/form' ;
 import { Medicine } from '../../../shared/entities/meds' ;
 import { CountRow, CountStore } from '../state/count.store' ;
 
@@ -21,11 +21,7 @@ export class CountPageComponent implements OnInit {
   protected readonly amountText = amountText ;
   protected readonly infoOf = infoOf ;
   protected readonly packName = packName ;
-  protected readonly parts = [
-    { label: '¼', part: 0.25 },
-    { label: '½', part: 0.5 },
-    { label: '¾', part: 0.75 },
-  ] ;
+  protected readonly parts = BOTTLE_PARTS ;
 
   ngOnInit() {
     this.store.load() ;

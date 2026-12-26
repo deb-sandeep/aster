@@ -19,6 +19,13 @@ export const FORMS:FormInfo[] = [
   { id: 'SPRAY', label: 'Spray', unit: 'puff', units: 'puffs', step: 1, usualPack: 'UNIT', usualSize: 120 },
 ] ;
 
+/** For an open bottle, whose content can only be estimated. */
+export const BOTTLE_PARTS = [
+  { label: '¼', part: 0.25 },
+  { label: '½', part: 0.5 },
+  { label: '¾', part: 0.75 },
+] ;
+
 export const PACK_TYPES:PackType[] = [ 'STRIP', 'BOTTLE', 'UNIT' ] ;
 
 export function infoOf( form:Form ):FormInfo {

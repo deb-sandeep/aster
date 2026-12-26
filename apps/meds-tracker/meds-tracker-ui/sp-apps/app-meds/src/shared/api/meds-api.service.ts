@@ -22,8 +22,9 @@ export class MedsApiService extends RemoteService {
     return this.getPromise( `/Medicine/${id}` ) ;
   }
 
-  addMedicine( medicine:MedicineInput ):Promise<MedicineDetail> {
-    return this.postPromise( '/Medicine', medicine ) ;
+  /** @param stock What is there today. Null if it wasn't counted */
+  addMedicine( medicine:MedicineInput, stock:number | null ):Promise<MedicineDetail> {
+    return this.postPromise( '/Medicine', { medicine, stock } ) ;
   }
 
   changeMedicine( id:number, medicine:MedicineInput ):Promise<MedicineDetail> {
