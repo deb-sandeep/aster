@@ -18,6 +18,7 @@ Errors, logging, the current user, database setup, settings, client data, jobs a
 | 2026-12-24 | **Foundation.** `aster-parent`, the first `server-core` and the manifest schema. | [feature-design](2026-12-24/server-core-foundation/feature-design.md), [implementation-plan](2026-12-24/server-core-foundation/implementation-plan.md), [api-changes](2026-12-24/server-core-foundation/api-changes.md) |
 | 2026-12-25 | **Exported tiles** in the manifest, and orderly shutdown. | [api-changes](2026-12-25/admin-pages/api-changes.md) |
 | 2026-12-26 | **Alerts**, server core 1.3.0. An application reports a problem, and when it is over. | [api-changes](2026-12-26/alerts/api-changes.md) |
+| 2026-12-26 | **Mails**, planned. An application sends a mail without knowing the mail server. | [api-changes](2026-12-26/mail-service/api-changes.md) |
 
 ## Client core
 

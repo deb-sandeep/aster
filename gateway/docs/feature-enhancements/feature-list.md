@@ -8,6 +8,7 @@
 | [Login and users](#login-and-users) | One login for every application, managed by admins |
 | [Admin pages](#admin-pages) | Applications, logs, history and the launchpad, managed from the browser |
 | [Alerts](#alerts) | What needs attention, on one page and by mail |
+| [Mail service](#mail-service) | Sends and keeps the mails of applications and other systems |
 | [UI structure](#ui-structure) | How the code of the UI is arranged |
 
 ## Routing and launchpad
@@ -46,6 +47,14 @@ Problems of applications, jobs and servers, with a bell in the header, a page, a
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-26 | **First version**, gateway 1.4.0. | [feature-design](2026-12-26/alerts/feature-design.md), [api-changes](2026-12-26/alerts/api-changes.md) |
+
+## Mail service
+
+Mails with HTML and attachments, their settings, and a record of all that were sent.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-26 | **First version**, planned. | [feature-design](2026-12-26/mail-service/feature-design.md), [api-changes](2026-12-26/mail-service/api-changes.md) |
 
 ## UI structure
 
