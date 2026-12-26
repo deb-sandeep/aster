@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed, version 1.2.4. [Decisions to review](decisions.md)
+**Status:** deployed, version 1.3.0. [Decisions to review](decisions.md)
 
 The screenshots show a study dashboard, one every 5 minutes. Together they are the story of many months of work. The pages now tell that story, for the
 student and the family, instead of listing files.
@@ -45,7 +45,7 @@ the names of the images.
 | `GET /Study/Day/{date}` | Image times and sessions of a day, and the days before and after |
 | `GET /Study/Topic/{id}` | A topic with its sessions and their images |
 
-All need a login. Without sessions, the films, calendar and archive still work, and what needs hours isn't shown.
+All need the role `historian`. Without sessions, the films, calendar and archive still work, and what needs hours isn't shown.
 
 ## Ideas for later
 

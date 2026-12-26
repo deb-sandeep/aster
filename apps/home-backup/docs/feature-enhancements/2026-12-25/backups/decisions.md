@@ -33,6 +33,7 @@ Made while building and deploying version 1.0.0. Each can still be changed.
 | 14 | That column can be empty | The previous release can still write to the table after a rollback |
 | 15 | The Databases page shows only runs of days that still have a restore point. Failed ones are shown for as long as daily restore points are kept | A run whose backup is gone is of no use. A failure must not disappear, though |
 | 16 | The last 6 restore tests are shown, whatever happened to the restore points | They show that restoring works, not that one backup exists |
+| 17 | Since 1.3.0, a login alone shows nothing. `operator` is for the backups and `historian` for the screenshots, and neither includes the other. Admins have both | A role that sees only the screenshots means that the rest needs a role too |
 
 ## Room for changes to screenshots
 

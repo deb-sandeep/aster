@@ -14,7 +14,7 @@
 | 6 | Only original images, nothing made smaller | Confirmed: the home network is fast. To be discussed if there are lags |
 | 7 | The sessions are copied hourly from the original database, not from a restore point | Today's sessions show up today |
 | 8 | Sessions that disappear at the source also disappear here | It is a copy, not a backup. That one is in the restore points |
-| 9 | Everybody with a login sees the pages | As before |
+| 9 | Everybody with a login saw the pages. Since 1.3.0, the role `historian` is needed, which shows them and their archive only | Asked for |
 | 10 | On the journey, the player is only as large as the heatmap below it allows, so that both are on the screen together. `f` still fills the screen | Asked for. The mark on the heatmap moves with the film |
 | 11 | The film of a topic has no dashboards. They are recognised by their time, not by looking at the picture | Asked for. In the whole archive, this leaves about 5 among 39,800 images |
 | 12 | The topics are in three columns: Physics, Chemistry and Maths. Other subjects follow in a second row. Eight topics of each are shown at first | Asked for. All 52 at once would push the rest of the page far down |

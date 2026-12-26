@@ -1,4 +1,5 @@
-import { Alert, bootstrapAsterApp, jobsRoute } from '@aster/client-core' ;
+import { inject } from '@angular/core' ;
+import { Alert, bootstrapAsterApp, jobsRoute, SessionService } from '@aster/client-core' ;
 import { DatabasesPageComponent } from './features/databases/pages/databases-page.component' ;
 import { DatabasesStore } from './features/databases/state/databases.store' ;
 import { OverviewPageComponent } from './features/overview/pages/overview-page.component' ;
@@ -9,13 +10,18 @@ bootstrapAsterApp( {
   appId: 'home-backup',
   title: 'Home Backup',
   menu: [
-    { routePath: '/overview', iconName: 'shield-check', label: 'Overview' },
-    { routePath: '/databases', iconName: 'database', label: 'Databases' },
-    { routePath: '/screenshots', iconName: 'images', label: 'Screenshots' },
-    { routePath: '/jobs', iconName: 'clock-history', label: 'Jobs' },
+    { routePath: '/overview', iconName: 'shield-check', label: 'Overview', role: 'operator' },
+    { routePath: '/databases', iconName: 'database', label: 'Databases', role: 'operator' },
+    { routePath: '/screenshots', iconName: 'images', label: 'Screenshots', role: 'historian' },
+    { routePath: '/jobs', iconName: 'clock-history', label: 'Jobs', role: 'operator' },
   ],
   routes: [
-    { path: '', pathMatch: 'full', redirectTo: 'overview' },
+    {
+      path: '',
+      pathMatch: 'full',
+      // To the first page that the user may see
+      redirectTo: () => inject( SessionService ).hasRole( 'operator' ) ? 'overview' : 'screenshots',
+    },
     {
       path: 'overview',
       title: 'Overview',

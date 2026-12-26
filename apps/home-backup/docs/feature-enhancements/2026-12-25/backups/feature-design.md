@@ -25,9 +25,9 @@ scripts could take over again. The history of runs starts anew.
 | | |
 |---|---|
 | ID, port | `home-backup`, 9102 |
-| SPA | One, `backup`, for users who are logged in |
+| SPA | One, `backup`. Its files need a login, and its data a role |
 | Tiles | Overview, Databases, Screenshots, as one group |
-| Role | `operator`: runs jobs and changes settings |
+| Roles | `operator`: sees the backups, runs jobs and changes settings. `historian`: sees the screenshots, and nothing else |
 
 | Page | Shows |
 |---|---|
@@ -160,7 +160,7 @@ Turning off the database job needs `sudo` on the server.
 
 ## Decided
 
-- A login is enough to see the screenshots.
+- A login was enough to see the screenshots. Since 1.3.0 it takes the role `historian`.
 - The launchpad's section is `Backups`.
 
 ## Revision log
