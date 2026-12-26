@@ -9,7 +9,8 @@ import java.time.Instant;
  */
 public record KindStatus( State state, String headline, Instant lastSuccess, Long bytes ) {
 
-    public enum State { OK, FAILED, STALE, NEVER, NOT_CONFIGURED }
+    /** WAITING has something new, whose first backup is still to come */
+    public enum State { OK, FAILED, STALE, NEVER, WAITING, NOT_CONFIGURED }
 
     public static KindStatus notConfigured() {
         return new KindStatus( State.NOT_CONFIGURED, "Not set up on this server", null, null ) ;

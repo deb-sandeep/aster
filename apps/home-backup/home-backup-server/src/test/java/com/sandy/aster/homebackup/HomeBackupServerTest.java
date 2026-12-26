@@ -1,5 +1,6 @@
 package com.sandy.aster.homebackup;
 
+import com.sandy.aster.homebackup.service.database.DatabaseSettings;
 import com.sandy.aster.core.manifest.Manifest;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,6 +11,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.env.Environment;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.util.FileSystemUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -79,6 +81,7 @@ class HomeBackupServerTest {
     @LocalServerPort int port ;
     @Autowired ObjectMapper mapper ;
     @Autowired Environment env ;
+    @Autowired DatabaseSettings settings ;
 
     private final HttpClient client = HttpClient.newHttpClient() ;
 
@@ -165,6 +168,35 @@ class HomeBackupServerTest {
         JsonNode run = run( "freshness" ) ;
         assertThat( run.at( "/result" ).asString() ).isEqualTo( "FAILURE" ) ;
         assertThat( run.toString() ).contains( "26 hours: two" ).doesNotContain( "Screenshots:" ) ;
+    }
+
+    @Test
+    void aNewDatabaseGetsTimeForItsFirstBackup() throws Exception {
+        run( "databases" ) ;
+        image( LocalDateTime.now().minusHours( 1 ) ) ;
+        db.execute( "DELETE FROM backup_result WHERE item = 'two'" ) ;
+        assertThat( kind( "databases" ).at( "/status/state" ).asString() ).isEqualTo( "WAITING" ) ;
+        assertThat( kind( "databases" ).at( "/status/headline" ).asString() )
+                .isEqualTo( "Waiting for the first backup: two" ) ;
+        assertThat( run( "freshness" ).at( "/result" ).asString() ).isEqualTo( "SUCCESS" ) ;
+
+        // Another one that is too old is still noticed
+        db.execute( "UPDATE backup_result SET ended_at = '2020-01-01' WHERE item = 'one'" ) ;
+        assertThat( run( "freshness" ).toString() ).contains( "26 hours: one" ) ;
+
+        // The time is over
+        ReflectionTestUtils.setField( settings, "maxAgeHours", 0 ) ;
+        try {
+            assertThat( run( "freshness" ).toString() ).contains( "Never backed up: two" ) ;
+        }
+        finally {
+            ReflectionTestUtils.setField( settings, "maxAgeHours", 26 ) ;
+        }
+
+        // A first backup that failed isn't new any more
+        run( "databases" ) ;
+        db.execute( "UPDATE backup_result SET success = FALSE WHERE item = 'two'" ) ;
+        assertThat( run( "freshness" ).toString() ).contains( "Never backed up: two" ) ;
     }
 
     @Test

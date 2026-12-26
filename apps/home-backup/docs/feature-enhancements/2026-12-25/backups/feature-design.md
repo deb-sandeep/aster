@@ -57,6 +57,10 @@ date and a time. The folder is the only record of which images exist: there is n
 `freshness` is needed because a run that was missed while the server was down is not caught up. After the start, the next run is planned as if nothing had
 happened, so nobody would notice.
 
+**A new database isn't reported at once.** Since 1.3.3, one that no run has tried yet is only "waiting for the first backup" until 26 hours after the
+start of home-backup, which covers the next nightly run. After that, or if its first backup fails, `freshness` fails. If no database has a backup at all, it
+fails at once.
+
 ### Rules for databases
 
 - A dump counts only if it ends with its completion line.
@@ -175,3 +179,4 @@ Turning off the database job needs `sudo` on the server.
 | 6   | 2026-12-25 | Aster's own databases added |
 | 7   | 2026-12-25 | Pages: tables in one centred column, all with the same compact style (`shared/summary.css`) |
 | 8   | 2026-12-25 | Databases: one row for each run, which opens to show its databases. The last 14 runs and 6 restore tests |
+| 9   | 2026-12-26 | A new database gets time for its first backup |

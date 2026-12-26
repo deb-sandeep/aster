@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core' ;
 import { RemoteService } from '@aster/client-core' ;
 
-export type BackupState = 'OK' | 'FAILED' | 'STALE' | 'NEVER' | 'NOT_CONFIGURED' ;
+export type BackupState = 'OK' | 'FAILED' | 'STALE' | 'NEVER' | 'WAITING' | 'NOT_CONFIGURED' ;
 
 export interface KindOverview {
   // Also the path of its page

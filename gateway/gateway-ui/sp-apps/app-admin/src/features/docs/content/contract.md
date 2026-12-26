@@ -1342,7 +1342,7 @@ Once per application, there is a step on the server.
 There is nothing to register: the gateway finds the release within seconds. The nightly backup includes its schema from then on.
 
 For restore points and restore tests as well, add the schema to `home-backup.database.servers.aster.databases` in home-backup's external
-configuration, and restart home-backup.
+configuration, and restart home-backup. Its first backup is made by the next nightly run, or at once with the job `databases`.
 
 ### Later releases
 

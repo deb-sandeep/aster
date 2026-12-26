@@ -12,6 +12,7 @@ const ICONS:Record<BackupState, string> = {
   FAILED: 'bi-x-circle-fill text-danger',
   STALE: 'bi-exclamation-triangle-fill text-danger',
   NEVER: 'bi-exclamation-triangle-fill text-warning',
+  WAITING: 'bi-hourglass-split text-secondary',
   NOT_CONFIGURED: 'bi-dash-circle text-secondary',
 } ;
 

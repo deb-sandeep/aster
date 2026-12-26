@@ -49,6 +49,9 @@ public class DatabaseService implements BackupKind {
     private final Restic restic ;
     private final ResultService results ;
 
+    // A database can only be added by a restart, since the configuration is read then
+    private final Instant startedAt = Instant.now() ;
+
     private volatile Known known ;
 
     public Databases getDatabases() {
@@ -121,19 +124,28 @@ public class DatabaseService implements BackupKind {
         List<String> failed = new ArrayList<>() ;
         List<String> old = new ArrayList<>() ;
         List<String> never = new ArrayList<>() ;
+        List<String> untried = new ArrayList<>() ;
         Instant oldest = null ;
         Instant limit = Instant.now().minus( Duration.ofHours( settings.getMaxAgeHours() ) ) ;
         for( String db : props.allDatabases() ) {
             Optional<Instant> last = results.lastSuccess( id(), db ).map( BackupResult::getEndedAt ) ;
-            if( last.isEmpty() ) never.add( db ) ;
+            if( last.isEmpty() ) {
+                // Every run leaves a result for each database, also if it fails
+                if( results.last( id(), db ).isEmpty() ) untried.add( db ) ;
+                else never.add( db ) ;
+            }
             else {
                 if( last.get().isBefore( limit ) ) old.add( db ) ;
                 if( oldest == null || last.get().isBefore( oldest ) ) oldest = last.get() ;
             }
             if( results.last( id(), db ).filter( r -> !r.isSuccess() ).isPresent() ) failed.add( db ) ;
         }
+        // New ones get the time until the next nightly run. Without any backup, something else is wrong
+        boolean isWaiting = oldest != null && startedAt.isAfter( limit ) ;
+        if( !isWaiting ) never.addAll( untried ) ;
+
         // Of all databases together: only as good as the oldest one
-        Instant lastSuccess = never.isEmpty() ? oldest : null ;
+        Instant lastSuccess = never.isEmpty() && untried.isEmpty() ? oldest : null ;
         long bytes = repositoryBytes() ;
         if( !never.isEmpty() ) {
             return new KindStatus( State.NEVER, "Never backed up: " + String.join( ", ", never ), lastSuccess, bytes ) ;
@@ -144,6 +156,10 @@ public class DatabaseService implements BackupKind {
         }
         if( !failed.isEmpty() ) {
             return new KindStatus( State.FAILED, "The last backup failed: " + String.join( ", ", failed ),
+                                   lastSuccess, bytes ) ;
+        }
+        if( !untried.isEmpty() ) {
+            return new KindStatus( State.WAITING, "Waiting for the first backup: " + String.join( ", ", untried ),
                                    lastSuccess, bytes ) ;
         }
         return new KindStatus( State.OK, props.allDatabases().size() + " databases backed up", lastSuccess, bytes ) ;
