@@ -38,7 +38,7 @@ class SshScreenshotSourceTest {
                 """.formatted( home ) ) ;
         ssh.toFile().setExecutable( true ) ;
 
-        var props = new ScreenshotProperties( home.resolve( "archive" ), "host", "shots", true ) ;
+        var props = new ScreenshotProperties( home.resolve( "archive" ), "host", "shots", true, null, null ) ;
         var source = new SshScreenshotSource( new CommandRunner(),
                 new ProgramPaths( "", "", "", "/usr/bin/rsync", ssh.toString() ), props ) ;
 

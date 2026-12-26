@@ -34,6 +34,7 @@ Made while building and deploying version 1.0.0. Each can still be changed.
 | 15 | The Databases page shows only runs of days that still have a restore point. Failed ones are shown for as long as daily restore points are kept | A run whose backup is gone is of no use. A failure must not disappear, though |
 | 16 | The last 6 restore tests are shown, whatever happened to the restore points | They show that restoring works, not that one backup exists |
 | 17 | Since 1.3.0, a login alone shows nothing. `operator` is for the backups and `historian` for the screenshots, and neither includes the other. Admins have both | A role that sees only the screenshots means that the rest needs a role too |
+| 18 | Since 1.3.1, no screenshots are fetched during quiet hours, in which the source makes none. They don't count towards the age of the newest image either. The last images before them are fetched after them | Asked for. The check failed every night, although nothing was wrong. A longer limit would have noticed a real stop later |
 
 ## Room for changes to screenshots
 

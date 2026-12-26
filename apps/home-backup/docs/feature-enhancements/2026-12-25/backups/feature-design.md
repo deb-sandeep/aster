@@ -52,7 +52,7 @@ date and a time. The folder is the only record of which images exist: there is n
 | `databases` | 02:00 | All databases, then retention, and on Sundays a check of the repository |
 | `screenshots` | Hourly | One pull |
 | `restore-test` | Monthly | Restores the latest restore point of each database and compares it with its dump |
-| `freshness` | Hourly | Fails if a kind of backup is too old: 26 hours for databases, 3 for screenshots |
+| `freshness` | Hourly | Fails if a kind of backup is too old: 26 hours for databases, 3 for screenshots, without quiet hours |
 
 `freshness` is needed because a run that was missed while the server was down is not caught up. After the start, the next run is planned as if nothing had
 happened, so nobody would notice.

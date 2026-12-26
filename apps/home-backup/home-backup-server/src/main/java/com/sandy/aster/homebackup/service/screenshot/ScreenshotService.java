@@ -92,7 +92,9 @@ public class ScreenshotService implements BackupKind {
             return new KindStatus( State.NEVER, "There are no screenshots", null, 0L ) ;
         }
         Instant newest = summary.newest().atZone( ZoneId.systemDefault() ).toInstant() ;
-        if( newest.isBefore( Instant.now().minus( Duration.ofHours( settings.getMaxAgeHours() ) ) ) ) {
+        Duration age = new QuietHours( props.quietFrom(), props.quietTo() )
+                .activeTime( summary.newest(), LocalDateTime.now() ) ;
+        if( age.compareTo( Duration.ofHours( settings.getMaxAgeHours() ) ) > 0 ) {
             return new KindStatus( State.STALE, "No new screenshot for more than " + settings.getMaxAgeHours() + " hours",
                                    newest, summary.bytes() ) ;
         }

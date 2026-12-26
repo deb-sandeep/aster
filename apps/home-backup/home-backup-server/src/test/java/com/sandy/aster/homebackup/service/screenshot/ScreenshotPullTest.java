@@ -150,7 +150,7 @@ class ScreenshotPullTest {
     // ---------------- Helpers ------------------------------------------------
 
     private ScreenshotPull pull( boolean delete ) {
-        var props = new ScreenshotProperties( archive, "host", "folder", delete ) ;
+        var props = new ScreenshotProperties( archive, "host", "folder", delete, null, null ) ;
         BackupResultRepo repo = mock() ;
         when( repo.save( any() ) ).thenAnswer( call -> {
             saved.add( call.getArgument( 0 ) ) ;
