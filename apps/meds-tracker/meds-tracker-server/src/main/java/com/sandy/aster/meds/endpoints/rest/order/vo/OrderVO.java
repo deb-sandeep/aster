@@ -16,8 +16,12 @@ import java.util.List;
 public record OrderVO( long id, OrderKind kind, OrderState state, LocalDate orderDate, LocalDate placedOn,
                        LocalDate expectedOn, LocalDate closedOn, LocalDate coversUntil, List<Item> items ) {
 
-    /** @param received Null until it is known */
+    /**
+     * @param packPrice When it was ordered. Null if it wasn't known
+     * @param received  Null until it is known
+     */
     public record Item( long medicineId, String name, Form form, PackType packType, BigDecimal packSize,
+                        BigDecimal packPrice,
                         int ordered, Integer received ) {}
 
     public OrderVO( PurchaseOrder o, List<Item> items ) {
@@ -28,7 +32,7 @@ public record OrderVO( long id, OrderKind kind, OrderState state, LocalDate orde
     public static OrderVO of( PlacedOrder placed ) {
         return new OrderVO( placed.order(), placed.items().stream().map( i -> {
             Medicine m = placed.medicines().get( i.getMedicineId() ) ;
-            return new Item( m.getId(), m.getName(), m.getForm(), i.getPackType(), i.getPackSize(),
+            return new Item( m.getId(), m.getName(), m.getForm(), i.getPackType(), i.getPackSize(), i.getPackPrice(),
                              i.getOrderedPacks(), i.getReceivedPacks() ) ;
         } ).toList() ) ;
     }

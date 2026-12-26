@@ -3,6 +3,7 @@ import { Segment } from '../../../shared/components/timeline.component' ;
 import { addMonths, daysBetween, today } from '../../../shared/entities/day' ;
 import { packText } from '../../../shared/entities/form' ;
 import { Order, OrderKind, Plan, PlanLine } from '../../../shared/entities/meds' ;
+import { costOf, totalOf } from '../../../shared/entities/money' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
 
 // What the bars show: enough for an order a month ahead that lasts for another one
@@ -11,6 +12,8 @@ const BAR_MONTHS = 4 ;
 export interface OrderRow {
   line:PlanLine ;
   segments:Segment[] ;
+  // Of these packs. Null if the price isn't known
+  cost:number | null ;
   // Days that it lasts longer than needed. Below 0 if it is too short, and null if it lasts very long
   spare:number | null ;
 }
@@ -41,9 +44,14 @@ export class PlanStore extends BaseStore {
     return plan.lines.map( line => ( {
       line,
       segments: this.segmentsOf( line, plan ),
+      cost: costOf( line.packPrice, line.packs ),
       spare: line.lastsUntil === null ? null : daysBetween( plan.coversUntil, line.lastsUntil ),
     } ) ) ;
   } ) ;
+
+  readonly cost = computed( () => totalOf( this.rows().map( r => r.cost ) ) ) ;
+  /** What is bought, but isn't in the cost. */
+  readonly unpriced = computed( () => this.toBuy().filter( l => l.packPrice === null ) ) ;
 
   /** For a message to the pharmacy. */
   readonly list = computed(

@@ -14,7 +14,14 @@ td {
 
 .amount {
     text-align: right;
-    padding-right: 20px;
+    padding-right: 16px;
+}
+
+/* The bars get narrower instead */
+@media ( min-width: 641px ) {
+    .lines td {
+        white-space: nowrap;
+    }
 }
 
 .buy {
@@ -48,8 +55,8 @@ td {
 }
 
 .bar-column {
-    width: 34%;
-    min-width: 260px;
+    width: 30%;
+    min-width: 230px;
     padding-right: 20px;
 }
 

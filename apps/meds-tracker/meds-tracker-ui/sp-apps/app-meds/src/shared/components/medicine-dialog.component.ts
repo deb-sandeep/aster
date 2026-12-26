@@ -29,6 +29,7 @@ export class MedicineDialogComponent implements OnInit {
     form: 'TABLET',
     packType: 'STRIP',
     packSize: 15,
+    packPrice: null,
     composition: null,
     purpose: null,
     mechanism: null,
@@ -54,6 +55,7 @@ export class MedicineDialogComponent implements OnInit {
         form: d.medicine.form,
         packType: d.medicine.packType,
         packSize: d.medicine.packSize,
+        packPrice: d.medicine.packPrice,
         composition: d.composition,
         purpose: d.purpose,
         mechanism: d.mechanism,
@@ -79,6 +81,11 @@ export class MedicineDialogComponent implements OnInit {
 
   protected setPackType( event:Event ) {
     this.change( { packType: this.textOf( event ) as PackType } ) ;
+  }
+
+  protected setPrice( event:Event ) {
+    const text = this.textOf( event ) ;
+    this.change( { packPrice: text === '' ? null : +text } ) ;
   }
 
   protected labelOf( type:PackType ):string {

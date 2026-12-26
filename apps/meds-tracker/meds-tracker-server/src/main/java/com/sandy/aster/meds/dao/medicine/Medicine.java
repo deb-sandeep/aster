@@ -30,6 +30,8 @@ public class Medicine {
     private PackType packType ;
     // In the unit of the form
     private BigDecimal packSize ;
+    // Of one pack, in rupees. Null if it isn't known
+    private BigDecimal packPrice ;
 
     // All four can be null
     private String composition ;

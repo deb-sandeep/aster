@@ -24,7 +24,8 @@
   <div class="page-content">
     <h2>{{ d.medicine.name }}</h2>
     <p>
-      One {{ packText( 1, d.medicine ) }}.
+      One {{ packText( 1, d.medicine ) }}{{
+        d.medicine.packPrice === null ? '' : ' for ' + moneyText( d.medicine.packPrice ) }}.
       @if( d.medicine.counted ) {
         Left: <strong>{{ stockText( d.medicine.left, d.medicine ) }}</strong>
         ({{ amountText( d.medicine.left, d.medicine.form ) }}).

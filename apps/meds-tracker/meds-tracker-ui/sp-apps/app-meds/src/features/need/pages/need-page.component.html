@@ -1,0 +1,61 @@
+<page-title></page-title>
+<alerts-display></alerts-display>
+
+@if( store.isLoaded() ) {
+  <div class="page-content">
+    <p class="hint">
+      30 days with the doses of today, whatever is in stock. Doses that aren't taken every day are averaged.
+      An order can cost more or less, since it buys whole packs and counts what is left.
+    </p>
+
+    @if( store.unpriced() > 0 ) {
+      <p class="warning">
+        {{ store.unpriced() }} without a price, so the total is too low. Open the medicine and choose
+        Change to enter it.
+      </p>
+    }
+
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Medicine</th>
+          <th>For</th>
+          <th class="amount">Need</th>
+          <th class="amount">Packs</th>
+          <th class="amount">Price of a pack</th>
+          <th class="amount">Cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for( row of store.rows(); track row.need.medicineId ) {
+          <tr>
+            <td>
+              <a [routerLink]="[ '/medicines', row.need.medicineId ]">{{ row.need.name }}</a>
+              <div class="hint">{{ packText( 1, row.need ) }}</div>
+            </td>
+            <td>{{ row.need.takenBy.join( ', ' ) }}</td>
+            <td class="amount">{{ amountText( row.need.amount, row.need.form ) }}</td>
+            <td class="amount">{{ packsText( row ) }}</td>
+            <td class="amount">
+              {{ row.need.packPrice === null ? 'No price' : moneyText( row.need.packPrice ) }}
+            </td>
+            <td class="amount">{{ row.cost === null ? '–' : moneyText( row.cost ) }}</td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="6">Nobody takes a medicine today.</td>
+          </tr>
+        }
+      </tbody>
+      @if( store.rows().length > 0 ) {
+        <tfoot>
+          <tr>
+            <th colspan="5">A month</th>
+            <th class="amount">{{ moneyText( store.cost() ) }}</th>
+          </tr>
+        </tfoot>
+      }
+    </table>
+  </div>
+}

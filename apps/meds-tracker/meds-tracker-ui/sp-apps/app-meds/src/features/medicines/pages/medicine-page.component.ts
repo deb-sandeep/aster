@@ -9,6 +9,7 @@ import { MedicineDialogComponent } from '../../../shared/components/medicine-dia
 import { daysOf, doseText } from '../../../shared/entities/dose' ;
 import { amountText, packText, stockText } from '../../../shared/entities/form' ;
 import { EntryKind, MedicineDetail, StockEntry } from '../../../shared/entities/meds' ;
+import { moneyText } from '../../../shared/entities/money' ;
 import { MedicineStore } from '../state/medicine.store' ;
 
 @Component( {
@@ -31,6 +32,7 @@ export class MedicinePageComponent implements OnInit {
   protected deletingEntry = signal<StockEntry | null>( null ) ;
 
   protected readonly amountText = amountText ;
+  protected readonly moneyText = moneyText ;
   protected readonly packText = packText ;
   protected readonly stockText = stockText ;
   protected readonly doseText = doseText ;

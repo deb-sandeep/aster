@@ -11,6 +11,7 @@ The pages of [stock and orders](feature-design.md). One SPA, `meds`, with client
 | Overview | `/overview` | Do I need to do anything? |
 | Order | `/order`, `/order/early`, `/order/:id` | The monthly order, and earlier ones |
 | Count | `/count` | Entering what is really there |
+| Monthly need | `/need` | What a month takes and costs |
 | Medicines | `/medicines`, `/medicines/:id` | Everything about a medicine, and those not in use |
 | People | `/people`, `/people/:id` | Who takes what |
 | Jobs | `/jobs` | Runs of the job that sends the mails |
@@ -70,6 +71,8 @@ Each medicine has a bar, to choose packs that make all medicines last equally lo
 
 In this example, the early strip of medicine B has arrived.
 
+- **Cost** is packs times price for each medicine, with the estimated total above the list. It follows each change. What has no price is left out, and the page says so.
+- An order that was placed shows its cost with the prices of that day: of what came, or until then of what was ordered.
 - **Copy list** gives plain text for a message to the pharmacy: name and packs, such as "Syrup F: 2 bottles of 200 ml".
 - **Buy early** on Overview opens the same page, for an early order with only the medicines that need it.
 
@@ -91,6 +94,11 @@ Spray G             136 puffs   [ 1 ] unit      [    ] puffs   as calculated: 16
 - An empty line isn't counted and changes nothing.
 - **Set or add:** a switch at the top. "Set" is the count above. "Add" takes only what is new and adds it to the stock, without counting the rest. It is recorded as received.
   What came with an order is entered on the order's page, or it would be counted twice.
+
+## Monthly need
+
+One line for each medicine that somebody takes today: for whom, amount, packs, price of a pack and cost, with the total of a month below. Packs can be a part of
+one, such as 4.3 strips. If prices are missing, the page says for how many medicines.
 
 ## Medicines
 
@@ -114,6 +122,7 @@ Full bottles you have now [ 1 ]   Other ml, in an open bottle [ 80 ]   (1/4) (1/
 ```
 
 - **What is there now** is asked for at once, as full packs and what is left of an open one. It is the first count. Empty means that it is counted later.
+- **The price of a pack**, in rupees, can stay empty. The list and the page of the medicine show it.
 - **The description isn't asked for here.** Until there is a better way to fill it in, it can be changed on the page of the medicine.
 
 The page of one medicine has:
@@ -159,3 +168,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 7 | 2026-12-26 | Count can also add |
 | 8 | 2026-12-26 | Overview: bars of three months, with weeks and months |
 | 9 | 2026-12-26 | Order: bars of stock, order and goal. Smaller text |
+| 10 | 2026-12-26 | Prices, cost of an order, and Monthly need |

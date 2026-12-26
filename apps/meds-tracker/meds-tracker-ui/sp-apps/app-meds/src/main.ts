@@ -5,6 +5,8 @@ import { MedicinePageComponent } from './features/medicines/pages/medicine-page.
 import { MedicinesPageComponent } from './features/medicines/pages/medicines-page.component' ;
 import { MedicineStore } from './features/medicines/state/medicine.store' ;
 import { MedicinesStore } from './features/medicines/state/medicines.store' ;
+import { NeedPageComponent } from './features/need/pages/need-page.component' ;
+import { NeedStore } from './features/need/state/need.store' ;
 import { OrderPageComponent } from './features/order/pages/order-page.component' ;
 import { PlanPageComponent } from './features/order/pages/plan-page.component' ;
 import { OrderStore } from './features/order/state/order.store' ;
@@ -25,6 +27,7 @@ bootstrapAsterApp( {
     { routePath: '/overview', iconName: 'speedometer2', label: 'Overview' },
     { routePath: '/order', iconName: 'cart', label: 'Order' },
     { routePath: '/count', iconName: 'clipboard-check', label: 'Count' },
+    { routePath: '/need', iconName: 'currency-rupee', label: 'Monthly need' },
     { routePath: '/medicines', iconName: 'capsule', label: 'Medicines' },
     { routePath: '/people', iconName: 'people', label: 'People' },
     { routePath: '/jobs', iconName: 'clock-history', label: 'Jobs' },
@@ -63,6 +66,12 @@ bootstrapAsterApp( {
       title: 'Count',
       component: CountPageComponent,
       providers: [ CountStore, Alert.AlertService ],
+    },
+    {
+      path: 'need',
+      title: 'Monthly need',
+      component: NeedPageComponent,
+      providers: [ NeedStore, Alert.AlertService ],
     },
     {
       path: 'medicines',

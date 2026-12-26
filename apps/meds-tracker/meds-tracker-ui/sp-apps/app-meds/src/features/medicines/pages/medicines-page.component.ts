@@ -8,6 +8,7 @@ import { EntryDialogComponent } from '../../../shared/components/entry-dialog.co
 import { MedicineDialogComponent } from '../../../shared/components/medicine-dialog.component' ;
 import { amountText, packName, packText, stockText } from '../../../shared/entities/form' ;
 import { EntryKind, Medicine, MedicineDetail } from '../../../shared/entities/meds' ;
+import { moneyText } from '../../../shared/entities/money' ;
 import { MedicinesStore } from '../state/medicines.store' ;
 
 interface Removal {
@@ -33,6 +34,7 @@ export class MedicinesPageComponent implements OnInit {
   protected removal = signal<Removal | null>( null ) ;
   protected deleting = signal<Medicine | null>( null ) ;
 
+  protected readonly moneyText = moneyText ;
   protected readonly packText = packText ;
   protected readonly stockText = stockText ;
 

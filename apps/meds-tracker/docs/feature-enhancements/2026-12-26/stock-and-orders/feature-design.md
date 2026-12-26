@@ -123,6 +123,13 @@ On 1 January, for each form:
 - A regimen that ends counts only until its last day, so nothing is bought for the time after it.
 - An order that is placed late covers the same days, from the day it is placed. It can be placed until the notice for the next order day; then that one takes over.
 
+### Cost
+
+- **Price:** each medicine can have the price of one pack, in rupees. It is optional, and what has none is left out of every total.
+- **Order:** packs × price, an estimate. Placing an order saves the prices with it, so that a new price doesn't rewrite old orders.
+- **Monthly need:** what 30 days take with the doses of today, and its cost. It has nothing to do with stock or whole packs, so it shows what the medicines cost
+  in the long run. Weekdays and intervals are averaged. Doses that begin later aren't in it.
+
 ### States
 
 | State | Meaning |
@@ -174,14 +181,14 @@ SQL for both MySQL and MariaDB, as section 9 of `design.md` asks. Amounts are `D
 | Table | Main columns |
 |---|---|
 | `person` | `id`, `name`, `archived_at` |
-| `medicine` | `id`, `name`, `form` (`TABLET`, `CAPSULE`, `SYRUP`, `SPRAY`), `pack_type` (`STRIP`, `BOTTLE`, `UNIT`), `pack_size`, `composition`, `purpose`, `mechanism`, `notes`, `deleted_at` |
+| `medicine` | `id`, `name`, `form` (`TABLET`, `CAPSULE`, `SYRUP`, `SPRAY`), `pack_type` (`STRIP`, `BOTTLE`, `UNIT`), `pack_size`, `pack_price`, `composition`, `purpose`, `mechanism`, `notes`, `deleted_at` |
 | `regimen` | `id`, `person_id`, `medicine_id`, `morning`, `afternoon`, `evening`, `night`, `day_pattern` (`DAILY`, `WEEKDAYS`, `INTERVAL`), `weekdays`, `interval_days`, `start_date`, `end_date`, `note` |
 | `stock_entry` | `id`, `medicine_id`, `entry_date`, `kind`, `amount`, `order_item_id`, `note`, `created_at` |
 | `purchase_order` | `id`, `kind` (`MONTHLY`, `EARLY`), `order_date`, `covers_until`, `state`, `placed_on`, `expected_on`, `closed_on` |
-| `purchase_item` | `id`, `order_id`, `medicine_id`, `pack_type`, `pack_size`, `suggested_packs`, `ordered_packs`, `received_packs`. Unique: order and medicine |
+| `purchase_item` | `id`, `order_id`, `medicine_id`, `pack_type`, `pack_size`, `pack_price`, `suggested_packs`, `ordered_packs`, `received_packs`. Unique: order and medicine |
 | `sent_reminder` | `id`, `reminder_key` (unique), `sent_on` |
 
-- The pack is repeated in an order, so that a later change of packaging doesn't rewrite old orders.
+- Pack and price are repeated in an order, so that a later change doesn't rewrite old orders.
 - The forecast isn't saved. A household has few medicines, and a count is rarely more than some weeks old.
 - The settings are in core's `NVPConfig`.
 
@@ -193,6 +200,7 @@ SQL for both MySQL and MariaDB, as section 9 of `design.md` asks. Amounts are `D
 | `dao/medicine/Form` | The forms, with their unit, smallest step and usual pack |
 | `service/order/OrderPlanner` | Packs to buy, and what runs out early. Also plain Java |
 | `service/order/OrderService` | States of orders, and receiving |
+| `service/need/NeedService` | What a month takes |
 | `service/reminder/ReminderService` | Decides which mails are due. `ReminderJob` runs it |
 
 ## Later
@@ -218,3 +226,4 @@ The mail service comes first. The new schema has to be added to the external con
 | 2 | 2026-12-26 | Syrups and sprays: forms with their own units and packs |
 | 3 | 2026-12-26 | Built. Names of classes and columns as they became, and when a late order gives way |
 | 4 | 2026-12-26 | No strength |
+| 5 | 2026-12-26 | Prices, cost of an order, and the monthly need |

@@ -34,6 +34,16 @@
       </p>
     }
 
+    @if( store.toBuy().length > 0 ) {
+      <p>
+        Estimated cost: <strong>{{ moneyText( store.cost() ) }}</strong>
+        @if( store.unpriced().length > 0 ) {
+          <span class="hint">, without {{ store.unpriced().length }} that
+            {{ store.unpriced().length === 1 ? 'has' : 'have' }} no price yet</span>
+        }
+      </p>
+    }
+
     @if( isListShown() ) {
       <pre>{{ store.list() }}</pre>
     }
@@ -45,6 +55,7 @@
           <th class="amount">Left then</th>
           <th class="amount">Needed</th>
           <th>Buy</th>
+          <th class="amount">Cost</th>
           <th>Lasts until</th>
           <th class="bar-column">
             <time-scale [from]="store.firstDay"
@@ -101,6 +112,8 @@
                 }
               </div>
             </td>
+            <td class="amount"
+                data-label="Cost">{{ row.cost === null ? 'No price' : moneyText( row.cost ) }}</td>
             <td data-label="Lasts until">
               @if( line.lastsUntil ) {
                 {{ line.lastsUntil | date:'d MMMM' }}
@@ -136,7 +149,7 @@
         }
         @empty {
           <tr>
-            <td colspan="6">
+            <td colspan="7">
               {{ kind === 'EARLY' ? 'Nothing runs out early.' : 'Nobody takes a medicine.' }}
             </td>
           </tr>

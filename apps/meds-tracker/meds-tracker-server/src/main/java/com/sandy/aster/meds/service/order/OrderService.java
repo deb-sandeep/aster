@@ -100,6 +100,7 @@ public class OrderService {
         item.setMedicineId( line.medicineId() ) ;
         item.setPackType( line.packType() ) ;
         item.setPackSize( line.packSize() ) ;
+        item.setPackPrice( line.packPrice() ) ;
         item.setSuggestedPacks( line.suggested() ) ;
         item.setOrderedPacks( packs ) ;
         return item ;

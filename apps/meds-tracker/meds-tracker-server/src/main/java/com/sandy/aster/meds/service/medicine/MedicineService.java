@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 public class MedicineService {
 
     private static final BigDecimal LARGEST_PACK = new BigDecimal( "10000" ) ;
+    private static final BigDecimal HIGHEST_PRICE = new BigDecimal( "1000000" ) ;
 
     private final MedicineRepo medicineRepo ;
     private final RegimenRepo regimenRepo ;
@@ -64,6 +65,11 @@ public class MedicineService {
                 || draft.packSize().stripTrailingZeros().scale() > 0 ) {
             throw new InvalidRequestException( "The pack size must be a whole number from 1 to 10000" ) ;
         }
+        BigDecimal price = draft.packPrice() ;
+        if( price != null && ( price.signum() <= 0 || price.compareTo( HIGHEST_PRICE ) > 0
+                || price.stripTrailingZeros().scale() > 2 ) ) {
+            throw new InvalidRequestException( "The price must be above 0, with up to 2 decimals" ) ;
+        }
         boolean isTaken = medicineRepo.findByDeletedAtIsNullOrderByName().stream()
                 .anyMatch( m -> !m.getId().equals( medicine.getId() ) && m.getName().equalsIgnoreCase( name )
                              && m.getForm() == draft.form() ) ;
@@ -72,6 +78,7 @@ public class MedicineService {
         medicine.setForm( draft.form() ) ;
         medicine.setPackType( draft.packType() ) ;
         medicine.setPackSize( draft.packSize() ) ;
+        medicine.setPackPrice( price ) ;
         medicine.setComposition( clean( draft.composition() ) ) ;
         medicine.setPurpose( clean( draft.purpose() ) ) ;
         medicine.setMechanism( clean( draft.mechanism() ) ) ;

@@ -21,6 +21,7 @@
       <tr>
         <th>Medicine</th>
         <th>Pack</th>
+        <th class="amount">Price</th>
         <th class="amount">Left</th>
         <th>Runs out</th>
         <th>Last counted</th>
@@ -33,6 +34,7 @@
             <a [routerLink]="[ '/medicines', m.id ]">{{ m.name }}</a>
           </td>
           <td>{{ packText( 1, m ) }}</td>
+          <td class="amount">{{ m.packPrice === null ? '–' : moneyText( m.packPrice ) }}</td>
           <td class="amount">{{ m.counted ? stockText( m.left, m ) : 'Not counted' }}</td>
           <td>{{ m.counted ? ( m.runsOut | date:'d MMMM' ) : '' }}</td>
           <td>{{ m.lastCounted | date:'d MMMM' }}</td>
@@ -40,7 +42,7 @@
       }
       @empty {
         <tr>
-          <td colspan="5">None.</td>
+          <td colspan="6">None.</td>
         </tr>
       }
     </tbody>

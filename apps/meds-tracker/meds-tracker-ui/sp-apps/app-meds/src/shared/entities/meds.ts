@@ -14,6 +14,8 @@ export interface Medicine {
   form:Form ;
   packType:PackType ;
   packSize:number ;
+  // Of one pack, in rupees. Null if it isn't known
+  packPrice:number | null ;
   left:number ;
   onTheWay:number ;
   // Null if that is far away, or nobody takes it
@@ -30,6 +32,8 @@ export interface MedicineInput {
   form:Form ;
   packType:PackType ;
   packSize:number ;
+  // Of one pack, in rupees. Null if it isn't known
+  packPrice:number | null ;
   composition:string | null ;
   purpose:string | null ;
   mechanism:string | null ;
@@ -92,6 +96,8 @@ export interface PlanLine {
   form:Form ;
   packType:PackType ;
   packSize:number ;
+  // Of one pack, in rupees. Null if it isn't known
+  packPrice:number | null ;
   left:number ;
   onTheWay:number ;
   needed:number ;
@@ -119,6 +125,8 @@ export interface OrderItem {
   form:Form ;
   packType:PackType ;
   packSize:number ;
+  // Of one pack, in rupees. Null if it isn't known
+  packPrice:number | null ;
   ordered:number ;
   received:number | null ;
 }
@@ -133,6 +141,19 @@ export interface Order {
   closedOn:Day | null ;
   coversUntil:Day ;
   items:OrderItem[] ;
+}
+
+/** What is taken in 30 days, with the doses of today. */
+export interface MonthlyNeed {
+  medicineId:number ;
+  name:string ;
+  form:Form ;
+  packType:PackType ;
+  packSize:number ;
+  // Of one pack, in rupees. Null if it isn't known
+  packPrice:number | null ;
+  amount:number ;
+  takenBy:string[] ;
 }
 
 export interface Schedule {

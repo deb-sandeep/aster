@@ -345,6 +345,52 @@ class MedsServerTest {
     }
 
     @Test
+    void anOrderKeepsItsPrices() throws Exception {
+        long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
+        regimen( person( "P1" ), a, 1, "2026-12-01" ) ;
+        count( Map.of( a, 12 ) ) ;
+        assertThat( get( "/Order/Plan/MONTHLY" ).at( "/lines/0/packPrice" ).isNull() ).isTrue() ;
+        ok( "PUT", "/Medicine/" + a, priced( "A", 15, 82.5 ) ) ;
+        assertThat( get( "/Order/Plan/MONTHLY" ).at( "/lines/0/packPrice" ).asDouble() ).isEqualTo( 82.5 ) ;
+        long order = place( "MONTHLY", "2027-01-01", Map.of( a, 2 ) ).data().at( "/id" ).asLong() ;
+
+        ok( "PUT", "/Medicine/" + a, priced( "A", 15, 90 ) ) ;
+        assertThat( get( "/Order/" + order ).at( "/items/0/packPrice" ).asDouble() ).isEqualTo( 82.5 ) ;
+        assertThat( get( "/Medicine/" + a ).at( "/medicine/packPrice" ).asDouble() ).isEqualTo( 90 ) ;
+        for( double wrong : new double[]{ 0, -5, 1.234 } ) {
+            assertThat( call( "manager", "PUT", "/Medicine/" + a, priced( "A", 15, wrong ) ).status() ).isEqualTo( 400 ) ;
+        }
+    }
+
+    @Test
+    void theMonthlyNeedFollowsTodaysDoses() throws Exception {
+        long p1 = person( "P1" ) ;
+        long p2 = person( "P2" ) ;
+        long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
+        long w = medicine( "W", "TABLET", "STRIP", 10 ) ;
+        long i = medicine( "I", "TABLET", "STRIP", 10 ) ;
+        ok( "PUT", "/Medicine/" + a, priced( "A", 15, 100 ) ) ;
+        regimen( p1, a, 1, "2026-12-01" ) ;
+        regimen( p2, a, 0.5, "2026-12-01" ) ;
+        ok( "POST", "/Person/" + p1 + "/Regimen", Map.of( "medicineId", w, "morning", 1, "dayPattern", "WEEKDAYS",
+                                                          "weekdays", List.of( "MON", "THU" ), "startDate", "2026-12-01" ) ) ;
+        ok( "POST", "/Person/" + p1 + "/Regimen", Map.of( "medicineId", i, "morning", 1, "dayPattern", "INTERVAL",
+                                                          "intervalDays", 3, "startDate", "2026-12-01" ) ) ;
+        // Not today: one begins later, and one is over
+        regimen( p1, medicine( "L", "TABLET", "STRIP", 10 ), 1, "2027-01-02" ) ;
+        long over = regimen( person( "P3" ), medicine( "O", "TABLET", "STRIP", 10 ), 1, "2026-12-01" ) ;
+        ok( "POST", "/Person/Regimen/" + over + "/Stop", Map.of( "day", "2026-12-31" ) ) ;
+
+        JsonNode needs = get( "/Need" ) ;
+        assertThat( needs.size() ).isEqualTo( 3 ) ;
+        assertThat( needs.at( "/0/amount" ).asDouble() ).isEqualTo( 45 ) ;
+        assertThat( needs.at( "/0/packPrice" ).asDouble() ).isEqualTo( 100 ) ;
+        assertThat( needs.at( "/0/takenBy" ).size() ).isEqualTo( 2 ) ;
+        assertThat( needs.at( "/1/amount" ).asDouble() ).isEqualTo( 10 ) ;
+        assertThat( needs.at( "/2/amount" ).asDouble() ).isEqualTo( 8.57 ) ;
+    }
+
+    @Test
     void aWrongEntryCanBeDeleted() throws Exception {
         long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
         count( Map.of( a, 5 ) ) ;
@@ -384,6 +430,10 @@ class MedsServerTest {
 
     private Map<String, Object> medicineReq( String name, String form, String pack, int size ) {
         return Map.of( "name", name, "form", form, "packType", pack, "packSize", size ) ;
+    }
+
+    private Map<String, Object> priced( String name, int size, double price ) {
+        return Map.of( "name", name, "form", "TABLET", "packType", "STRIP", "packSize", size, "packPrice", price ) ;
     }
 
     private long medicine( String name, String form, String pack, int size ) throws Exception {

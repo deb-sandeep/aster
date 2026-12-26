@@ -49,6 +49,7 @@
           <th>Medicine</th>
           <th>Ordered</th>
           <th>Came</th>
+          <th class="amount">Cost</th>
         </tr>
       </thead>
       <tbody>
@@ -72,10 +73,22 @@
             @else {
               <td data-label="Came">{{ item.received ?? 0 }}</td>
             }
+            <td class="amount"
+                data-label="Cost">
+              @let cost = costOfItem( item ) ;
+              {{ cost === null ? 'No price' : moneyText( cost ) }}
+            </td>
           </tr>
         }
       </tbody>
     </table>
+
+    <p>
+      Estimated cost: <strong>{{ moneyText( cost() ) }}</strong>
+      @if( isPriceMissing() ) {
+        <span class="hint">, without those that had no price</span>
+      }
+    </p>
   </div>
 }
 

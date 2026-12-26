@@ -8,6 +8,7 @@ import { TimelineComponent, TimeScaleComponent } from '../../../shared/component
 import { daysText } from '../../../shared/entities/day' ;
 import { packName, packText, stockText } from '../../../shared/entities/form' ;
 import { OrderKind, OrderState } from '../../../shared/entities/meds' ;
+import { moneyText } from '../../../shared/entities/money' ;
 import { PlanStore } from '../state/plan.store' ;
 
 export const STATE_LABELS:Record<OrderState, string> = {
@@ -37,6 +38,7 @@ export class PlanPageComponent implements OnInit {
   protected isListShown = signal( false ) ;
 
   protected readonly daysText = daysText ;
+  protected readonly moneyText = moneyText ;
   protected readonly packName = packName ;
   protected readonly packText = packText ;
   protected readonly stockText = stockText ;

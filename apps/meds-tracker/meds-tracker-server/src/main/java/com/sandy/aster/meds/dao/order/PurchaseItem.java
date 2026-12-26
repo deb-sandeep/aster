@@ -26,6 +26,8 @@ public class PurchaseItem {
     @Enumerated( EnumType.STRING )
     private PackType packType ;
     private BigDecimal packSize ;
+    // In rupees, when it was ordered. Null if it wasn't known
+    private BigDecimal packPrice ;
     private int suggestedPacks ;
     private int orderedPacks ;
     // Null until it is known

@@ -55,6 +55,17 @@
                [value]="draft().packSize"
                (input)="change( { packSize: +textOf( $event ) } )">
       </label>
+      <label>
+        Price of one {{ packName( draft().packType, 1 ) }}, in ₹
+        <input type="number"
+               class="form-control form-control-sm"
+               inputmode="decimal"
+               min="0"
+               step="0.01"
+               placeholder="If you know it"
+               [value]="draft().packPrice ?? ''"
+               (input)="setPrice( $event )">
+      </label>
     </div>
 
     @if( detail() ) {

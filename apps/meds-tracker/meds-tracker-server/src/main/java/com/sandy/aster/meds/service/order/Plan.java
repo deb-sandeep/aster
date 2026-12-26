@@ -20,6 +20,7 @@ public record Plan( OrderKind kind, LocalDate orderDate, LocalDate buyOn, LocalD
                     LocalDate coversUntil, List<Line> lines ) {
 
     /**
+     * @param packPrice  In rupees. Null if it isn't known
      * @param left       On the day of buying
      * @param onTheWay   Already ordered, and not there by then
      * @param suggested  Packs
@@ -30,6 +31,7 @@ public record Plan( OrderKind kind, LocalDate orderDate, LocalDate buyOn, LocalD
      * @param counted    If false, nobody has said yet how much there is
      */
     public record Line( long medicineId, String name, Form form, PackType packType, BigDecimal packSize,
+                        BigDecimal packPrice,
                         BigDecimal left, BigDecimal onTheWay, BigDecimal needed, int suggested, int packs,
                         LocalDate runsOut, LocalDate buyBy, LocalDate lastsUntil, boolean counted ) {}
 

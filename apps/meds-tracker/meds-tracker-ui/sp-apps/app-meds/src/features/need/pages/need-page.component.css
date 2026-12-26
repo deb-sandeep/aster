@@ -1,0 +1,25 @@
+.page-content {
+    max-width: 950px;
+    padding: 15px;
+    font-size: 13px;
+}
+
+td {
+    vertical-align: middle;
+}
+
+.amount {
+    text-align: right;
+    padding-right: 20px;
+}
+
+.hint {
+    color: #666;
+    font-size: 12px;
+}
+
+.warning {
+    padding: 6px 10px;
+    border-left: 4px solid #e0a800;
+    background-color: white;
+}
