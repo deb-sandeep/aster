@@ -369,9 +369,19 @@ class MedsServerTest {
         assertThat( parts.at( "/1/action" ).asString() ).isEqualTo( "Does" ) ;
         assertThat( parts.at( "/1/mechanism" ).asString() ).isEqualTo( "Acts" ) ;
 
-        // Its composition goes with it. The chemicals stay
+        medicine( "B", "TABLET", "STRIP", 15 ) ;
+        String chemical = "/Chemical/" + parts.at( "/1/chemicalId" ).asLong() ;
+        JsonNode c1 = get( chemical ) ;
+        assertThat( c1.at( "/name" ).asString() ).isEqualTo( "C1" ) ;
+        assertThat( c1.at( "/action" ).asString() ).isEqualTo( "Does" ) ;
+        assertThat( c1.at( "/uses" ).size() ).isEqualTo( 1 ) ;
+        assertThat( c1.at( "/uses/0/medicine/name" ).asString() ).isEqualTo( "A2" ) ;
+        assertThat( c1.at( "/uses/0/strength" ).asDouble() ).isEqualTo( 500 ) ;
+
+        // The composition goes with the medicine. The chemical stays
         ok( "DELETE", "/Medicine/" + a, null ) ;
-        db.execute( "DELETE FROM chemical" ) ;
+        assertThat( get( chemical ).at( "/uses" ).size() ).isZero() ;
+        assertThat( call( "manager", "GET", "/Chemical/0", null ).status() ).isEqualTo( 404 ) ;
     }
 
     @Test

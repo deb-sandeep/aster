@@ -1,8 +1,10 @@
 import { Alert, bootstrapAsterApp, jobsRoute } from '@aster/client-core' ;
 import { CountPageComponent } from './features/count/pages/count-page.component' ;
 import { CountStore } from './features/count/state/count.store' ;
+import { ChemicalPageComponent } from './features/medicines/pages/chemical-page.component' ;
 import { MedicinePageComponent } from './features/medicines/pages/medicine-page.component' ;
 import { MedicinesPageComponent } from './features/medicines/pages/medicines-page.component' ;
+import { ChemicalStore } from './features/medicines/state/chemical.store' ;
 import { MedicineStore } from './features/medicines/state/medicine.store' ;
 import { MedicinesStore } from './features/medicines/state/medicines.store' ;
 import { NeedPageComponent } from './features/need/pages/need-page.component' ;
@@ -84,6 +86,12 @@ bootstrapAsterApp( {
       title: 'Medicine',
       component: MedicinePageComponent,
       providers: [ MedicineStore, Alert.AlertService ],
+    },
+    {
+      path: 'chemicals/:id',
+      title: 'Chemical',
+      component: ChemicalPageComponent,
+      providers: [ ChemicalStore, Alert.AlertService ],
     },
     {
       path: 'people',

@@ -1,5 +1,6 @@
 package com.sandy.aster.meds.service.composition;
 
+import com.sandy.aster.core.api.NotFoundException;
 import com.sandy.aster.meds.dao.composition.Chemical;
 import com.sandy.aster.meds.dao.composition.Composition;
 import com.sandy.aster.meds.dao.composition.repo.ChemicalRepo;
@@ -25,5 +26,15 @@ public class CompositionService {
         Map<Long, Chemical> chemicals = chemicalRepo.findAllById( parts.stream().map( Composition::getChemicalId ).toList() )
                 .stream().collect( Collectors.toMap( Chemical::getId, Function.identity() ) ) ;
         return parts.stream().map( p -> new Ingredient( chemicals.get( p.getChemicalId() ), p ) ).toList() ;
+    }
+
+    public Chemical getChemical( long id ) {
+        return chemicalRepo.findById( id ).orElseThrow( () -> new NotFoundException( "Chemical " + id + " not found" ) ) ;
+    }
+
+    /** How much of a chemical is in each medicine, by medicine. Also deleted medicines. */
+    public Map<Long, Composition> getUses( long chemicalId ) {
+        return compositionRepo.findByChemicalId( chemicalId ).stream()
+                .collect( Collectors.toMap( Composition::getMedicineId, Function.identity() ) ) ;
     }
 }

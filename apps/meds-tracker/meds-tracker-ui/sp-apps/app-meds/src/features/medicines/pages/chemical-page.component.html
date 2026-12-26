@@ -1,0 +1,57 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="All medicines"
+                  icon="arrow-left"
+                  (action)="back()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.chemical(); as c ) {
+  <div class="page-content">
+    <h2>{{ c.name }}</h2>
+
+    <h3>What it does</h3>
+    <p>{{ c.action ?? 'Not known yet.' }}</p>
+
+    <h3>How it acts</h3>
+    <p>{{ c.mechanism ?? 'Not known yet.' }}</p>
+
+    <h3>Medicines with it</h3>
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th column="name"
+              label="Medicine"
+              [table]="store.usesTable"></th>
+          <th column="strength"
+              label="Strength"
+              [table]="store.usesTable"></th>
+          <th class="amount"
+              column="left"
+              label="Left"
+              [table]="store.usesTable"></th>
+          <th column="inUse"
+              label="In use"
+              [table]="store.usesTable"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for( u of store.usesTable.rows(); track u.medicine.id ) {
+          <tr>
+            <td>
+              <a [routerLink]="[ '/medicines', u.medicine.id ]">{{ u.medicine.name }}</a>
+            </td>
+            <td>{{ strengthText( u, u.medicine.form ) || '–' }}</td>
+            <td class="amount">{{ leftText( u ) }}</td>
+            <td>{{ u.medicine.inUse ? 'Yes' : 'No' }}</td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="4">{{ store.usesTable.isFiltered() ? 'Nothing matches the filter.' : 'None.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

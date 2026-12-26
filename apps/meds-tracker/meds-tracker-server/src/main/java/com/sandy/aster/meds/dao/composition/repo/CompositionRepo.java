@@ -9,5 +9,7 @@ public interface CompositionRepo extends JpaRepository<Composition, Long> {
 
     List<Composition> findByMedicineIdOrderByPositionAscIdAsc( long medicineId ) ;
 
+    List<Composition> findByChemicalId( long chemicalId ) ;
+
     boolean existsByMedicineId( long medicineId ) ;
 }

@@ -1,0 +1,151 @@
+#!/bin/bash
+# =============================================================================
+# medicine-info
+#
+# Purpose:
+#   Reads which medicine information is missing in the database of Meds
+#   Tracker, and adds it. Used by the skill refresh-medicine-info.
+#
+#   Works on the server's database, with the application's own login, which
+#   can use no other schema. With --dev, on the local one.
+#
+# Usage:
+#   medicine-info missing [--dev]          What is missing, as JSON lines
+#   medicine-info make <folder>            info.json becomes update.sql
+#   medicine-info apply [--dev] <folder>   Save the schema, run update.sql
+#
+# Reads:
+#   core/scripts/local/deploy.local.conf, or with --dev ~/.aster/dev-db.properties
+#   ASTER_DEV_SCHEMA   Another local schema, for tests
+#
+# Exit codes:
+#   1  failed. If it was apply, nothing was changed unless the message says so
+#   2  wrong arguments
+# =============================================================================
+set -euo pipefail
+HERE="$( cd "$( dirname "$( realpath "$0" )" )" && pwd )"
+. "$HERE/../../../core/scripts/local/lib/deploy-lib.sh"
+umask 077
+
+usage() {
+    echo "Usage: medicine-info missing [--dev] | make <folder> | apply [--dev] <folder>" >&2
+    exit 2
+}
+
+COMMAND="${1:-}"
+[ $# -eq 0 ] || shift
+TARGET=production
+if [ "${1:-}" = --dev ]; then TARGET=dev ; shift ; fi
+FOLDER="${1:-}"
+
+case "$COMMAND" in
+    missing)    [ $# -eq 0 ] || usage ;;
+    make|apply) [ $# -eq 1 ] && [ -d "$FOLDER" ] || usage ;;
+    *)          usage ;;
+esac
+
+# Runs on the server: the start of every command there. Expects ASTER_HOME of the server as $1
+REMOTE='
+set -euo pipefail
+. "$1/bin/server-lib.sh"
+PATH="/opt/homebrew/bin:$PATH"
+config="$ASTER_HOME/config/meds-tracker/application.properties"
+[ -f "$config" ] || { echo "Meds Tracker is not on the server yet" >&2 ; exit 1 ; }
+'
+REMOTE_SQL="$REMOTE"'
+setting() { sed -n "s/^spring.datasource.$1=//p" "$config" ; }
+login="$( setting username )" ; password="$( setting password )"
+schema="$( setting url | sed -E "s|.*/([a-z0-9_]+)(\?.*)?$|\1|" )"
+mariadb --defaults-extra-file=<( printf "[client]\nuser=%s\npassword=%s\nhost=127.0.0.1\n" "$login" "$password" ) \
+    --default-character-set=utf8mb4 -N -r "$schema"
+'
+REMOTE_DUMP="$REMOTE"'
+umask 077
+file="$( mktemp )"
+trap "rm -f \"$file\"" EXIT
+dump_schema meds-tracker "$file"
+cat "$file"
+'
+
+remote() { on_server "bash -c $( printf %q "$1" ) _ '$ASTER_SERVER_HOME'" ; }
+
+DEV_DB="$HOME/.aster/dev-db.properties"
+DEV_SCHEMA="${ASTER_DEV_SCHEMA:-aster_meds_tracker}"
+
+setting() { sed -n "s/^aster.dev-db.$1=//p" "$DEV_DB" ; }
+
+# Through a pipe, so the password isn't in the process list
+local_db() {
+    local program="$1"
+    shift
+    "$program" --defaults-extra-file=<( printf '[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n' \
+        "$( setting username )" "$( setting password )" "$( setting host )" "$( setting port )" ) "$@"
+}
+
+# SQL comes from the input
+run_sql() {
+    if [ "$TARGET" = dev ]; then
+        local_db mysql --default-character-set=utf8mb4 -N -r "$DEV_SCHEMA"
+    else
+        remote "$REMOTE_SQL"
+    fi
+}
+
+dump() {
+    if [ "$TARGET" = dev ]; then
+        local_db mysqldump --single-transaction --no-tablespaces --set-gtid-purged=OFF "$DEV_SCHEMA" | gzip
+    else
+        # Its input would otherwise be that of this script
+        remote "$REMOTE_DUMP" < /dev/null
+    fi
+}
+
+missing() {
+    run_sql <<'SQL'
+SELECT JSON_OBJECT( 'what', 'medicine', 'id', m.id, 'name', m.name, 'form', m.form, 'unit',
+                    CASE m.form WHEN 'SYRUP' THEN 'ml' WHEN 'SPRAY' THEN 'puff' ELSE LOWER( m.form ) END )
+  FROM medicine m
+ WHERE m.deleted_at IS NULL AND NOT EXISTS ( SELECT 1 FROM composition c WHERE c.medicine_id = m.id )
+ ORDER BY m.name ;
+SELECT JSON_OBJECT( 'what', 'chemical', 'name', name, 'action', action, 'mechanism', mechanism )
+  FROM chemical WHERE action IS NULL OR mechanism IS NULL ORDER BY name ;
+SELECT JSON_OBJECT( 'what', 'known', 'name', name ) FROM chemical ORDER BY name ;
+SQL
+}
+
+if [ "$COMMAND" = make ]; then
+    python3 -I "$HERE/make_sql.py" "$FOLDER/info.json" "$FOLDER/update.sql"
+    echo "Written: $FOLDER/update.sql"
+    exit
+fi
+
+if [ "$TARGET" = production ]; then
+    load_server
+else
+    [ -f "$DEV_DB" ] || fail "$DEV_DB not found. Run aster-create-dev-db-user first"
+    [[ "$DEV_SCHEMA" =~ ^aster_[a-z0-9_]+$ ]] || fail "$DEV_SCHEMA is not a schema of Aster"
+fi
+
+if [ "$COMMAND" = missing ]; then
+    missing || fail "Can't read the $TARGET database"
+    exit
+fi
+
+[ -f "$FOLDER/update.sql" ] || fail "$FOLDER/update.sql not found. Run make first"
+[ ! "$FOLDER/info.json" -nt "$FOLDER/update.sql" ] || fail "info.json has changed since. Run make again"
+BEFORE="$FOLDER/before.sql.gz"
+[ ! -e "$BEFORE" ] || fail "$BEFORE is already there. Use a new folder for each change"
+
+step "Saving the $TARGET schema"
+dump > "$BEFORE" && gunzip -c "$BEFORE" | tail -n 1 | grep -q '^-- Dump completed' ||
+    { rm -f "$BEFORE" ; fail "Can't save the schema, so nothing was changed" ; }
+
+step "Updating the $TARGET database"
+if ! run_sql < "$FOLDER/update.sql"; then
+    # So that the same folder can be used once the reason is fixed
+    rm -f "$BEFORE"
+    fail "Failed. The transaction was not completed, so nothing was changed"
+fi
+
+step "Still missing"
+missing | grep -v '"what": "known"' || echo "Nothing"

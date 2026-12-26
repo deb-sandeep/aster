@@ -49,7 +49,7 @@ The form decides the unit. Doses, stock and pack size of a medicine are all in t
 - **Pack size is what can really be used.** If a spray needs some puffs before its first use, enter a little less than its label says.
 - Form and pack size are asked for when a medicine is added. Once it has stock, a regimen or a composition, its form is fixed, since its numbers would change their meaning. A new
   pack size applies from then on: stock is kept in units, not in packs.
-- **Chemicals and compositions are static data.** They will be imported, which isn't built yet. Nobody edits them, and changing a medicine leaves them as they are.
+- **Chemicals and compositions are static data.** Nobody edits them on the pages, and changing a medicine leaves them as they are.
 - **A medicine has no strength of its own.** The brand name tells it, and the composition has it for each chemical.
 - Forms are a list in the code. Another one, such as drops, needs a line there and no change to the database.
 - **A spray belongs to one person.** If two people use the same product, it is entered twice, with the person in its name. Otherwise one could run out while the
@@ -221,6 +221,20 @@ SQL for both MySQL and MariaDB, as section 9 of `design.md` asks. Amounts are `D
 | `service/need/NeedService` | What a month takes |
 | `service/reminder/ReminderService` | Decides which mails are due. `ReminderJob` runs it |
 
+## Refreshing medicine information
+
+A Claude Code skill, `.claude/skills/refresh-medicine-info`, fills in what is missing. It is for the rare case that a medicine was added, and runs when it is asked for:
+
+1. It reads which medicines have no composition, and which chemicals no description.
+2. It looks the brands up on the web, and leaves out what isn't clear.
+3. It writes `info.json`, from which `make` generates `update.sql`.
+4. `apply` saves the schema, and runs the SQL on the server's database in one transaction, with the application's own login.
+
+- **The files stay in `~/.aster/medicine-info/`.** They tell which medicines are at home, and the repository is public.
+- **What is there is kept**, unless a correction is asked for.
+- An update names each medicine by ID and name, so one that was made for another database fails and changes nothing.
+- With `--dev` it works on the local database.
+
 ## Later
 
 Appointments, prescriptions and reminders will belong to a person, and a prescription can be linked to regimens. Nothing for them is built now. **Prescriptions will be
@@ -248,4 +262,4 @@ The mail service comes first. The new schema has to be added to the external con
 | 6 | 2026-12-26 | Discount |
 | 7 | 2026-12-26 | Packs are rounded so that all medicines end close to the same day |
 | 8 | 2026-12-26 | The description is imported data |
-| 9 | 2026-12-26 | Tables for chemicals and compositions, instead of three texts of a medicine |
+| 9 | 2026-12-26 | Tables for chemicals and compositions, instead of three texts of a medicine. A skill that fills them |

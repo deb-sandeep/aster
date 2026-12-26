@@ -47,18 +47,37 @@ export interface StockEntry {
   fromOrder:boolean ;
 }
 
-/** One chemical in a medicine. */
-export interface Ingredient {
-  name:string ;
+export interface Strength {
   // Null, like its unit, if it isn't known
   strength:number | null ;
   strengthUnit:StrengthUnit | null ;
   // In the unit of the medicine. Null without a strength, or if that is in percent
   perAmount:number | null ;
+}
+
+/** One chemical in a medicine. */
+export interface Ingredient extends Strength {
+  chemicalId:number ;
+  name:string ;
   // What it does
   action:string | null ;
   // How it acts
   mechanism:string | null ;
+}
+
+/** A medicine that contains a chemical, and how much of it. */
+export interface ChemicalUse extends Strength {
+  medicine:Medicine ;
+}
+
+export interface Chemical {
+  id:number ;
+  name:string ;
+  // What it does
+  action:string | null ;
+  // How it acts
+  mechanism:string | null ;
+  uses:ChemicalUse[] ;
 }
 
 export interface MedicineDetail {

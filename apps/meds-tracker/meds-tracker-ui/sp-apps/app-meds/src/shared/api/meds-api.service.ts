@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core' ;
 import { RemoteService } from '@aster/client-core' ;
-import { Day, EntryKind, Medicine, MedicineDetail, MedicineInput, MonthlyNeed, Order, OrderKind,
-         Overview, Person, Plan, RegimenInput, Schedule } from '../entities/meds' ;
+import { Chemical, Day, EntryKind, Medicine, MedicineDetail, MedicineInput, MonthlyNeed, Order,
+         OrderKind, Overview, Person, Plan, RegimenInput, Schedule } from '../entities/meds' ;
 
 @Injectable( {
   providedIn: 'root'
@@ -57,6 +57,10 @@ export class MedsApiService extends RemoteService {
   /** @param amounts What is added to the stock, by medicine */
   addStock( day:Day, amounts:Record<number, number> ):Promise<Medicine[]> {
     return this.postPromise( '/Medicine/Add', { day, amounts } ) ;
+  }
+
+  getChemical( id:number ):Promise<Chemical> {
+    return this.getPromise( `/Chemical/${id}` ) ;
   }
 
   // ---------------- People ----------------

@@ -47,9 +47,9 @@
 
     <h3>Composition</h3>
 
-    @for( i of d.composition; track i.name ) {
+    @for( i of d.composition; track i.chemicalId ) {
       <h4>
-        {{ i.name }}
+        <a [routerLink]="[ '/chemicals', i.chemicalId ]">{{ i.name }}</a>
         <span>{{ strengthText( i, d.medicine.form ) }}</span>
       </h4>
       <dl>
