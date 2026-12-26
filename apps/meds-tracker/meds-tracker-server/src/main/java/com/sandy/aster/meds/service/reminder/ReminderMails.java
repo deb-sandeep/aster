@@ -75,7 +75,7 @@ public class ReminderMails {
         StringBuilder text = new StringBuilder( intro ).append( "\n" ) ;
         for( Plan.Line l : lines ) {
             String packs = Wording.packs( l.packs(), l.packType(), l.packSize(), l.form() ) ;
-            String left = l.counted() ? Wording.amount( l.left(), l.form() ) : "not counted" ;
+            String left = l.counted() ? Wording.stock( l.left(), l.packType(), l.packSize(), l.form() ) : "not counted" ;
             String runsOut = !l.counted() || l.runsOut() == null ? "" : Wording.day( l.runsOut() ) ;
             html.append( "</tr><tr>" ) ;
             for( String cell : List.of( l.name(), packs, left, runsOut ) ) {

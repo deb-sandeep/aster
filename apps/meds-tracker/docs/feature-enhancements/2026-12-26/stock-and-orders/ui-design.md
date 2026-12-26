@@ -16,7 +16,7 @@ The pages of [stock and orders](feature-design.md). One SPA, `meds`, with client
 | Jobs | `/jobs` | Runs of the job that sends the mails |
 | Settings | `/settings` | Order day, delivery, margin, notice |
 
-**Stock is shown as it lies in the box**, on all pages: "2 strips, 4 loose" or "1 bottle, 80 ml loose". The sketches below still have plain totals.
+**Stock is shown as it lies in the box**, on all pages and in the mails: "2 strips, 4 loose" or "1 bottle, 80 ml loose". The sketches below still have plain totals.
 
 **Order and Count also work on a phone**, since they are used at the cupboard and the pharmacy. The others are made for the desktop first.
 

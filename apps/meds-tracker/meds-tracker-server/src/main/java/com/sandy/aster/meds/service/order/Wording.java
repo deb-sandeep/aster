@@ -30,6 +30,21 @@ public final class Wording {
 
     /** Such as '2 bottles of 200 ml'. */
     public static String packs( int count, PackType type, BigDecimal size, Form form ) {
-        return count + " " + type.name().toLowerCase( Locale.ROOT ) + ( count == 1 ? "" : "s" ) + " of " + amount( size, form ) ;
+        return packs( count, type ) + " of " + amount( size, form ) ;
+    }
+
+    private static String packs( int count, PackType type ) {
+        return count + " " + type.name().toLowerCase( Locale.ROOT ) + ( count == 1 ? "" : "s" ) ;
+    }
+
+    /** Such as '2 strips, 4 loose' or '1 bottle, 80 ml loose'. The pages do the same, in entities/form.ts. */
+    public static String stock( BigDecimal amount, PackType type, BigDecimal size, Form form ) {
+        BigDecimal[] parts = amount.divideAndRemainder( size ) ;
+        int full = parts[ 0 ].intValue() ;
+        BigDecimal loose = parts[ 1 ] ;
+        if( loose.signum() == 0 ) return packs( full, type ) ;
+        boolean isCounted = form == Form.TABLET || form == Form.CAPSULE ;
+        String looseText = ( isCounted ? number( loose ) : amount( loose, form ) ) + " loose" ;
+        return full == 0 ? looseText : packs( full, type ) + ", " + looseText ;
     }
 }

@@ -213,7 +213,7 @@ class MedsServerTest {
         List<String> mails = mails() ;
         assertThat( mails ).hasSize( 4 ).noneMatch( m -> m.contains( "Asha" ) ).noneMatch( m -> m.contains( "<td>A <b>" ) ) ;
         assertThat( mails ).anyMatch( m -> m.contains( "\"order-today/2027-02-01\"" ) && m.contains( "A &lt;b&gt;" )
-                                        && m.contains( "strips of 15 tablets" ) && m.contains( "meds/order" ) ) ;
+                                        && m.contains( "strips of 15 tablets" ) && m.contains( ">0 strips<" ) && m.contains( "meds/order" ) ) ;
     }
 
     @Test
