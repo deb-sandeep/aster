@@ -33,7 +33,22 @@ h3 {
     font-size: 11px;
 }
 
-.description {
+.notes {
+    white-space: pre-line;
+}
+
+h4 {
+    margin: 12px 0 6px;
+    font-size: 14px;
+}
+
+h4 span {
+    margin-left: 6px;
+    font-weight: normal;
+    color: #666;
+}
+
+dl {
     display: grid;
     grid-template-columns: 130px 1fr;
     gap: 6px 10px;

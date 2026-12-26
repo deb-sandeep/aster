@@ -3,6 +3,7 @@ package com.sandy.aster.meds.endpoints.rest.medicine;
 import com.sandy.aster.core.api.AR;
 import com.sandy.aster.meds.dao.medicine.Medicine;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.EntryVO;
+import com.sandy.aster.meds.endpoints.rest.medicine.vo.IngredientVO;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.MedicineDetailVO;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.MedicineVO;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.reqres.AddMedicineReq;
@@ -10,6 +11,7 @@ import com.sandy.aster.meds.endpoints.rest.medicine.vo.reqres.CountReq;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.reqres.EntryReq;
 import com.sandy.aster.meds.endpoints.rest.medicine.vo.reqres.MedicineReq;
 import com.sandy.aster.meds.endpoints.rest.person.vo.RegimenVO;
+import com.sandy.aster.meds.service.composition.CompositionService;
 import com.sandy.aster.meds.service.medicine.MedicineService;
 import com.sandy.aster.meds.service.person.PersonService;
 import com.sandy.aster.meds.service.regimen.RegimenService;
@@ -38,6 +40,7 @@ import java.util.Map;
 public class MedicineAPIs {
 
     private final MedicineService medicineService ;
+    private final CompositionService compositionService ;
     private final StockService stockService ;
     private final RegimenService regimenService ;
     private final PersonService personService ;
@@ -55,7 +58,8 @@ public class MedicineAPIs {
         Map<Long, String> names = personService.getNames() ;
         LocalDate today = LocalDate.now( clock ) ;
         return AR.success( new MedicineDetailVO(
-                new MedicineVO( stocked ), m.getComposition(), m.getPurpose(), m.getMechanism(), m.getNotes(),
+                new MedicineVO( stocked ),
+                compositionService.getOfMedicine( id ).stream().map( IngredientVO::new ).toList(), m.getNotes(),
                 medicineService.isFormFixed( id ),
                 regimenService.getOfMedicine( id ).stream()
                         .map( r -> new RegimenVO( r, names.get( r.getPersonId() ), m, today ) ).toList(),

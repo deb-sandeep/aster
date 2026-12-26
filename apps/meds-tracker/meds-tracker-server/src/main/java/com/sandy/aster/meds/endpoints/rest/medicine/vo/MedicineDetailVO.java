@@ -4,6 +4,9 @@ import com.sandy.aster.meds.endpoints.rest.person.vo.RegimenVO;
 
 import java.util.List;
 
-/** @param entries Newest first */
-public record MedicineDetailVO( MedicineVO medicine, String composition, String purpose, String mechanism, String notes,
+/**
+ * @param composition Empty if it isn't known
+ * @param entries     Newest first
+ */
+public record MedicineDetailVO( MedicineVO medicine, List<IngredientVO> composition, String notes,
                                 boolean formFixed, List<RegimenVO> regimens, List<EntryVO> entries ) {}

@@ -33,10 +33,6 @@ public class Medicine {
     // Of one pack, in rupees. Null if it isn't known
     private BigDecimal packPrice ;
 
-    // These three are to be imported, and never change by hand. Null until then
-    private String composition ;
-    private String purpose ;
-    private String mechanism ;
     // Can be null
     private String notes ;
 

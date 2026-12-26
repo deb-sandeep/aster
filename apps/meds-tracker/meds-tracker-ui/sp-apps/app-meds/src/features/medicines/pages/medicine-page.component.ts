@@ -11,6 +11,7 @@ import { daysOf, doseText } from '../../../shared/entities/dose' ;
 import { amountText, packText, stockText } from '../../../shared/entities/form' ;
 import { MedicineDetail, StockEntry } from '../../../shared/entities/meds' ;
 import { moneyText } from '../../../shared/entities/money' ;
+import { strengthText } from '../../../shared/entities/strength' ;
 import { labelOf, MedicineStore } from '../state/medicine.store' ;
 
 @Component( {
@@ -37,6 +38,7 @@ export class MedicinePageComponent implements OnInit {
   protected readonly moneyText = moneyText ;
   protected readonly packText = packText ;
   protected readonly stockText = stockText ;
+  protected readonly strengthText = strengthText ;
   protected readonly doseText = doseText ;
   protected readonly daysOf = daysOf ;
 

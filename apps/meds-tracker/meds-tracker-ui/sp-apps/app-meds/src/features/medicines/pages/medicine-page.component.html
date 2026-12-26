@@ -41,16 +41,27 @@
       }
     </p>
 
-    <dl class="description">
-      <dt>Composition</dt>
-      <dd>{{ d.composition ?? '–' }}</dd>
-      <dt>What it does</dt>
-      <dd>{{ d.purpose ?? '–' }}</dd>
-      <dt>How it acts</dt>
-      <dd>{{ d.mechanism ?? '–' }}</dd>
-      <dt>Notes</dt>
-      <dd>{{ d.notes ?? '–' }}</dd>
-    </dl>
+    @if( d.notes ) {
+      <p class="notes">{{ d.notes }}</p>
+    }
+
+    <h3>Composition</h3>
+
+    @for( i of d.composition; track i.name ) {
+      <h4>
+        {{ i.name }}
+        <span>{{ strengthText( i, d.medicine.form ) }}</span>
+      </h4>
+      <dl>
+        <dt>What it does</dt>
+        <dd>{{ i.action ?? '–' }}</dd>
+        <dt>How it acts</dt>
+        <dd>{{ i.mechanism ?? '–' }}</dd>
+      </dl>
+    }
+    @empty {
+      <p>Not known yet.</p>
+    }
 
     <h3>Who takes it</h3>
     <table class="table table-sm">

@@ -84,7 +84,8 @@ class MedsServerTest {
 
     @BeforeEach
     void empty() throws Exception {
-        for( String table : List.of( "stock_entry", "purchase_item", "purchase_order", "regimen", "medicine", "person", "sent_reminder" ) ) {
+        for( String table : List.of( "stock_entry", "purchase_item", "purchase_order", "regimen", "medicine", "chemical", "person",
+                                     "sent_reminder" ) ) {
             db.execute( "DELETE FROM " + table ) ;
         }
         FileSystemUtils.deleteRecursively( MAILS ) ;
@@ -345,14 +346,32 @@ class MedsServerTest {
     }
 
     @Test
-    void aChangeLeavesTheDescriptionAlone() throws Exception {
+    void aMedicineShowsItsComposition() throws Exception {
         long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
-        db.execute( "UPDATE medicine SET composition = 'C', purpose = 'P', mechanism = 'M'" ) ;
+        assertThat( get( "/Medicine/" + a ).at( "/composition" ).size() ).isZero() ;
+        assertThat( get( "/Medicine/" + a ).at( "/formFixed" ).asBoolean() ).isFalse() ;
+        db.execute( "INSERT INTO chemical ( name, action, mechanism ) VALUES ( 'C1', 'Does', 'Acts' ), ( 'C2', NULL, NULL )" ) ;
+        db.execute( "INSERT INTO composition ( medicine_id, chemical_id, strength, strength_unit, per_amount, position )"
+                  + " SELECT " + a + ", id, 500, 'MG', 1, 2 FROM chemical WHERE name = 'C1'" ) ;
+        db.execute( "INSERT INTO composition ( medicine_id, chemical_id ) SELECT " + a + ", id FROM chemical WHERE name = 'C2'" ) ;
+
+        // Changing the medicine leaves it alone
         JsonNode changed = ok( "PUT", "/Medicine/" + a, priced( "A2", 10, 50 ) ) ;
-        assertThat( changed.at( "/medicine/name" ).asString() ).isEqualTo( "A2" ) ;
-        assertThat( changed.at( "/composition" ).asString() ).isEqualTo( "C" ) ;
-        assertThat( changed.at( "/purpose" ).asString() ).isEqualTo( "P" ) ;
-        assertThat( changed.at( "/mechanism" ).asString() ).isEqualTo( "M" ) ;
+        assertThat( changed.at( "/formFixed" ).asBoolean() ).isTrue() ;
+        JsonNode parts = changed.at( "/composition" ) ;
+        assertThat( parts.size() ).isEqualTo( 2 ) ;
+        assertThat( parts.at( "/0/name" ).asString() ).isEqualTo( "C2" ) ;
+        assertThat( parts.at( "/0/strength" ).isNull() ).isTrue() ;
+        assertThat( parts.at( "/1/name" ).asString() ).isEqualTo( "C1" ) ;
+        assertThat( parts.at( "/1/strength" ).asDouble() ).isEqualTo( 500 ) ;
+        assertThat( parts.at( "/1/strengthUnit" ).asString() ).isEqualTo( "MG" ) ;
+        assertThat( parts.at( "/1/perAmount" ).asDouble() ).isEqualTo( 1 ) ;
+        assertThat( parts.at( "/1/action" ).asString() ).isEqualTo( "Does" ) ;
+        assertThat( parts.at( "/1/mechanism" ).asString() ).isEqualTo( "Acts" ) ;
+
+        // Its composition goes with it. The chemicals stay
+        ok( "DELETE", "/Medicine/" + a, null ) ;
+        db.execute( "DELETE FROM chemical" ) ;
     }
 
     @Test

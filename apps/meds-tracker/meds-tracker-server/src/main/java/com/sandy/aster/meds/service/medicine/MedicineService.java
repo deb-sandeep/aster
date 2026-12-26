@@ -3,6 +3,7 @@ package com.sandy.aster.meds.service.medicine;
 import com.sandy.aster.core.api.ConflictException;
 import com.sandy.aster.core.api.InvalidRequestException;
 import com.sandy.aster.core.api.NotFoundException;
+import com.sandy.aster.meds.dao.composition.repo.CompositionRepo;
 import com.sandy.aster.meds.dao.medicine.Medicine;
 import com.sandy.aster.meds.dao.medicine.repo.MedicineRepo;
 import com.sandy.aster.meds.dao.order.repo.PurchaseItemRepo;
@@ -33,6 +34,7 @@ public class MedicineService {
     private final RegimenRepo regimenRepo ;
     private final StockEntryRepo entryRepo ;
     private final PurchaseItemRepo itemRepo ;
+    private final CompositionRepo compositionRepo ;
     private final StockService stockService ;
     private final Clock clock ;
 
@@ -48,15 +50,15 @@ public class MedicineService {
     public Medicine change( long id, MedicineDraft draft ) {
         Medicine medicine = get( id ) ;
         if( draft.form() != medicine.getForm() && isFormFixed( id ) ) {
-            throw new ConflictException( "The form can't change any more: stock and doses are counted in it" ) ;
+            throw new ConflictException( "The form can't change any more: stock, doses and strengths are counted in it" ) ;
         }
         return save( medicine, draft ) ;
     }
 
-    /** Once there is stock or somebody takes it, its numbers would change their meaning. */
+    /** Once there is stock, a composition or somebody takes it, its numbers would change their meaning. */
     public boolean isFormFixed( long id ) {
         return entryRepo.existsByMedicineId( id ) || regimenRepo.existsByMedicineId( id )
-                || itemRepo.existsByMedicineId( id ) ;
+                || itemRepo.existsByMedicineId( id ) || compositionRepo.existsByMedicineId( id ) ;
     }
 
     private Medicine save( Medicine medicine, MedicineDraft draft ) {

@@ -3,6 +3,7 @@ export type Day = string ;
 
 export type Form = 'TABLET' | 'CAPSULE' | 'SYRUP' | 'SPRAY' ;
 export type PackType = 'STRIP' | 'BOTTLE' | 'UNIT' ;
+export type StrengthUnit = 'MCG' | 'MG' | 'G' | 'IU' | 'PERCENT' ;
 export type DayPattern = 'DAILY' | 'WEEKDAYS' | 'INTERVAL' ;
 export type EntryKind = 'COUNT' | 'RECEIVED' | 'RETURNED' | 'DISCARDED' | 'CORRECTION' ;
 export type OrderKind = 'MONTHLY' | 'EARLY' ;
@@ -46,11 +47,24 @@ export interface StockEntry {
   fromOrder:boolean ;
 }
 
+/** One chemical in a medicine. */
+export interface Ingredient {
+  name:string ;
+  // Null, like its unit, if it isn't known
+  strength:number | null ;
+  strengthUnit:StrengthUnit | null ;
+  // In the unit of the medicine. Null without a strength, or if that is in percent
+  perAmount:number | null ;
+  // What it does
+  action:string | null ;
+  // How it acts
+  mechanism:string | null ;
+}
+
 export interface MedicineDetail {
   medicine:Medicine ;
-  composition:string | null ;
-  purpose:string | null ;
-  mechanism:string | null ;
+  // Empty if it isn't known
+  composition:Ingredient[] ;
   notes:string | null ;
   formFixed:boolean ;
   regimens:Regimen[] ;

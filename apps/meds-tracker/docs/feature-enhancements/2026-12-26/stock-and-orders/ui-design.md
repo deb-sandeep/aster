@@ -132,11 +132,12 @@ Full bottles you have now [ 1 ]   Other ml, in an open bottle [ 80 ]   (1/4) (1/
 
 - **What is there now** is asked for at once, as full packs and what is left of an open one. It is the first count. Empty means that it is counted later.
 - **The price of a pack**, in rupees, can stay empty. The list and the page of the medicine show it.
-- **The description is never entered by hand**, neither here nor when a medicine is changed. It will be imported.
+- **The composition is never entered by hand**, neither here nor when a medicine is changed. It will be imported.
 
 The page of one medicine has:
 
-- **Description:** composition, what it does and how it acts, to read only, and notes. **Change** has the name, pack, price and notes.
+- **Notes**, if there are any. **Change** has the name, pack, price and notes.
+- **Composition:** each chemical with its strength, what it does and how it acts. It can only be read.
 - **Who takes it**, with doses.
 - **Stock history:** counts, deliveries and removals. Each can be deleted if it was wrong.
 - **Actions:** add stock, count, correct, and delete.
@@ -185,3 +186,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 15 | 2026-12-26 | Order: packs that make all medicines end close to the same day |
 | 16 | 2026-12-26 | Order: a red line for the day of the order |
 | 17 | 2026-12-26 | The description can't be changed by hand |
+| 18 | 2026-12-26 | A medicine lists its chemicals |
