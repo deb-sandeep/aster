@@ -5,8 +5,9 @@ import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
          ToolbarActionComponent } from '@aster/client-core' ;
 import { TimelineComponent, TimeScaleComponent } from '../../../shared/components/timeline.component' ;
 import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
-import { daysText } from '../../../shared/entities/day' ;
+import { daysText, dayText } from '../../../shared/entities/day' ;
 import { packText, stockText } from '../../../shared/entities/form' ;
+import { Medicine } from '../../../shared/entities/meds' ;
 import { OverviewStore } from '../state/overview.store' ;
 
 @Component( {
@@ -26,5 +27,10 @@ export class OverviewPageComponent implements OnInit {
 
   ngOnInit() {
     this.store.load() ;
+  }
+
+  protected onTheWayText( medicine:Medicine ):string {
+    return `${stockText( medicine.onTheWay, medicine )} on the way, ` +
+           `expected on ${dayText( medicine.nextArrival )}` ;
   }
 }

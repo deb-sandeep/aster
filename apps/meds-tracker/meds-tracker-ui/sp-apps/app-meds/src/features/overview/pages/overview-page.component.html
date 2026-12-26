@@ -111,6 +111,7 @@
               <th column="runsOut"
                   label="Runs out"
                   [table]="store.table"></th>
+              <th aria-label="On its way"></th>
               <th class="bar-column">
                 <time-scale [from]="o.today"
                             [to]="store.lastDay()"></time-scale>
@@ -132,9 +133,13 @@
                   @else {
                     In over a year
                   }
-
-                  @if( row.medicine.runsOut !== row.medicine.stockRunsOut ) {
-                    <div class="hint">with what is on its way</div>
+                </td>
+                <td class="on-the-way">
+                  @if( row.medicine.nextArrival ) {
+                    <i class="bi bi-truck"
+                       role="img"
+                       [title]="onTheWayText( row.medicine )"
+                       [attr.aria-label]="onTheWayText( row.medicine )"></i>
                   }
                 </td>
                 <td class="bar-column">
@@ -146,7 +151,7 @@
             }
             @empty {
               <tr>
-                <td colspan="5">Nothing matches the filter.</td>
+                <td colspan="6">Nothing matches the filter.</td>
               </tr>
             }
           </tbody>
@@ -156,7 +161,8 @@
         Three months from today, with a line for each Monday and each month. The yellow part is from
         the next order until it can arrive. A red bar ends before that.
         @if( store.isAnythingOnTheWay() ) {
-          <span class="swatch"></span> is ordered, but not in your stock yet.
+          <i class="bi bi-truck on-the-way"></i> <span class="swatch"></span> is ordered, but not in your
+          stock yet. "Runs out" counts it.
         }
       </p>
     }

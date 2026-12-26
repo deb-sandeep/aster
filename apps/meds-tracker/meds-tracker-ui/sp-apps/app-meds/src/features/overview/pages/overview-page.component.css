@@ -56,6 +56,19 @@ ol {
     font-size: 12px;
 }
 
+.on-the-way {
+    color: var( --bar-placed );
+}
+
+/* The cells of a table have a color of their own */
+td.on-the-way {
+    padding: 0 10px 0 0;
+    font-size: 18px;
+    line-height: 1;
+    vertical-align: middle;
+    --bs-table-color: var( --bar-placed );
+}
+
 .swatch {
     display: inline-block;
     width: 14px;
