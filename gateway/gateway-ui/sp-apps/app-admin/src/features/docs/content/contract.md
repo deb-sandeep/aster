@@ -39,7 +39,7 @@ The rules, and who notices when one is broken.
 | Know the user only from the `X-Aster-*` headers. No login or password of its own | Nobody |
 | Give every API an access rule, and check in code what depends on data | The gateway applies the rules. Nobody checks that they are right |
 | Use only its own schema, `aster_<id>` | The database login, which can't use others |
-| Write only to its own folders in `data/`, `logs/`, `status/` and `alerts/` | Nobody |
+| Write only to its own folders in `data/`, `logs/`, `status/`, `alerts/` and `mail/` | Nobody |
 | Use another application only through its API | Nobody |
 | Stop within 20 seconds when asked | `launchd` ends it after 30 |
 | Keep passwords and addresses out of the repository | The pre-commit hook finds common cases |
@@ -314,6 +314,40 @@ Each event is a file of its own in `$ASTER_HOME/alerts/<id>/`. Server core write
   with job status files, write to another name first and then rename.
 - **The same key again**, while the problem lasts, adds an occurrence. After `resolve`, it is a new alert.
 - A file that isn't valid is renamed to `.bad`, and the gateway's log says why.
+
+### Mail folders
+
+How an application sends a mail to the owner of Aster.
+
+Each mail is a folder of its own in `$ASTER_HOME/mail/<id>/`, with a `mail.json` and the files that it names. Server core writes them: see
+[Sending a mail](#sending-a-mail).
+
+```json
+{
+  "id": "monthly-report/2027-01",
+  "subject": "Report for January",
+  "html": "<h1>Report</h1><img src='cid:chart.png'>",
+  "inline": [ "chart.png" ],
+  "attachments": [ "report.pdf" ],
+  "link": "board/reports",
+  "at": "2027-01-31T02:30:00.120Z"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Names the mail within the application. Letters, digits, `.`, `_`, `/` and `-`, up to 100. **The same one is sent only once** |
+| `subject` | One line, up to 200 characters |
+| `text`, `html` | At least one. Without `text`, the gateway makes it from the HTML |
+| `inline` | Images that the HTML shows as `cid:<name>`. Optional |
+| `attachments` | Other files. Optional |
+| `link` | A page of the application, as `<spa>/<path>`, added below the text. Optional |
+| `at` | When it was written |
+
+- **Write the folder as `<name>.tmp`, then rename it to `<name>.mail`.** The gateway takes them in every 5 seconds, in the order of their names, and deletes them.
+- **There is no recipient.** An admin sets it for all of Aster.
+- A mail has at most 15 MB, and an application sends at most 30 an hour. More wait.
+- One that isn't valid is renamed to `.bad`, and the gateway's log says why.
 
 ### Starting and stopping
 
@@ -739,6 +773,25 @@ alerts.resolve( BOARD_FULL ) ;
 - **One key for each problem**, not for each time it happens. Put what changes, such as a number, in the title or detail.
 - **Nothing private in the title.** Mails leave the house. The detail stays on the page.
 - Raising never fails, and works while the gateway is down. It isn't undone if the transaction around it is.
+
+### Sending a mail
+
+For something to read or do, with its whole content.
+
+This isn't in the sample:
+
+```java
+mails.send( Mail.of( "monthly-report/2027-01", "Report for January" )
+                .withHtml( html ).withImage( "chart.png", png )
+                .withAttachment( "report.pdf", pdf ).withLink( "board/reports" ) ) ;
+```
+
+`Mails` is a bean of server core, from version 1.4.0. For a problem that begins and ends, use an [alert](#raising-an-alert) instead.
+
+- **Make the ID from what the mail is about**, such as the month. Then a job that runs again doesn't send it twice.
+- **It fails if the mail can't be written**, and so does the job that sends it. If it succeeds, the gateway sends the mail as soon as it can.
+- **It leaves the house.** Include only what has to be read there.
+- **Mail programs know little CSS.** Use tables, and `style` attributes instead of classes. Escape what comes from the database, for example with Spring's `HtmlUtils.htmlEscape`.
 
 ### Files and other machines
 

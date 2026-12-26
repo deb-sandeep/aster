@@ -6,6 +6,14 @@ import { HistoryPageComponent } from './features/history/pages/history-page.comp
 import { HistoryStore } from './features/history/state/history.store' ;
 import { LaunchpadAdminPageComponent } from './features/launchpad/pages/launchpad-admin-page.component' ;
 import { LaunchpadAdminStore } from './features/launchpad/state/launchpad-admin.store' ;
+import { MailKeysPageComponent } from './features/mail/pages/mail-keys-page.component' ;
+import { MailPageComponent } from './features/mail/pages/mail-page.component' ;
+import { MailSettingsPageComponent } from './features/mail/pages/mail-settings-page.component' ;
+import { MailsPageComponent } from './features/mail/pages/mails-page.component' ;
+import { MailKeysStore } from './features/mail/state/mail-keys.store' ;
+import { MailSettingsStore } from './features/mail/state/mail-settings.store' ;
+import { MailStore } from './features/mail/state/mail.store' ;
+import { MailsStore } from './features/mail/state/mails.store' ;
 import { UserPageComponent } from './features/users/pages/user-page.component' ;
 import { UserStore } from './features/users/state/user.store' ;
 import { UsersPageComponent } from './features/users/pages/users-page.component' ;
@@ -18,6 +26,7 @@ bootstrapAsterApp( {
     { routePath: 'apps', iconName: 'hdd-stack', label: 'Apps' },
     { routePath: 'launchpad', iconName: 'grid', label: 'Launchpad' },
     { routePath: 'users', iconName: 'people', label: 'Users' },
+    { routePath: 'mail', iconName: 'envelope', label: 'Mail' },
     { routePath: 'history', iconName: 'clock-history', label: 'History' },
     { routePath: 'docs', iconName: 'book', label: 'Docs' },
   ],
@@ -51,6 +60,30 @@ bootstrapAsterApp( {
       title: 'User',
       component: UserPageComponent,
       providers: [ UserStore, Alert.AlertService ],
+    },
+    {
+      path: 'mail',
+      title: 'Mail',
+      component: MailsPageComponent,
+      providers: [ MailsStore, Alert.AlertService ],
+    },
+    {
+      path: 'mail/settings',
+      title: 'Mail settings',
+      component: MailSettingsPageComponent,
+      providers: [ MailSettingsStore, Alert.AlertService ],
+    },
+    {
+      path: 'mail/keys',
+      title: 'Mail keys',
+      component: MailKeysPageComponent,
+      providers: [ MailKeysStore, Alert.AlertService ],
+    },
+    {
+      path: 'mail/:id',
+      title: 'Mail',
+      component: MailPageComponent,
+      providers: [ MailStore, Alert.AlertService ],
     },
     {
       path: 'history',

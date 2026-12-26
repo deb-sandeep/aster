@@ -178,7 +178,7 @@ class AdminTest {
     void groupsTheTilesOfAnApplication() throws Exception {
         assertThat( shown( ADMIN ) ).containsExactly( "Aster Platform: Applications", "Aster Platform: Docs",
                                                       "Aster Platform: History", "Aster Platform: Launchpad",
-                                                      "Aster Platform: Users", "Tests: Alone",
+                                                      "Aster Platform: Mail", "Aster Platform: Users", "Tests: Alone",
                                                       "Tests: Demo[A page, Jobs, Main]" ) ;
         assertThat( shown( USER ) ).containsExactly( "Tests: Alone", "Tests: Demo[A page, Main]" ) ;
         // 'A page' says open, but its SPA needs a login
@@ -193,7 +193,8 @@ class AdminTest {
              .forEach( i -> i.put( "hidden", true ) ) ;
         assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items ).statusCode() ).isEqualTo( 200 ) ;
         List<String> expected = List.of( "Tests: Demo[Main, A page]", "Tests: Alone", "Aster Platform: Users",
-                                         "Aster Platform: Launchpad", "Aster Platform: History", "Aster Platform: Applications" ) ;
+                                         "Aster Platform: Mail", "Aster Platform: Launchpad",
+                                         "Aster Platform: History", "Aster Platform: Applications" ) ;
         assertThat( shown( ADMIN ) ).isEqualTo( expected ) ;
 
         apps.release( "demo", "2", grouped( "1.1.0" ) ) ;
@@ -204,7 +205,7 @@ class AdminTest {
 
         items.stream().filter( i -> i.get( "key" ).equals( "section:Tests" ) ).forEach( i -> i.put( "hidden", true ) ) ;
         send( ADMIN, "PUT", "/Admin/Launchpad", items ) ;
-        assertThat( shown( ADMIN ) ).isEqualTo( expected.subList( 2, 6 ) ) ;
+        assertThat( shown( ADMIN ) ).isEqualTo( expected.subList( 2, 7 ) ) ;
         assertThat( items() ).hasSameSizeAs( items ) ;
     }
 

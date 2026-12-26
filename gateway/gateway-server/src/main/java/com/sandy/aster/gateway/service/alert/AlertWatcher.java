@@ -5,8 +5,10 @@ import com.sandy.aster.gateway.service.alert.AlertService.Report;
 import com.sandy.aster.gateway.service.alert.AlertService.Source;
 import com.sandy.aster.gateway.service.control.AppState;
 import com.sandy.aster.gateway.service.control.AppSupervisor;
+import com.sandy.aster.gateway.service.mail.MailService;
 import com.sandy.aster.gateway.service.registry.AppRegistry;
 import com.sandy.aster.gateway.service.registry.HostedApp;
+import com.sandy.aster.gateway.service.session.UserRoles;
 import com.sandy.aster.gateway.service.status.HealthChecker;
 import com.sandy.aster.gateway.service.status.HealthChecker.Check;
 import com.sandy.aster.gateway.service.status.JobStatusReader;
@@ -23,7 +25,7 @@ import java.util.Set;
 
 /**
  * Raises alerts for what an application can't report itself, or needn't: that
- * it is down, and that a job failed or is overdue. Ends them when that is over.
+ * it is down, that a job failed or is overdue, and that mails don't get out. Ends them when that is over.
  */
 @Component
 @RequiredArgsConstructor
@@ -33,12 +35,14 @@ public class AlertWatcher {
     static final int DOWN_AFTER = 24 ;
 
     private static final String DOWN = "down" ;
+    static final String MAIL = "mail" ;
 
     private final AppRegistry registry ;
     private final AppSupervisor supervisor ;
     private final HealthChecker health ;
     private final JobStatusReader jobs ;
     private final AlertService alerts ;
+    private final MailService mails ;
 
     // The first time only after the registry was read, or every alert would seem over
     @Scheduled( fixedDelay = 10_000, initialDelay = 15_000 )
@@ -48,8 +52,20 @@ public class AlertWatcher {
             watchServer( app, lasting ) ;
             for( JobStatus job : jobs.read( app.id() ) ) watchJob( app, job, lasting ) ;
         }
+        watchMails( lasting ) ;
         for( Source s : alerts.getOpenOfPlatform() ) {
             if( !lasting.contains( s ) ) alerts.resolve( s, Instant.now() ) ;
+        }
+    }
+
+    private void watchMails( Set<Source> lasting ) {
+        String trouble = mails.getTrouble() ;
+        if( trouble == null ) return ;
+        Source source = new Source( UserRoles.GATEWAY, true, MAIL ) ;
+        lasting.add( source ) ;
+        if( alerts.findOpen( source ).isEmpty() ) {
+            alerts.raise( source, new Report( Severity.ERROR, "Mails can't be sent", trouble, "/admin/mail", null ),
+                          Instant.now() ) ;
         }
     }
 

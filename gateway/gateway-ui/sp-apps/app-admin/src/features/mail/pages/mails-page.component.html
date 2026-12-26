@@ -1,0 +1,194 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load( store.page()?.page ?? 0 )"></toolbar-action>
+  <toolbar-action name="Show all"
+                  icon="x-lg"
+                  (action)="showAll()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action name="Settings"
+                  icon="gear"
+                  (action)="open( 'settings' )"></toolbar-action>
+  <toolbar-action name="Keys"
+                  icon="key"
+                  (action)="open( 'keys' )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="filters">
+  <label>
+    From
+    <select class="form-select form-select-sm"
+            [value]="store.filter().sender"
+            (change)="store.change( { sender: valueOf( $event ) } )">
+      <option value="">All</option>
+      @for( sender of store.page()?.senders; track sender ) {
+        <option [value]="sender">{{ sender }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    State
+    <select class="form-select form-select-sm"
+            [value]="store.filter().state"
+            (change)="store.change( { state: valueOf( $event ) } )">
+      <option value="">All</option>
+      <option value="SENT">Sent</option>
+      <option value="QUEUED">Waiting</option>
+      <option value="FAILED">Failed</option>
+    </select>
+  </label>
+  <label>
+    Subject
+    <input type="text"
+           class="form-control form-control-sm"
+           [value]="store.filter().text"
+           (change)="store.change( { text: valueOf( $event ) } )">
+  </label>
+  <label>
+    From day
+    <input type="date"
+           class="form-control form-control-sm"
+           [value]="store.filter().from"
+           (change)="store.change( { from: valueOf( $event ) } )">
+  </label>
+  <label>
+    To day
+    <input type="date"
+           class="form-control form-control-sm"
+           [value]="store.filter().to"
+           (change)="store.change( { to: valueOf( $event ) } )">
+  </label>
+</div>
+
+@if( store.page(); as page ) {
+  <div class="page-content">
+    @if( !page.ready ) {
+      <p class="note">
+        Mails aren't sent at the moment: sending is turned off, or not set up.
+        <a routerLink="/mail/settings">Settings</a>
+      </p>
+    }
+    @else if( !page.delivered ) {
+      <p class="note">This is development: mails are shown as sent, but go nowhere.</p>
+    }
+
+    <div class="selection">
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="store.selectedIds().length === 0"
+              (click)="store.resend()">
+        Resend
+      </button>
+      @if( store.selectedIds().length > 0 ) {
+        <a class="btn btn-sm btn-secondary"
+           download
+           [href]="store.downloadUrl()">Download</a>
+      }
+      @else {
+        <button type="button"
+                class="btn btn-sm btn-secondary"
+                disabled>
+          Download
+        </button>
+      }
+      <button type="button"
+              class="btn btn-sm btn-danger"
+              [disabled]="store.selectedIds().length === 0"
+              (click)="isDeleting.set( true )">
+        Delete
+      </button>
+      <span>{{ store.selectedIds().length }} selected</span>
+    </div>
+
+    <table class="table table-sm table-hover">
+      <thead>
+        <tr>
+          <th>
+            <input type="checkbox"
+                   aria-label="Select all"
+                   [checked]="store.areAllSelected()"
+                   (change)="store.toggleAll()">
+          </th>
+          <th>Time</th>
+          <th>From</th>
+          <th>Subject</th>
+          <th>Size</th>
+          <th>State</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for( mail of page.mails; track mail.id ) {
+          <tr>
+            <td>
+              <input type="checkbox"
+                     [attr.aria-label]="'Select ' + mail.subject"
+                     [checked]="store.selected().has( mail.id )"
+                     (change)="store.toggle( mail.id )">
+            </td>
+            <td class="time">{{ mail.sentAt ?? mail.createdAt | date:'d MMM y, HH:mm' }}</td>
+            <td>
+              {{ mail.sender }}
+              @if( mail.senderKind === 'KEY' ) {
+                <span class="kind">(key)</span>
+              }
+            </td>
+            <td class="subject">
+              <a [routerLink]="[ '/mail', mail.id ]">{{ mail.subject }}</a>
+              @if( mail.attachments > 0 ) {
+                <span class="bi bi-paperclip"
+                      role="img"
+                      aria-label="With attachments"></span>
+              }
+
+              @if( mail.resendOf !== null ) {
+                <span class="kind">(resent)</span>
+              }
+            </td>
+            <td class="time">{{ mail.sizeBytes | size }}</td>
+            <td>
+              <mail-state [state]="mail.state"></mail-state>
+            </td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="6">No mails.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="pages">
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="page.page === 0"
+              (click)="store.load( page.page - 1 )">
+        Newer
+      </button>
+      <span>
+        {{ page.totalMails }} mails{{ page.totalPages > 1 ? ', page ' + ( page.page + 1 ) + ' of ' + page.totalPages : '' }}
+      </span>
+      <button type="button"
+              class="btn btn-sm btn-secondary"
+              [disabled]="page.page + 1 >= page.totalPages"
+              (click)="store.load( page.page + 1 )">
+        Older
+      </button>
+    </div>
+  </div>
+}
+
+<modal-dialog title="Delete mails"
+              [width]="400"
+              [height]="190"
+              [show]="isDeleting()"
+              (hide)="isDeleting.set( false )"
+              (confirm)="delete()">
+  <p class="question">
+    {{ store.selectedIds().length }} selected. They are deleted for good, with their content.
+    History keeps their subjects.
+  </p>
+  <span confirm-btn-text>Delete</span>
+</modal-dialog>

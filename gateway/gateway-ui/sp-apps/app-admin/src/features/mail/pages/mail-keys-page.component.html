@@ -1,0 +1,110 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="All mails"
+                  icon="arrow-left"
+                  (action)="back()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action name="New key"
+                  icon="plus-lg"
+                  bsStyle="primary"
+                  (action)="ask()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="keys">
+  <p>
+    Other systems at home can send you mails through Aster, each with a key of its own.
+    They can't choose the recipient. Aster's applications need no key.
+  </p>
+
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Created</th>
+        <th>Last used</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for( key of store.keys(); track key.id ) {
+        <tr [class.revoked]="key.revokedAt !== null">
+          <td>{{ key.name }}</td>
+          <td>{{ key.createdAt | date:'d MMM y' }}</td>
+          <td>{{ key.lastUsedAt ? ( key.lastUsedAt | date:'d MMM y, HH:mm' ) : 'Never' }}</td>
+          <td>
+            @if( key.revokedAt ) {
+              Revoked {{ key.revokedAt | date:'d MMM y' }}
+            }
+            @else {
+              <button type="button"
+                      class="btn btn-sm btn-secondary"
+                      (click)="revoking.set( key )">
+                Revoke
+              </button>
+            }
+          </td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="4">There are no keys.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <h3>How to use one</h3>
+  <pre>{{ example }}</pre>
+  <p>
+    Needed are the subject, and text or HTML. The HTML shows an image as <code>cid:usage.png</code>.
+    A mail can have 15 MB, and each key can send 30 mails an hour.
+  </p>
+</div>
+
+<modal-dialog title="New key"
+              [width]="400"
+              [height]="190"
+              [show]="name() !== null"
+              [(messages)]="messages"
+              (hide)="name.set( null )"
+              (confirm)="create()">
+  <label class="question">
+    Name of the system that will use it
+    <input type="text"
+           class="form-control form-control-sm"
+           autocapitalize="none"
+           [value]="name() ?? ''"
+           (input)="name.set( valueOf( $event ) )">
+  </label>
+  <span confirm-btn-text>Create</span>
+</modal-dialog>
+
+<modal-dialog title="The new key"
+              [width]="460"
+              [height]="210"
+              [hideFooter]="true"
+              [show]="newKey() !== null"
+              (hide)="newKey.set( null )">
+  <div class="question">
+    <p>It is shown only now. Keep it where only that system can read it.</p>
+    <p class="key">{{ newKey() }}</p>
+    <button type="button"
+            class="btn btn-sm btn-info"
+            (click)="copy()">
+      {{ isCopied() ? 'Copied' : 'Copy' }}
+    </button>
+  </div>
+</modal-dialog>
+
+@if( revoking(); as key ) {
+  <modal-dialog title="Revoke key"
+                [width]="400"
+                [height]="180"
+                [show]="true"
+                (hide)="revoking.set( null )"
+                (confirm)="revoke( key )">
+    <p class="question">{{ key.name }} can't send mails any more. This can't be undone.</p>
+    <span confirm-btn-text>Revoke</span>
+  </modal-dialog>
+}

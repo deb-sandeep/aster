@@ -2,6 +2,7 @@ package com.sandy.aster.gateway.endpoints.rest.session;
 
 import com.sandy.aster.core.api.AR;
 import com.sandy.aster.core.api.NotLoggedInException;
+import com.sandy.aster.gateway.endpoints.rest.ClientAddress;
 import com.sandy.aster.gateway.endpoints.rest.session.vo.SessionUserVO;
 import com.sandy.aster.gateway.endpoints.rest.session.vo.reqres.LoginReq;
 import com.sandy.aster.gateway.service.session.DbSessionUsers;
@@ -43,7 +44,7 @@ public class LoginAPIs {
         try {
             String token = loginService.login( req.loginName().strip(), req.password(),
                                                shorten( request.getHeader( "User-Agent" ), MAX_DEVICE ),
-                                               shorten( addressOf( request ), MAX_ADDRESS ) ) ;
+                                               shorten( ClientAddress.of( request ), MAX_ADDRESS ) ) ;
             // A new login replaces the browser's old session
             sessionUsers.logout( request, response ) ;
             sessionUsers.setCookie( response, token ) ;
@@ -55,13 +56,6 @@ public class LoginAPIs {
             response.setHeader( "Retry-After", Long.toString( e.getSeconds() ) ) ;
             throw e ;
         }
-    }
-
-    // Caddy sets the header itself, and only programs on this machine can come without it
-    private String addressOf( HttpServletRequest request ) {
-        String forwarded = request.getHeader( "X-Forwarded-For" ) ;
-        return forwarded == null ? request.getRemoteAddr()
-                                 : forwarded.substring( forwarded.lastIndexOf( ',' ) + 1 ).strip() ;
     }
 
     private String shorten( String text, int max ) {

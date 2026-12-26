@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** no
-**Status:** proposed
+**Status:** implemented
 
 ## Summary
 
@@ -39,17 +39,19 @@ curl --cacert aster-ca.crt https://aster.example.com/api/gateway/Mail \
      -H "Authorization: Bearer $ASTER_MAIL_KEY" \
      -F "subject=Disk check" \
      -F "text=All disks are fine." \
-     -F "html=<h1>Disk check</h1><img src='cid:usage.png'>;type=text/html" \
+     -F "html=<report.html" \
      -F "inline=@usage.png" \
      -F "attachment=@report.pdf"
 ```
+
+`<` makes `curl` send what is in the file as a field, and `@` sends the file itself.
 
 | Field | Meaning |
 |---|---|
 | `subject` | Required. One line, up to 200 characters |
 | `text`, `html` | At least one. Without `text`, it is made from the HTML |
-| `inline` | An image inside the HTML, which names it as `cid:<file name>`. Any number |
-| `attachment` | Any number |
+| `inline` | An image inside the HTML, which names it as `cid:<file name>`. Letters, digits, `.`, `_` and `-`. Up to 50 files in all |
+| `attachment` | A file |
 | `id` | The sender's own ID for the mail, up to 100 characters. Asking again with it doesn't send twice |
 
 There is no recipient: it is in the settings. The answer is 202, since the mail is saved but not yet sent:
@@ -75,3 +77,4 @@ None.
 | Rev | Date | Change |
 |-----|------|--------|
 | 1 | 2026-12-26 | Proposed |
+| 2 | 2026-12-26 | Built |

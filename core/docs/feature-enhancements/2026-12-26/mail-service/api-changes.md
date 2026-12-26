@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** no
-**Status:** proposed
+**Status:** implemented in server core 1.4.0, not released yet
 
 The design is in the [gateway's record](../../../../../gateway/docs/feature-enhancements/2026-12-26/mail-service/feature-design.md).
 
@@ -64,3 +64,4 @@ None.
 | Rev | Date | Change |
 |-----|------|--------|
 | 1 | 2026-12-26 | Proposed |
+| 2 | 2026-12-26 | Built |

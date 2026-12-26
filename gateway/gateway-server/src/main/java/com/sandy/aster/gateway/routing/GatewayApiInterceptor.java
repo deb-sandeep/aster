@@ -20,6 +20,8 @@ public class GatewayApiInterceptor implements HandlerInterceptor {
 
     public static final String ROOT = "/api/" + UserRoles.GATEWAY ;
 
+    public static final String MAIL = "/Mail" ;
+
     private static final AccessRules RULES = new AccessRules( new Manifest.Api(
             Access.ROLE + UserRoles.ADMIN,
             List.of( new Manifest.Rule( List.of( "GET" ), "/Launchpad", Access.OPEN ),
@@ -30,6 +32,8 @@ public class GatewayApiInterceptor implements HandlerInterceptor {
                      // Answers null to a guest
                      new Manifest.Rule( List.of( "GET" ), "/Alert/Count", Access.OPEN ),
                      new Manifest.Rule( null, "/Alert/**", Access.LOGIN ),
+                     // For other systems, with a key: see MailKeyInterceptor
+                     new Manifest.Rule( List.of( "POST" ), MAIL, Access.OPEN ),
                      new Manifest.Rule( null, "/ClientDataStore/Personal/**", Access.LOGIN ) ) ) ) ;
 
     private final CurrentUser currentUser ;

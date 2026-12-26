@@ -7,6 +7,10 @@ import com.sandy.aster.gateway.service.alert.AlertService;
 import com.sandy.aster.gateway.service.alert.AlertService.AlertFilter;
 import com.sandy.aster.gateway.service.alert.AlertService.Count;
 import com.sandy.aster.gateway.service.alert.AlertWatcher;
+import com.sandy.aster.gateway.service.mail.MailService;
+import com.sandy.aster.gateway.service.mail.MailService.MailDetail;
+import com.sandy.aster.gateway.service.mail.MailService.MailFilter;
+import com.sandy.aster.gateway.service.mail.MailTransport;
 import com.sandy.aster.gateway.service.registry.AppScanner;
 import com.sandy.aster.gateway.service.session.GatewayUser;
 import com.sandy.aster.gateway.service.status.HealthChecker;
@@ -17,14 +21,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.mail.MailSendException;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.util.FileSystemUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -39,18 +39,15 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doThrow;
 
 /** From what applications and jobs leave in their folders, to the page and the mail. */
 @ActiveProfiles( "dev" )
 @SpringBootTest( webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
                  properties = { "aster.home=target/aster-home-alert", "aster.gateway.mail.to=a@example.com",
-                                "aster.gateway.mail.from=b@example.com", "aster.gateway.mail.public-url=https://aster.test/" } )
+                                "aster.gateway.mail.public-url=https://aster.test/", "spring.mail.host=127.0.0.1",
+                                "spring.mail.username=b@example.com", "spring.mail.password=x" } )
 class AlertTest {
 
     private static final Path HOME = Path.of( "target/aster-home-alert" ) ;
@@ -91,10 +88,11 @@ class AlertTest {
     @Autowired AlertWatcher watcher ;
     @Autowired AlertMailer mailer ;
     @Autowired AlertService alerts ;
-    @MockitoBean JavaMailSender mailServer ;
+    @Autowired MailService mails ;
+    // Nothing gets out
+    @MockitoBean MailTransport transport ;
 
     private final HttpClient client = HttpClient.newHttpClient() ;
-    private final List<SimpleMailMessage> mails = new CopyOnWriteArrayList<>() ;
     private int files ;
 
     @BeforeEach
@@ -102,13 +100,14 @@ class AlertTest {
         db.execute( "DELETE FROM alert" ) ;
         FileSystemUtils.deleteRecursively( INBOX ) ;
         FileSystemUtils.deleteRecursively( HOME.resolve( "status" ) ) ;
-        ReflectionTestUtils.setField( mailer, "notBefore", Instant.EPOCH ) ;
+        db.execute( "DELETE FROM mail" ) ;
         scanner.scan() ;
-        acceptMails() ;
     }
 
-    private void acceptMails() {
-        doAnswer( call -> mails.add( call.getArgument( 0 ) ) ).when( mailServer ).send( any( SimpleMailMessage.class ) ) ;
+    /** The latest first. */
+    private List<MailDetail> mailed() {
+        return mails.search( new MailFilter( null, null, null, null, null ), 0, 50 ).getContent().stream()
+                .map( m -> mails.get( m.getId() ) ).toList() ;
     }
 
     // ---------------- Applications -------------------------------------------
@@ -306,17 +305,16 @@ class AlertTest {
         report( "raise", "e", 20, "\"severity\":\"error\",\"title\":\"Broken\",\"detail\":\"secret\"" ) ;
         mailer.sendUrgent() ;
         mailer.sendUrgent() ;
-        assertThat( mails ).hasSize( 1 ) ;
-        SimpleMailMessage mail = mails.getFirst() ;
-        assertThat( mail.getSubject() ).isEqualTo( "[Aster] demo: Broken" ) ;
-        assertThat( mail.getTo() ).containsExactly( "a@example.com" ) ;
-        assertThat( mail.getText() ).contains( "ERROR  demo: Broken", "https://aster.test/alerts" ).doesNotContain( "secret", "Careful" ) ;
+        assertThat( mailed() ).hasSize( 1 ) ;
+        MailDetail mail = mailed().getFirst() ;
+        assertThat( mail.mail().getSubject() ).isEqualTo( "[Aster] demo: Broken" ) ;
+        assertThat( mail.text() ).contains( "ERROR  demo: Broken", "https://aster.test/alerts" ).doesNotContain( "secret", "Careful" ) ;
 
         mailer.sendSummary() ;
         mailer.sendSummary() ;
-        assertThat( mails ).hasSize( 2 ) ;
-        assertThat( mails.getLast().getSubject() ).isEqualTo( "[Aster] Daily summary, 1 warning" ) ;
-        assertThat( mails.getLast().getText() ).contains( "Careful" ).doesNotContain( "By the way", "Broken", "secret" ) ;
+        assertThat( mailed() ).hasSize( 2 ) ;
+        assertThat( mailed().getFirst().mail().getSubject() ).isEqualTo( "[Aster] Daily summary, 1 warning" ) ;
+        assertThat( mailed().getFirst().text() ).contains( "Careful" ).doesNotContain( "By the way", "Broken", "secret" ) ;
     }
 
     @Test
@@ -326,23 +324,28 @@ class AlertTest {
         report( "resolve", "e", 30, "" ) ;
         report( "raise", "e", 20, "\"severity\":\"error\",\"title\":\"Flaky\"" ) ;
         mailer.sendUrgent() ;
-        assertThat( mails ).hasSize( 1 ) ;
+        assertThat( mailed() ).hasSize( 1 ) ;
         db.execute( "UPDATE alert SET mailed_at = '2020-01-01' WHERE mailed_at IS NOT NULL" ) ;
         mailer.sendUrgent() ;
-        assertThat( mails ).hasSize( 2 ) ;
+        assertThat( mailed() ).hasSize( 2 ) ;
     }
 
     @Test
-    void aMailThatCannotBeSentIsTriedAgain() throws Exception {
+    void thatMailsDoNotGetOutIsAnAlertButNoMail() throws Exception {
         report( "raise", "e", 20, "\"severity\":\"critical\",\"title\":\"Broken\"" ) ;
-        doThrow( new MailSendException( "down" ) ).when( mailServer ).send( any( SimpleMailMessage.class ) ) ;
         mailer.sendUrgent() ;
-        acceptMails() ;
+        db.execute( "UPDATE mail SET state = 'FAILED'" ) ;
+        watcher.watch() ;
+        watcher.watch() ;
+        JsonNode alert = list( "?app=gateway" ).at( "/alerts" ) ;
+        assertThat( alert ).hasSize( 1 ) ;
+        assertThat( alert.at( "/0/title" ).asString() ).isEqualTo( "Mails can't be sent" ) ;
         mailer.sendUrgent() ;
-        assertThat( mails ).isEmpty() ;
-        ReflectionTestUtils.setField( mailer, "notBefore", Instant.EPOCH ) ;
-        mailer.sendUrgent() ;
-        assertThat( mails ).hasSize( 1 ) ;
+        assertThat( mailed() ).hasSize( 1 ) ;
+
+        db.execute( "DELETE FROM mail" ) ;
+        watcher.watch() ;
+        assertThat( list( "?app=gateway&open=true" ).at( "/alerts" ) ).isEmpty() ;
     }
 
     // ---------------- Helpers ------------------------------------------------

@@ -283,6 +283,25 @@ An application may report problems, one file per event, in `$ASTER_HOME/alerts/<
 `"event": "resolve"` with the same `key` ends it. Only `event`, `key`, `at`, and for `raise` also `severity` and `title`, are required. The gateway raises
 alerts for failed and overdue jobs, and for servers that are down, by itself.
 
+### Mails
+
+An application may send mails to the owner of Aster, one folder each, in `$ASTER_HOME/mail/<app-id>/`. The folder is written as `<name>.tmp` and renamed to
+`<name>.mail`. It has a `mail.json` and the files that it names:
+
+```json
+{
+  "id": "monthly-report/2027-01",
+  "subject": "Report for January",
+  "html": "<h1>Report</h1><img src='cid:chart.png'>",
+  "inline": [ "chart.png" ],
+  "attachments": [ "report.pdf" ],
+  "link": "board/reports",
+  "at": "2027-01-31T02:30:00.120Z"
+}
+```
+
+Required are `id`, `subject`, `at`, and `text` or `html`. The gateway sends each ID once, and only to the recipient in its settings.
+
 ## 5. Gateway
 
 It contains only what must work the same for every application. It never holds
@@ -383,6 +402,8 @@ Under `/api/gateway`, following SConsoleNxt's naming:
 | `/Admin/Launchpad` | Order and hidden items |
 | `/Admin/Link` | External link tiles |
 | `/Admin/Audit` | History |
+| `/Mail` | Takes a mail from another system at home, with a key |
+| `/Admin/Mail` | Mails, their settings and keys |
 
 ## 6. Server core
 
@@ -396,6 +417,7 @@ com.sandy.aster.core
 ├── api           AR, exception handling, request logging
 ├── security      current user, role checks
 ├── alert         reports problems to the gateway
+├── mail          hands mails to the gateway
 ├── job           scheduling, history, status files
 ├── nvpconfig     settings, with entity and annotations
 ├── clientdata    ClientDataStore, with entity and API
@@ -559,6 +581,9 @@ Each table arrives with the build step that needs it.
 | `audit_log` | `id`, `at`, `user_id`, `login_name`, `action`, `target`, `result`, `detail` |
 | `alert` | `id`, `app_id`, `platform`, `alert_key`, `severity`, `title`, `detail`, `link`, `role`, `raised_at`, `last_at`, `occurrences`, `resolved_at`, `mailed_at` |
 | `alert_user` | `alert_id`, `user_id` (unique together), `read_at`, `pinned` |
+| `mail` | `id`, `sender_kind`, `sender`, `sender_mail_id` (unique together), `subject`, `recipient`, `state`, `attempts`, `next_attempt_at`, `last_error`, `resend_of`, `created_at`, `sent_at` |
+| `mail_key` | `id`, `name` (unique), `key_hash` (unique), `created_at`, `last_used_at`, `revoked_at` |
+| `mail_setting` | One row. The password is encrypted with a key outside the database |
 | `app_session` | `id`, `token_hash` (unique), `user_id`, `device`, `address`, `created_at`, `last_used_at` |
 
 ### Core tables, in each schema that uses them
@@ -753,5 +778,6 @@ the gateway has no login, so Caddy doesn't forward to it; testing uses an SSH tu
 | `launchd` for processes | Already used on the server; survives gateway failure | Gateway starting child processes; Docker |
 | UI state in signals | Current Angular refreshes on signals, not on plain field changes | Plain fields with `zone.js` |
 | One Git repository | A core change and its first use fit in one commit | One repository per application |
+| Complete mails in files, and lists in the database | Nightly backups stay small | Everything in the database |
 | Status files for jobs | A job never depends on the gateway | Jobs calling the gateway |
 | Tiles exported by the application's manifest | They always match what is deployed | A registration page in the gateway |

@@ -1,0 +1,73 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="All mails"
+                  icon="arrow-left"
+                  (action)="back()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action name="Resend"
+                  icon="send"
+                  [disabled]="!store.detail()"
+                  (action)="resend()"></toolbar-action>
+  <toolbar-action name="Delete"
+                  icon="trash"
+                  bsStyle="danger"
+                  [disabled]="!store.detail()"
+                  (action)="isDeleting.set( true )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.detail(); as detail ) {
+  <div class="mail">
+    <h2>{{ detail.mail.subject }}</h2>
+    <p class="facts">
+      <mail-state [state]="detail.mail.state"></mail-state>
+      @if( detail.mail.sentAt ) {
+        {{ detail.mail.sentAt | date:'d MMM y, HH:mm:ss' }} to {{ detail.mail.recipient }}.
+      }
+      From {{ detail.mail.sender }}, {{ detail.mail.createdAt | date:'d MMM y, HH:mm:ss' }}.
+      {{ detail.mail.sizeBytes | size }}.
+      @if( detail.mail.resendOf !== null ) {
+        A copy of mail {{ detail.mail.resendOf }}.
+      }
+    </p>
+
+    @if( detail.mail.lastError ) {
+      <p class="error">
+        {{ detail.mail.lastError }}
+        ({{ detail.mail.attempts }} {{ detail.mail.attempts === 1 ? 'attempt' : 'attempts' }}@if( detail.mail.nextAttemptAt ) {, next one {{ detail.mail.nextAttemptAt | date:'d MMM, HH:mm' }}})
+      </p>
+    }
+
+    @if( detail.text === null && !detail.hasHtml ) {
+      <p>The content of this mail is gone.</p>
+    }
+    @else {
+      <p class="files">
+        <a download
+           [href]="store.downloadUrl( detail.mail.id )">
+          <span class="bi bi-envelope"></span> Mail as a file
+        </a>
+        @for( a of detail.attachments; track a.number ) {
+          <a download
+             [href]="store.attachmentUrl( detail.mail.id, a )">
+            <span class="bi bi-paperclip"></span> {{ a.name }} ({{ a.sizeBytes | size }})
+          </a>
+        }
+      </p>
+
+      <iframe title="Content of the mail"
+              sandbox="allow-popups"
+              [src]="frameUrl()"></iframe>
+    }
+  </div>
+}
+
+<modal-dialog title="Delete mail"
+              [width]="400"
+              [height]="180"
+              [show]="isDeleting()"
+              (hide)="isDeleting.set( false )"
+              (confirm)="delete()">
+  <p class="question">It is deleted for good, with its content. History keeps its subject.</p>
+  <span confirm-btn-text>Delete</span>
+</modal-dialog>

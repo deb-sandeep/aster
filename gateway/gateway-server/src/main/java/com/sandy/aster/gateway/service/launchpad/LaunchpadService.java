@@ -49,6 +49,7 @@ public class LaunchpadService {
     private static final List<Tile> OWN_TILES = List.of( ownTile( "apps", "Applications", "hdd-stack" ),
                                                          ownTile( "launchpad", "Launchpad", "grid" ),
                                                          ownTile( "users", "Users", "people" ),
+                                                         ownTile( "mail", "Mail", "envelope" ),
                                                          ownTile( "history", "History", "clock-history" ),
                                                          ownTile( "docs", "Docs", "book" ) ) ;
 

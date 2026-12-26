@@ -1,10 +1,12 @@
 package com.sandy.aster.gateway;
 
 import com.sandy.aster.core.security.CurrentUser;
+import com.sandy.aster.gateway.endpoints.rest.mail.MailKeyInterceptor;
 import com.sandy.aster.gateway.routing.GatewayApiInterceptor;
 import com.sandy.aster.gateway.service.control.AppControl;
 import com.sandy.aster.gateway.service.control.LaunchdControl;
 import com.sandy.aster.gateway.service.control.NoControl;
+import com.sandy.aster.gateway.service.mail.MailKeyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,6 +31,7 @@ public class GatewayConfig implements WebMvcConfigurer {
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds( 2 ) ;
 
     private final CurrentUser currentUser ;
+    private final MailKeyService mailKeys ;
 
     @Bean
     AppControl appControl( Environment env ) {
@@ -47,6 +50,8 @@ public class GatewayConfig implements WebMvcConfigurer {
     public void addInterceptors( InterceptorRegistry registry ) {
         registry.addInterceptor( new GatewayApiInterceptor( currentUser ) )
                 .addPathPatterns( GatewayApiInterceptor.ROOT + "/**" ) ;
+        registry.addInterceptor( new MailKeyInterceptor( mailKeys ) )
+                .addPathPatterns( GatewayApiInterceptor.ROOT + GatewayApiInterceptor.MAIL ) ;
     }
 
     /**

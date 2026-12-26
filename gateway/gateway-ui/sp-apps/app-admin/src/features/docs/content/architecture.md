@@ -138,20 +138,26 @@ One place for everything that needs attention, and mails about it.
 - **Mails:** errors at once, warnings in a summary at 08:00. They have only titles and a link.
 - Alerts are deleted after 90 days, unless they are pinned.
 
-Mails are off until the gateway's external configuration has these settings. Many mail accounts need an app password. Restart the gateway afterwards:
-
-```properties
-aster.gateway.mail.to=me@example.com
-aster.gateway.mail.public-url=https://aster.example.com
-spring.mail.host=smtp.example.com
-spring.mail.port=587
-spring.mail.username=me@example.com
-spring.mail.password=change-me
-spring.mail.properties.mail.smtp.auth=true
-spring.mail.properties.mail.smtp.starttls.required=true
-```
+Whether alerts are mailed, and to whom, is in the settings of [Mail](#mail). The time of the summary is `aster.gateway.mail.summary-cron` in the gateway's external
+configuration.
 
 If the server itself or the internet is down, no mail can be sent.
+
+#### Mail
+
+Sends mails of applications and of other systems at home to one recipient, and keeps them.
+
+- **Every mail goes to the one recipient in the settings.** No sender can choose another.
+- **Applications** need no address, password or key. **Other systems** at home call `POST /api/gateway/Mail`, each with a key of its own, made in Admin > Mail > Keys. That
+  page also shows how.
+- **HTML, images and attachments**, up to 15 MB in a mail, and 30 mails an hour from each sender.
+- **A mail is saved first.** If the mail server can't be reached, the gateway tries again for 3 days. If mails don't get out, an alert appears, which isn't mailed.
+- **Admin > Mail** lists all mails. They can be read, sent again, downloaded and deleted. After 365 days they are deleted, unless the settings say otherwise.
+- **The settings are in the database**, with the password encrypted. Its key is `config/gateway/mail.key`. If that file is lost, enter the password again.
+- **The complete mails** are files in `data/gateway/mail/`, which isn't in any backup. The list of them is.
+- **In development nothing is sent**, unless the gateway is started with `--aster.gateway.mail.delivery=true`.
+
+Many mail accounts need an app password, not the normal one.
 
 #### Settings
 
@@ -435,6 +441,7 @@ How the gateway notices trouble, and who decides what runs.
 - **Jobs** report through small files in `$ASTER_HOME/status/<id>/`. The gateway reads them, and notices a failed or overdue job even if its application is
   stopped.
 - **Alerts** come the same way: applications leave files in `$ASTER_HOME/alerts/<id>/`, and the gateway takes them in every 5 seconds.
+- **Mails** too, in `$ASTER_HOME/mail/<id>/`.
 - **Only `launchd` knows what should run.** The gateway and `aster-ctl` both ask it, so they can't disagree. A stopped application stays stopped after a
   reboot.
 

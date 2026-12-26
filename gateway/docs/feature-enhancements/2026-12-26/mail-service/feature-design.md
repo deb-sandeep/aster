@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** draft for review
+**Status:** implemented (gateway 1.5.0), not deployed
 
 The gateway sends mails for applications and for other systems at home, and keeps each of them. See [api-changes.md](api-changes.md) for the API, and the
 [record in core](../../../../../core/docs/feature-enhancements/2026-12-26/mail-service/api-changes.md) for what applications use.
@@ -83,7 +83,7 @@ admin did outlives the mail.
 | Send mails | On or off |
 | Mail server, port, security | `STARTTLS` or `TLS`. No plain connections |
 | Login, password | The password is never shown again, only that there is one |
-| Sender's name | The address is the login's |
+| Sender's name and address | The address is only needed if the login isn't one |
 | Recipient | One address |
 | Address of Aster | For links in mails, such as `https://aster.example.com` |
 | Alerts by mail | On or off. The time of the daily summary stays in the configuration |
@@ -155,7 +155,8 @@ and they can be deleted from the external configuration.
 | `endpoints/rest/mail`, `endpoints/rest/admin/mail` | The two parts of the API |
 | `app-admin`, `features/mail` | The pages |
 
-**To check while building:** the size limit for uploads must apply to this API only, and not to uploads that pass through to applications.
+**The API reads its form itself**, in `MailForm`. Spring could do it, but only with a setting for the whole gateway, which would also read uploads on their way to
+applications. The key is checked before the form is read.
 
 Updated with it: sections 4, 5 and 9 of `design.md`, and `contract.md` and `architecture.md` in Admin > Docs.
 
@@ -164,3 +165,4 @@ Updated with it: sections 4, 5 and 9 of `design.md`, and `contract.md` and `arch
 | Rev | Date | Change |
 |-----|------|--------|
 | 1 | 2026-12-26 | Draft |
+| 2 | 2026-12-26 | Built. The form is read without Spring, and the sender can have an address of its own |

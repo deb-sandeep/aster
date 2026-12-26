@@ -1,0 +1,126 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="All mails"
+                  icon="arrow-left"
+                  (action)="back()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action name="Send test mail"
+                  icon="send"
+                  [disabled]="!store.settings()"
+                  (action)="store.test()"></toolbar-action>
+  <toolbar-action name="Save"
+                  icon="check-lg"
+                  bsStyle="primary"
+                  [disabled]="!store.settings()"
+                  (action)="store.save()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.settings(); as s ) {
+  <div class="settings">
+    <label class="check">
+      <input type="checkbox"
+             [checked]="s.enabled"
+             (change)="store.change( { enabled: isChecked( $event ) } )">
+      Send mails. Otherwise they wait, for up to 3 days
+    </label>
+    <label class="check">
+      <input type="checkbox"
+             [checked]="s.alertsEnabled"
+             (change)="store.change( { alertsEnabled: isChecked( $event ) } )">
+      Mail alerts too: errors at once, warnings once a day
+    </label>
+
+    <h3>Who gets them</h3>
+    <label>
+      Recipient of every mail
+      <input type="email"
+             class="form-control form-control-sm"
+             [value]="s.recipient"
+             (input)="store.change( { recipient: valueOf( $event ) } )">
+    </label>
+    <label>
+      Address of Aster, for links in mails
+      <input type="url"
+             class="form-control form-control-sm"
+             placeholder="https://aster.example.com"
+             [value]="s.publicUrl ?? ''"
+             (input)="store.change( { publicUrl: valueOf( $event ) || null } )">
+    </label>
+
+    <h3>Mail server</h3>
+    <label>
+      Server
+      <input type="text"
+             class="form-control form-control-sm"
+             autocapitalize="none"
+             placeholder="smtp.example.com"
+             [value]="s.host"
+             (input)="store.change( { host: valueOf( $event ) } )">
+    </label>
+    <label>
+      Encryption
+      <select class="form-select form-select-sm"
+              (change)="setSecurity( $event )">
+        <option value="STARTTLS"
+                [selected]="s.security === 'STARTTLS'">STARTTLS, usually port 587</option>
+        <option value="TLS"
+                [selected]="s.security === 'TLS'">TLS, usually port 465</option>
+      </select>
+    </label>
+    <label>
+      Port
+      <input type="number"
+             class="form-control form-control-sm"
+             min="1"
+             max="65535"
+             [value]="s.port"
+             (input)="store.change( { port: numberOf( $event ) } )">
+    </label>
+    <label>
+      Login
+      <input type="text"
+             class="form-control form-control-sm"
+             autocapitalize="none"
+             autocomplete="off"
+             [value]="s.username"
+             (input)="store.change( { username: valueOf( $event ) } )">
+    </label>
+    <label>
+      Password. Many accounts need an app password here
+      <input type="password"
+             class="form-control form-control-sm"
+             autocomplete="new-password"
+             [placeholder]="store.needsPassword() ? 'Needed' : 'Saved. Leave empty to keep it'"
+             [value]="s.password ?? ''"
+             (input)="store.change( { password: valueOf( $event ) || null } )">
+    </label>
+
+    <h3>Sender</h3>
+    <label>
+      Name
+      <input type="text"
+             class="form-control form-control-sm"
+             [value]="s.fromName ?? ''"
+             (input)="store.change( { fromName: valueOf( $event ) || null } )">
+    </label>
+    <label>
+      Address, if it isn't the login
+      <input type="email"
+             class="form-control form-control-sm"
+             [value]="s.from ?? ''"
+             (input)="store.change( { from: valueOf( $event ) || null } )">
+    </label>
+
+    <h3>Record</h3>
+    <label>
+      Keep mails for this many days. 0 keeps them for good
+      <input type="number"
+             class="form-control form-control-sm"
+             min="0"
+             max="3650"
+             [value]="s.keepDays"
+             (input)="store.change( { keepDays: numberOf( $event ) } )">
+    </label>
+  </div>
+}

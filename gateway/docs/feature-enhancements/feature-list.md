@@ -54,7 +54,7 @@ Mails with HTML and attachments, their settings, and a record of all that were s
 
 | Date | Enhancement | Files |
 |------|-------------|-------|
-| 2026-12-26 | **First version**, planned. | [feature-design](2026-12-26/mail-service/feature-design.md), [api-changes](2026-12-26/mail-service/api-changes.md) |
+| 2026-12-26 | **First version**, gateway 1.5.0. | [feature-design](2026-12-26/mail-service/feature-design.md), [api-changes](2026-12-26/mail-service/api-changes.md), [deploy-notes](2026-12-26/mail-service/deploy-notes.md) |
 
 ## UI structure
 

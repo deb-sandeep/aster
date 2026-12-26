@@ -1,0 +1,35 @@
+.keys {
+    max-width: 750px;
+    padding: 15px;
+    font-size: 14px;
+}
+
+h3 {
+    margin-top: 25px;
+    font-size: 18px;
+}
+
+pre {
+    padding: 10px;
+    border: 1px solid #ccc;
+    background-color: white;
+}
+
+.revoked td {
+    color: #888;
+}
+
+.btn {
+    padding: 1px 8px;
+    font-size: 12px;
+}
+
+.question {
+    font-size: 15px;
+}
+
+.key {
+    font-family: Courier, monospace;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
