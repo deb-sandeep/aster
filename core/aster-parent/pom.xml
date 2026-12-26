@@ -10,7 +10,7 @@
 
     <groupId>com.sandy.aster</groupId>
     <artifactId>aster-parent</artifactId>
-    <version>1.4.0-SNAPSHOT</version>
+    <version>1.4.0</version>
     <packaging>pom</packaging>
     <name>Aster parent</name>
     <description>Java, Spring and plugin versions shared by every Aster server</description>
