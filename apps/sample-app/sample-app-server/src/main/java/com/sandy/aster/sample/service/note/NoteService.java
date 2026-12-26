@@ -1,5 +1,8 @@
 package com.sandy.aster.sample.service.note;
 
+import com.sandy.aster.core.alert.Alert;
+import com.sandy.aster.core.alert.Alerts;
+import com.sandy.aster.core.alert.Severity;
 import com.sandy.aster.core.api.ConflictException;
 import com.sandy.aster.core.api.NotFoundException;
 import com.sandy.aster.sample.dao.note.Note;
@@ -16,8 +19,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class NoteService {
 
+    private static final String BOARD_FULL = "board-full" ;
+
     private final NoteRepo noteRepo ;
     private final NoteSettings settings ;
+    private final Alerts alerts ;
 
     public List<Note> getNotes() {
         return noteRepo.findAllByOrderByDoneAscIdDesc() ;
@@ -26,6 +32,9 @@ public class NoteService {
     @Transactional
     public Note addNote( String text, String author ) {
         if( noteRepo.countByDoneFalse() >= settings.getMaxOpenNotes() ) {
+            alerts.raise( Alert.of( Severity.WARNING, BOARD_FULL, "The board is full" )
+                               .withDetail( "Somebody couldn't add a note. Finish some, or raise the limit." )
+                               .withLink( "board/" ).withRole( "operator" ) ) ;
             throw new ConflictException( "The limit for open notes is " + settings.getMaxOpenNotes() +
                                          ". Finish one first." ) ;
         }
@@ -44,6 +53,7 @@ public class NoteService {
         if( !note.isDone() ) {
             note.setDone( true ) ;
             note.setDoneAt( Instant.now() ) ;
+            alerts.resolve( BOARD_FULL ) ;
         }
         return note ;
     }

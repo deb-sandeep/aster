@@ -21,6 +21,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -108,6 +110,7 @@ class SampleServerTest {
         try {
             Reply refused = call( GUEST, "POST", NOTES, note( "Two" ) ) ;
             assertThat( refused.status() ).isEqualTo( 409 ) ;
+            assertThat( alertFiles() ).anyMatch( f -> f.contains( "\"raise\"" ) && f.contains( "The board is full" ) ) ;
             assertThat( refused.message() ).isEqualTo( "The limit for open notes is 1. Finish one first." ) ;
         }
         finally {
@@ -163,6 +166,14 @@ class SampleServerTest {
     }
 
     // ---------------- Helpers ------------------------------------------------
+
+    private List<String> alertFiles() throws Exception {
+        List<String> all = new ArrayList<>() ;
+        try( var files = Files.list( Path.of( "target/aster-home/alerts/sample-app" ) ) ) {
+            for( Path f : files.toList() ) all.add( Files.readString( f ) ) ;
+        }
+        return all ;
+    }
 
     private int addNote( String user, String text ) throws Exception {
         Reply reply = call( user, "POST", NOTES, note( text ) ) ;
