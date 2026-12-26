@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** implemented, not deployed
+**Status:** deployed (gateway 1.4.0)
 
 One place for everything that needs attention. Applications report, and the gateway shows, remembers and mails. See [api-changes.md](api-changes.md)
 for the API, and the [record in core](../../../../../core/docs/feature-enhancements/2026-12-26/alerts/api-changes.md) for what applications use.
