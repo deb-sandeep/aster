@@ -1,5 +1,7 @@
 :host {
     display: block;
+    /* The text grows with the player */
+    container-type: inline-size;
     overflow: hidden;
     border: 1px solid #2c2c31;
     border-radius: 10px;
@@ -87,7 +89,6 @@ button:disabled {
 
 .buttons {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 2px 10px;
     font-size: 14px;
@@ -129,6 +130,7 @@ button:disabled {
     margin-left: auto;
     color: #a0a0a6;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 /* On the whole screen, the image is as large as it can be, and the controls go away */
@@ -162,11 +164,30 @@ button:disabled {
     visibility: hidden;
 }
 
-@media ( max-width: 700px ) {
+/* The caption shows the date anyway */
+@container ( max-width: 580px ) {
+    .part {
+        display: none;
+    }
+}
+
+@container ( max-width: 400px ) {
+    .buttons {
+        flex-wrap: wrap;
+        gap: 2px;
+    }
+
+    .speed button {
+        min-width: 24px;
+    }
+
     .position {
         order: 1;
         width: 100%;
-        margin: 0;
         text-align: center;
+    }
+
+    .buttons .text {
+        margin-left: auto;
     }
 }

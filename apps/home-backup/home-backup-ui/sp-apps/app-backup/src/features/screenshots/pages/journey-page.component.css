@@ -3,6 +3,13 @@ film-player {
     max-width: max( 360px, calc( ( 100vh - 466px ) * 16 / 9 ) );
 }
 
+/* The caption of a small player has two lines */
+@media ( max-height: 736px ) {
+    film-player {
+        max-width: max( 340px, calc( ( 100vh - 488px ) * 16 / 9 ) );
+    }
+}
+
 .reel > .head {
     margin-bottom: 8px;
 }
@@ -15,17 +22,6 @@ study-heatmap {
 study-heatmap h2 {
     margin: 0;
     font-size: 16px;
-}
-
-@container ( max-width: 480px ) {
-    .that-day {
-        display: none;
-    }
-}
-
-.total {
-    margin-left: auto;
-    color: #4cc27a;
 }
 
 .goal {

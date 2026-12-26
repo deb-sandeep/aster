@@ -31,13 +31,15 @@
                      [ending]="ending()"
                      [(index)]="index">
           <div class="caption">
-            <strong>{{ now.date | date:'EEE d MMMM y' }}</strong>
-            <span>
+            <strong class="when">{{ now.date | date:'EEE d MMM y' }}</strong>
+            <span class="what">
               Session {{ now.number }} of {{ topic.sessions }}
               <span class="quiet">{{ now.type }}</span>
             </span>
-            <strong [style.color]="topic.color">{{ now.hours | number:'1.0-0' }} hours</strong>
-            <a [routerLink]="[ '/screenshots/day', now.date ]">Open this day</a>
+            <strong class="sum"
+                    [style.color]="topic.color">{{ now.hours | number:'1.0-0' }} hours</strong>
+            <a class="go"
+               [routerLink]="[ '/screenshots/day', now.date ]">Open this day</a>
           </div>
         </film-player>
       }

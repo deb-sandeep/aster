@@ -81,7 +81,7 @@
     </span>
     <span class="position">
       @if( chapter(); as current ) {
-        {{ current.label }} &middot;
+        <span class="part">{{ current.label }} &middot;</span>
       }
       {{ index() + 1 }} / {{ shots().length }}
     </span>

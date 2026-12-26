@@ -31,8 +31,6 @@ h2 {
 film-player {
     max-width: max( 480px, calc( ( 100vh - 350px ) * 16 / 9 ) );
     margin: 0 auto;
-    /* The caption grows with the player */
-    container-type: inline-size;
 }
 
 .quiet {
@@ -57,20 +55,58 @@ film-player {
     margin-left: auto;
 }
 
-/* Inside the player */
+/*
+ * Inside the player. The text changes with every image, but nothing may move: each part
+ * has its place, and what is too long is cut off instead of wrapping.
+ */
 .caption {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 2px 3cqw;
+    gap: 3cqw;
     padding: 6px 14px 2px;
     font-size: clamp( 13px, 1.6cqw, 16px );
+    white-space: nowrap;
 }
 
 .caption strong {
     font-size: clamp( 16px, 2.6cqw, 30px );
     font-variant-numeric: tabular-nums;
+}
+
+.caption .when {
+    min-width: 8.8em;
+}
+
+.caption .time {
+    min-width: 3em;
+}
+
+.caption .what {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.caption .sum {
+    min-width: 6em;
+    margin-left: auto;
+    color: #4cc27a;
+    text-align: right;
+}
+
+/* Always two lines, also if one is empty */
+@container ( max-width: 480px ) {
+    .caption {
+        display: grid;
+        grid-template: "when sum" auto "what go" 1.6em / minmax( 0, 1fr ) auto;
+        gap: 0 12px;
+    }
+
+    .caption .when { grid-area: when; }
+    .caption .what { grid-area: what; }
+    .caption .sum { grid-area: sum; }
+    .caption .go { grid-area: go; text-align: right; }
 }
 
 .dot {

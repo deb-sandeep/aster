@@ -18,3 +18,4 @@
 | 10 | On the journey, the player is only as large as the heatmap below it allows, so that both are on the screen together. `f` still fills the screen | Asked for. The mark on the heatmap moves with the film |
 | 11 | The film of a topic has no dashboards. They are recognised by their time, not by looking at the picture | Asked for. In the whole archive, this leaves about 5 among 39,800 images |
 | 12 | The topics are in three columns: Physics, Chemistry and Maths. Other subjects follow in a second row. Eight topics of each are shown at first | Asked for. All 52 at once would push the rest of the page far down |
+| 13 | Each part of the caption has a fixed place, and text that is too long is cut off. A small player always has two lines | Asked for. Text that wrapped moved everything below it while a film was playing |

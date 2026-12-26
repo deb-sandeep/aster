@@ -42,15 +42,16 @@
                      [(index)]="index">
           @if( scene(); as now ) {
             <div class="caption">
-              <strong>{{ now.date | date:'EEE d MMM y' }}</strong>
+              <strong class="when">{{ now.date | date:'EEE d MMM y' }}</strong>
               @if( now.hours > 0 ) {
-                <span class="quiet that-day">{{ now.hours | number:'1.1-1' }} hours that day</span>
+                <span class="quiet what">{{ now.hours | number:'1.1-1' }} hours that day</span>
               }
 
               @if( store.totalHours() > 0 ) {
-                <strong class="total">{{ now.total | number:'1.0-0' }} hours</strong>
+                <strong class="sum">{{ now.total | number:'1.0-0' }} hours</strong>
               }
-              <a [routerLink]="[ '/screenshots/day', now.date ]">Open this day</a>
+              <a class="go"
+                 [routerLink]="[ '/screenshots/day', now.date ]">Open this day</a>
             </div>
           }
         </film-player>

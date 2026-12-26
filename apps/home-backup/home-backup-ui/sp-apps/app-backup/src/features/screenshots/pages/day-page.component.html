@@ -42,9 +42,9 @@
                    [ending]="ending()"
                    [(index)]="index">
         <div class="caption">
-          <strong>{{ now()!.slice( 0, 2 ) }}:{{ now()!.slice( 2, 4 ) }}</strong>
+          <strong class="when time">{{ now()!.slice( 0, 2 ) }}:{{ now()!.slice( 2, 4 ) }}</strong>
           @if( current(); as session ) {
-            <span>
+            <span class="what">
               <span class="dot"
                     [style.background-color]="session.color"></span>
               {{ session.name }}
@@ -53,7 +53,7 @@
           }
 
           @if( hours() > 0 ) {
-            <strong class="so-far">{{ hoursUntilNow() | number:'1.1-1' }} hours</strong>
+            <strong class="sum">{{ hoursUntilNow() | number:'1.1-1' }} hours</strong>
           }
         </div>
       </film-player>
