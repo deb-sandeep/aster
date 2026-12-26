@@ -102,12 +102,11 @@
               <th class="amount">Left</th>
               <th>Runs out</th>
               <th class="bar-column">
-                <div class="scale">&nbsp;
-                  @if( store.arrivalMark() > 20 ) {
-                    <span>today</span>
+                <div class="scale">
+                  @for( month of store.months(); track month.day ) {
+                    <span class="month-label"
+                          [style.left.%]="month.percent">{{ month.day | date:'d MMM' }}</span>
                   }
-                  <span class="mark-label"
-                        [style.left.%]="store.arrivalMark()">{{ o.next.arrivesOn | date:'d MMM' }}</span>
                 </div>
               </th>
             </tr>
@@ -133,12 +132,19 @@
                     <div class="bar"
                          [class.short]="row.tooShort"
                          [style.width.%]="row.percent"></div>
-                    <div class="marker"
-                         title="Next order"
-                         [style.left.%]="store.orderMark()"></div>
-                    <div class="marker"
-                         title="It can arrive"
-                         [style.left.%]="store.arrivalMark()"></div>
+                    <div class="delivery"
+                         title="From the next order until it can arrive"
+                         [style.left.%]="store.delivery().left"
+                         [style.width.%]="store.delivery().width"></div>
+                    @for( week of store.weeks(); track week.day ) {
+                      <div class="week"
+                           [style.left.%]="week.percent"></div>
+                    }
+
+                    @for( month of store.months(); track month.day ) {
+                      <div class="month"
+                           [style.left.%]="month.percent"></div>
+                    }
                   </div>
                 </td>
               </tr>
@@ -147,7 +153,8 @@
         </table>
       </div>
       <p class="hint">
-        The lines are the next order and the day it can arrive. A red bar ends before that.
+        Three months from today, with a line for each Monday and each month. The yellow part is from
+        the next order until it can arrive. A red bar ends before that.
       </p>
     }
   </div>

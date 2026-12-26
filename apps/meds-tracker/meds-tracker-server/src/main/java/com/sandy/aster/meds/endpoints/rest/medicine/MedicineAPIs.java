@@ -96,4 +96,11 @@ public class MedicineAPIs {
         stockService.count( req.day(), req.amounts() ) ;
         return getMedicines() ;
     }
+
+    /** Like a count, but the amounts are added to what is there. */
+    @PostMapping( "/Add" )
+    public ResponseEntity<AR<List<MedicineVO>>> add( @Valid @RequestBody CountReq req ) {
+        stockService.add( req.day(), req.amounts() ) ;
+        return getMedicines() ;
+    }
 }

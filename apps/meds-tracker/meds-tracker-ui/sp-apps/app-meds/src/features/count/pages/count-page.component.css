@@ -4,9 +4,17 @@
     font-size: 14px;
 }
 
+.modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
 .medicine {
     display: grid;
-    grid-template-columns: 2fr 130px 150px 110px 110px;
+    grid-template-columns: 1fr 160px 150px 110px 170px;
     gap: 10px;
     align-items: end;
     margin-bottom: 8px;

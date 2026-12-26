@@ -325,6 +325,26 @@ class MedsServerTest {
     }
 
     @Test
+    void stockCanBeAddedWithoutCounting() throws Exception {
+        long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
+        long b = medicine( "B", "TABLET", "STRIP", 15 ) ;
+        regimen( person( "P1" ), a, 1, "2026-12-01" ) ;
+        count( Map.of( a, 12 ) ) ;
+        today( "2027-01-03" ) ;
+        ok( "POST", "/Medicine/Add", Map.of( "day", "2027-01-03", "amounts", Map.of( a, 34.5, b, 15 ) ) ) ;
+        JsonNode medicine = get( "/Medicine/" + a ).at( "/medicine" ) ;
+        assertThat( medicine.at( "/left" ).asDouble() ).isEqualTo( 44.5 ) ;
+        assertThat( medicine.at( "/lastCounted" ).asString() ).isEqualTo( "2027-01-01" ) ;
+        // Never counted before
+        assertThat( stock( b, "left" ) ).isEqualTo( 15 ) ;
+
+        // All or nothing
+        Map<Long, Integer> wrong = Map.of( a, 10, b, 0 ) ;
+        assertThat( call( "manager", "POST", "/Medicine/Add", Map.of( "day", "2027-01-03", "amounts", wrong ) ).status() ).isEqualTo( 400 ) ;
+        assertThat( get( "/Medicine/" + a ).at( "/medicine/left" ).asDouble() ).isEqualTo( 44.5 ) ;
+    }
+
+    @Test
     void aWrongEntryCanBeDeleted() throws Exception {
         long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
         count( Map.of( a, 5 ) ) ;

@@ -3,7 +3,7 @@
   <toolbar-action name="Save"
                   icon="check-lg"
                   bsStyle="primary"
-                  [disabled]="store.counted().length === 0"
+                  [disabled]="store.changed().length === 0"
                   (action)="store.save()"></toolbar-action>
   <toolbar-action type="spacer"></toolbar-action>
   <toolbar-action type="checkbox"
@@ -13,8 +13,27 @@
 <alerts-display></alerts-display>
 
 <div class="page-content">
+  <div class="modes"
+       role="radiogroup"
+       aria-label="What to enter">
+    @for( mode of modes; track mode.id ) {
+      <label>
+        <input type="radio"
+               name="mode"
+               [checked]="store.mode() === mode.id"
+               (change)="store.mode.set( mode.id )">
+        {{ mode.label }}
+      </label>
+    }
+  </div>
   <p class="hint">
-    {{ today | date:'d MMMM' }}, before today's doses. What you leave empty isn't counted.
+    @if( store.mode() === 'SET' ) {
+      {{ today | date:'d MMMM' }}, before today's doses. What you leave empty isn't counted.
+    }
+    @else {
+      Enter only what is new. If it came with an order, enter it on the page of that order instead,
+      or it is counted twice.
+    }
   </p>
 
   @for( row of store.rows(); track row.medicine.id ) {
@@ -23,7 +42,7 @@
         {{ row.medicine.name }}
         <div class="hint">
           @if( row.medicine.counted ) {
-            Expected: {{ stockText( row.medicine.left, row.medicine ) }}
+            {{ store.mode() === 'SET' ? 'Expected' : 'Now' }}: {{ stockText( row.medicine.left, row.medicine ) }}
           }
           @else {
             Never counted
@@ -31,7 +50,7 @@
         </div>
       </div>
       <label>
-        Full {{ packName( row.medicine.packType, 2 ) }} of {{ row.medicine.packSize }}
+        {{ store.mode() === 'SET' ? 'Full' : 'Add full' }} {{ packName( row.medicine.packType, 2 ) }} of {{ row.medicine.packSize }}
         <input type="number"
                class="form-control form-control-sm"
                inputmode="numeric"
@@ -41,7 +60,7 @@
                (input)="store.set( row.medicine, { full: textOf( $event ) } )">
       </label>
       <label>
-        Open: {{ infoOf( row.medicine.form ).units }}
+        {{ store.mode() === 'SET' ? 'Open' : 'Add loose' }}: {{ infoOf( row.medicine.form ).units }}
         <input type="number"
                class="form-control form-control-sm"
                inputmode="decimal"

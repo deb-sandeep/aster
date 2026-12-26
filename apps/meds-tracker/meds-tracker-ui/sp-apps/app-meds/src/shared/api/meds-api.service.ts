@@ -50,6 +50,11 @@ export class MedsApiService extends RemoteService {
     return this.postPromise( '/Medicine/Count', { day, amounts } ) ;
   }
 
+  /** @param amounts What is added to the stock, by medicine */
+  addStock( day:Day, amounts:Record<number, number> ):Promise<Medicine[]> {
+    return this.postPromise( '/Medicine/Add', { day, amounts } ) ;
+  }
+
   // ---------------- People ----------------
 
   getPeople():Promise<Person[]> {

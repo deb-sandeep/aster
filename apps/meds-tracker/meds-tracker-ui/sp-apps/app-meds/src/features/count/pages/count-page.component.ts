@@ -4,7 +4,7 @@ import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
          ToolbarActionComponent } from '@aster/client-core' ;
 import { BOTTLE_PARTS, infoOf, packName, stockText } from '../../../shared/entities/form' ;
 import { Medicine } from '../../../shared/entities/meds' ;
-import { CountRow, CountStore } from '../state/count.store' ;
+import { CountMode, CountRow, CountStore } from '../state/count.store' ;
 
 @Component( {
   selector: 'count-page',
@@ -18,6 +18,10 @@ export class CountPageComponent implements OnInit {
   protected store = inject( CountStore ) ;
 
   protected readonly today = new Date() ;
+  protected readonly modes:{ id:CountMode ; label:string }[] = [
+    { id: 'SET', label: 'Set what is there' },
+    { id: 'ADD', label: 'Add to what is there' },
+  ] ;
   protected readonly infoOf = infoOf ;
   protected readonly packName = packName ;
   protected readonly stockText = stockText ;
@@ -33,6 +37,9 @@ export class CountPageComponent implements OnInit {
 
   /** What the count changes. */
   protected difference( row:CountRow ):string {
+    if( this.store.mode() === 'ADD' ) {
+      return row.total === null ? 'Nothing added' : 'after adding' ;
+    }
     if( row.total === null ) return 'Not counted' ;
     if( !row.medicine.counted ) return 'First count' ;
     const difference = Math.round( ( row.total - row.medicine.left ) * 100 ) / 100 ;

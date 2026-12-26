@@ -36,7 +36,8 @@ Spray G             P1        136 puffs   28 February    =============|=======|=
 
 - The soonest to run out comes first.
 - The top line changes with the state: count, order, waiting for delivery, or "Nothing to do until 25 January".
-- Bars are red if they end before the next delivery, and otherwise neutral.
+- Bars show three months from today, with a faint line for each Monday and a stronger one, with its date, for the 1st of each month.
+- A yellow part goes from the next order until it can arrive. Bars are red if they end before that, and otherwise neutral.
 
 ## Order
 
@@ -81,6 +82,8 @@ Spray G             136 puffs   [ 1 ] unit      [    ] puffs   as calculated: 16
 - The words follow the medicine: strips and tablets, bottles and ml, units and puffs.
 - The buttons for a syrup fill in that part of a bottle. The puffs of an open spray can stay empty: then Aster's own number is used.
 - An empty line isn't counted and changes nothing.
+- **Set or add:** a switch at the top. "Set" is the count above. "Add" takes only what is new and adds it to the stock, without counting the rest. It is recorded as received.
+  What came with an order is entered on the order's page, or it would be counted twice.
 
 ## Medicines
 
@@ -146,3 +149,5 @@ the medicine on the way, so most of it happens on the page of the person.
 | 4 | 2026-12-26 | A new medicine comes with its stock, and without a description |
 | 5 | 2026-12-26 | No strength: the brand name tells it |
 | 6 | 2026-12-26 | Stock as packs and loose |
+| 7 | 2026-12-26 | Count can also add |
+| 8 | 2026-12-26 | Overview: bars of three months, with weeks and months |

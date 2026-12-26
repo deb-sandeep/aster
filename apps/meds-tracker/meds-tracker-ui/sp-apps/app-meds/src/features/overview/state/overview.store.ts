@@ -1,10 +1,16 @@
 import { computed, Injectable, signal } from '@angular/core' ;
-import { daysBetween } from '../../../shared/entities/day' ;
+import { addMonths, daysBetween, mondays, monthStarts } from '../../../shared/entities/day' ;
 import { Day, Medicine, Overview } from '../../../shared/entities/meds' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
 
-// What the bars show. Orders keep the stock well below it
-const BAR_DAYS = 60 ;
+// What the bars show
+const BAR_MONTHS = 3 ;
+
+/** A line across the bars. */
+interface Mark {
+  day:Day ;
+  percent:number ;
+}
 
 export interface ForecastRow {
   medicine:Medicine ;
@@ -36,8 +42,23 @@ export class OverviewStore extends BaseStore {
     return o ? daysBetween( o.today, o.next.orderDate ) : 0 ;
   } ) ;
 
-  readonly orderMark = computed( () => this.percentOf( this.overview()?.next.buyOn ?? null ) ) ;
-  readonly arrivalMark = computed( () => this.percentOf( this.overview()?.next.arrivesOn ?? null ) ) ;
+  private lastDay = computed( () => {
+    const o = this.overview() ;
+    return o ? addMonths( o.today, BAR_MONTHS ) : null ;
+  } ) ;
+
+  readonly weeks = computed( () => this.marksOf( mondays ) ) ;
+  readonly months = computed( () => this.marksOf( monthStarts ) ) ;
+
+  /** From the next order until it can arrive. */
+  readonly delivery = computed( () => {
+    const next = this.overview()?.next ;
+    const left = this.percentOf( next?.buyOn ?? null ) ;
+    return {
+      left,
+      width: this.percentOf( next?.arrivesOn ?? null ) - left,
+    } ;
+  } ) ;
 
   /** The soonest to run out comes first. */
   readonly rows = computed<ForecastRow[]>( () => {
@@ -59,7 +80,18 @@ export class OverviewStore extends BaseStore {
 
   private percentOf( day:Day | null ):number {
     const o = this.overview() ;
-    if( !o || day === null ) return 100 ;
-    return Math.min( 100, daysBetween( o.today, day ) * 100 / BAR_DAYS ) ;
+    const last = this.lastDay() ;
+    if( !o || !last || day === null ) return 100 ;
+    return Math.min( 100, daysBetween( o.today, day ) * 100 / daysBetween( o.today, last ) ) ;
+  }
+
+  private marksOf( days:( from:Day, to:Day ) => Day[] ):Mark[] {
+    const o = this.overview() ;
+    const last = this.lastDay() ;
+    if( !o || !last ) return [] ;
+    return days( o.today, last ).map( day => ( {
+      day,
+      percent: this.percentOf( day ),
+    } ) ) ;
   }
 }

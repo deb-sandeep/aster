@@ -91,6 +91,19 @@ public class StockService {
         } ) ;
     }
 
+    /**
+     * Adds to what is there, without counting it.
+     *
+     * @param amounts What came, by medicine
+     */
+    @Transactional
+    public void add( LocalDate day, Map<Long, BigDecimal> amounts ) {
+        amounts.forEach( ( id, amount ) -> {
+            if( amount == null ) throw new InvalidRequestException( "The amount must be above 0" ) ;
+            addEntry( id, day, EntryKind.RECEIVED, amount, null ) ;
+        } ) ;
+    }
+
     /** @param amount Only a correction can be below 0. What is returned or thrown away is above 0 here */
     @Transactional
     public void addEntry( long medicineId, LocalDate day, EntryKind kind, BigDecimal amount, String note ) {
