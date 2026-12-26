@@ -17,6 +17,7 @@ Errors, logging, the current user, database setup, settings, client data, jobs a
 |------|-------------|-------|
 | 2026-12-24 | **Foundation.** `aster-parent`, the first `server-core` and the manifest schema. | [feature-design](2026-12-24/server-core-foundation/feature-design.md), [implementation-plan](2026-12-24/server-core-foundation/implementation-plan.md), [api-changes](2026-12-24/server-core-foundation/api-changes.md) |
 | 2026-12-25 | **Exported tiles** in the manifest, and orderly shutdown. | [api-changes](2026-12-25/admin-pages/api-changes.md) |
+| 2026-12-26 | **Alerts**, server core 1.3.0. An application reports a problem, and when it is over. | [api-changes](2026-12-26/alerts/api-changes.md) |
 
 ## Client core
 
@@ -25,6 +26,7 @@ The application shell, components, API access, login state, client data, jobs pa
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-24 | **Foundation.** `lib-core` moved to the current Angular version, plus the shell. | [feature-design](2026-12-24/client-core-foundation/feature-design.md), [implementation-plan](2026-12-24/client-core-foundation/implementation-plan.md), [api-changes](2026-12-24/client-core-foundation/api-changes.md) |
+| 2026-12-26 | **A bell in the header**, client core 1.5.0, with the unread alerts. | [api-changes](2026-12-26/alerts/api-changes.md) |
 
 ## Deployment
 
