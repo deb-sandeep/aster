@@ -2,15 +2,15 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed (1.2.0)
+**Status:** implemented (1.3.0)
 
 The pages of [stock and orders](feature-design.md). One SPA, `meds`, with client core's shell. All names and numbers here are examples.
 
 | Menu | Address | For |
 |---|---|---|
 | Overview | `/overview` | Do I need to do anything? |
-| Order | `/order`, `/order/early`, `/order/:id` | The monthly order, and earlier ones |
-| Count | `/count` | Entering what is really there |
+| Order | `/order`, `/order/early`, `/orders` | The monthly order, and [earlier ones](#earlier-orders) |
+| Count | `/count`, `/count?order=` | Entering what is really there, or what came with an order |
 | Monthly need | `/need` | What a month takes and costs |
 | Medicines | `/medicines`, `/medicines/:id`, `/chemicals/:id` | Everything about a medicine, those not in use, and the chemicals in them |
 | People | `/people`, `/people/:id` | Who takes what |
@@ -58,15 +58,10 @@ Medicine B  5 mg               13           38   [- 2 +] strips of 15         15
 Medicine C  1 mg               23           38   [- 2 +] strips of 10         15 March
 Syrup F                    150 ml       380 ml   [- 2 +] bottles of 200 ml    27 March
 Spray G                 108 puffs    152 puffs   [- 1 +] unit of 120 puffs    29 March
-
-Earlier orders:  1 January · received    ...
 ```
 
-| State | Page |
-|---|---|
-| Draft | The number of packs can be changed, and "Lasts until" follows. A hint appears if a medicine was never counted |
-| Placed | The packs are fixed. For each medicine, what came: filled in with what was ordered. **Received** closes the order |
-| Received | To read only |
+This page is only for the draft: the number of packs can be changed, and "Lasts until" follows. A hint appears if a medicine was never counted. **Mark as placed**
+fixes the packs, and leads to the order in [Earlier orders](#earlier-orders), which a button in the toolbar opens too.
 
 Each medicine has a bar, to choose packs that make all medicines last equally long:
 
@@ -80,11 +75,26 @@ In this example, the early strip of medicine B has arrived.
 
 - **Cost** is packs times price for each medicine, with the estimated total above the list. It follows each change. What has no price is left out, and the page says so.
 - **10% discount** is a tick box beside the total, on for every new order. It applies to the total; the lines show full prices.
-- An order that was placed shows its cost with the prices of that day: of what came, or until then of what was ordered.
 - **What is bought has a light green background**, so that it stands out from medicines with 0 packs.
 - **Only what to buy**, a tick box above the list, hides medicines with 0 packs. One that is changed to 0 meanwhile stays until the box is ticked again.
 - **Copy list** gives plain text for a message to the pharmacy: name and packs, such as "Syrup F: 2 bottles of 200 ml".
 - **Buy early** on Overview opens the same page, for an early order with only the medicines that need it.
+
+## Earlier orders
+
+```
+Ordered on          Medicines    Price   State                                  Order of 1 February 2027
+1 February 2027             5   ₹2,140   On its way   [Received] [Cancelled]    On its way, expected on 4 February.
+20 January 2027 Early       1     ₹126   Received                               Medicine A 10 mg   4 strips of 15 tablets   ₹330
+1 January 2027              5   ₹2,310   Received                               ...
+```
+
+- **Two panes:** all orders on the left, the last one placed first, and the details of one on the right. A click on a row chooses it; at first it is the newest. In a
+  narrow window and on a phone, the details are under the list.
+- The address has the chosen order, as in `/orders?order=3`. `/order/3`, which mails link to, leads there.
+- **Price** is with the discount and the prices of that day: of what came, or until then of what was ordered.
+- **Received** opens [Count](#count) with what was ordered. The order is closed only when that is saved there.
+- **Cancelled** asks first. Nothing comes then, and the next order makes up for it.
 
 ## Count
 
@@ -104,7 +114,9 @@ Spray G             136 puffs   [ 1 ] unit      [    ] puffs   as calculated: 16
 - An empty line isn't counted and changes nothing.
 - **Add or set:** a switch at the top, and the button to save says which: "Add to current stock" or "Update current stock". "Set" is the count above. "Add", which
   the page begins with, takes only what is new and adds it to the stock, without counting the rest. It is recorded as received.
-  What came with an order is entered on the order's page, or it would be counted twice.
+  What came with an order is entered with **Received** in the list of orders, or it would be counted twice.
+- **What came with an order:** the same page, with only the medicines of that order and the packs that were ordered filled in. A message asks to check them against what
+  really came. It has the day it came and only full packs. **Add to current stock** adds them, closes the order and leads back to it. Overview opens this page too.
 
 ## Monthly need
 
@@ -195,3 +207,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 19 | 2026-12-26 | Monthly doses, and "Weekly" instead of "Some weekdays" |
 | 20 | 2026-12-26 | Stronger colors for the bars, and the yellow part covers only their lower half |
 | 21 | 2026-12-26 | Order: what is bought is highlighted, and can be shown alone |
+| 22 | 2026-12-26 | Earlier orders on a page of their own, with details beside the list. What came is entered in Count |

@@ -14,7 +14,7 @@ public interface PurchaseOrderRepo extends JpaRepository<PurchaseOrder, Long> {
 
     List<PurchaseOrder> findByState( OrderState state ) ;
 
-    List<PurchaseOrder> findByStateNotOrderByOrderDateDescIdDesc( OrderState state ) ;
+    List<PurchaseOrder> findByStateNotOrderByPlacedOnDescIdDesc( OrderState state ) ;
 
     Optional<PurchaseOrder> findFirstByKindAndOrderDateAndState( OrderKind kind, LocalDate orderDate, OrderState state ) ;
 

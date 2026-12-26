@@ -67,7 +67,8 @@
           <strong>{{ order.expectedOn | date:'d MMMM' }}</strong>.
         </div>
         <a class="btn btn-sm btn-primary"
-           [routerLink]="[ '/order', order.id ]">Enter what came</a>
+           routerLink="/count"
+           [queryParams]="{ order: order.id }">Enter what came</a>
       </div>
     }
 

@@ -34,7 +34,7 @@ public class OrderAPIs {
 
     @GetMapping
     public ResponseEntity<AR<List<OrderVO>>> getOrders() {
-        return AR.success( orderService.getOrders().stream().map( o -> new OrderVO( o, List.of() ) ).toList() ) ;
+        return AR.success( orderService.getOrdersWithItems().stream().map( OrderVO::of ).toList() ) ;
     }
 
     @GetMapping( "/{id}" )

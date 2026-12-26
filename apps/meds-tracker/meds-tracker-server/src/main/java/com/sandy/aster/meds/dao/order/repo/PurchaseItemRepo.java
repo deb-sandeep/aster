@@ -11,7 +11,7 @@ public interface PurchaseItemRepo extends JpaRepository<PurchaseItem, Long> {
 
     List<PurchaseItem> findByOrderIdOrderById( long orderId ) ;
 
-    List<PurchaseItem> findByOrderIdIn( Collection<Long> orderIds ) ;
+    List<PurchaseItem> findByOrderIdInOrderById( Collection<Long> orderIds ) ;
 
     Optional<PurchaseItem> findByOrderIdAndMedicineId( long orderId, long medicineId ) ;
 

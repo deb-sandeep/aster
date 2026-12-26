@@ -2,22 +2,11 @@ import { computed, Injectable, signal } from '@angular/core' ;
 import { Segment } from '../../../shared/components/timeline.component' ;
 import { addMonths, daysBetween, dayText, today } from '../../../shared/entities/day' ;
 import { packText, stockText } from '../../../shared/entities/form' ;
-import { Order, OrderKind, OrderState, Plan, PlanLine } from '../../../shared/entities/meds' ;
+import { Order, OrderKind, Plan, PlanLine } from '../../../shared/entities/meds' ;
 import { costOf, discounted, moneyFilterText, totalOf,
          USUAL_DISCOUNT } from '../../../shared/entities/money' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
 import { TableView } from '../../../shared/state/table-view' ;
-
-export const STATE_LABELS:Record<OrderState, string> = {
-  PLACED: 'On its way',
-  RECEIVED: 'Received',
-  CANCELLED: 'Cancelled',
-} ;
-
-export const KIND_LABELS:Record<OrderKind, string> = {
-  MONTHLY: 'Monthly',
-  EARLY: 'Early',
-} ;
 
 // What the bars show: enough for an order a month ahead that lasts for another one
 const BAR_MONTHS = 4 ;
@@ -35,7 +24,6 @@ export interface OrderRow {
 export class PlanStore extends BaseStore {
 
   readonly plan = signal<Plan | null>( null ) ;
-  readonly orders = signal<Order[]>( [] ) ;
 
   readonly toBuy = computed( () => this.plan()?.lines.filter( l => l.packs > 0 ) ?? [] ) ;
   readonly uncounted = computed( () => this.plan()?.lines.filter( l => !l.counted ).length ?? 0 ) ;
@@ -86,15 +74,6 @@ export class PlanStore extends BaseStore {
     },
   }, () => this.isOnlyToBuy() ? r => r.line.packs > 0 : () => true ) ;
 
-  readonly ordersTable = new TableView<Order>( () => this.orders(), o => o.id, {
-    placedOn: {
-      value: o => o.placedOn,
-      text: o => dayText( o.placedOn ),
-    },
-    kind: { value: o => KIND_LABELS[ o.kind ] },
-    state: { value: o => STATE_LABELS[ o.state ] },
-  } ) ;
-
   /** Without the discount. */
   readonly fullCost = computed( () => totalOf( this.rows().map( r => r.cost ) ) ) ;
   readonly cost = computed(
@@ -110,11 +89,7 @@ export class PlanStore extends BaseStore {
   private lastRequest = 0 ;
 
   load( kind:OrderKind ):Promise<boolean> {
-    return this.attempt( async () => {
-      const [ plan, orders ] = await Promise.all( [ this.api.getPlan( kind ), this.api.getOrders() ] ) ;
-      this.plan.set( plan ) ;
-      this.orders.set( orders ) ;
-    } ) ;
+    return this.attempt( async () => this.plan.set( await this.api.getPlan( kind ) ) ) ;
   }
 
   async changePacks( line:PlanLine, packs:number ):Promise<void> {

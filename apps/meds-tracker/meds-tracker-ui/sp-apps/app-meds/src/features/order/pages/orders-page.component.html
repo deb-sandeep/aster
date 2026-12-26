@@ -1,0 +1,174 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Next order"
+                  icon="arrow-left"
+                  (action)="back()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.selected(); as selected ) {
+  <div class="page-content panes">
+    <div>
+      <table class="table table-sm lines orders">
+        <thead>
+          <tr>
+            <th column="placedOn"
+                label="Ordered on"
+                [table]="store.table"></th>
+            <th class="amount"
+                column="medicines"
+                label="Medicines"
+                [table]="store.table"></th>
+            <th class="amount"
+                column="cost"
+                label="Price"
+                [table]="store.table"></th>
+            <th column="state"
+                label="State"
+                [table]="store.table"></th>
+            <th aria-label="Actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for( row of store.table.rows(); track row.order.id ) {
+            @let order = row.order ;
+            <tr [class.selected]="order.id === selected.order.id"
+                (click)="select( order )">
+              <td class="name">
+                <button type="button"
+                        class="btn btn-sm btn-link date"
+                        [attr.aria-current]="order.id === selected.order.id">
+                  {{ order.placedOn | date:'d MMMM y' }}
+                </button>
+                @if( order.kind === 'EARLY' ) {
+                  <span class="hint"> Early</span>
+                }
+              </td>
+              <td class="amount"
+                  data-label="Medicines">{{ order.items.length }}</td>
+              <td class="amount"
+                  data-label="Price">{{ moneyText( row.cost ) }}</td>
+              <td data-label="State">{{ stateLabels[ order.state ] }}</td>
+              <td>
+                @if( order.state === 'PLACED' ) {
+                  <div class="actions">
+                    <button type="button"
+                            class="btn btn-sm btn-primary"
+                            title="Check what came, and add it to the stock"
+                            (click)="$event.stopPropagation() ; receive( order )">
+                      Received
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            title="Nothing will come"
+                            (click)="$event.stopPropagation() ; cancelling.set( order )">
+                      Cancelled
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="5">Nothing matches the filter.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <section #details
+             class="details"
+             aria-label="Details of the order">
+      @let shown = selected.order ;
+      <h3>
+        {{ shown.kind === 'EARLY' ? 'Early order' : 'Order' }} of {{ shown.placedOn | date:'d MMMM y' }}
+      </h3>
+      <p>
+        @if( shown.state === 'PLACED' ) {
+          On its way, expected on {{ shown.expectedOn | date:'d MMMM' }}.
+        }
+        @else {
+          {{ stateLabels[ shown.state ] }} on {{ shown.closedOn | date:'d MMMM y' }}.
+        }
+      </p>
+
+      <table class="table table-sm lines">
+        <thead>
+          <tr>
+            <th column="name"
+                label="Medicine"
+                [table]="store.itemsTable"></th>
+            <th column="ordered"
+                label="Ordered"
+                [table]="store.itemsTable"></th>
+            @if( shown.state === 'RECEIVED' ) {
+              <th class="amount"
+                  column="came"
+                  label="Came"
+                  [table]="store.itemsTable"></th>
+            }
+            <th class="amount"
+                column="cost"
+                label="Cost"
+                [table]="store.itemsTable"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for( item of store.itemsTable.rows(); track item.medicineId ) {
+            @let cost = costOfItem( item ) ;
+            <tr>
+              <td class="name">{{ item.name }}</td>
+              <td data-label="Ordered">{{ item.ordered }} {{ packText( item.ordered, item ) }}</td>
+              @if( shown.state === 'RECEIVED' ) {
+                <td class="amount"
+                    data-label="Came"
+                    [class.differs]="item.received !== item.ordered">{{ item.received ?? 0 }}</td>
+              }
+              <td class="amount"
+                  data-label="Cost">{{ cost === null ? 'No price' : moneyText( cost ) }}</td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="4">Nothing matches the filter.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if( store.itemsTable.rows().length < shown.items.length ) {
+        <p class="warning">
+          {{ store.itemsTable.rows().length }} of {{ shown.items.length }} medicines shown. The cost is
+          still for all of them.
+        </p>
+      }
+
+      <p>
+        Estimated cost: <strong>{{ moneyText( selected.cost ) }}</strong>
+        @if( shown.discountPercent > 0 ) {
+          <span class="hint"> with {{ shown.discountPercent }}% discount, instead of
+            {{ moneyText( selected.fullCost ) }}</span>
+        }
+
+        @if( selected.isPriceMissing ) {
+          <span class="hint">, without those that had no price</span>
+        }
+      </p>
+    </section>
+  </div>
+}
+@else if( store.isLoaded() ) {
+  <div class="page-content">
+    <p>Nothing has been ordered yet.</p>
+  </div>
+}
+
+@if( cancelling(); as order ) {
+  <confirm-dialog title="Cancelled"
+                  text="Nothing will come of this order, and the next one makes up for it."
+                  action="Cancel the order"
+                  (closed)="cancelling.set( null )"
+                  (confirmed)="cancel( order )"></confirm-dialog>
+}

@@ -1,6 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core' ;
 import { today } from '../../../shared/entities/day' ;
-import { Medicine } from '../../../shared/entities/meds' ;
+import { Day, Medicine, Order, OrderItem } from '../../../shared/entities/meds' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
 
 /** SET replaces the stock, and ADD adds to it. */
@@ -24,6 +24,18 @@ export interface CountRow {
   assumedOpen:number | null ;
 }
 
+/** What came with an order, for one of its medicines. */
+export interface ReceivedRow {
+  item:OrderItem ;
+  // As entered. At first what was ordered
+  packs:string ;
+  isValid:boolean ;
+  // Null if the medicine was deleted since
+  medicine:Medicine | null ;
+  // The stock after adding. Null if it isn't known
+  total:number | null ;
+}
+
 const NOTHING:Typed = {
   full: '',
   open: '',
@@ -44,6 +56,33 @@ export class CountStore extends BaseStore {
 
   readonly changed = computed( () => this.rows().filter( r => r.total !== null ) ) ;
 
+  /** If this is set, the page is about what came with it. Null for a normal count. */
+  readonly order = signal<Order | null>( null ) ;
+  private packs = signal<Record<number, string>>( {} ) ;
+
+  readonly received = computed<ReceivedRow[]>(
+    () => ( this.order()?.items ?? [] ).map( i => this.toReceived( i ) ) ) ;
+  readonly isReceivedValid = computed(
+    () => this.received().length > 0 && this.received().every( r => r.isValid ) ) ;
+
+  // Only the last page that was asked for counts
+  private lastRequest = 0 ;
+
+  private toReceived( item:OrderItem ):ReceivedRow {
+    const packs = this.packs()[ item.medicineId ] ;
+    const medicine = this.medicines().find( m => m.id === item.medicineId ) ?? null ;
+    // As the server takes it
+    const isValid = /^\d{1,3}$/.test( packs ) ;
+    return {
+      item,
+      packs,
+      isValid,
+      medicine,
+      // The pack may have another size now
+      total: isValid && medicine ? medicine.left + +packs * item.packSize : null,
+    } ;
+  }
+
   private toRow( medicine:Medicine, typed:Typed ):CountRow {
     // Nobody can look into a spray, so its open one can be left to Aster
     const isAdding = this.mode() === 'ADD' ;
@@ -61,8 +100,34 @@ export class CountStore extends BaseStore {
     } ;
   }
 
-  load():Promise<boolean> {
-    return this.attempt( async () => this.medicines.set( await this.api.getMedicines() ) ) ;
+  /** @param orderId To enter what came with it. Null for a normal count */
+  load( orderId:number | null ):Promise<boolean> {
+    const request = ++this.lastRequest ;
+    this.order.set( null ) ;
+    return this.attempt( async () => {
+      const [ medicines, order ] = await Promise.all( [
+        this.api.getMedicines(),
+        orderId === null ? null : this.api.getOrder( orderId ),
+      ] ) ;
+      if( request !== this.lastRequest ) return ;
+      this.medicines.set( medicines ) ;
+      this.packs.set( Object.fromEntries(
+        ( order?.items ?? [] ).map( i => [ i.medicineId, String( i.ordered ) ] ) ) ) ;
+      this.order.set( order ) ;
+    } ) ;
+  }
+
+  setPacks( medicineId:number, packs:string ) {
+    this.packs.update( p => ( { ...p, [ medicineId ]: packs } ) ) ;
+  }
+
+  /** Adds what came to the stock, and closes the order. */
+  receive( day:Day ):Promise<boolean> {
+    return this.attempt( async () => {
+      const packs = Object.fromEntries(
+        this.received().map( r => [ r.item.medicineId, +r.packs ] ) ) ;
+      await this.api.receive( this.order()!.id, day, packs ) ;
+    } ) ;
   }
 
   set( medicine:Medicine, values:Partial<Typed> ) {

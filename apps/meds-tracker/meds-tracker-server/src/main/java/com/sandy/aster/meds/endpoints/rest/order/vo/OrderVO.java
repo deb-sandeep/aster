@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** @param items Empty in the list of orders */
 public record OrderVO( long id, OrderKind kind, OrderState state, LocalDate orderDate, LocalDate placedOn,
                        LocalDate expectedOn, LocalDate closedOn, LocalDate coversUntil,
                        int discountPercent, List<Item> items ) {

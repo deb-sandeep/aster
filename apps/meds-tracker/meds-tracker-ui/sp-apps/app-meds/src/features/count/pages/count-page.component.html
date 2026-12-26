@@ -1,96 +1,175 @@
 <page-title></page-title>
 <page-toolbar>
-  <toolbar-action [name]="store.mode() === 'ADD' ? 'Add to current stock' : 'Update current stock'"
-                  icon="check-lg"
-                  bsStyle="primary"
-                  [disabled]="store.changed().length === 0"
-                  (action)="store.save()"></toolbar-action>
-  <toolbar-action type="spacer"></toolbar-action>
-  <toolbar-action type="checkbox"
-                  name="Also what nobody takes"
-                  (toggled)="store.withUnused.set( $event )"></toolbar-action>
+  @if( orderId() !== null ) {
+    <toolbar-action name="Earlier orders"
+                    icon="arrow-left"
+                    (action)="showOrder()"></toolbar-action>
+    <toolbar-action type="spacer"></toolbar-action>
+    <toolbar-action name="Add to current stock"
+                    icon="check-lg"
+                    bsStyle="primary"
+                    [disabled]="!store.isReceivedValid() || !cameOn() || isSaving()"
+                    (action)="receive()"></toolbar-action>
+  }
+  @else {
+    <toolbar-action [name]="store.mode() === 'ADD' ? 'Add to current stock' : 'Update current stock'"
+                    icon="check-lg"
+                    bsStyle="primary"
+                    [disabled]="store.changed().length === 0"
+                    (action)="store.save()"></toolbar-action>
+    <toolbar-action type="spacer"></toolbar-action>
+    <toolbar-action type="checkbox"
+                    name="Also what nobody takes"
+                    (toggled)="store.withUnused.set( $event )"></toolbar-action>
+  }
 </page-toolbar>
 <alerts-display></alerts-display>
 
-<div class="page-content">
-  <div class="modes"
-       role="radiogroup"
-       aria-label="What to enter">
-    @for( mode of modes; track mode.id ) {
-      <label>
-        <input type="radio"
-               name="mode"
-               [checked]="store.mode() === mode.id"
-               (change)="store.mode.set( mode.id )">
-        {{ mode.label }}
-      </label>
-    }
-  </div>
-  <p class="hint">
-    @if( store.mode() === 'SET' ) {
-      {{ today | date:'d MMMM' }}, before today's doses. What you leave empty isn't counted.
-    }
-    @else {
-      Enter only what is new. If it came with an order, enter it on the page of that order instead,
-      or it is counted twice.
-    }
-  </p>
+@if( store.order(); as order ) {
+  <div class="page-content">
+    <p class="verify"
+       role="status">
+      <strong>Check what really came with the order of {{ order.placedOn | date:'d MMMM' }}.</strong>
+      The packs are those that you ordered. Correct what differs, with 0 for what didn't come, and
+      then choose <strong>Add to current stock</strong>. Until then, nothing is added and the order
+      stays on its way.
+    </p>
+    <label class="day">
+      Came on
+      <input type="date"
+             class="form-control form-control-sm"
+             [min]="order.placedOn"
+             [max]="today"
+             [value]="cameOn()"
+             (input)="cameOn.set( textOf( $event ) )">
+    </label>
 
-  @for( row of store.rows(); track row.medicine.id ) {
-    <div class="medicine">
-      <div class="name">
-        {{ row.medicine.name }}
-        <div class="hint">
-          @if( row.medicine.counted ) {
-            {{ store.mode() === 'SET' ? 'Expected' : 'Now' }}: {{ stockText( row.medicine.left, row.medicine ) }}
+    @for( row of store.received(); track row.item.medicineId ) {
+      <div class="medicine from-order">
+        <div class="name">
+          {{ row.item.name }}
+          <div class="hint">
+            @if( row.medicine ) {
+              Now: {{ stockText( row.medicine.left, row.medicine ) }}
+            }
+            @else {
+              Deleted since
+            }
+          </div>
+        </div>
+        <label>
+          {{ packText( 2, row.item ) }}
+          <input type="number"
+                 class="form-control form-control-sm"
+                 inputmode="numeric"
+                 min="0"
+                 max="999"
+                 step="1"
+                 [class.is-invalid]="!row.isValid"
+                 [value]="row.packs"
+                 (input)="store.setPacks( row.item.medicineId, textOf( $event ) )">
+        </label>
+        <div class="total">
+          @if( row.total !== null && row.medicine ) {
+            <strong>{{ stockText( row.total, row.medicine ) }}</strong>
           }
-          @else {
-            Never counted
-          }
+          <div class="hint">
+            @if( !row.isValid ) {
+              Enter 0 to 999 packs
+            }
+            @else if( +row.packs === row.item.ordered ) {
+              after adding, as ordered
+            }
+            @else {
+              after adding, {{ row.item.ordered }} ordered
+            }
+          </div>
         </div>
       </div>
-      <label>
-        {{ store.mode() === 'SET' ? 'Full' : 'Add full' }} {{ packName( row.medicine.packType, 2 ) }} of {{ row.medicine.packSize }}
-        <input type="number"
-               class="form-control form-control-sm"
-               inputmode="numeric"
-               min="0"
-               step="1"
-               [value]="row.full"
-               (input)="store.set( row.medicine, { full: textOf( $event ) } )">
-      </label>
-      <label>
-        {{ store.mode() === 'SET' ? 'Open' : 'Add loose' }}: {{ infoOf( row.medicine.form ).units }}
-        <input type="number"
-               class="form-control form-control-sm"
-               inputmode="decimal"
-               min="0"
-               [step]="infoOf( row.medicine.form ).step"
-               [placeholder]="row.assumedOpen === null ? '' : 'as calculated: ' + row.assumedOpen"
-               [value]="row.open"
-               (input)="store.set( row.medicine, { open: textOf( $event ) } )">
-      </label>
-      <div class="parts">
-        @if( row.medicine.form === 'SYRUP' ) {
-          @for( p of parts; track p.part ) {
-            <button type="button"
-                    class="btn btn-sm btn-outline-secondary"
-                    [attr.aria-label]="p.label + ' of a bottle of ' + row.medicine.name"
-                    (click)="fill( row.medicine, p.part )">
-              {{ p.label }}
-            </button>
-          }
-        }
-      </div>
-      <div class="total">
-        @if( row.total !== null ) {
-          <strong>{{ stockText( row.total, row.medicine ) }}</strong>
-        }
-        <div class="hint">{{ difference( row ) }}</div>
-      </div>
+    }
+  </div>
+}
+@else if( orderId() === null ) {
+  <div class="page-content">
+    <div class="modes"
+         role="radiogroup"
+         aria-label="What to enter">
+      @for( mode of modes; track mode.id ) {
+        <label>
+          <input type="radio"
+                 name="mode"
+                 [checked]="store.mode() === mode.id"
+                 (change)="store.mode.set( mode.id )">
+          {{ mode.label }}
+        </label>
+      }
     </div>
-  }
-  @empty {
-    <p>Nobody takes a medicine.</p>
-  }
-</div>
+    <p class="hint">
+      @if( store.mode() === 'SET' ) {
+        {{ today | date:'d MMMM' }}, before today's doses. What you leave empty isn't counted.
+      }
+      @else {
+        Enter only what is new. If it came with an order, choose Received at the
+        <a routerLink="/orders">order</a> instead, or it is counted twice.
+      }
+    </p>
+
+    @for( row of store.rows(); track row.medicine.id ) {
+      <div class="medicine">
+        <div class="name">
+          {{ row.medicine.name }}
+          <div class="hint">
+            @if( row.medicine.counted ) {
+              {{ store.mode() === 'SET' ? 'Expected' : 'Now' }}: {{ stockText( row.medicine.left, row.medicine ) }}
+            }
+            @else {
+              Never counted
+            }
+          </div>
+        </div>
+        <label>
+          {{ store.mode() === 'SET' ? 'Full' : 'Add full' }} {{ packName( row.medicine.packType, 2 ) }} of {{ row.medicine.packSize }}
+          <input type="number"
+                 class="form-control form-control-sm"
+                 inputmode="numeric"
+                 min="0"
+                 step="1"
+                 [value]="row.full"
+                 (input)="store.set( row.medicine, { full: textOf( $event ) } )">
+        </label>
+        <label>
+          {{ store.mode() === 'SET' ? 'Open' : 'Add loose' }}: {{ infoOf( row.medicine.form ).units }}
+          <input type="number"
+                 class="form-control form-control-sm"
+                 inputmode="decimal"
+                 min="0"
+                 [step]="infoOf( row.medicine.form ).step"
+                 [placeholder]="row.assumedOpen === null ? '' : 'as calculated: ' + row.assumedOpen"
+                 [value]="row.open"
+                 (input)="store.set( row.medicine, { open: textOf( $event ) } )">
+        </label>
+        <div class="parts">
+          @if( row.medicine.form === 'SYRUP' ) {
+            @for( p of parts; track p.part ) {
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      [attr.aria-label]="p.label + ' of a bottle of ' + row.medicine.name"
+                      (click)="fill( row.medicine, p.part )">
+                {{ p.label }}
+              </button>
+            }
+          }
+        </div>
+        <div class="total">
+          @if( row.total !== null ) {
+            <strong>{{ stockText( row.total, row.medicine ) }}</strong>
+          }
+          <div class="hint">{{ difference( row ) }}</div>
+        </div>
+      </div>
+    }
+    @empty {
+      <p>Nobody takes a medicine.</p>
+    }
+  </div>
+}

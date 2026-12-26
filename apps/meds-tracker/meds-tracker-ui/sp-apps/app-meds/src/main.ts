@@ -1,3 +1,5 @@
+import { inject } from '@angular/core' ;
+import { Router } from '@angular/router' ;
 import { Alert, bootstrapAsterApp, jobsRoute } from '@aster/client-core' ;
 import { CountPageComponent } from './features/count/pages/count-page.component' ;
 import { CountStore } from './features/count/state/count.store' ;
@@ -9,9 +11,9 @@ import { MedicineStore } from './features/medicines/state/medicine.store' ;
 import { MedicinesStore } from './features/medicines/state/medicines.store' ;
 import { NeedPageComponent } from './features/need/pages/need-page.component' ;
 import { NeedStore } from './features/need/state/need.store' ;
-import { OrderPageComponent } from './features/order/pages/order-page.component' ;
+import { OrdersPageComponent } from './features/order/pages/orders-page.component' ;
 import { PlanPageComponent } from './features/order/pages/plan-page.component' ;
-import { OrderStore } from './features/order/state/order.store' ;
+import { OrdersStore } from './features/order/state/orders.store' ;
 import { PlanStore } from './features/order/state/plan.store' ;
 import { OverviewPageComponent } from './features/overview/pages/overview-page.component' ;
 import { OverviewStore } from './features/overview/state/overview.store' ;
@@ -58,10 +60,16 @@ bootstrapAsterApp( {
       providers: [ PlanStore, Alert.AlertService ],
     },
     {
+      path: 'orders',
+      title: 'Earlier orders',
+      component: OrdersPageComponent,
+      providers: [ OrdersStore, Alert.AlertService ],
+    },
+    {
+      // Mails link to it
       path: 'order/:id',
-      title: 'Order',
-      component: OrderPageComponent,
-      providers: [ OrderStore, Alert.AlertService ],
+      redirectTo: ( { params } ) => inject( Router ).createUrlTree(
+        [ '/orders' ], { queryParams: { order: params[ 'id' ] } } ),
     },
     {
       path: 'count',

@@ -165,6 +165,35 @@ class MedsServerTest {
     }
 
     @Test
+    void theLastOrderPlacedComesFirstWithItsMedicines() throws Exception {
+        long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
+        long s = medicine( "S", "SYRUP", "BOTTLE", 200 ) ;
+        long p1 = person( "P1" ) ;
+        regimen( p1, a, 1, "2026-12-01" ) ;
+        regimen( p1, s, 10, "2026-12-01" ) ;
+        count( Map.of( a, 12, s, 130 ) ) ;
+        assertThat( get( "/Order" ).size() ).isZero() ;
+        long first = place( "MONTHLY", "2027-01-01", Map.of( a, 2, s, 2 ) ).data().at( "/id" ).asLong() ;
+        ok( "POST", "/Order/" + first + "/Cancel", null ) ;
+        // Placed later, though it has the same order day
+        today( "2027-01-02" ) ;
+        ok( "PUT", "/Order/Plan/MONTHLY/" + a, Map.of( "packs", 3 ) ) ;
+        ok( "PUT", "/Order/Plan/MONTHLY/" + s, Map.of( "packs", 0 ) ) ;
+        long second = place( "MONTHLY", "2027-01-01", Map.of( a, 3 ) ).data().at( "/id" ).asLong() ;
+        // A draft isn't an order yet
+        ok( "PUT", "/Order/Plan/MONTHLY/Discount", Map.of( "discounted", false ) ) ;
+
+        JsonNode orders = get( "/Order" ) ;
+        assertThat( orders.size() ).isEqualTo( 2 ) ;
+        assertThat( orders.at( "/0/id" ).asLong() ).isEqualTo( second ) ;
+        assertThat( orders.at( "/0/items" ).size() ).isEqualTo( 1 ) ;
+        assertThat( orders.at( "/0/items/0/ordered" ).asInt() ).isEqualTo( 3 ) ;
+        assertThat( orders.at( "/1/id" ).asLong() ).isEqualTo( first ) ;
+        assertThat( orders.at( "/1/items" ).size() ).isEqualTo( 2 ) ;
+        assertThat( orders.at( "/1/items/1/name" ).asString() ).isEqualTo( "S" ) ;
+    }
+
+    @Test
     void anOrderDayThatWasMissedGivesWayToTheNext() throws Exception {
         today( "2027-01-24" ) ;
         assertThat( get( "/Order/Plan/MONTHLY" ).at( "/orderDate" ).asString() ).isEqualTo( "2027-01-01" ) ;

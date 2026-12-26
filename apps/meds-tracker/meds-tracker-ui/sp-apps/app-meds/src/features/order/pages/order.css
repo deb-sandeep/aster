@@ -122,15 +122,6 @@ td {
     vertical-align: middle;
 }
 
-.orders {
-    max-width: 450px;
-}
-
-.day {
-    display: inline-block;
-    margin-bottom: 12px;
-}
-
 pre {
     padding: 10px;
     border: 1px solid #ccc;

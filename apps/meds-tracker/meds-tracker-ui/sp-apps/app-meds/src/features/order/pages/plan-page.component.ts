@@ -10,7 +10,7 @@ import { daysText } from '../../../shared/entities/day' ;
 import { packName, packText, stockText } from '../../../shared/entities/form' ;
 import { OrderKind } from '../../../shared/entities/meds' ;
 import { moneyText, USUAL_DISCOUNT } from '../../../shared/entities/money' ;
-import { KIND_LABELS, PlanStore, STATE_LABELS } from '../state/plan.store' ;
+import { PlanStore } from '../state/plan.store' ;
 
 /** The next monthly order, or the early one, while its numbers can be changed. */
 @Component( {
@@ -38,8 +38,6 @@ export class PlanPageComponent implements OnInit {
   protected readonly packName = packName ;
   protected readonly packText = packText ;
   protected readonly stockText = stockText ;
-  protected readonly kindLabels = KIND_LABELS ;
-  protected readonly stateLabels = STATE_LABELS ;
 
   ngOnInit() {
     // The store outlives the page, and each visit begins with all medicines
@@ -62,8 +60,12 @@ export class PlanPageComponent implements OnInit {
     this.isPlacing.set( false ) ;
     const order = await this.store.place() ;
     if( order ) {
-      this.router.navigate( [ '/order', order.id ] ) ;
+      this.router.navigate( [ '/orders' ], { queryParams: { order: order.id } } ) ;
     }
+  }
+
+  protected showOrders() {
+    this.router.navigate( [ '/orders' ] ) ;
   }
 
   protected isChecked( event:Event ):boolean {

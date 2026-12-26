@@ -125,7 +125,7 @@ export class MedsApiService extends RemoteService {
     return this.postPromise( `/Order/Plan/${kind}/Place`, { orderDate, packs } ) ;
   }
 
-  /** Without their items. */
+  /** The last one that was placed first. */
   getOrders():Promise<Order[]> {
     return this.getPromise( '/Order' ) ;
   }

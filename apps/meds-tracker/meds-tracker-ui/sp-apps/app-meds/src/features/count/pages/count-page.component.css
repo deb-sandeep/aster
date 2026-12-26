@@ -42,8 +42,25 @@
     text-align: right;
 }
 
+/* What came with an order has only packs */
+.medicine.from-order {
+    grid-template-columns: 1fr 200px 190px;
+}
+
+.verify {
+    padding: 8px 12px;
+    border-left: 4px solid #e0a800;
+    background-color: white;
+}
+
+.day {
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
 @media ( max-width: 640px ) {
-    .medicine {
+    .medicine,
+    .medicine.from-order {
         grid-template-columns: 1fr 1fr;
     }
 

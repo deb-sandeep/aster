@@ -9,6 +9,10 @@
                   bsStyle="primary"
                   [disabled]="store.toBuy().length === 0"
                   (action)="isPlacing.set( true )"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action name="Earlier orders"
+                  icon="clock-history"
+                  (action)="showOrders()"></toolbar-action>
 </page-toolbar>
 <alerts-display></alerts-display>
 
@@ -220,41 +224,6 @@
         <span class="swatch goal"></span> Next order on {{ store.nextOrder() | date:'d MMMM' }}, with
         delivery and margin. Bars should end close to the end of it.
       </p>
-    }
-
-    @if( store.orders().length > 0 ) {
-      <h3>Earlier orders</h3>
-      <table class="table table-sm orders">
-        <thead>
-          <tr>
-            <th column="placedOn"
-                label="Placed on"
-                [table]="store.ordersTable"></th>
-            <th column="kind"
-                label="Order"
-                [table]="store.ordersTable"></th>
-            <th column="state"
-                label="State"
-                [table]="store.ordersTable"></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for( order of store.ordersTable.rows(); track order.id ) {
-            <tr>
-              <td>
-                <a [routerLink]="[ '/order', order.id ]">{{ order.placedOn | date:'d MMMM y' }}</a>
-              </td>
-              <td>{{ kindLabels[ order.kind ] }}</td>
-              <td>{{ stateLabels[ order.state ] }}</td>
-            </tr>
-          }
-          @empty {
-            <tr>
-              <td colspan="3">Nothing matches the filter.</td>
-            </tr>
-          }
-        </tbody>
-      </table>
     }
   </div>
 }

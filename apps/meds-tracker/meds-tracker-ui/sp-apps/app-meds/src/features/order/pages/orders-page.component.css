@@ -1,0 +1,49 @@
+.panes {
+    display: grid;
+    grid-template-columns: max-content minmax( 0, 1fr );
+    gap: 20px;
+    align-items: start;
+    max-width: 1500px;
+}
+
+.orders tbody tr {
+    cursor: pointer;
+}
+
+/* The cells take the variable, and the row itself shows on a phone */
+.orders tbody tr.selected {
+    --bs-table-bg: var( --row-selected );
+    background-color: var( --row-selected );
+}
+
+.date {
+    padding: 0;
+}
+
+.actions {
+    display: flex;
+    gap: 5px;
+}
+
+.details {
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    background-color: white;
+}
+
+/* A long name must not push the numbers out of the pane */
+.details .name {
+    white-space: normal;
+}
+
+.differs {
+    color: #c0392b;
+    font-weight: bold;
+}
+
+/* The details are under the list. Also in orders-page.component.ts */
+@media ( max-width: 1150px ) {
+    .panes {
+        grid-template-columns: minmax( 0, 1fr );
+    }
+}

@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -182,15 +183,29 @@ public class OrderService {
     public PlacedOrder getOrder( long orderId ) {
         PurchaseOrder order = orderRepo.findById( orderId ).filter( o -> o.getState() != OrderState.DRAFT )
                 .orElseThrow( () -> new NotFoundException( "Order " + orderId + " not found" ) ) ;
-        List<PurchaseItem> items = itemRepo.findByOrderIdOrderById( orderId ) ;
-        Map<Long, Medicine> medicines = medicineRepo
-                .findAllById( items.stream().map( PurchaseItem::getMedicineId ).toList() ).stream()
-                .collect( Collectors.toMap( Medicine::getId, Function.identity() ) ) ;
-        return new PlacedOrder( order, items, medicines ) ;
+        return withItems( List.of( order ) ).getFirst() ;
     }
 
-    /** All but drafts, newest first. */
+    /** All but drafts, the last one that was placed first. */
     public List<PurchaseOrder> getOrders() {
-        return orderRepo.findByStateNotOrderByOrderDateDescIdDesc( OrderState.DRAFT ) ;
+        return orderRepo.findByStateNotOrderByPlacedOnDescIdDesc( OrderState.DRAFT ) ;
+    }
+
+    /** As getOrders(), with what was ordered. */
+    @Transactional( readOnly = true )
+    public List<PlacedOrder> getOrdersWithItems() {
+        return withItems( getOrders() ) ;
+    }
+
+    private List<PlacedOrder> withItems( List<PurchaseOrder> orders ) {
+        Map<Long, List<PurchaseItem>> items = itemRepo
+                .findByOrderIdInOrderById( orders.stream().map( PurchaseOrder::getId ).toList() ).stream()
+                .collect( Collectors.groupingBy( PurchaseItem::getOrderId ) ) ;
+        Set<Long> medicineIds = items.values().stream().flatMap( List::stream )
+                .map( PurchaseItem::getMedicineId ).collect( Collectors.toSet() ) ;
+        Map<Long, Medicine> medicines = medicineRepo.findAllById( medicineIds ).stream()
+                .collect( Collectors.toMap( Medicine::getId, Function.identity() ) ) ;
+        return orders.stream()
+                .map( o -> new PlacedOrder( o, items.getOrDefault( o.getId(), List.of() ), medicines ) ).toList() ;
     }
 }
