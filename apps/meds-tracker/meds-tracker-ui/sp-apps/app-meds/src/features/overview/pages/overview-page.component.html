@@ -116,7 +116,7 @@
             @for( row of store.rows(); track row.medicine.id ) {
               <tr>
                 <td>
-                  <a [routerLink]="[ '/medicines', row.medicine.id ]">{{ row.medicine.fullName }}</a>
+                  <a [routerLink]="[ '/medicines', row.medicine.id ]">{{ row.medicine.name }}</a>
                 </td>
                 <td>{{ row.takenBy }}</td>
                 <td class="amount">{{ amountText( row.medicine.left, row.medicine.form ) }}</td>

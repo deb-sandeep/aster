@@ -67,7 +67,7 @@ export class CountStore extends BaseStore {
       const amounts = Object.fromEntries( rows.map( r => [ r.medicine.id, r.total! ] ) ) ;
       this.medicines.set( await this.api.count( today(), amounts ) ) ;
       this.typed.set( {} ) ;
-      this.alerts.success( `Counted: ${rows.map( r => r.medicine.fullName ).join( ', ' )}` ) ;
+      this.alerts.success( `Counted: ${rows.map( r => r.medicine.name ).join( ', ' )}` ) ;
     } ) ;
   }
 }

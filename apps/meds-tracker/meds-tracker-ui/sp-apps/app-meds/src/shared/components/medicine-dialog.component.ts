@@ -26,7 +26,6 @@ export class MedicineDialogComponent implements OnInit {
   protected messages = signal<string[]>( [] ) ;
   protected draft = signal<MedicineInput>( {
     name: '',
-    strength: null,
     form: 'TABLET',
     packType: 'STRIP',
     packSize: 15,
@@ -52,7 +51,6 @@ export class MedicineDialogComponent implements OnInit {
     if( d ) {
       this.draft.set( {
         name: d.medicine.name,
-        strength: d.medicine.strength,
         form: d.medicine.form,
         packType: d.medicine.packType,
         packSize: d.medicine.packSize,

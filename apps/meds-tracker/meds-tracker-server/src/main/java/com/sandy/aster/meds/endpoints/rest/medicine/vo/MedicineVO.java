@@ -15,12 +15,12 @@ import java.time.LocalDate;
  * @param inUse   Somebody takes it, or will
  * @param counted If false, nobody has said yet how much there is
  */
-public record MedicineVO( long id, String name, String strength, String fullName, Form form, PackType packType,
+public record MedicineVO( long id, String name, Form form, PackType packType,
                           BigDecimal packSize, BigDecimal left, BigDecimal onTheWay, LocalDate runsOut, boolean inUse,
                           boolean counted, LocalDate lastCounted, LocalDate lastReceived ) {
 
     public MedicineVO( StockedMedicine s ) {
-        this( s.medicine().getId(), s.medicine().getName(), s.medicine().getStrength(), s.medicine().getFullName(),
+        this( s.medicine().getId(), s.medicine().getName(),
               s.medicine().getForm(), s.medicine().getPackType(), s.medicine().getPackSize(), s.supply().left(),
               s.supply().onTheWay(), s.supply().runsOut(), s.supply().isInUse(), s.supply().isKnown(),
               s.supply().lastCounted(), s.supply().lastReceived() ) ;

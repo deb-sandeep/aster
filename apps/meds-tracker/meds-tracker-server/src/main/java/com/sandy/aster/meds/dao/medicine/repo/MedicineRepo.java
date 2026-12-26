@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface MedicineRepo extends JpaRepository<Medicine, Long> {
 
-    List<Medicine> findByDeletedAtIsNullOrderByNameAscStrengthAsc() ;
+    List<Medicine> findByDeletedAtIsNullOrderByName() ;
 }

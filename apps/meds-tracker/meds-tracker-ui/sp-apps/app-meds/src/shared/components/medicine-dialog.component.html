@@ -6,25 +6,15 @@
               (hide)="closed.emit()"
               (confirm)="save()">
   <div class="fields">
-    <div class="line">
-      <label class="wide">
-        Name
-        <input type="text"
-               class="form-control form-control-sm"
-               maxlength="100"
-               [value]="draft().name"
-               (input)="change( { name: textOf( $event ) } )">
-      </label>
-      <label>
-        Strength
-        <input type="text"
-               class="form-control form-control-sm"
-               maxlength="40"
-               placeholder="10 mg"
-               [value]="draft().strength ?? ''"
-               (input)="change( { strength: textOf( $event ) || null } )">
-      </label>
-    </div>
+    <label>
+      Brand name
+      <input type="text"
+             class="form-control form-control-sm"
+             maxlength="100"
+             placeholder="As on the pack"
+             [value]="draft().name"
+             (input)="change( { name: textOf( $event ) } )">
+    </label>
 
     <div class="choices"
          role="radiogroup"

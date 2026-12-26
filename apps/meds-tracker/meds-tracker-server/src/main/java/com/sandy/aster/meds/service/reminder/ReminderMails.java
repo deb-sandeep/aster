@@ -56,7 +56,7 @@ public class ReminderMails {
     public Mail didItArrive( PlacedOrder placed ) {
         List<String> items = placed.items().stream().map( i -> {
             Medicine m = placed.medicines().get( i.getMedicineId() ) ;
-            return m.getFullName() + ": " + Wording.packs( i.getOrderedPacks(), i.getPackType(), i.getPackSize(), m.getForm() ) ;
+            return m.getName() + ": " + Wording.packs( i.getOrderedPacks(), i.getPackType(), i.getPackSize(), m.getForm() ) ;
         } ).toList() ;
         String intro = "The order of " + Wording.day( placed.order().getPlacedOn() ) + " was expected on "
                 + Wording.day( placed.order().getExpectedOn() ) + ". Please enter what came, or the stock is wrong." ;

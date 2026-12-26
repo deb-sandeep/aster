@@ -60,7 +60,7 @@ Earlier orders:  1 January · received    ...
 
 In this example, the early strip of medicine B has arrived.
 
-- **Copy list** gives plain text for a message to the pharmacy: name, strength and packs, such as "Syrup F: 2 bottles of 200 ml".
+- **Copy list** gives plain text for a message to the pharmacy: name and packs, such as "Syrup F: 2 bottles of 200 ml".
 - **Buy early** on Overview opens the same page, for an early order with only the medicines that need it.
 
 ## Count
@@ -94,7 +94,7 @@ Syrup H                 1 bottle       80 ml   1 December      [Returned] [Throw
 **Adding a medicine** asks for the form first. It sets the unit and the usual pack, so the rest of the page reads naturally:
 
 ```
-Name [ Syrup F       ]   Strength [          ]
+Brand name [ Syrup F       ]
 Form ( ) Tablet  ( ) Capsule  (o) Syrup  ( ) Spray
 Pack [ Bottle v ] of [ 200 ] ml
 Full bottles you have now [ 1 ]   Other ml, in an open bottle [ 80 ]   (1/4) (1/2) (3/4)
@@ -142,3 +142,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 2 | 2026-12-26 | Syrups and sprays: packs and units instead of strips and tablets |
 | 3 | 2026-12-26 | As built |
 | 4 | 2026-12-26 | A new medicine comes with its stock, and without a description |
+| 5 | 2026-12-26 | No strength: the brand name tells it |

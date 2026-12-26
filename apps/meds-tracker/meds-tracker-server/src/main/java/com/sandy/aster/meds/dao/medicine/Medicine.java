@@ -12,7 +12,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/** One exact product. The same substance of another brand, strength or pack is another medicine. */
+/** One exact product, by its brand name. The same substance of another brand is another medicine. */
 @Data
 @Entity
 @Table( name = "medicine" )
@@ -22,9 +22,8 @@ public class Medicine {
     @GeneratedValue( strategy = GenerationType.IDENTITY )
     private Long id ;
 
+    // The brand name, which also tells the strength
     private String name ;
-    // Such as 10 mg. Can be null
-    private String strength ;
     @Enumerated( EnumType.STRING )
     private Form form ;
     @Enumerated( EnumType.STRING )
@@ -39,9 +38,4 @@ public class Medicine {
     private String notes ;
 
     private Instant deletedAt ;
-
-    /** With the strength, as on the box. */
-    public String getFullName() {
-        return strength == null ? name : name + " " + strength ;
-    }
 }

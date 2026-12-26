@@ -9,12 +9,12 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
-public record MedicineReq( @NotBlank @Size( max = 100 ) String name, @Size( max = 40 ) String strength,
+public record MedicineReq( @NotBlank @Size( max = 100 ) String name,
                            @NotNull Form form, @NotNull PackType packType, @NotNull BigDecimal packSize,
                            @Size( max = 5000 ) String composition, @Size( max = 5000 ) String purpose,
                            @Size( max = 5000 ) String mechanism, @Size( max = 5000 ) String notes ) {
 
     public MedicineDraft toDraft() {
-        return new MedicineDraft( name, strength, form, packType, packSize, composition, purpose, mechanism, notes ) ;
+        return new MedicineDraft( name, form, packType, packSize, composition, purpose, mechanism, notes ) ;
     }
 }

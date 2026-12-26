@@ -19,7 +19,7 @@
                     [selected]="!draft().medicineId">Choose</option>
             @for( m of medicines(); track m.id ) {
               <option [value]="m.id"
-                      [selected]="draft().medicineId === m.id">{{ m.fullName }}</option>
+                      [selected]="draft().medicineId === m.id">{{ m.name }}</option>
             }
           </select>
         </label>

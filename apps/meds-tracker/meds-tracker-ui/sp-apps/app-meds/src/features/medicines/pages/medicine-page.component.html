@@ -22,7 +22,7 @@
 
 @if( store.detail(); as d ) {
   <div class="page-content">
-    <h2>{{ d.medicine.fullName }}</h2>
+    <h2>{{ d.medicine.name }}</h2>
     <p>
       One {{ packText( 1, d.medicine ) }}.
       @if( d.medicine.counted ) {
@@ -117,7 +117,7 @@
 
   @if( isDeleting() ) {
     <confirm-dialog title="Delete medicine"
-                    [text]="d.medicine.fullName + ' and its stock are removed. Earlier doses and orders still name it.'"
+                    [text]="d.medicine.name + ' and its stock are removed. Earlier doses and orders still name it.'"
                     action="Delete"
                     (closed)="isDeleting.set( false )"
                     (confirmed)="delete()"></confirm-dialog>

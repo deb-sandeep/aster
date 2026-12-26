@@ -16,7 +16,7 @@ public record RegimenVO( long id, long personId, String personName, long medicin
                          LocalDate startDate, LocalDate endDate, String note, boolean current ) {
 
     public RegimenVO( Regimen r, String personName, Medicine m, LocalDate today ) {
-        this( r.getId(), r.getPersonId(), personName, r.getMedicineId(), m.getFullName(), m.getForm(),
+        this( r.getId(), r.getPersonId(), personName, r.getMedicineId(), m.getName(), m.getForm(),
               r.getMorning(), r.getAfternoon(), r.getEvening(), r.getNight(), r.getDayPattern(),
               r.getWeekdays() == null ? List.of() : List.of( r.getWeekdays().split( "," ) ), r.getIntervalDays(),
               r.getStartDate(), r.getEndDate(), r.getNote(), r.isCurrentOrLater( today ) ) ;

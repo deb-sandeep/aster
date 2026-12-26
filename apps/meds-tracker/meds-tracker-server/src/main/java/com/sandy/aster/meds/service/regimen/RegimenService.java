@@ -114,7 +114,7 @@ public class RegimenService {
         if( dose == null ) return BigDecimal.ZERO ;
         BigDecimal step = medicine.getForm().getSmallestDose() ;
         if( dose.signum() < 0 || dose.compareTo( LARGEST_DOSE ) > 0 || dose.remainder( step ).signum() != 0 ) {
-            throw new InvalidRequestException( "A dose of " + medicine.getFullName() + " must be a multiple of "
+            throw new InvalidRequestException( "A dose of " + medicine.getName() + " must be a multiple of "
                                                + step.toPlainString() + " " + medicine.getForm().getUnit() ) ;
         }
         return dose ;
@@ -152,7 +152,7 @@ public class RegimenService {
             boolean overlaps = other.isCurrentOrLater( regimen.getStartDate() )
                     && regimen.isCurrentOrLater( other.getStartDate() ) ;
             if( overlaps ) {
-                throw new ConflictException( medicine.getFullName() + " is already taken at that time. Change that dose instead." ) ;
+                throw new ConflictException( medicine.getName() + " is already taken at that time. Change that dose instead." ) ;
             }
         }
     }

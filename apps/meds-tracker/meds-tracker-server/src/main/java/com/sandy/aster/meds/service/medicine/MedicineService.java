@@ -18,9 +18,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -62,18 +60,15 @@ public class MedicineService {
 
     private Medicine save( Medicine medicine, MedicineDraft draft ) {
         String name = draft.name().strip() ;
-        String strength = clean( draft.strength() ) ;
         if( draft.packSize().signum() <= 0 || draft.packSize().compareTo( LARGEST_PACK ) > 0
                 || draft.packSize().stripTrailingZeros().scale() > 0 ) {
             throw new InvalidRequestException( "The pack size must be a whole number from 1 to 10000" ) ;
         }
-        boolean isTaken = medicineRepo.findByDeletedAtIsNullOrderByNameAscStrengthAsc().stream()
+        boolean isTaken = medicineRepo.findByDeletedAtIsNullOrderByName().stream()
                 .anyMatch( m -> !m.getId().equals( medicine.getId() ) && m.getName().equalsIgnoreCase( name )
-                             && Objects.equals( lower( m.getStrength() ), lower( strength ) )
                              && m.getForm() == draft.form() ) ;
         if( isTaken ) throw new ConflictException( "This medicine is already there" ) ;
         medicine.setName( name ) ;
-        medicine.setStrength( strength ) ;
         medicine.setForm( draft.form() ) ;
         medicine.setPackType( draft.packType() ) ;
         medicine.setPackSize( draft.packSize() ) ;
@@ -91,7 +86,7 @@ public class MedicineService {
         LocalDate today = LocalDate.now( clock ) ;
         List<Regimen> regimens = regimenRepo.findByMedicineIdOrderByStartDateDesc( id ) ;
         if( regimens.stream().anyMatch( r -> r.isCurrentOrLater( today ) ) ) {
-            throw new ConflictException( "Somebody takes " + medicine.getFullName() + ". Stop it there first." ) ;
+            throw new ConflictException( "Somebody takes " + medicine.getName() + ". Stop it there first." ) ;
         }
         if( regimens.isEmpty() && !itemRepo.existsByMedicineId( id ) ) medicineRepo.delete( medicine ) ;
         else medicine.setDeletedAt( clock.instant() ) ;
@@ -109,9 +104,5 @@ public class MedicineService {
 
     private static String clean( String text ) {
         return text == null || text.isBlank() ? null : text.strip() ;
-    }
-
-    private static String lower( String text ) {
-        return text == null ? null : text.toLowerCase( Locale.ROOT ) ;
     }
 }

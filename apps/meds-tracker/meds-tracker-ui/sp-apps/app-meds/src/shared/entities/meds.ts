@@ -11,8 +11,6 @@ export type OrderState = 'PLACED' | 'RECEIVED' | 'CANCELLED' ;
 export interface Medicine {
   id:number ;
   name:string ;
-  strength:string | null ;
-  fullName:string ;
   form:Form ;
   packType:PackType ;
   packSize:number ;
@@ -29,7 +27,6 @@ export interface Medicine {
 
 export interface MedicineInput {
   name:string ;
-  strength:string | null ;
   form:Form ;
   packType:PackType ;
   packSize:number ;

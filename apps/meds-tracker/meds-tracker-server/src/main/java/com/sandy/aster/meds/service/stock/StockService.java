@@ -45,7 +45,7 @@ public class StockService {
     /** All medicines that weren't deleted, by name. */
     @Transactional( readOnly = true )
     public List<StockedMedicine> getAll() {
-        return withStock( medicineRepo.findByDeletedAtIsNullOrderByNameAscStrengthAsc() ) ;
+        return withStock( medicineRepo.findByDeletedAtIsNullOrderByName() ) ;
     }
 
     @Transactional( readOnly = true )
@@ -104,7 +104,7 @@ public class StockService {
         }
         boolean isRemoval = kind == EntryKind.RETURNED || kind == EntryKind.DISCARDED ;
         if( isRemoval && amount.compareTo( get( medicineId ).supply().left() ) > 0 ) {
-            throw new ConflictException( "There isn't that much left of " + medicine.getFullName() ) ;
+            throw new ConflictException( "There isn't that much left of " + medicine.getName() ) ;
         }
         save( medicine, day, kind, isRemoval ? amount.negate() : amount, null, note ) ;
     }
@@ -127,7 +127,7 @@ public class StockService {
     private void save( Medicine medicine, LocalDate day, EntryKind kind, BigDecimal amount, Long itemId, String note ) {
         if( day.isAfter( LocalDate.now( clock ) ) ) throw new InvalidRequestException( "The day can't be in the future" ) ;
         if( amount.abs().compareTo( MOST ) > 0 || amount.stripTrailingZeros().scale() > 2 ) {
-            throw new InvalidRequestException( "Not an amount of " + medicine.getFullName() + ": " + amount.toPlainString() ) ;
+            throw new InvalidRequestException( "Not an amount of " + medicine.getName() + ": " + amount.toPlainString() ) ;
         }
         StockEntry entry = new StockEntry() ;
         entry.setMedicineId( medicine.getId() ) ;

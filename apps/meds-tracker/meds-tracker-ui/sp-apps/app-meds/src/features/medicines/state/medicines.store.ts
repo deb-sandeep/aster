@@ -11,7 +11,7 @@ export class MedicinesStore extends BaseStore {
 
   private found = computed( () => {
     const text = this.search().trim().toLowerCase() ;
-    return this.medicines().filter( m => m.fullName.toLowerCase().includes( text ) ) ;
+    return this.medicines().filter( m => m.name.toLowerCase().includes( text ) ) ;
   } ) ;
 
   readonly inUse = computed( () => this.found().filter( m => m.inUse ) ) ;

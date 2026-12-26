@@ -28,7 +28,7 @@ public record OrderVO( long id, OrderKind kind, OrderState state, LocalDate orde
     public static OrderVO of( PlacedOrder placed ) {
         return new OrderVO( placed.order(), placed.items().stream().map( i -> {
             Medicine m = placed.medicines().get( i.getMedicineId() ) ;
-            return new Item( m.getId(), m.getFullName(), m.getForm(), i.getPackType(), i.getPackSize(),
+            return new Item( m.getId(), m.getName(), m.getForm(), i.getPackType(), i.getPackSize(),
                              i.getOrderedPacks(), i.getReceivedPacks() ) ;
         } ).toList() ) ;
     }

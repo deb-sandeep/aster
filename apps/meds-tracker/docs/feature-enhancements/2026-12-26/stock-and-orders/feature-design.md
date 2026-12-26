@@ -26,7 +26,7 @@ until the same day, so that **one order a month** is enough. The pages are in [u
 | Concept | Meaning |
 |---|---|
 | **Person** | Who takes medicines. Only a name: no login |
-| **Medicine** | Name, strength, form and pack, with composition, what it does, how it acts, and notes |
+| **Medicine** | Brand name, form and pack, with composition, what it does, how it acts, and notes |
 | **Pack** | What is bought: a strip, bottle or unit, with a number of tablets, ml or puffs in it |
 | **Regimen** | A person takes a medicine: how much, on which days, from when, and until when if that is known |
 | **Stock** | One supply of a medicine for the household, also if two people take it |
@@ -47,6 +47,7 @@ The form decides the unit. Doses, stock and pack size of a medicine are all in t
 - **Pack size is what can really be used.** If a spray needs some puffs before its first use, enter a little less than its label says.
 - Form and pack size are asked for when a medicine is added. Once it has stock or a regimen, its form is fixed, since its numbers would change their meaning. A new
   pack size applies from then on: stock is kept in units, not in packs.
+- **There is no strength.** The brand name tells it. Later it will be part of the composition, for each chemical.
 - Forms are a list in the code. Another one, such as drops, needs a line there and no change to the database.
 - **A spray belongs to one person.** If two people use the same product, it is entered twice, with the person in its name. Otherwise one could run out while the
   total still looks fine. Syrups can be shared.
@@ -148,7 +149,7 @@ Sent through Aster's [mail service](../../../../../../gateway/docs/feature-enhan
 | **Did it arrive?** | 2 days after the expected delivery, unless it is received | What was ordered |
 | **Runs out early** | Notice and delivery before it runs out, and again on the last day to buy | Medicine, day, and packs to buy |
 
-- The list has medicine, strength, packs to buy ("2 bottles of 200 ml"), what is left and the day it runs out, as a table in HTML and as text to forward to a pharmacy.
+- The list has medicine, packs to buy ("2 bottles of 200 ml"), what is left and the day it runs out, as a table in HTML and as text to forward to a pharmacy.
 - An order with nothing to buy sends no mail. What was never counted isn't reported as running out early.
 - **Mails have no names of people**, since a mail leaves the house and the pharmacy's list doesn't need them.
 - If the server was off at 08:00, the mail goes out at the next run, unless it no longer matters.
@@ -173,7 +174,7 @@ SQL for both MySQL and MariaDB, as section 9 of `design.md` asks. Amounts are `D
 | Table | Main columns |
 |---|---|
 | `person` | `id`, `name`, `archived_at` |
-| `medicine` | `id`, `name`, `strength`, `form` (`TABLET`, `CAPSULE`, `SYRUP`, `SPRAY`), `pack_type` (`STRIP`, `BOTTLE`, `UNIT`), `pack_size`, `composition`, `purpose`, `mechanism`, `notes`, `deleted_at` |
+| `medicine` | `id`, `name`, `form` (`TABLET`, `CAPSULE`, `SYRUP`, `SPRAY`), `pack_type` (`STRIP`, `BOTTLE`, `UNIT`), `pack_size`, `composition`, `purpose`, `mechanism`, `notes`, `deleted_at` |
 | `regimen` | `id`, `person_id`, `medicine_id`, `morning`, `afternoon`, `evening`, `night`, `day_pattern` (`DAILY`, `WEEKDAYS`, `INTERVAL`), `weekdays`, `interval_days`, `start_date`, `end_date`, `note` |
 | `stock_entry` | `id`, `medicine_id`, `entry_date`, `kind`, `amount`, `order_item_id`, `note`, `created_at` |
 | `purchase_order` | `id`, `kind` (`MONTHLY`, `EARLY`), `order_date`, `covers_until`, `state`, `placed_on`, `expected_on`, `closed_on` |
@@ -216,3 +217,4 @@ The mail service comes first. The new schema has to be added to the external con
 | 1 | 2026-12-26 | Draft |
 | 2 | 2026-12-26 | Syrups and sprays: forms with their own units and packs |
 | 3 | 2026-12-26 | Built. Names of classes and columns as they became, and when a late order gives way |
+| 4 | 2026-12-26 | No strength |

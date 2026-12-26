@@ -68,7 +68,7 @@ public class OrderPlanner {
         int packs = changed == null ? suggested : changed ;
         LocalDate runsOut = supply.runsOut() ;
         return new Plan.Line(
-                medicine.getId(), medicine.getFullName(), medicine.getForm(), medicine.getPackType(),
+                medicine.getId(), medicine.getName(), medicine.getForm(), medicine.getPackType(),
                 medicine.getPackSize(), left, onTheWay, needed, suggested, packs,
                 runsOut, runsOut == null ? null : runsOut.minusDays( schedule.deliveryDays() ),
                 supply.lastsUntil( buyOn, medicine.getPackSize().multiply( BigDecimal.valueOf( packs ) ) ),

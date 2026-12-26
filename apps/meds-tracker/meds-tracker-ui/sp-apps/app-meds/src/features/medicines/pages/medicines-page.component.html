@@ -30,7 +30,7 @@
       @for( m of store.inUse(); track m.id ) {
         <tr>
           <td>
-            <a [routerLink]="[ '/medicines', m.id ]">{{ m.fullName }}</a>
+            <a [routerLink]="[ '/medicines', m.id ]">{{ m.name }}</a>
           </td>
           <td>{{ packText( 1, m ) }}</td>
           <td class="amount">{{ m.counted ? amountText( m.left, m.form ) : 'Not counted' }}</td>
@@ -61,7 +61,7 @@
       @for( m of store.notInUse(); track m.id ) {
         <tr>
           <td>
-            <a [routerLink]="[ '/medicines', m.id ]">{{ m.fullName }}</a>
+            <a [routerLink]="[ '/medicines', m.id ]">{{ m.name }}</a>
           </td>
           <td>{{ fullText( m ) }}</td>
           <td>{{ openText( m ) }}</td>
@@ -111,7 +111,7 @@
 
 @if( deleting(); as m ) {
   <confirm-dialog title="Delete medicine"
-                  [text]="m.fullName + ' and its stock are removed. Earlier doses and orders still name it.'"
+                  [text]="m.name + ' and its stock are removed. Earlier doses and orders still name it.'"
                   action="Delete"
                   (closed)="deleting.set( null )"
                   (confirmed)="delete( m )"></confirm-dialog>
