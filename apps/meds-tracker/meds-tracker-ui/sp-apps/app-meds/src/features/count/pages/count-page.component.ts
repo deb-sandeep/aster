@@ -19,8 +19,8 @@ export class CountPageComponent implements OnInit {
 
   protected readonly today = new Date() ;
   protected readonly modes:{ id:CountMode ; label:string }[] = [
-    { id: 'SET', label: 'Set what is there' },
     { id: 'ADD', label: 'Add to what is there' },
+    { id: 'SET', label: 'Set what is there' },
   ] ;
   protected readonly infoOf = infoOf ;
   protected readonly packName = packName ;

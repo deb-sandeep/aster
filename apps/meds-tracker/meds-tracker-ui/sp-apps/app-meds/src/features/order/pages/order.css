@@ -91,6 +91,14 @@ td {
     background-color: rgba( 255, 193, 7, 0.6 );
 }
 
+.discount {
+    margin-left: 14px;
+}
+
+.discount input {
+    vertical-align: middle;
+}
+
 .orders {
     max-width: 450px;
 }
@@ -109,11 +117,27 @@ pre {
 
 /* On a phone each medicine is a block, with the names of the columns beside the values */
 @media ( max-width: 640px ) {
-    .lines thead {
+    /* Only to sort and filter */
+    .lines thead tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-bottom: 10px;
+        padding: 6px;
+        background-color: white;
+    }
+
+    .lines thead th {
+        padding: 0;
+        border: none;
+        text-align: left;
+    }
+
+    .lines thead .bar-column {
         display: none;
     }
 
-    .lines tr {
+    .lines tbody tr {
         display: block;
         margin-bottom: 10px;
         padding: 6px;

@@ -35,7 +35,7 @@ export class CountStore extends BaseStore {
   private medicines = signal<Medicine[]>( [] ) ;
   private typed = signal<Record<number, Typed>>( {} ) ;
 
-  readonly mode = signal<CountMode>( 'SET' ) ;
+  readonly mode = signal<CountMode>( 'ADD' ) ;
   readonly withUnused = signal( false ) ;
 
   readonly rows = computed<CountRow[]>(

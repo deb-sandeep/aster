@@ -59,12 +59,14 @@ public class OrderService {
     public Plan getPlan( OrderKind kind ) {
         LocalDate orderDate = getOrderDate() ;
         Map<Long, Integer> changed = new HashMap<>() ;
-        findDraft( kind, orderDate ).ifPresent( d -> itemRepo.findByOrderIdOrderById( d.getId() )
+        Optional<PurchaseOrder> draft = findDraft( kind, orderDate ) ;
+        draft.ifPresent( d -> itemRepo.findByOrderIdOrderById( d.getId() )
                 .forEach( i -> changed.put( i.getMedicineId(), i.getOrderedPacks() ) ) ) ;
         OrderPlanner planner = new OrderPlanner( settings.getSchedule(), LocalDate.now( clock ) ) ;
         List<StockedMedicine> medicines = stockService.getAll() ;
-        return kind == OrderKind.MONTHLY ? planner.monthly( orderDate, medicines, changed )
-                                         : planner.early( orderDate, medicines, changed ) ;
+        Plan plan = kind == OrderKind.MONTHLY ? planner.monthly( orderDate, medicines, changed )
+                                              : planner.early( orderDate, medicines, changed ) ;
+        return draft.map( d -> plan.withDiscount( d.getDiscountPercent() ) ).orElse( plan ) ;
     }
 
     private Optional<PurchaseOrder> findDraft( OrderKind kind, LocalDate orderDate ) {
@@ -86,11 +88,22 @@ public class OrderService {
         return getPlan( kind ) ;
     }
 
+    /** With the usual discount or without any. */
+    @Transactional
+    public Plan changeDiscount( OrderKind kind, boolean isDiscounted ) {
+        Plan plan = getPlan( kind ) ;
+        PurchaseOrder draft = findDraft( kind, plan.orderDate() ).orElseGet( () -> newOrder( plan ) ) ;
+        draft.setDiscountPercent( isDiscounted ? Plan.USUAL_DISCOUNT : 0 ) ;
+        orderRepo.saveAndFlush( draft ) ;
+        return getPlan( kind ) ;
+    }
+
     private PurchaseOrder newOrder( Plan plan ) {
         PurchaseOrder order = new PurchaseOrder() ;
         order.setKind( plan.kind() ) ;
         order.setOrderDate( plan.orderDate() ) ;
         order.setCoversUntil( plan.coversUntil() ) ;
+        order.setDiscountPercent( plan.discountPercent() ) ;
         order.setState( OrderState.DRAFT ) ;
         return orderRepo.save( order ) ;
     }

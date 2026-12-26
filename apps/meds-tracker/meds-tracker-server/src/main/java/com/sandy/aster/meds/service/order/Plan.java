@@ -15,9 +15,13 @@ import java.util.List;
  * @param buyOn       The order day, or today if that is over
  * @param arrivesOn   If it is ordered on that day
  * @param coversUntil The first day it doesn't have to last for
+ * @param discountPercent Of the whole order. 0 if there is none
  */
 public record Plan( OrderKind kind, LocalDate orderDate, LocalDate buyOn, LocalDate arrivesOn,
-                    LocalDate coversUntil, List<Line> lines ) {
+                    LocalDate coversUntil, int discountPercent, List<Line> lines ) {
+
+    /** What the pharmacy usually gives. */
+    public static final int USUAL_DISCOUNT = 10 ;
 
     /**
      * @param packPrice  In rupees. Null if it isn't known
@@ -34,6 +38,10 @@ public record Plan( OrderKind kind, LocalDate orderDate, LocalDate buyOn, LocalD
                         BigDecimal packPrice,
                         BigDecimal left, BigDecimal onTheWay, BigDecimal needed, int suggested, int packs,
                         LocalDate runsOut, LocalDate buyBy, LocalDate lastsUntil, boolean counted ) {}
+
+    public Plan withDiscount( int percent ) {
+        return new Plan( kind, orderDate, buyOn, arrivesOn, coversUntil, percent, lines ) ;
+    }
 
     /** Without those of which nothing is bought. */
     public List<Line> linesToBuy() {

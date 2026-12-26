@@ -42,7 +42,7 @@ public class OrderPlanner {
         Plan plan = plan( OrderKind.EARLY, orderDate, today, monthlyArrival.plusDays( schedule.marginDays() ),
                           tooShort, changedPacks ) ;
         // What is on its way can be enough, only late
-        return new Plan( plan.kind(), orderDate, today, plan.arrivesOn(), plan.coversUntil(),
+        return new Plan( plan.kind(), orderDate, today, plan.arrivesOn(), plan.coversUntil(), plan.discountPercent(),
                          plan.lines().stream().filter( l -> l.suggested() > 0 ).toList() ) ;
     }
 
@@ -54,7 +54,7 @@ public class OrderPlanner {
                        List<StockedMedicine> medicines, Map<Long, Integer> changedPacks ) {
         List<Plan.Line> lines = medicines.stream()
                 .map( m -> line( m, buyOn, coversUntil, changedPacks.get( m.medicine().getId() ) ) ).toList() ;
-        return new Plan( kind, orderDate, buyOn, schedule.arrivalOf( buyOn ), coversUntil, lines ) ;
+        return new Plan( kind, orderDate, buyOn, schedule.arrivalOf( buyOn ), coversUntil, Plan.USUAL_DISCOUNT, lines ) ;
     }
 
     private Plan.Line line( StockedMedicine m, LocalDate buyOn, LocalDate coversUntil, Integer changed ) {

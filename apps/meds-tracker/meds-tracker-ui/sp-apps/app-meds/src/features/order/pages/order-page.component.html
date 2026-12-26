@@ -46,14 +46,23 @@
     <table class="table table-sm lines">
       <thead>
         <tr>
-          <th>Medicine</th>
-          <th>Ordered</th>
-          <th>Came</th>
-          <th class="amount">Cost</th>
+          <th column="name"
+              label="Medicine"
+              [table]="store.table"></th>
+          <th column="ordered"
+              label="Ordered"
+              [table]="store.table"></th>
+          <th column="came"
+              label="Came"
+              [table]="store.table"></th>
+          <th class="amount"
+              column="cost"
+              label="Cost"
+              [table]="store.table"></th>
         </tr>
       </thead>
       <tbody>
-        @for( item of order.items; track item.medicineId ) {
+        @for( item of store.table.rows(); track item.medicineId ) {
           <tr>
             <td class="name">{{ item.name }}</td>
             <td data-label="Ordered">{{ item.ordered }} {{ packText( item.ordered, item ) }}</td>
@@ -75,17 +84,34 @@
             }
             <td class="amount"
                 data-label="Cost">
-              @let cost = costOfItem( item ) ;
+              @let cost = store.costOfItem( item ) ;
               {{ cost === null ? 'No price' : moneyText( cost ) }}
             </td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="4">Nothing matches the filter.</td>
           </tr>
         }
       </tbody>
     </table>
 
+    @if( store.table.rows().length < order.items.length ) {
+      <p class="warning">
+        {{ store.table.rows().length }} of {{ order.items.length }} medicines shown. The cost and what
+        came are still for all of them.
+      </p>
+    }
+
     <p>
-      Estimated cost: <strong>{{ moneyText( cost() ) }}</strong>
-      @if( isPriceMissing() ) {
+      Estimated cost: <strong>{{ moneyText( store.cost() ) }}</strong>
+      @if( order.discountPercent > 0 ) {
+        <span class="hint"> with {{ order.discountPercent }}% discount, instead of
+          {{ moneyText( store.fullCost() ) }}</span>
+      }
+
+      @if( store.isPriceMissing() ) {
         <span class="hint">, without those that had no price</span>
       }
     </p>

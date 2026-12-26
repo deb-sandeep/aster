@@ -4,17 +4,18 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router' ;
 import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
          ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
-import { ENTRY_KINDS, EntryDialogComponent } from '../../../shared/components/entry-dialog.component' ;
+import { EntryDialogComponent } from '../../../shared/components/entry-dialog.component' ;
 import { MedicineDialogComponent } from '../../../shared/components/medicine-dialog.component' ;
+import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
 import { daysOf, doseText } from '../../../shared/entities/dose' ;
 import { amountText, packText, stockText } from '../../../shared/entities/form' ;
-import { EntryKind, MedicineDetail, StockEntry } from '../../../shared/entities/meds' ;
+import { MedicineDetail, StockEntry } from '../../../shared/entities/meds' ;
 import { moneyText } from '../../../shared/entities/money' ;
-import { MedicineStore } from '../state/medicine.store' ;
+import { labelOf, MedicineStore } from '../state/medicine.store' ;
 
 @Component( {
   selector: 'medicine-page',
-  imports: [ AlertsDisplayComponent, ConfirmDialogComponent, DatePipe, EntryDialogComponent,
+  imports: [ AlertsDisplayComponent, ColumnHeadComponent, ConfirmDialogComponent, DatePipe, EntryDialogComponent,
              MedicineDialogComponent, PageTitleComponent, PageToolbarComponent, RouterLink,
              ToolbarActionComponent ],
   templateUrl: './medicine-page.component.html',
@@ -31,6 +32,7 @@ export class MedicinePageComponent implements OnInit {
   protected isDeleting = signal( false ) ;
   protected deletingEntry = signal<StockEntry | null>( null ) ;
 
+  protected readonly labelOf = labelOf ;
   protected readonly amountText = amountText ;
   protected readonly moneyText = moneyText ;
   protected readonly packText = packText ;
@@ -44,10 +46,6 @@ export class MedicinePageComponent implements OnInit {
 
   protected back() {
     this.router.navigate( [ '/medicines' ] ) ;
-  }
-
-  protected labelOf( kind:EntryKind ):string {
-    return ENTRY_KINDS.find( k => k.id === kind )!.label ;
   }
 
   protected show( detail:MedicineDetail ) {

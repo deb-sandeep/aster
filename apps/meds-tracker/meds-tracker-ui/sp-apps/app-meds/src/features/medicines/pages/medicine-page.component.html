@@ -54,8 +54,24 @@
 
     <h3>Who takes it</h3>
     <table class="table table-sm">
+      <thead>
+        <tr>
+          <th column="person"
+              label="Person"
+              [table]="store.regimensTable"></th>
+          <th column="dose"
+              label="Dose"
+              [table]="store.regimensTable"></th>
+          <th column="days"
+              label="Days"
+              [table]="store.regimensTable"></th>
+          <th column="period"
+              label="Period"
+              [table]="store.regimensTable"></th>
+        </tr>
+      </thead>
       <tbody>
-        @for( r of d.regimens; track r.id ) {
+        @for( r of store.regimensTable.rows(); track r.id ) {
           <tr [class.ended]="!r.current">
             <td>
               <a [routerLink]="[ '/people', r.personId ]">{{ r.personName }}</a>
@@ -72,7 +88,7 @@
         }
         @empty {
           <tr>
-            <td>Nobody.</td>
+            <td colspan="4">{{ store.regimensTable.isFiltered() ? 'Nothing matches the filter.' : 'Nobody.' }}</td>
           </tr>
         }
       </tbody>
@@ -80,8 +96,26 @@
 
     <h3>Stock history</h3>
     <table class="table table-sm">
+      <thead>
+        <tr>
+          <th column="day"
+              label="Day"
+              [table]="store.entriesTable"></th>
+          <th column="kind"
+              label="What"
+              [table]="store.entriesTable"></th>
+          <th class="amount"
+              column="amount"
+              label="Amount"
+              [table]="store.entriesTable"></th>
+          <th column="note"
+              label="Note"
+              [table]="store.entriesTable"></th>
+          <th></th>
+        </tr>
+      </thead>
       <tbody>
-        @for( e of d.entries; track e.id ) {
+        @for( e of store.entriesTable.rows(); track e.id ) {
           <tr>
             <td>{{ e.day | date:'d MMMM y' }}</td>
             <td>{{ labelOf( e.kind ) }}{{ e.fromOrder ? ', from an order' : '' }}</td>
@@ -98,7 +132,7 @@
         }
         @empty {
           <tr>
-            <td>Nothing yet.</td>
+            <td colspan="5">{{ store.entriesTable.isFiltered() ? 'Nothing matches the filter.' : 'Nothing yet.' }}</td>
           </tr>
         }
       </tbody>

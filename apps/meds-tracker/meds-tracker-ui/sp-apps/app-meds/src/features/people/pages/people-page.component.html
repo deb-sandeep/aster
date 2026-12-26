@@ -2,7 +2,7 @@
 <page-toolbar></page-toolbar>
 <alerts-display></alerts-display>
 
-<div class="page-content">
+<div class="page-content wide">
   <form class="new-person"
         (submit)="add( $event )">
     <input type="text"
@@ -24,9 +24,10 @@
         <h3>
           <a [routerLink]="[ '/people', person.id ]">{{ person.name }}</a>
         </h3>
+
         @for( r of current( person ); track r.id ) {
           <div class="taken">
-            {{ r.medicineName }}
+            <div>{{ r.medicineName }}</div>
             <div class="hint">{{ doseText( r ) }}, {{ daysOf( r ) }}</div>
           </div>
         }

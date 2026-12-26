@@ -6,10 +6,11 @@ import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { EntryDialogComponent } from '../../../shared/components/entry-dialog.component' ;
 import { MedicineDialogComponent } from '../../../shared/components/medicine-dialog.component' ;
-import { amountText, packName, packText, stockText } from '../../../shared/entities/form' ;
+import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
+import { packText, stockText } from '../../../shared/entities/form' ;
 import { EntryKind, Medicine, MedicineDetail } from '../../../shared/entities/meds' ;
 import { moneyText } from '../../../shared/entities/money' ;
-import { MedicinesStore } from '../state/medicines.store' ;
+import { fullPacks, fullText, MedicinesStore, openText } from '../state/medicines.store' ;
 
 interface Removal {
   medicine:Medicine ;
@@ -19,7 +20,7 @@ interface Removal {
 
 @Component( {
   selector: 'medicines-page',
-  imports: [ AlertsDisplayComponent, ConfirmDialogComponent, DatePipe, EntryDialogComponent,
+  imports: [ AlertsDisplayComponent, ColumnHeadComponent, ConfirmDialogComponent, DatePipe, EntryDialogComponent,
              MedicineDialogComponent, PageTitleComponent, PageToolbarComponent, RouterLink,
              ToolbarActionComponent ],
   templateUrl: './medicines-page.component.html',
@@ -34,6 +35,8 @@ export class MedicinesPageComponent implements OnInit {
   protected removal = signal<Removal | null>( null ) ;
   protected deleting = signal<Medicine | null>( null ) ;
 
+  protected readonly fullText = fullText ;
+  protected readonly openText = openText ;
   protected readonly moneyText = moneyText ;
   protected readonly packText = packText ;
   protected readonly stockText = stockText ;
@@ -42,24 +45,12 @@ export class MedicinesPageComponent implements OnInit {
     this.store.load() ;
   }
 
-  protected fullPacks( m:Medicine ):number {
-    return Math.floor( m.left / m.packSize ) ;
-  }
-
-  protected fullText( m:Medicine ):string {
-    return `${this.fullPacks( m )} ${packName( m.packType, this.fullPacks( m ) )}` ;
-  }
-
-  protected openText( m:Medicine ):string {
-    return amountText( m.left % m.packSize, m.form ) ;
-  }
-
   // A pharmacy takes back only full packs
   protected return( medicine:Medicine ) {
     this.removal.set( {
       medicine,
       kind: 'RETURNED',
-      amount: this.fullPacks( medicine ) * medicine.packSize,
+      amount: fullPacks( medicine ) * medicine.packSize,
     } ) ;
   }
 

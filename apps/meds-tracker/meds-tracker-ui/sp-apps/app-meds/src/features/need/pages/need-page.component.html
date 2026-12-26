@@ -18,16 +18,32 @@
     <table class="table table-sm">
       <thead>
         <tr>
-          <th>Medicine</th>
-          <th>For</th>
-          <th class="amount">Need</th>
-          <th class="amount">Packs</th>
-          <th class="amount">Price of a pack</th>
-          <th class="amount">Cost</th>
+          <th column="name"
+              label="Medicine"
+              [table]="store.table"></th>
+          <th column="takenBy"
+              label="For"
+              [table]="store.table"></th>
+          <th class="amount"
+              column="amount"
+              label="Need"
+              [table]="store.table"></th>
+          <th class="amount"
+              column="packs"
+              label="Packs"
+              [table]="store.table"></th>
+          <th class="amount"
+              column="price"
+              label="Price of a pack"
+              [table]="store.table"></th>
+          <th class="amount"
+              column="cost"
+              label="Cost"
+              [table]="store.table"></th>
         </tr>
       </thead>
       <tbody>
-        @for( row of store.rows(); track row.need.medicineId ) {
+        @for( row of store.table.rows(); track row.need.medicineId ) {
           <tr>
             <td>
               <a [routerLink]="[ '/medicines', row.need.medicineId ]">{{ row.need.name }}</a>
@@ -44,14 +60,14 @@
         }
         @empty {
           <tr>
-            <td colspan="6">Nobody takes a medicine today.</td>
+            <td colspan="6">{{ store.table.isFiltered() ? 'Nothing matches the filter.' : 'Nobody takes a medicine today.' }}</td>
           </tr>
         }
       </tbody>
       @if( store.rows().length > 0 ) {
         <tfoot>
           <tr>
-            <th colspan="5">A month</th>
+            <th colspan="5">A month{{ store.table.isFiltered() ? ', only what is shown' : '' }}</th>
             <th class="amount">{{ moneyText( store.cost() ) }}</th>
           </tr>
         </tfoot>

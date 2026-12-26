@@ -6,6 +6,7 @@ import { AlertsDisplayComponent, ModalDialogComponent, PageTitleComponent, PageT
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { MedicineDialogComponent } from '../../../shared/components/medicine-dialog.component' ;
 import { RegimenDialogComponent, RegimenMode } from '../../../shared/components/regimen-dialog.component' ;
+import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
 import { today } from '../../../shared/entities/day' ;
 import { daysOf, doseText } from '../../../shared/entities/dose' ;
 import { MedicineDetail, Person, Regimen } from '../../../shared/entities/meds' ;
@@ -18,7 +19,7 @@ interface Editing {
 
 @Component( {
   selector: 'person-page',
-  imports: [ AlertsDisplayComponent, ConfirmDialogComponent, DatePipe, MedicineDialogComponent,
+  imports: [ AlertsDisplayComponent, ColumnHeadComponent, ConfirmDialogComponent, DatePipe, MedicineDialogComponent,
              ModalDialogComponent, PageTitleComponent, PageToolbarComponent, RegimenDialogComponent,
              RouterLink, ToolbarActionComponent ],
   templateUrl: './person-page.component.html',

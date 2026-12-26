@@ -97,10 +97,19 @@
         <table class="table table-sm forecast">
           <thead>
             <tr>
-              <th>Medicine</th>
-              <th>For</th>
-              <th class="amount">Left</th>
-              <th>Runs out</th>
+              <th column="name"
+                  label="Medicine"
+                  [table]="store.table"></th>
+              <th column="takenBy"
+                  label="For"
+                  [table]="store.table"></th>
+              <th class="amount"
+                  column="left"
+                  label="Left"
+                  [table]="store.table"></th>
+              <th column="runsOut"
+                  label="Runs out"
+                  [table]="store.table"></th>
               <th class="bar-column">
                 <time-scale [from]="o.today"
                             [to]="store.lastDay()"></time-scale>
@@ -108,7 +117,7 @@
             </tr>
           </thead>
           <tbody>
-            @for( row of store.rows(); track row.medicine.id ) {
+            @for( row of store.table.rows(); track row.medicine.id ) {
               <tr>
                 <td>
                   <a [routerLink]="[ '/medicines', row.medicine.id ]">{{ row.medicine.name }}</a>
@@ -128,6 +137,11 @@
                              [to]="store.lastDay()"
                              [segments]="row.segments"></time-line>
                 </td>
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="5">Nothing matches the filter.</td>
               </tr>
             }
           </tbody>

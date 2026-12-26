@@ -3,6 +3,7 @@ package com.sandy.aster.meds.endpoints.rest.order;
 import com.sandy.aster.core.api.AR;
 import com.sandy.aster.meds.dao.order.OrderKind;
 import com.sandy.aster.meds.endpoints.rest.order.vo.OrderVO;
+import com.sandy.aster.meds.endpoints.rest.order.vo.reqres.DiscountReq;
 import com.sandy.aster.meds.endpoints.rest.order.vo.reqres.PacksReq;
 import com.sandy.aster.meds.endpoints.rest.order.vo.reqres.PlaceReq;
 import com.sandy.aster.meds.endpoints.rest.order.vo.reqres.ReceiveReq;
@@ -61,6 +62,11 @@ public class OrderAPIs {
     public ResponseEntity<AR<Plan>> changePacks( @PathVariable OrderKind kind, @PathVariable long medicineId,
                                                  @Valid @RequestBody PacksReq req ) {
         return AR.success( orderService.changePacks( kind, medicineId, req.packs() ) ) ;
+    }
+
+    @PutMapping( "/Plan/{kind}/Discount" )
+    public ResponseEntity<AR<Plan>> changeDiscount( @PathVariable OrderKind kind, @Valid @RequestBody DiscountReq req ) {
+        return AR.success( orderService.changeDiscount( kind, req.discounted() ) ) ;
     }
 
     @PostMapping( "/Plan/{kind}/Place" )

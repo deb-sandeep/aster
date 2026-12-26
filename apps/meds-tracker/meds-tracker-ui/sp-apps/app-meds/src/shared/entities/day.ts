@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common' ;
 import { Day } from './meds' ;
 
 const MS_PER_DAY = 86_400_000 ;
@@ -47,6 +48,11 @@ export function monthStarts( from:Day, to:Day ):Day[] {
     days.push( d ) ;
   }
   return days ;
+}
+
+/** Such as '1 February 2027'. */
+export function dayText( day:Day | null ):string {
+  return day === null ? '' : formatDate( day, 'd MMMM y', 'en' ) ;
 }
 
 export function daysText( days:number ):string {

@@ -1,10 +1,23 @@
 import { computed, Injectable, signal } from '@angular/core' ;
 import { Segment } from '../../../shared/components/timeline.component' ;
-import { addMonths, daysBetween, today } from '../../../shared/entities/day' ;
-import { packText } from '../../../shared/entities/form' ;
-import { Order, OrderKind, Plan, PlanLine } from '../../../shared/entities/meds' ;
-import { costOf, totalOf } from '../../../shared/entities/money' ;
+import { addMonths, daysBetween, dayText, today } from '../../../shared/entities/day' ;
+import { packText, stockText } from '../../../shared/entities/form' ;
+import { Order, OrderKind, OrderState, Plan, PlanLine } from '../../../shared/entities/meds' ;
+import { costOf, discounted, moneyFilterText, totalOf,
+         USUAL_DISCOUNT } from '../../../shared/entities/money' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
+import { TableView } from '../../../shared/state/table-view' ;
+
+export const STATE_LABELS:Record<OrderState, string> = {
+  PLACED: 'On its way',
+  RECEIVED: 'Received',
+  CANCELLED: 'Cancelled',
+} ;
+
+export const KIND_LABELS:Record<OrderKind, string> = {
+  MONTHLY: 'Monthly',
+  EARLY: 'Early',
+} ;
 
 // What the bars show: enough for an order a month ahead that lasts for another one
 const BAR_MONTHS = 4 ;
@@ -49,7 +62,40 @@ export class PlanStore extends BaseStore {
     } ) ) ;
   } ) ;
 
-  readonly cost = computed( () => totalOf( this.rows().map( r => r.cost ) ) ) ;
+  readonly table = new TableView<OrderRow>( () => this.rows(), r => r.line.medicineId, {
+    name: { value: r => r.line.name },
+    left: {
+      value: r => r.line.left / r.line.packSize,
+      text: r => r.line.counted ? stockText( r.line.left, r.line ) : 'Not counted',
+    },
+    needed: {
+      value: r => r.line.needed / r.line.packSize,
+      text: r => stockText( r.line.needed, r.line ),
+    },
+    packs: { value: r => r.line.packs },
+    cost: {
+      value: r => r.cost,
+      text: r => moneyFilterText( r.cost ),
+    },
+    lastsUntil: {
+      value: r => r.line.lastsUntil,
+      text: r => r.line.lastsUntil ? dayText( r.line.lastsUntil ) : 'Over a year',
+    },
+  } ) ;
+
+  readonly ordersTable = new TableView<Order>( () => this.orders(), o => o.id, {
+    placedOn: {
+      value: o => o.placedOn,
+      text: o => dayText( o.placedOn ),
+    },
+    kind: { value: o => KIND_LABELS[ o.kind ] },
+    state: { value: o => STATE_LABELS[ o.state ] },
+  } ) ;
+
+  /** Without the discount. */
+  readonly fullCost = computed( () => totalOf( this.rows().map( r => r.cost ) ) ) ;
+  readonly cost = computed(
+    () => discounted( this.fullCost(), this.plan()?.discountPercent ?? 0 ) ) ;
   /** What is bought, but isn't in the cost. */
   readonly unpriced = computed( () => this.toBuy().filter( l => l.packPrice === null ) ) ;
 
@@ -71,20 +117,37 @@ export class PlanStore extends BaseStore {
   async changePacks( line:PlanLine, packs:number ):Promise<void> {
     const plan = this.plan() ;
     if( !plan || packs < 0 || !Number.isInteger( packs ) ) return ;
-    // At once, so that the next click counts from the new number
-    this.plan.set( {
-      ...plan,
-      lines: plan.lines.map( l => l.medicineId === line.medicineId ? { ...l, packs } : l ),
-    } ) ;
+    await this.change(
+      {
+        ...plan,
+        lines: plan.lines.map( l => l.medicineId === line.medicineId ? { ...l, packs } : l ),
+      },
+      () => this.api.changePacks( plan.kind, line.medicineId, packs ) ) ;
+  }
+
+  async changeDiscount( isDiscounted:boolean ):Promise<void> {
+    const plan = this.plan() ;
+    if( !plan ) return ;
+    await this.change(
+      {
+        ...plan,
+        discountPercent: isDiscounted ? USUAL_DISCOUNT : 0,
+      },
+      () => this.api.changeDiscount( plan.kind, isDiscounted ) ) ;
+  }
+
+  /** Shows it at once, so that the next click counts from the new number. */
+  private async change( expected:Plan, save:() => Promise<Plan> ):Promise<void> {
+    this.plan.set( expected ) ;
     const request = ++this.lastRequest ;
     const isSaved = await this.attempt( async () => {
-      const changed = await this.api.changePacks( plan.kind, line.medicineId, packs ) ;
+      const changed = await save() ;
       if( request === this.lastRequest ) {
         this.plan.set( changed ) ;
       }
     } ) ;
     if( !isSaved ) {
-      await this.load( plan.kind ) ;
+      await this.load( expected.kind ) ;
     }
   }
 

@@ -19,6 +19,12 @@ The pages of [stock and orders](feature-design.md). One SPA, `meds`, with client
 
 **Stock is shown as it lies in the box**, on all pages and in the mails: "2 strips, 4 loose" or "1 bottle, 80 ml loose". The sketches below still have plain totals.
 
+**All tables can be sorted and filtered.** A click on a heading sorts up, then down, then as it was. The funnel beside it opens a filter for that column, and closing it
+takes the filter away. A filter is a part of the text as shown, or for numbers also a comparison such as `<2`. Stock is compared in packs, whatever the unit is.
+
+- Rows stay where they are while packs are changed, or one would jump away from under its button.
+- Filters only hide rows. The cost and the order are for all medicines, and the page says so. Only the total of Monthly need follows its filter.
+
 **Order and Count also work on a phone**, since they are used at the cupboard and the pharmacy. The others are made for the desktop first.
 
 ## Overview
@@ -72,6 +78,7 @@ Each medicine has a bar, to choose packs that make all medicines last equally lo
 In this example, the early strip of medicine B has arrived.
 
 - **Cost** is packs times price for each medicine, with the estimated total above the list. It follows each change. What has no price is left out, and the page says so.
+- **10% discount** is a tick box beside the total, on for every new order. It applies to the total; the lines show full prices.
 - An order that was placed shows its cost with the prices of that day: of what came, or until then of what was ordered.
 - **Copy list** gives plain text for a message to the pharmacy: name and packs, such as "Syrup F: 2 bottles of 200 ml".
 - **Buy early** on Overview opens the same page, for an early order with only the medicines that need it.
@@ -92,7 +99,8 @@ Spray G             136 puffs   [ 1 ] unit      [    ] puffs   as calculated: 16
 - The words follow the medicine: strips and tablets, bottles and ml, units and puffs.
 - The buttons for a syrup fill in that part of a bottle. The puffs of an open spray can stay empty: then Aster's own number is used.
 - An empty line isn't counted and changes nothing.
-- **Set or add:** a switch at the top. "Set" is the count above. "Add" takes only what is new and adds it to the stock, without counting the rest. It is recorded as received.
+- **Add or set:** a switch at the top, and the button to save says which: "Add to current stock" or "Update current stock". "Set" is the count above. "Add", which
+  the page begins with, takes only what is new and adds it to the stock, without counting the rest. It is recorded as received.
   What came with an order is entered on the order's page, or it would be counted twice.
 
 ## Monthly need
@@ -134,7 +142,7 @@ The page of one medicine has:
 
 ## People
 
-A card for each person with the medicines of today. The page of one person:
+A card for each person with the medicines of today, three in a row, or one on a phone. The page of one person:
 
 ```
 P1                                                         [Add medicine]
@@ -169,3 +177,7 @@ the medicine on the way, so most of it happens on the page of the person.
 | 8 | 2026-12-26 | Overview: bars of three months, with weeks and months |
 | 9 | 2026-12-26 | Order: bars of stock, order and goal. Smaller text |
 | 10 | 2026-12-26 | Prices, cost of an order, and Monthly need |
+| 11 | 2026-12-26 | All tables: sorting and filters |
+| 12 | 2026-12-26 | Order: 10% discount |
+| 13 | 2026-12-26 | Count begins with adding, and its button says what it does |
+| 14 | 2026-12-26 | People: three cards in a row |

@@ -14,7 +14,8 @@ import java.util.List;
 
 /** @param items Empty in the list of orders */
 public record OrderVO( long id, OrderKind kind, OrderState state, LocalDate orderDate, LocalDate placedOn,
-                       LocalDate expectedOn, LocalDate closedOn, LocalDate coversUntil, List<Item> items ) {
+                       LocalDate expectedOn, LocalDate closedOn, LocalDate coversUntil,
+                       int discountPercent, List<Item> items ) {
 
     /**
      * @param packPrice When it was ordered. Null if it wasn't known
@@ -26,7 +27,7 @@ public record OrderVO( long id, OrderKind kind, OrderState state, LocalDate orde
 
     public OrderVO( PurchaseOrder o, List<Item> items ) {
         this( o.getId(), o.getKind(), o.getState(), o.getOrderDate(), o.getPlacedOn(), o.getExpectedOn(),
-              o.getClosedOn(), o.getCoversUntil(), items ) ;
+              o.getClosedOn(), o.getCoversUntil(), o.getDiscountPercent(), items ) ;
     }
 
     public static OrderVO of( PlacedOrder placed ) {

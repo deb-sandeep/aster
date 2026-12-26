@@ -1,8 +1,10 @@
 import { computed, Injectable, signal } from '@angular/core' ;
 import { Segment } from '../../../shared/components/timeline.component' ;
-import { addMonths, daysBetween } from '../../../shared/entities/day' ;
+import { addMonths, daysBetween, dayText } from '../../../shared/entities/day' ;
+import { stockText } from '../../../shared/entities/form' ;
 import { Medicine, Overview } from '../../../shared/entities/meds' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
+import { TableView } from '../../../shared/state/table-view' ;
 
 // What the bars show
 const BAR_MONTHS = 3 ;
@@ -50,6 +52,19 @@ export class OverviewStore extends BaseStore {
               takenBy: ( o.takenBy[ m.id ] ?? [] ).join( ', ' ),
               segments: this.segmentsOf( m, o ),
             } ) ) ;
+  } ) ;
+
+  readonly table = new TableView<ForecastRow>( () => this.rows(), r => r.medicine.id, {
+    name: { value: r => r.medicine.name },
+    takenBy: { value: r => r.takenBy },
+    left: {
+      value: r => r.medicine.left / r.medicine.packSize,
+      text: r => stockText( r.medicine.left, r.medicine ),
+    },
+    runsOut: {
+      value: r => r.medicine.runsOut,
+      text: r => r.medicine.runsOut ? dayText( r.medicine.runsOut ) : 'In over a year',
+    },
   } ) ;
 
   load():Promise<boolean> {

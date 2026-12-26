@@ -19,16 +19,30 @@
   <table class="table table-sm">
     <thead>
       <tr>
-        <th>Medicine</th>
-        <th>Pack</th>
-        <th class="amount">Price</th>
-        <th class="amount">Left</th>
-        <th>Runs out</th>
-        <th>Last counted</th>
+        <th column="name"
+            label="Medicine"
+            [table]="store.inUseTable"></th>
+        <th column="pack"
+            label="Pack"
+            [table]="store.inUseTable"></th>
+        <th class="amount"
+            column="price"
+            label="Price"
+            [table]="store.inUseTable"></th>
+        <th class="amount"
+            column="left"
+            label="Left"
+            [table]="store.inUseTable"></th>
+        <th column="runsOut"
+            label="Runs out"
+            [table]="store.inUseTable"></th>
+        <th column="lastCounted"
+            label="Last counted"
+            [table]="store.inUseTable"></th>
       </tr>
     </thead>
     <tbody>
-      @for( m of store.inUse(); track m.id ) {
+      @for( m of store.inUseTable.rows(); track m.id ) {
         <tr>
           <td>
             <a [routerLink]="[ '/medicines', m.id ]">{{ m.name }}</a>
@@ -42,7 +56,7 @@
       }
       @empty {
         <tr>
-          <td colspan="6">None.</td>
+          <td colspan="6">{{ store.inUseTable.isFiltered() ? 'Nothing matches the filter.' : 'None.' }}</td>
         </tr>
       }
     </tbody>
@@ -52,15 +66,23 @@
   <table class="table table-sm">
     <thead>
       <tr>
-        <th>Medicine</th>
-        <th>Full packs</th>
-        <th>Open pack</th>
-        <th>Last received</th>
+        <th column="name"
+            label="Medicine"
+            [table]="store.notInUseTable"></th>
+        <th column="full"
+            label="Full packs"
+            [table]="store.notInUseTable"></th>
+        <th column="open"
+            label="Open pack"
+            [table]="store.notInUseTable"></th>
+        <th column="lastReceived"
+            label="Last received"
+            [table]="store.notInUseTable"></th>
         <th></th>
       </tr>
     </thead>
     <tbody>
-      @for( m of store.notInUse(); track m.id ) {
+      @for( m of store.notInUseTable.rows(); track m.id ) {
         <tr>
           <td>
             <a [routerLink]="[ '/medicines', m.id ]">{{ m.name }}</a>
@@ -91,7 +113,7 @@
       }
       @empty {
         <tr>
-          <td colspan="5">None.</td>
+          <td colspan="5">{{ store.notInUseTable.isFiltered() ? 'Nothing matches the filter.' : 'None.' }}</td>
         </tr>
       }
     </tbody>

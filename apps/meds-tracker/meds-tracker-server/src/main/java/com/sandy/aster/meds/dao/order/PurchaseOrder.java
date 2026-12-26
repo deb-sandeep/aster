@@ -27,6 +27,8 @@ public class PurchaseOrder {
     private LocalDate orderDate ;
     // The first day it no longer has to last for
     private LocalDate coversUntil ;
+    // Of the whole order. 0 if there is none
+    private int discountPercent ;
     @Enumerated( EnumType.STRING )
     private OrderState state ;
     private LocalDate placedOn ;

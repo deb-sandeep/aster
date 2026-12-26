@@ -37,10 +37,20 @@
     @if( store.toBuy().length > 0 ) {
       <p>
         Estimated cost: <strong>{{ moneyText( store.cost() ) }}</strong>
+        @if( plan.discountPercent > 0 ) {
+          <span class="hint"> instead of {{ moneyText( store.fullCost() ) }}</span>
+        }
+
         @if( store.unpriced().length > 0 ) {
           <span class="hint">, without {{ store.unpriced().length }} that
             {{ store.unpriced().length === 1 ? 'has' : 'have' }} no price yet</span>
         }
+        <label class="discount">
+          <input type="checkbox"
+                 [checked]="plan.discountPercent > 0"
+                 (change)="store.changeDiscount( isChecked( $event ) )">
+          {{ usualDiscount }}% discount
+        </label>
       </p>
     }
 
@@ -51,12 +61,27 @@
     <table class="table table-sm lines">
       <thead>
         <tr>
-          <th>Medicine</th>
-          <th class="amount">Left then</th>
-          <th class="amount">Needed</th>
-          <th>Buy</th>
-          <th class="amount">Cost</th>
-          <th>Lasts until</th>
+          <th column="name"
+              label="Medicine"
+              [table]="store.table"></th>
+          <th class="amount"
+              column="left"
+              label="Left then"
+              [table]="store.table"></th>
+          <th class="amount"
+              column="needed"
+              label="Needed"
+              [table]="store.table"></th>
+          <th column="packs"
+              label="Buy"
+              [table]="store.table"></th>
+          <th class="amount"
+              column="cost"
+              label="Cost"
+              [table]="store.table"></th>
+          <th column="lastsUntil"
+              label="Lasts until"
+              [table]="store.table"></th>
           <th class="bar-column">
             <time-scale [from]="store.firstDay"
                         [to]="store.lastDay"></time-scale>
@@ -64,7 +89,7 @@
         </tr>
       </thead>
       <tbody>
-        @for( row of store.rows(); track row.line.medicineId ) {
+        @for( row of store.table.rows(); track row.line.medicineId ) {
           @let line = row.line ;
           <tr [class.nothing]="line.packs === 0">
             <td class="name">
@@ -150,12 +175,24 @@
         @empty {
           <tr>
             <td colspan="7">
-              {{ kind === 'EARLY' ? 'Nothing runs out early.' : 'Nobody takes a medicine.' }}
+              @if( store.table.isFiltered() ) {
+                Nothing matches the filter.
+              }
+              @else {
+                {{ kind === 'EARLY' ? 'Nothing runs out early.' : 'Nobody takes a medicine.' }}
+              }
             </td>
           </tr>
         }
       </tbody>
     </table>
+
+    @if( store.table.rows().length < plan.lines.length ) {
+      <p class="warning">
+        {{ store.table.rows().length }} of {{ plan.lines.length }} medicines shown. The cost, the list
+        and the order are still for all of them.
+      </p>
+    }
 
     @if( plan.lines.length > 0 ) {
       <p class="hint legend">
@@ -170,14 +207,32 @@
     @if( store.orders().length > 0 ) {
       <h3>Earlier orders</h3>
       <table class="table table-sm orders">
+        <thead>
+          <tr>
+            <th column="placedOn"
+                label="Placed on"
+                [table]="store.ordersTable"></th>
+            <th column="kind"
+                label="Order"
+                [table]="store.ordersTable"></th>
+            <th column="state"
+                label="State"
+                [table]="store.ordersTable"></th>
+          </tr>
+        </thead>
         <tbody>
-          @for( order of store.orders(); track order.id ) {
+          @for( order of store.ordersTable.rows(); track order.id ) {
             <tr>
               <td>
                 <a [routerLink]="[ '/order', order.id ]">{{ order.placedOn | date:'d MMMM y' }}</a>
               </td>
-              <td>{{ order.kind === 'EARLY' ? 'Early' : 'Monthly' }}</td>
+              <td>{{ kindLabels[ order.kind ] }}</td>
               <td>{{ stateLabels[ order.state ] }}</td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="3">Nothing matches the filter.</td>
             </tr>
           }
         </tbody>

@@ -363,6 +363,26 @@ class MedsServerTest {
     }
 
     @Test
+    void anOrderHasADiscountUnlessItIsSwitchedOff() throws Exception {
+        long a = medicine( "A", "TABLET", "STRIP", 15 ) ;
+        regimen( person( "P1" ), a, 1, "2026-12-01" ) ;
+        count( Map.of( a, 12 ) ) ;
+        String discount = "/Order/Plan/MONTHLY/Discount" ;
+        assertThat( get( "/Order/Plan/MONTHLY" ).at( "/discountPercent" ).asInt() ).isEqualTo( 10 ) ;
+        assertThat( ok( "PUT", discount, Map.of( "discounted", false ) ).at( "/discountPercent" ).asInt() ).isZero() ;
+        // It stays off while packs change
+        assertThat( ok( "PUT", "/Order/Plan/MONTHLY/" + a, Map.of( "packs", 3 ) ).at( "/discountPercent" ).asInt() ).isZero() ;
+        JsonNode without = place( "MONTHLY", "2027-01-01", Map.of( a, 3 ) ).data() ;
+        assertThat( without.at( "/discountPercent" ).asInt() ).isZero() ;
+        ok( "POST", "/Order/" + without.at( "/id" ).asLong() + "/Cancel", null ) ;
+
+        // The next one begins with it again
+        assertThat( get( "/Order/Plan/MONTHLY" ).at( "/discountPercent" ).asInt() ).isEqualTo( 10 ) ;
+        assertThat( place( "MONTHLY", "2027-01-01", Map.of( a, 2 ) ).data().at( "/discountPercent" ).asInt() ).isEqualTo( 10 ) ;
+        assertThat( call( "manager", "PUT", discount, Map.of() ).status() ).isEqualTo( 400 ) ;
+    }
+
+    @Test
     void theMonthlyNeedFollowsTodaysDoses() throws Exception {
         long p1 = person( "P1" ) ;
         long p2 = person( "P2" ) ;

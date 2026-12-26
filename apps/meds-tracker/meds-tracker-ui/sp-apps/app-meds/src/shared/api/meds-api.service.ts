@@ -111,6 +111,11 @@ export class MedsApiService extends RemoteService {
     return this.putPromise( `/Order/Plan/${kind}/${medicineId}`, { packs } ) ;
   }
 
+  /** With the usual discount or without any. */
+  changeDiscount( kind:OrderKind, isDiscounted:boolean ):Promise<Plan> {
+    return this.putPromise( `/Order/Plan/${kind}/Discount`, { discounted: isDiscounted } ) ;
+  }
+
   /** @param packs By medicine, as the page shows them */
   place( kind:OrderKind, orderDate:Day, packs:Record<number, number> ):Promise<Order> {
     return this.postPromise( `/Order/Plan/${kind}/Place`, { orderDate, packs } ) ;

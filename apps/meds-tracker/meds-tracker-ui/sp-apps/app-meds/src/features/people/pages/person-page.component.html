@@ -33,8 +33,25 @@
 
     <div class="table-responsive">
       <table class="table table-sm">
+        <thead>
+          <tr>
+            <th column="medicine"
+                label="Medicine"
+                [table]="store.currentTable"></th>
+            <th column="dose"
+                label="Dose"
+                [table]="store.currentTable"></th>
+            <th column="days"
+                label="Days"
+                [table]="store.currentTable"></th>
+            <th column="period"
+                label="Period"
+                [table]="store.currentTable"></th>
+            <th></th>
+          </tr>
+        </thead>
         <tbody>
-          @for( r of store.current(); track r.id ) {
+          @for( r of store.currentTable.rows(); track r.id ) {
             <tr>
               <td>
                 <a [routerLink]="[ '/medicines', r.medicineId ]">{{ r.medicineName }}</a>
@@ -74,7 +91,7 @@
           }
           @empty {
             <tr>
-              <td>Takes no medicines.</td>
+              <td colspan="5">{{ store.currentTable.isFiltered() ? 'Nothing matches the filter.' : 'Takes no medicines.' }}</td>
             </tr>
           }
         </tbody>
@@ -85,8 +102,25 @@
     @if( store.ended().length > 0 ) {
       <h3>Earlier</h3>
       <table class="table table-sm">
+        <thead>
+          <tr>
+            <th column="medicine"
+                label="Medicine"
+                [table]="store.endedTable"></th>
+            <th column="dose"
+                label="Dose"
+                [table]="store.endedTable"></th>
+            <th column="days"
+                label="Days"
+                [table]="store.endedTable"></th>
+            <th column="period"
+                label="Period"
+                [table]="store.endedTable"></th>
+            <th></th>
+          </tr>
+        </thead>
         <tbody>
-          @for( r of store.ended(); track r.id ) {
+          @for( r of store.endedTable.rows(); track r.id ) {
             <tr class="ended">
               <td>{{ r.medicineName }}</td>
               <td>{{ doseText( r ) }}</td>
@@ -99,6 +133,11 @@
                   Correct
                 </button>
               </td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="5">Nothing matches the filter.</td>
             </tr>
           }
         </tbody>

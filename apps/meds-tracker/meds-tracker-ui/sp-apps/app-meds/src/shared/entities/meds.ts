@@ -116,6 +116,8 @@ export interface Plan {
   buyOn:Day ;
   arrivesOn:Day ;
   coversUntil:Day ;
+  // Of the whole order. 0 if there is none
+  discountPercent:number ;
   lines:PlanLine[] ;
 }
 
@@ -140,6 +142,8 @@ export interface Order {
   expectedOn:Day ;
   closedOn:Day | null ;
   coversUntil:Day ;
+  // Of the whole order. 0 if there is none
+  discountPercent:number ;
   items:OrderItem[] ;
 }
 

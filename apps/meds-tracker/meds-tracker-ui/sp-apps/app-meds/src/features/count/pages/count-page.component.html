@@ -1,6 +1,6 @@
 <page-title></page-title>
 <page-toolbar>
-  <toolbar-action name="Save"
+  <toolbar-action [name]="store.mode() === 'ADD' ? 'Add to current stock' : 'Update current stock'"
                   icon="check-lg"
                   bsStyle="primary"
                   [disabled]="store.changed().length === 0"

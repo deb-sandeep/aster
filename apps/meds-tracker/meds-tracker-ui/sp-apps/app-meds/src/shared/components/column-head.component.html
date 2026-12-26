@@ -1,0 +1,33 @@
+<span class="head">
+  <button type="button"
+          class="sort"
+          [title]="'Sort by ' + label()"
+          (click)="table().toggleSort( column() )">
+    {{ label() }}
+    @if( direction() ) {
+      <i class="bi"
+         [class.bi-caret-up-fill]="direction() === 'ascending'"
+         [class.bi-caret-down-fill]="direction() === 'descending'"></i>
+    }
+  </button>
+  <button type="button"
+          class="funnel"
+          [class.active]="isOpen()"
+          [attr.aria-label]="'Filter ' + label()"
+          [attr.aria-expanded]="isOpen()"
+          (click)="toggleFilter()">
+    <i class="bi"
+       [class.bi-funnel]="!isOpen()"
+       [class.bi-funnel-fill]="isOpen()"></i>
+  </button>
+</span>
+
+@if( isOpen() ) {
+  <input #field
+         type="text"
+         title="Text, or for numbers also < and >, such as <2"
+         [attr.aria-label]="'Filter of ' + label()"
+         [value]="filter()"
+         (input)="setFilter( $event )"
+         (keydown.escape)="toggleFilter()">
+}

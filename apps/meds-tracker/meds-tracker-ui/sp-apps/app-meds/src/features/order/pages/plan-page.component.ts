@@ -5,22 +5,17 @@ import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
          ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { TimelineComponent, TimeScaleComponent } from '../../../shared/components/timeline.component' ;
+import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
 import { daysText } from '../../../shared/entities/day' ;
 import { packName, packText, stockText } from '../../../shared/entities/form' ;
-import { OrderKind, OrderState } from '../../../shared/entities/meds' ;
-import { moneyText } from '../../../shared/entities/money' ;
-import { PlanStore } from '../state/plan.store' ;
-
-export const STATE_LABELS:Record<OrderState, string> = {
-  PLACED: 'On its way',
-  RECEIVED: 'Received',
-  CANCELLED: 'Cancelled',
-} ;
+import { OrderKind } from '../../../shared/entities/meds' ;
+import { moneyText, USUAL_DISCOUNT } from '../../../shared/entities/money' ;
+import { KIND_LABELS, PlanStore, STATE_LABELS } from '../state/plan.store' ;
 
 /** The next monthly order, or the early one, while its numbers can be changed. */
 @Component( {
   selector: 'plan-page',
-  imports: [ AlertsDisplayComponent, ConfirmDialogComponent, DatePipe, PageTitleComponent,
+  imports: [ AlertsDisplayComponent, ColumnHeadComponent, ConfirmDialogComponent, DatePipe, PageTitleComponent,
              PageToolbarComponent, RouterLink, TimelineComponent, TimeScaleComponent,
              ToolbarActionComponent ],
   templateUrl: './plan-page.component.html',
@@ -39,9 +34,11 @@ export class PlanPageComponent implements OnInit {
 
   protected readonly daysText = daysText ;
   protected readonly moneyText = moneyText ;
+  protected readonly usualDiscount = USUAL_DISCOUNT ;
   protected readonly packName = packName ;
   protected readonly packText = packText ;
   protected readonly stockText = stockText ;
+  protected readonly kindLabels = KIND_LABELS ;
   protected readonly stateLabels = STATE_LABELS ;
 
   ngOnInit() {
@@ -65,6 +62,10 @@ export class PlanPageComponent implements OnInit {
     if( order ) {
       this.router.navigate( [ '/order', order.id ] ) ;
     }
+  }
+
+  protected isChecked( event:Event ):boolean {
+    return ( event.target as HTMLInputElement ).checked ;
   }
 
   protected numberOf( event:Event ):number {
