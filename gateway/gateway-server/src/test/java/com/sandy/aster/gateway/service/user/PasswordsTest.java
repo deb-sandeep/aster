@@ -1,11 +1,21 @@
 package com.sandy.aster.gateway.service.user;
 
+import com.sandy.aster.core.api.InvalidRequestException;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PasswordsTest {
+
+    @Test
+    void aNewPasswordNeedsFourCharacters() {
+        Passwords passwords = new Passwords( 4 ) ;
+        passwords.checkNew( "abcd" ) ;
+        assertThatThrownBy( () -> passwords.checkNew( "abc" ) ).isInstanceOf( InvalidRequestException.class )
+                .hasMessage( "A password needs 4 to 72 characters" ) ;
+    }
 
     @Test
     void hashingIsSlowUnlessATestSaysOtherwise() {

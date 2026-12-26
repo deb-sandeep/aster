@@ -112,6 +112,8 @@ Routing doesn't depend on the health check: a request is always tried.
 
 - The look of SConsoleNxtUI's `app-home`: sections that fold, with coloured tiles. Tiles are real links, so they open in a new tab as usual and
   work from the keyboard.
+- A section that was closed stays closed, on every device of the user. Kept as personal client data, by the names of the closed ones, so that a new
+  section is open. For a guest, all are open again after a reload.
 - One tile per SPA the user may open. A guest sees only open ones, and a "Log in" link.
 - Only a problem is marked, with a red dot and a few words: "Down", "Job failed" or "Job overdue". All the SPAs of an application show the same status.
   Colour alone never carries the message.

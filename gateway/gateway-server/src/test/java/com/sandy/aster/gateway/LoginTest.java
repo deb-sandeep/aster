@@ -116,7 +116,7 @@ class LoginTest {
         assertThat( get( cookie, "/api/gateway/Account/Session" ).statusCode() ).isEqualTo( 401 ) ;
 
         assertThat( changePassword( cookie, "wrong", PASSWORD ).statusCode() ).isEqualTo( 400 ) ;
-        assertThat( changePassword( cookie, first, "too short" ).statusCode() ).isEqualTo( 400 ) ;
+        assertThat( changePassword( cookie, first, "abc" ).statusCode() ).isEqualTo( 400 ) ;
         assertThat( changePassword( cookie, first, "x".repeat( 73 ) ).statusCode() ).isEqualTo( 400 ) ;
         assertThat( changePassword( cookie, first, first ).statusCode() ).isEqualTo( 400 ) ;
         assertThat( changePassword( cookie, first, PASSWORD ).statusCode() ).isEqualTo( 200 ) ;

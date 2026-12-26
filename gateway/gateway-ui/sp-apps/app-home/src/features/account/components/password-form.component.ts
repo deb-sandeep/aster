@@ -1,7 +1,8 @@
 import { Component, inject, input, linkedSignal, output, signal } from '@angular/core' ;
 import { AccountApiService } from '../api/account-api.service' ;
 
-const MIN_LENGTH = 10 ;
+// As in the server
+const MIN_LENGTH = 4 ;
 
 @Component( {
   selector: 'password-form',

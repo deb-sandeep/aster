@@ -11,7 +11,9 @@
          ngbAccordion>
       @for( section of column.sections; track section.section ) {
         <div ngbAccordionItem
-             [collapsed]="false">
+             [collapsed]="store.isClosed( section.section )"
+             (show)="store.setClosed( section.section, false )"
+             (hide)="store.setClosed( section.section, true )">
           <h2 ngbAccordionHeader>
             <button ngbAccordionButton>{{ section.section }}</button>
           </h2>

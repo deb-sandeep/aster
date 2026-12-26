@@ -12,7 +12,7 @@ import java.security.SecureRandom;
 @Component
 public class Passwords {
 
-    private static final int MIN_LENGTH = 10 ;
+    private static final int MIN_LENGTH = 4 ;
     // What bcrypt can use
     private static final int MAX_BYTES = 72 ;
 

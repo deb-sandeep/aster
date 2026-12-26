@@ -20,7 +20,7 @@ Step 4 of the build order in [design.md](../../../../../docs/design.md). See [ap
 |---|---|
 | Login name | Lowercase letters, digits, `.`, `-` and `_`. Unique. Can't be changed |
 | Display name | Shown in the header |
-| Password | 10 to 72 characters, without other rules. Stored as a bcrypt hash |
+| Password | 4 to 72 characters, without other rules. Until gateway 1.3.3, at least 10. Stored as a bcrypt hash |
 | Gateway role | `USER` or `ADMIN`. An admin holds every role of every application |
 | Enabled | A disabled user keeps everything but can't log in |
 | Must change password | Set for a new user and after a reset |

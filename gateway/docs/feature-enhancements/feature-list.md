@@ -18,6 +18,7 @@ Finds applications, checks access, forwards requests, serves SPAs and shows them
 | 2026-12-24 | **First version.** Registry, routing, access rules, status and launchpad. | [feature-design](2026-12-24/routing-and-launchpad/feature-design.md), [implementation-plan](2026-12-24/routing-and-launchpad/implementation-plan.md), [api-changes](2026-12-24/routing-and-launchpad/api-changes.md) |
 | 2026-12-25 | **Groups of links, and a denser page.** Links can form groups. Sections in two columns, with smaller tiles. | [feature-design](2026-12-25/link-groups/feature-design.md), [api-changes](2026-12-25/link-groups/api-changes.md) |
 | 2026-12-25 | **Tiles for the pages of Aster itself**, instead of one Admin tile. | [feature-design](2026-12-25/platform-tiles/feature-design.md) |
+| 2026-12-26 | **Closed sections stay closed**, gateway 1.3.3. Remembered for each user, on every device. | [feature-design](2026-12-24/routing-and-launchpad/feature-design.md) |
 
 ## Login and users
 
@@ -26,6 +27,7 @@ Login, sessions, users, roles and history, and access from the home network.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-24 | **First version.** | [feature-design](2026-12-24/login-and-users/feature-design.md), [implementation-plan](2026-12-24/login-and-users/implementation-plan.md), [api-changes](2026-12-24/login-and-users/api-changes.md), [deploy-notes](2026-12-24/login-and-users/deploy-notes.md) |
+| 2026-12-26 | **Shorter passwords**, gateway 1.3.3. At least 4 characters instead of 10. | [feature-design](2026-12-24/login-and-users/feature-design.md) |
 
 ## Admin pages
 
