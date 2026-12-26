@@ -1,0 +1,99 @@
+import { Alert, bootstrapAsterApp, jobsRoute } from '@aster/client-core' ;
+import { CountPageComponent } from './features/count/pages/count-page.component' ;
+import { CountStore } from './features/count/state/count.store' ;
+import { MedicinePageComponent } from './features/medicines/pages/medicine-page.component' ;
+import { MedicinesPageComponent } from './features/medicines/pages/medicines-page.component' ;
+import { MedicineStore } from './features/medicines/state/medicine.store' ;
+import { MedicinesStore } from './features/medicines/state/medicines.store' ;
+import { OrderPageComponent } from './features/order/pages/order-page.component' ;
+import { PlanPageComponent } from './features/order/pages/plan-page.component' ;
+import { OrderStore } from './features/order/state/order.store' ;
+import { PlanStore } from './features/order/state/plan.store' ;
+import { OverviewPageComponent } from './features/overview/pages/overview-page.component' ;
+import { OverviewStore } from './features/overview/state/overview.store' ;
+import { PeoplePageComponent } from './features/people/pages/people-page.component' ;
+import { PersonPageComponent } from './features/people/pages/person-page.component' ;
+import { PeopleStore } from './features/people/state/people.store' ;
+import { PersonStore } from './features/people/state/person.store' ;
+import { SettingsPageComponent } from './features/settings/pages/settings-page.component' ;
+import { SettingsStore } from './features/settings/state/settings.store' ;
+
+bootstrapAsterApp( {
+  appId: 'meds-tracker',
+  title: 'Meds Tracker',
+  menu: [
+    { routePath: '/overview', iconName: 'speedometer2', label: 'Overview' },
+    { routePath: '/order', iconName: 'cart', label: 'Order' },
+    { routePath: '/count', iconName: 'clipboard-check', label: 'Count' },
+    { routePath: '/medicines', iconName: 'capsule', label: 'Medicines' },
+    { routePath: '/people', iconName: 'people', label: 'People' },
+    { routePath: '/jobs', iconName: 'clock-history', label: 'Jobs' },
+    { routePath: '/settings', iconName: 'sliders', label: 'Settings' },
+  ],
+  routes: [
+    { path: '', pathMatch: 'full', redirectTo: 'overview' },
+    {
+      path: 'overview',
+      title: 'Overview',
+      component: OverviewPageComponent,
+      providers: [ OverviewStore, Alert.AlertService ],
+    },
+    {
+      path: 'order',
+      title: 'Order',
+      component: PlanPageComponent,
+      data: { kind: 'MONTHLY' },
+      providers: [ PlanStore, Alert.AlertService ],
+    },
+    {
+      path: 'order/early',
+      title: 'Buy early',
+      component: PlanPageComponent,
+      data: { kind: 'EARLY' },
+      providers: [ PlanStore, Alert.AlertService ],
+    },
+    {
+      path: 'order/:id',
+      title: 'Order',
+      component: OrderPageComponent,
+      providers: [ OrderStore, Alert.AlertService ],
+    },
+    {
+      path: 'count',
+      title: 'Count',
+      component: CountPageComponent,
+      providers: [ CountStore, Alert.AlertService ],
+    },
+    {
+      path: 'medicines',
+      title: 'Medicines',
+      component: MedicinesPageComponent,
+      providers: [ MedicinesStore, Alert.AlertService ],
+    },
+    {
+      path: 'medicines/:id',
+      title: 'Medicine',
+      component: MedicinePageComponent,
+      providers: [ MedicineStore, Alert.AlertService ],
+    },
+    {
+      path: 'people',
+      title: 'People',
+      component: PeoplePageComponent,
+      providers: [ PeopleStore, Alert.AlertService ],
+    },
+    {
+      path: 'people/:id',
+      title: 'Person',
+      component: PersonPageComponent,
+      providers: [ PersonStore, Alert.AlertService ],
+    },
+    {
+      path: 'settings',
+      title: 'Settings',
+      component: SettingsPageComponent,
+      providers: [ SettingsStore, Alert.AlertService ],
+    },
+    jobsRoute( 'jobs', 'manager' ),
+  ],
+} ).catch( err => console.error( err ) ) ;

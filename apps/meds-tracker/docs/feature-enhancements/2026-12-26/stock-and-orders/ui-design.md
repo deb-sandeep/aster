@@ -2,17 +2,18 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** draft for review
+**Status:** implemented in 1.0.0, not deployed
 
 The pages of [stock and orders](feature-design.md). One SPA, `meds`, with client core's shell. All names and numbers here are examples.
 
 | Menu | Address | For |
 |---|---|---|
 | Overview | `/overview` | Do I need to do anything? |
-| Order | `/order`, `/order/:id` | The monthly order, and earlier ones |
+| Order | `/order`, `/order/early`, `/order/:id` | The monthly order, and earlier ones |
 | Count | `/count` | Entering what is really there |
 | Medicines | `/medicines`, `/medicines/:id` | Everything about a medicine, and those not in use |
 | People | `/people`, `/people/:id` | Who takes what |
+| Jobs | `/jobs` | Runs of the job that sends the mails |
 | Settings | `/settings` | Order day, delivery, margin, notice |
 
 **Order and Count also work on a phone**, since they are used at the cupboard and the pharmacy. The others are made for the desktop first.
@@ -39,7 +40,7 @@ Spray G             P1        136 puffs   28 February    =============|=======|=
 
 ```
 Order for 1 February · Draft                       [Copy list] [Mark as placed]
-Lasts until 10 March. Last count: today.
+Lasts until 10 March. 
 
 Medicine            Left on 1 Feb       Needed   Buy                          Lasts until
 Medicine A 10 mg               30           76   [- 4 +] strips of 15         17 March
@@ -53,7 +54,7 @@ Earlier orders:  1 January · received    ...
 
 | State | Page |
 |---|---|
-| Draft | The number of packs can be changed, and "Lasts until" follows. A hint appears if the last count is more than 7 days old |
+| Draft | The number of packs can be changed, and "Lasts until" follows. A hint appears if a medicine was never counted |
 | Placed | The packs are fixed. For each medicine, what came: filled in with what was ordered. **Received** closes the order |
 | Received | To read only |
 
@@ -100,7 +101,7 @@ Pack [ Bottle v ] of [ 200 ] ml
 
 The page of one medicine has:
 
-- **Description:** composition, what it does, how it acts, and notes, changed in place.
+- **Description:** composition, what it does, how it acts, and notes, changed in a dialog.
 - **Who takes it**, with doses.
 - **Stock history:** counts, deliveries and removals. Each can be deleted if it was wrong.
 - **Actions:** add stock, count, correct, and delete.
@@ -121,7 +122,7 @@ Medicine A  5 mg    1 - 0 - 0 - 0    every day         January 2024 to 2 March 2
 
 - **Change dose** asks from which day, ends the old regimen and starts the new one.
 - **Stop** asks for the last day. If stock is left over, it says so, with a link to "Not in use".
-- A mistake is corrected with **Edit**, which changes the regimen itself.
+- A mistake is put right with **Correct**, which changes the regimen itself, or **Delete**.
 
 ## Setting up
 
@@ -134,3 +135,4 @@ the medicine on the way, so most of it happens on the page of the person.
 |-----|------|--------|
 | 1 | 2026-12-26 | Draft |
 | 2 | 2026-12-26 | Syrups and sprays: packs and units instead of strips and tablets |
+| 3 | 2026-12-26 | As built |

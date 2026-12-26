@@ -1,0 +1,91 @@
+.page-content {
+    max-width: 1000px;
+    padding: 15px;
+    font-size: 14px;
+}
+
+.card-box {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    background-color: white;
+}
+
+.next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+}
+
+.next-text {
+    flex: 1 1 300px;
+}
+
+.early {
+    border-left: 4px solid #c0392b;
+}
+
+h3 {
+    font-size: 17px;
+}
+
+ol {
+    margin: 0;
+}
+
+.done {
+    color: #888;
+    text-decoration: line-through;
+}
+
+.amount {
+    text-align: right;
+    padding-right: 20px;
+}
+
+.bar-column {
+    width: 40%;
+    min-width: 160px;
+}
+
+.scale {
+    position: relative;
+    font-weight: normal;
+}
+
+.mark-label {
+    position: absolute;
+    transform: translateX( -50% );
+    white-space: nowrap;
+}
+
+.track {
+    position: relative;
+    height: 12px;
+    margin-top: 4px;
+    background-color: #eee;
+}
+
+.bar {
+    height: 100%;
+    background-color: #7d9bb5;
+}
+
+.short {
+    background-color: #c0392b;
+}
+
+.marker {
+    position: absolute;
+    top: -3px;
+    width: 1px;
+    height: 18px;
+    background-color: #222;
+}
+
+.hint {
+    color: #666;
+    font-size: 13px;
+}

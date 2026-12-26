@@ -1,0 +1,39 @@
+<page-title></page-title>
+<page-toolbar></page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <form class="new-person"
+        (submit)="add( $event )">
+    <input type="text"
+           class="form-control form-control-sm"
+           maxlength="60"
+           placeholder="New person"
+           aria-label="Name of a new person"
+           [value]="newName()"
+           (input)="newName.set( textOf( $event ) )">
+    <button type="submit"
+            class="btn btn-sm btn-primary">
+      Add
+    </button>
+  </form>
+
+  <div class="cards">
+    @for( person of store.people(); track person.id ) {
+      <div class="card-box">
+        <h3>
+          <a [routerLink]="[ '/people', person.id ]">{{ person.name }}</a>
+        </h3>
+        @for( r of current( person ); track r.id ) {
+          <div class="taken">
+            {{ r.medicineName }}
+            <div class="hint">{{ doseText( r ) }}, {{ daysOf( r ) }}</div>
+          </div>
+        }
+        @empty {
+          <p class="hint">Takes no medicines.</p>
+        }
+      </div>
+    }
+  </div>
+</div>

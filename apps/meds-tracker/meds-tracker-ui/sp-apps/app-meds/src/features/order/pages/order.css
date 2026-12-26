@@ -1,0 +1,103 @@
+.page-content {
+    max-width: 950px;
+    padding: 15px;
+    font-size: 14px;
+}
+
+h3 {
+    font-size: 18px;
+}
+
+td {
+    vertical-align: middle;
+}
+
+.amount {
+    text-align: right;
+    padding-right: 20px;
+}
+
+.buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.buy input {
+    width: 62px;
+}
+
+.nothing .pack,
+.hint {
+    color: #666;
+}
+
+.hint {
+    font-size: 13px;
+}
+
+.warning {
+    padding: 6px 10px;
+    border-left: 4px solid #e0a800;
+    background-color: white;
+}
+
+.short {
+    color: #c0392b;
+}
+
+.orders {
+    max-width: 450px;
+}
+
+.day {
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+pre {
+    padding: 10px;
+    border: 1px solid #ccc;
+    background-color: white;
+    user-select: all;
+}
+
+/* On a phone each medicine is a block, with the names of the columns beside the values */
+@media ( max-width: 640px ) {
+    .lines thead {
+        display: none;
+    }
+
+    .lines tr {
+        display: block;
+        margin-bottom: 10px;
+        padding: 6px;
+        background-color: white;
+    }
+
+    .lines td {
+        display: block;
+        padding: 3px 0;
+        border: none;
+        text-align: left;
+    }
+
+    .lines td.buy {
+        display: flex;
+    }
+
+    .lines td[data-label]::before {
+        content: attr( data-label ) ": ";
+        color: #666;
+    }
+
+    .lines .name {
+        font-size: 16px;
+    }
+
+    .lines .btn {
+        min-width: 38px;
+        min-height: 36px;
+    }
+}

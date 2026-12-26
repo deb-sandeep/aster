@@ -1,0 +1,118 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="New medicine"
+                  icon="plus-lg"
+                  bsStyle="primary"
+                  (action)="isAdding.set( true )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <input type="search"
+         class="form-control form-control-sm search"
+         placeholder="Search"
+         aria-label="Search medicines"
+         [value]="store.search()"
+         (input)="store.search.set( textOf( $event ) )">
+
+  <h3>In use</h3>
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>Medicine</th>
+        <th>Pack</th>
+        <th class="amount">Left</th>
+        <th>Runs out</th>
+        <th>Last counted</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for( m of store.inUse(); track m.id ) {
+        <tr>
+          <td>
+            <a [routerLink]="[ '/medicines', m.id ]">{{ m.fullName }}</a>
+          </td>
+          <td>{{ packText( 1, m ) }}</td>
+          <td class="amount">{{ m.counted ? amountText( m.left, m.form ) : 'Not counted' }}</td>
+          <td>{{ m.counted ? ( m.runsOut | date:'d MMMM' ) : '' }}</td>
+          <td>{{ m.lastCounted | date:'d MMMM' }}</td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="5">None.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <h3>Not in use</h3>
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>Medicine</th>
+        <th>Full packs</th>
+        <th>Open pack</th>
+        <th>Last received</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for( m of store.notInUse(); track m.id ) {
+        <tr>
+          <td>
+            <a [routerLink]="[ '/medicines', m.id ]">{{ m.fullName }}</a>
+          </td>
+          <td>{{ fullText( m ) }}</td>
+          <td>{{ openText( m ) }}</td>
+          <td>{{ m.lastReceived | date:'d MMMM y' }}</td>
+          <td class="actions">
+            @if( m.left > 0 ) {
+              <button type="button"
+                      class="btn btn-sm btn-secondary"
+                      (click)="return( m )">
+                Returned
+              </button>
+              <button type="button"
+                      class="btn btn-sm btn-secondary"
+                      (click)="throwAway( m )">
+                Thrown away
+              </button>
+            }
+            <button type="button"
+                    class="btn btn-sm btn-danger"
+                    (click)="deleting.set( m )">
+              Delete
+            </button>
+          </td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="5">None.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if( isAdding() ) {
+  <medicine-dialog (closed)="isAdding.set( false )"
+                   (saved)="added( $event )"></medicine-dialog>
+}
+
+@if( removal(); as r ) {
+  <entry-dialog [medicine]="r.medicine"
+                [kind]="r.kind"
+                [amount]="r.amount"
+                (closed)="removal.set( null )"
+                (saved)="removed()"></entry-dialog>
+}
+
+@if( deleting(); as m ) {
+  <confirm-dialog title="Delete medicine"
+                  [text]="m.fullName + ' and its stock are removed. Earlier doses and orders still name it.'"
+                  action="Delete"
+                  (closed)="deleting.set( null )"
+                  (confirmed)="delete( m )"></confirm-dialog>
+}

@@ -12,4 +12,4 @@ People, medicines, doses, stock, the monthly order and its mails.
 
 | Date | Enhancement | Files |
 |------|-------------|-------|
-| 2026-12-26 | **First version**, planned. | [feature-design](2026-12-26/stock-and-orders/feature-design.md), [ui-design](2026-12-26/stock-and-orders/ui-design.md) |
+| 2026-12-26 | **First version**, 1.0.0. | [feature-design](2026-12-26/stock-and-orders/feature-design.md), [ui-design](2026-12-26/stock-and-orders/ui-design.md), [deploy-notes](2026-12-26/stock-and-orders/deploy-notes.md) |

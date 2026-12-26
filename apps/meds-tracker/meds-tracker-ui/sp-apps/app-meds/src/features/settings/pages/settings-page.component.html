@@ -1,0 +1,26 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Save"
+                  icon="check-lg"
+                  bsStyle="primary"
+                  [disabled]="!store.schedule()"
+                  (action)="store.save()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.schedule(); as schedule ) {
+  <div class="page-content">
+    @for( field of fields; track field.id ) {
+      <label>
+        {{ field.label }}
+        <input type="number"
+               class="form-control form-control-sm"
+               [min]="field.min"
+               [max]="field.max"
+               [value]="schedule[ field.id ]"
+               (input)="setValue( field.id, $event )">
+        <span class="hint">{{ field.hint }}</span>
+      </label>
+    }
+  </div>
+}

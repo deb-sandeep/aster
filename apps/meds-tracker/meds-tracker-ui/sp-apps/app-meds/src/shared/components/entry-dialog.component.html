@@ -1,0 +1,48 @@
+<modal-dialog title="Change stock"
+              [width]="440"
+              [height]="330"
+              [show]="true"
+              [(messages)]="messages"
+              (hide)="closed.emit()"
+              (confirm)="save()">
+  <div class="fields">
+    <strong>{{ medicine().fullName }}</strong>
+    <div class="line">
+      <label>
+        What happened
+        <select class="form-select form-select-sm"
+                (change)="setKind( $event )">
+          @for( k of kinds; track k.id ) {
+            <option [value]="k.id"
+                    [selected]="chosenKind() === k.id">{{ k.label }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Day
+        <input type="date"
+               class="form-control form-control-sm"
+               [max]="lastDay"
+               [value]="day()"
+               (input)="day.set( textOf( $event ) )">
+      </label>
+    </div>
+    <label>
+      {{ amountLabel() }}, in {{ units() }}
+      <input type="number"
+             class="form-control form-control-sm"
+             step="any"
+             [value]="chosenAmount()"
+             (input)="chosenAmount.set( textOf( $event ) )">
+    </label>
+    <label>
+      Note
+      <input type="text"
+             class="form-control form-control-sm"
+             maxlength="500"
+             [value]="note()"
+             (input)="note.set( textOf( $event ) )">
+    </label>
+  </div>
+  <span confirm-btn-text>Save</span>
+</modal-dialog>

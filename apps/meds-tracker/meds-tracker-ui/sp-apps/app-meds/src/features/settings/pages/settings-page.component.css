@@ -1,0 +1,15 @@
+.page-content {
+    max-width: 420px;
+    padding: 15px;
+    font-size: 14px;
+}
+
+label {
+    display: block;
+    margin-bottom: 14px;
+}
+
+.hint {
+    color: #666;
+    font-size: 13px;
+}

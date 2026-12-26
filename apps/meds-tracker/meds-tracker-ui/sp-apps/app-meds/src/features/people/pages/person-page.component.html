@@ -1,0 +1,175 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="All people"
+                  icon="arrow-left"
+                  (action)="back()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action name="Add medicine"
+                  icon="plus-lg"
+                  bsStyle="primary"
+                  [disabled]="!store.person()"
+                  (action)="edit( 'START' )"></toolbar-action>
+  <toolbar-action name="Rename"
+                  icon="pencil"
+                  [disabled]="!store.person()"
+                  (action)="newName.set( store.person()!.name )"></toolbar-action>
+  <toolbar-action name="Remove"
+                  icon="trash"
+                  [disabled]="!store.person()"
+                  (action)="isRemoving.set( true )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.person(); as person ) {
+  <div class="page-content">
+    <h2>{{ person.name }}</h2>
+
+    @if( leftOver(); as r ) {
+      <p>
+        Some {{ r.medicineName }} is left over. See
+        <a routerLink="/medicines">Not in use</a>.
+      </p>
+    }
+
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <tbody>
+          @for( r of store.current(); track r.id ) {
+            <tr>
+              <td>
+                <a [routerLink]="[ '/medicines', r.medicineId ]">{{ r.medicineName }}</a>
+                <div class="hint">{{ r.note }}</div>
+              </td>
+              <td>{{ doseText( r ) }}</td>
+              <td>{{ daysOf( r ) }}</td>
+              <td>
+                since {{ r.startDate | date:'d MMMM y' }}
+                @if( r.endDate ) {
+                  until {{ r.endDate | date:'d MMMM y' }}
+                }
+              </td>
+              <td class="actions">
+                <button type="button"
+                        class="btn btn-sm btn-secondary"
+                        (click)="edit( 'CHANGE', r )">
+                  Change dose
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-secondary"
+                        (click)="ask( r )">
+                  Stop
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="edit( 'CORRECT', r )">
+                  Correct
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="deleting.set( r )">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td>Takes no medicines.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Morning - afternoon - evening - night</p>
+
+    @if( store.ended().length > 0 ) {
+      <h3>Earlier</h3>
+      <table class="table table-sm">
+        <tbody>
+          @for( r of store.ended(); track r.id ) {
+            <tr class="ended">
+              <td>{{ r.medicineName }}</td>
+              <td>{{ doseText( r ) }}</td>
+              <td>{{ daysOf( r ) }}</td>
+              <td>{{ r.startDate | date:'d MMMM y' }} to {{ r.endDate | date:'d MMMM y' }}</td>
+              <td class="actions">
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="edit( 'CORRECT', r )">
+                  Correct
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  @if( isAddingMedicine() ) {
+    <medicine-dialog (closed)="isAddingMedicine.set( false )"
+                     (saved)="medicineAdded( $event )"></medicine-dialog>
+  }
+  @else if( editing(); as e ) {
+    <regimen-dialog [personId]="person.id"
+                    [medicines]="store.medicines()"
+                    [mode]="e.mode"
+                    [regimen]="e.regimen"
+                    [medicineId]="newMedicineId()"
+                    (closed)="editing.set( null )"
+                    (newMedicine)="isAddingMedicine.set( true )"
+                    (saved)="saved( $event )"></regimen-dialog>
+  }
+
+  @if( stopping(); as r ) {
+    <modal-dialog title="Stop medicine"
+                  [width]="380"
+                  [height]="210"
+                  [show]="true"
+                  (hide)="stopping.set( null )"
+                  (confirm)="stop( r )">
+      <label class="field">
+        Last day on which {{ person.name }} takes {{ r.medicineName }}
+        <input type="date"
+               class="form-control form-control-sm"
+               [min]="r.startDate"
+               [value]="lastDay()"
+               (input)="lastDay.set( textOf( $event ) )">
+      </label>
+      <span confirm-btn-text>Stop</span>
+    </modal-dialog>
+  }
+
+  @if( deleting(); as r ) {
+    <confirm-dialog title="Delete"
+                    [text]="'As if ' + person.name + ' had never taken ' + r.medicineName + '. To end it, use Stop.'"
+                    action="Delete"
+                    (closed)="deleting.set( null )"
+                    (confirmed)="deleteRegimen( r )"></confirm-dialog>
+  }
+
+  <modal-dialog title="Rename"
+                [width]="380"
+                [height]="190"
+                [show]="newName() !== null"
+                (hide)="newName.set( null )"
+                (confirm)="rename()">
+    <label class="field">
+      Name
+      <input type="text"
+             class="form-control form-control-sm"
+             maxlength="60"
+             [value]="newName() ?? ''"
+             (input)="newName.set( textOf( $event ) )">
+    </label>
+    <span confirm-btn-text>Save</span>
+  </modal-dialog>
+
+  @if( isRemoving() ) {
+    <confirm-dialog title="Remove person"
+                    [text]="person.name + ' disappears from the pages. What was taken stays in the history of the medicines.'"
+                    action="Remove"
+                    (closed)="isRemoving.set( false )"
+                    (confirmed)="remove()"></confirm-dialog>
+  }
+}

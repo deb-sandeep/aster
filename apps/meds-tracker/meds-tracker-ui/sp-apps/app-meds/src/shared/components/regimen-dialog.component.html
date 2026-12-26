@@ -1,0 +1,115 @@
+<modal-dialog [title]="title()"
+              [width]="520"
+              [height]="460"
+              [show]="true"
+              [(messages)]="messages"
+              (hide)="closed.emit()"
+              (confirm)="save()">
+  <div class="fields">
+    @if( regimen(); as r ) {
+      <strong>{{ r.medicineName }}</strong>
+    }
+    @else {
+      <div class="line">
+        <label class="wide">
+          Medicine
+          <select class="form-select form-select-sm"
+                  (change)="change( { medicineId: +textOf( $event ) } )">
+            <option value="0"
+                    [selected]="!draft().medicineId">Choose</option>
+            @for( m of medicines(); track m.id ) {
+              <option [value]="m.id"
+                      [selected]="draft().medicineId === m.id">{{ m.fullName }}</option>
+            }
+          </select>
+        </label>
+        <button type="button"
+                class="btn btn-sm btn-secondary align-self-end"
+                (click)="newMedicine.emit()">
+          New medicine
+        </button>
+      </div>
+    }
+
+    <div class="line">
+      @for( time of times; track time.id ) {
+        <label>
+          {{ time.label }}
+          <input type="number"
+                 class="form-control form-control-sm"
+                 min="0"
+                 [step]="form().step"
+                 [value]="draft()[ time.id ]"
+                 (input)="setDose( time.id, $event )">
+        </label>
+      }
+    </div>
+    <p class="hint">In {{ form().units }}. The smallest step is {{ form().step }}.</p>
+
+    <div class="line">
+      <label>
+        Days
+        <select class="form-select form-select-sm"
+                (change)="setPattern( $event )">
+          <option value="DAILY"
+                  [selected]="draft().dayPattern === 'DAILY'">Every day</option>
+          <option value="WEEKDAYS"
+                  [selected]="draft().dayPattern === 'WEEKDAYS'">Some weekdays</option>
+          <option value="INTERVAL"
+                  [selected]="draft().dayPattern === 'INTERVAL'">Every so many days</option>
+        </select>
+      </label>
+      <label>
+        @if( draft().dayPattern === 'INTERVAL' ) {
+          Every how many days
+          <input type="number"
+                 class="form-control form-control-sm"
+                 min="2"
+                 max="90"
+                 [value]="draft().intervalDays ?? ''"
+                 (input)="change( { intervalDays: +textOf( $event ) || null } )">
+        }
+      </label>
+    </div>
+
+    @if( draft().dayPattern === 'WEEKDAYS' ) {
+      <div class="choices">
+        @for( day of weekdays; track day ) {
+          <label class="choice">
+            <input type="checkbox"
+                   [checked]="draft().weekdays.includes( day )"
+                   (change)="toggleWeekday( day )">
+            {{ weekdayName( day ) }}
+          </label>
+        }
+      </div>
+    }
+
+    <div class="line">
+      <label>
+        {{ mode() === 'CHANGE' ? 'New dose from' : 'First day' }}
+        <input type="date"
+               class="form-control form-control-sm"
+               [value]="draft().startDate"
+               (input)="change( { startDate: textOf( $event ) } )">
+      </label>
+      <label>
+        Last day, if it is known
+        <input type="date"
+               class="form-control form-control-sm"
+               [value]="draft().endDate ?? ''"
+               (input)="change( { endDate: textOf( $event ) || null } )">
+      </label>
+    </div>
+    <label>
+      Note
+      <input type="text"
+             class="form-control form-control-sm"
+             maxlength="500"
+             placeholder="After food"
+             [value]="draft().note ?? ''"
+             (input)="change( { note: textOf( $event ) || null } )">
+    </label>
+  </div>
+  <span confirm-btn-text>Save</span>
+</modal-dialog>

@@ -1,0 +1,154 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.overview(); as o ) {
+  <div class="page-content">
+    @if( !store.isSetUp() ) {
+      <div class="card-box">
+        <h3>Setting up</h3>
+        <ol>
+          <li [class.done]="o.people > 0">
+            <a routerLink="/people">Add the people who take medicines</a>
+          </li>
+          <li [class.done]="o.regimens > 0">
+            <a routerLink="/people">Add what each of them takes.</a>
+            New medicines can be entered on the way
+          </li>
+          <li [class.done]="o.medicines.length > 0 && store.uncounted() === 0">
+            <a routerLink="/count">Count what is there</a>
+          </li>
+          <li>
+            <a routerLink="/settings">Check the order day</a>
+          </li>
+        </ol>
+      </div>
+    }
+
+    @if( o.regimens > 0 ) {
+      <div class="card-box next">
+        <div class="next-text">
+          @if( store.daysToOrder() > 0 ) {
+            Next order: <strong>{{ o.next.orderDate | date:'d MMMM' }}</strong>,
+            in {{ daysText( store.daysToOrder() ) }}.
+          }
+          @else if( store.daysToOrder() === 0 ) {
+            <strong>Today is order day.</strong>
+          }
+          @else {
+            <strong>The order of {{ o.next.orderDate | date:'d MMMM' }} isn't placed yet.</strong>
+          }
+
+          @if( store.toBuy() === 0 ) {
+            Nothing has to be bought.
+          }
+          @else if( o.today < o.noticeOn ) {
+            Nothing to do until {{ o.noticeOn | date:'d MMMM' }}.
+          }
+          @else {
+            {{ store.toBuy() }} {{ store.toBuy() === 1 ? 'medicine' : 'medicines' }} to buy.
+          }
+        </div>
+        <a class="btn btn-sm btn-secondary"
+           routerLink="/count">Count</a>
+        <a class="btn btn-sm btn-primary"
+           routerLink="/order">Review order</a>
+      </div>
+    }
+
+    @for( order of o.waiting; track order.id ) {
+      <div class="card-box next">
+        <div class="next-text">
+          Ordered on {{ order.placedOn | date:'d MMMM' }}, expected on
+          <strong>{{ order.expectedOn | date:'d MMMM' }}</strong>.
+        </div>
+        <a class="btn btn-sm btn-primary"
+           [routerLink]="[ '/order', order.id ]">Enter what came</a>
+      </div>
+    }
+
+    @if( o.early.lines.length > 0 ) {
+      <div class="card-box next early">
+        <div class="next-text">
+          @for( line of o.early.lines; track line.medicineId ) {
+            <div>
+              <strong>{{ line.name }}</strong> runs out on {{ line.runsOut | date:'d MMMM' }}.
+              Buy {{ line.packs }} {{ packText( line.packs, line ) }}
+              @if( line.buyBy! > o.today ) {
+                by {{ line.buyBy | date:'d MMMM' }}.
+              }
+              @else {
+                now.
+              }
+            </div>
+          }
+        </div>
+        <a class="btn btn-sm btn-danger"
+           routerLink="/order/early">Buy early</a>
+      </div>
+    }
+
+    @if( store.rows().length > 0 ) {
+      <div class="table-responsive">
+        <table class="table table-sm forecast">
+          <thead>
+            <tr>
+              <th>Medicine</th>
+              <th>For</th>
+              <th class="amount">Left</th>
+              <th>Runs out</th>
+              <th class="bar-column">
+                <div class="scale">&nbsp;
+                  @if( store.arrivalMark() > 20 ) {
+                    <span>today</span>
+                  }
+                  <span class="mark-label"
+                        [style.left.%]="store.arrivalMark()">{{ o.next.arrivesOn | date:'d MMM' }}</span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for( row of store.rows(); track row.medicine.id ) {
+              <tr>
+                <td>
+                  <a [routerLink]="[ '/medicines', row.medicine.id ]">{{ row.medicine.fullName }}</a>
+                </td>
+                <td>{{ row.takenBy }}</td>
+                <td class="amount">{{ amountText( row.medicine.left, row.medicine.form ) }}</td>
+                <td>
+                  @if( row.medicine.runsOut ) {
+                    {{ row.medicine.runsOut | date:'d MMMM' }}
+                  }
+                  @else {
+                    In over a year
+                  }
+                </td>
+                <td class="bar-column">
+                  <div class="track">
+                    <div class="bar"
+                         [class.short]="row.tooShort"
+                         [style.width.%]="row.percent"></div>
+                    <div class="marker"
+                         title="Next order"
+                         [style.left.%]="store.orderMark()"></div>
+                    <div class="marker"
+                         title="It can arrive"
+                         [style.left.%]="store.arrivalMark()"></div>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">
+        The lines are the next order and the day it can arrive. A red bar ends before that.
+      </p>
+    }
+  </div>
+}

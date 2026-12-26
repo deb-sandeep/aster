@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** draft for review
+**Status:** implemented in 1.0.0, not deployed
 
 Several adults take medicines for years. Each medicine runs out on its own day, so buying them interrupts more than once a week. Meds Tracker makes them all last
 until the same day, so that **one order a month** is enough. The pages are in [ui-design.md](ui-design.md).
@@ -120,13 +120,13 @@ On 1 January, for each form:
 - The first order brings everything into line. There is no special case for it.
 - What rounding up leaves over makes the next order smaller.
 - A regimen that ends counts only until its last day, so nothing is bought for the time after it.
-- An order that is placed late covers the same days, from the day it is placed.
+- An order that is placed late covers the same days, from the day it is placed. It can be placed until the notice for the next order day; then that one takes over.
 
 ### States
 
 | State | Meaning |
 |---|---|
-| Draft | Follows stock and doses. Numbers of packs that were changed by hand stay as they were set |
+| Draft | Follows stock and doses, and is calculated each time. Only numbers of packs that were changed by hand are saved |
 | Placed | Fixed. Counts as on its way |
 | Received | Each medicine was confirmed with what really came, also nothing. The packs are now stock |
 | Cancelled | Nothing comes. The next draft makes up for it |
@@ -149,6 +149,7 @@ Sent through Aster's [mail service](../../../../../../gateway/docs/feature-enhan
 | **Runs out early** | Notice and delivery before it runs out, and again on the last day to buy | Medicine, day, and packs to buy |
 
 - The list has medicine, strength, packs to buy ("2 bottles of 200 ml"), what is left and the day it runs out, as a table in HTML and as text to forward to a pharmacy.
+- An order with nothing to buy sends no mail. What was never counted isn't reported as running out early.
 - **Mails have no names of people**, since a mail leaves the house and the pharmacy's list doesn't need them.
 - If the server was off at 08:00, the mail goes out at the next run, unless it no longer matters.
 - Each is sent once. Its ID in the mail service, such as `order-today/2027-02-01`, makes sure of that.
@@ -171,12 +172,13 @@ SQL for both MySQL and MariaDB, as section 9 of `design.md` asks. Amounts are `D
 
 | Table | Main columns |
 |---|---|
-| `person` | `id`, `name` (unique), `sort_order`, `archived_at` |
+| `person` | `id`, `name`, `archived_at` |
 | `medicine` | `id`, `name`, `strength`, `form` (`TABLET`, `CAPSULE`, `SYRUP`, `SPRAY`), `pack_type` (`STRIP`, `BOTTLE`, `UNIT`), `pack_size`, `composition`, `purpose`, `mechanism`, `notes`, `deleted_at` |
 | `regimen` | `id`, `person_id`, `medicine_id`, `morning`, `afternoon`, `evening`, `night`, `day_pattern` (`DAILY`, `WEEKDAYS`, `INTERVAL`), `weekdays`, `interval_days`, `start_date`, `end_date`, `note` |
 | `stock_entry` | `id`, `medicine_id`, `entry_date`, `kind`, `amount`, `order_item_id`, `note`, `created_at` |
-| `purchase_order` | `id`, `kind` (`MONTHLY`, `EARLY`), `order_date`, `covers_until`, `state`, `placed_on`, `expected_on`, `closed_at` |
+| `purchase_order` | `id`, `kind` (`MONTHLY`, `EARLY`), `order_date`, `covers_until`, `state`, `placed_on`, `expected_on`, `closed_on` |
 | `purchase_item` | `id`, `order_id`, `medicine_id`, `pack_type`, `pack_size`, `suggested_packs`, `ordered_packs`, `received_packs`. Unique: order and medicine |
+| `sent_reminder` | `id`, `reminder_key` (unique), `sent_on` |
 
 - The pack is repeated in an order, so that a later change of packaging doesn't rewrite old orders.
 - The forecast isn't saved. A household has few medicines, and a count is rarely more than some weeks old.
@@ -186,11 +188,11 @@ SQL for both MySQL and MariaDB, as section 9 of `design.md` asks. Amounts are `D
 
 | Part | Content |
 |---|---|
-| `service/stock/StockCalculator` | Stock of each day and the day it runs out. Plain Java without a database, for thorough tests |
-| `service/medicine/Form` | The forms, with their unit, smallest step and usual pack |
+| `service/stock/Supply` | Stock of each day and the day it runs out. Plain Java without a database, for thorough tests |
+| `dao/medicine/Form` | The forms, with their unit, smallest step and usual pack |
 | `service/order/OrderPlanner` | Packs to buy, and what runs out early. Also plain Java |
 | `service/order/OrderService` | States of orders, and receiving |
-| `service/mail/ReminderJob` | Decides which mails are due |
+| `service/reminder/ReminderService` | Decides which mails are due. `ReminderJob` runs it |
 
 ## Later
 
@@ -213,3 +215,4 @@ The mail service comes first. The new schema has to be added to the external con
 |-----|------|--------|
 | 1 | 2026-12-26 | Draft |
 | 2 | 2026-12-26 | Syrups and sprays: forms with their own units and packs |
+| 3 | 2026-12-26 | Built. Names of classes and columns as they became, and when a late order gives way |

@@ -1,0 +1,133 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="All medicines"
+                  icon="arrow-left"
+                  (action)="back()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action name="Change"
+                  icon="pencil"
+                  [disabled]="!store.detail()"
+                  (action)="isChanging.set( true )"></toolbar-action>
+  <toolbar-action name="Change stock"
+                  icon="box-seam"
+                  [disabled]="!store.detail()"
+                  (action)="isAddingEntry.set( true )"></toolbar-action>
+  <toolbar-action name="Delete"
+                  icon="trash"
+                  bsStyle="danger"
+                  [disabled]="!store.detail()"
+                  (action)="isDeleting.set( true )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.detail(); as d ) {
+  <div class="page-content">
+    <h2>{{ d.medicine.fullName }}</h2>
+    <p>
+      One {{ packText( 1, d.medicine ) }}.
+      @if( d.medicine.counted ) {
+        <strong>{{ amountText( d.medicine.left, d.medicine.form ) }}</strong> left.
+      }
+      @else {
+        Not counted yet.
+      }
+      @if( d.medicine.onTheWay > 0 ) {
+        {{ amountText( d.medicine.onTheWay, d.medicine.form ) }} on the way.
+      }
+      @if( d.medicine.counted && d.medicine.runsOut ) {
+        Runs out on {{ d.medicine.runsOut | date:'d MMMM' }}.
+      }
+    </p>
+
+    <dl class="description">
+      <dt>Composition</dt>
+      <dd>{{ d.composition ?? '–' }}</dd>
+      <dt>What it does</dt>
+      <dd>{{ d.purpose ?? '–' }}</dd>
+      <dt>How it acts</dt>
+      <dd>{{ d.mechanism ?? '–' }}</dd>
+      <dt>Notes</dt>
+      <dd>{{ d.notes ?? '–' }}</dd>
+    </dl>
+
+    <h3>Who takes it</h3>
+    <table class="table table-sm">
+      <tbody>
+        @for( r of d.regimens; track r.id ) {
+          <tr [class.ended]="!r.current">
+            <td>
+              <a [routerLink]="[ '/people', r.personId ]">{{ r.personName }}</a>
+            </td>
+            <td>{{ doseText( r ) }}</td>
+            <td>{{ daysOf( r ) }}</td>
+            <td>
+              from {{ r.startDate | date:'d MMMM y' }}
+              @if( r.endDate ) {
+                to {{ r.endDate | date:'d MMMM y' }}
+              }
+            </td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td>Nobody.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h3>Stock history</h3>
+    <table class="table table-sm">
+      <tbody>
+        @for( e of d.entries; track e.id ) {
+          <tr>
+            <td>{{ e.day | date:'d MMMM y' }}</td>
+            <td>{{ labelOf( e.kind ) }}{{ e.fromOrder ? ', from an order' : '' }}</td>
+            <td class="amount">{{ amountText( e.amount, d.medicine.form ) }}</td>
+            <td>{{ e.note }}</td>
+            <td class="actions">
+              <button type="button"
+                      class="btn btn-sm btn-secondary"
+                      (click)="deletingEntry.set( e )">
+                Delete
+              </button>
+            </td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td>Nothing yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if( isChanging() ) {
+    <medicine-dialog [detail]="d"
+                     (closed)="isChanging.set( false )"
+                     (saved)="show( $event )"></medicine-dialog>
+  }
+
+  @if( isAddingEntry() ) {
+    <entry-dialog [medicine]="d.medicine"
+                  (closed)="isAddingEntry.set( false )"
+                  (saved)="show( $event )"></entry-dialog>
+  }
+
+  @if( isDeleting() ) {
+    <confirm-dialog title="Delete medicine"
+                    [text]="d.medicine.fullName + ' and its stock are removed. Earlier doses and orders still name it.'"
+                    action="Delete"
+                    (closed)="isDeleting.set( false )"
+                    (confirmed)="delete()"></confirm-dialog>
+  }
+}
+
+@if( deletingEntry(); as e ) {
+  <confirm-dialog title="Delete entry"
+                  text="The stock is calculated as if this had never been entered."
+                  action="Delete"
+                  (closed)="deletingEntry.set( null )"
+                  (confirmed)="deleteEntry( e )"></confirm-dialog>
+}

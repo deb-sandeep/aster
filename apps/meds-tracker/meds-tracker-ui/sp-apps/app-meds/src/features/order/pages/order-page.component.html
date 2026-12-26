@@ -1,0 +1,87 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="All orders"
+                  icon="arrow-left"
+                  (action)="back()"></toolbar-action>
+  @if( store.order()?.state === 'PLACED' ) {
+    <toolbar-action type="spacer"></toolbar-action>
+    <toolbar-action name="Received"
+                    icon="box-seam"
+                    bsStyle="primary"
+                    (action)="receive()"></toolbar-action>
+    <toolbar-action name="Nothing will come"
+                    icon="x-lg"
+                    (action)="isCancelling.set( true )"></toolbar-action>
+  }
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.order(); as order ) {
+  <div class="page-content">
+    <h3>
+      {{ order.kind === 'EARLY' ? 'Early order' : 'Order' }} of {{ order.placedOn | date:'d MMMM y' }}
+    </h3>
+    <p>
+      @if( order.state === 'PLACED' ) {
+        It is expected on {{ order.expectedOn | date:'d MMMM' }}. Enter how many packs came,
+        also if it is 0.
+      }
+      @else {
+        {{ stateLabels[ order.state ] }} on {{ order.closedOn | date:'d MMMM' }}.
+      }
+    </p>
+
+    @if( order.state === 'PLACED' ) {
+      <label class="day">
+        Came on
+        <input type="date"
+               class="form-control form-control-sm"
+               [min]="order.placedOn"
+               [max]="today"
+               [value]="day()"
+               (input)="day.set( textOf( $event ) )">
+      </label>
+    }
+
+    <table class="table table-sm lines">
+      <thead>
+        <tr>
+          <th>Medicine</th>
+          <th>Ordered</th>
+          <th>Came</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for( item of order.items; track item.medicineId ) {
+          <tr>
+            <td class="name">{{ item.name }}</td>
+            <td data-label="Ordered">{{ item.ordered }} {{ packText( item.ordered, item ) }}</td>
+            @if( order.state === 'PLACED' ) {
+              <td class="buy"
+                  data-label="Came">
+                <input type="number"
+                       class="form-control form-control-sm"
+                       min="0"
+                       max="999"
+                       [attr.aria-label]="'Packs of ' + item.name + ' that came'"
+                       [value]="store.received()[ item.medicineId ]"
+                       (input)="store.setReceived( item.medicineId, +textOf( $event ) )">
+              </td>
+            }
+            @else {
+              <td data-label="Came">{{ item.received ?? 0 }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if( isCancelling() ) {
+  <confirm-dialog title="Nothing will come"
+                  text="The order is cancelled, and the next one makes up for it."
+                  action="Cancel the order"
+                  (closed)="isCancelling.set( false )"
+                  (confirmed)="cancel()"></confirm-dialog>
+}

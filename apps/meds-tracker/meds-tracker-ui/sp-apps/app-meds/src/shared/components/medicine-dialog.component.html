@@ -1,0 +1,100 @@
+<modal-dialog [title]="detail() ? 'Change medicine' : 'New medicine'"
+              [width]="560"
+              [height]="detail() ? 610 : 590"
+              [show]="true"
+              [(messages)]="messages"
+              (hide)="closed.emit()"
+              (confirm)="save()">
+  <div class="fields">
+    <div class="line">
+      <label class="wide">
+        Name
+        <input type="text"
+               class="form-control form-control-sm"
+               maxlength="100"
+               [value]="draft().name"
+               (input)="change( { name: textOf( $event ) } )">
+      </label>
+      <label>
+        Strength
+        <input type="text"
+               class="form-control form-control-sm"
+               maxlength="40"
+               placeholder="10 mg"
+               [value]="draft().strength ?? ''"
+               (input)="change( { strength: textOf( $event ) || null } )">
+      </label>
+    </div>
+
+    <div class="choices"
+         role="radiogroup"
+         aria-label="Form">
+      @for( form of forms; track form.id ) {
+        <label class="choice">
+          <input type="radio"
+                 name="form"
+                 [checked]="draft().form === form.id"
+                 [disabled]="detail()?.formFixed ?? false"
+                 (change)="setForm( form.id )">
+          {{ form.label }}
+        </label>
+      }
+    </div>
+
+    @if( detail()?.formFixed ) {
+      <p class="hint">The form is fixed, since stock and doses are counted in {{ units() }}.</p>
+    }
+
+    <div class="line pack">
+      <label>
+        Pack
+        <select class="form-select form-select-sm"
+                (change)="setPackType( $event )">
+          @for( type of packTypes; track type ) {
+            <option [value]="type"
+                    [selected]="draft().packType === type">{{ labelOf( type ) }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        {{ units() }} in it
+        <input type="number"
+               class="form-control form-control-sm"
+               min="1"
+               step="1"
+               [value]="draft().packSize"
+               (input)="change( { packSize: +textOf( $event ) } )">
+      </label>
+    </div>
+
+    <label>
+      Composition
+      <textarea class="form-control form-control-sm"
+                rows="2"
+                [value]="draft().composition ?? ''"
+                (input)="change( { composition: textOf( $event ) || null } )"></textarea>
+    </label>
+    <label>
+      What it does
+      <textarea class="form-control form-control-sm"
+                rows="2"
+                [value]="draft().purpose ?? ''"
+                (input)="change( { purpose: textOf( $event ) || null } )"></textarea>
+    </label>
+    <label>
+      How it acts
+      <textarea class="form-control form-control-sm"
+                rows="2"
+                [value]="draft().mechanism ?? ''"
+                (input)="change( { mechanism: textOf( $event ) || null } )"></textarea>
+    </label>
+    <label>
+      Notes
+      <textarea class="form-control form-control-sm"
+                rows="2"
+                [value]="draft().notes ?? ''"
+                (input)="change( { notes: textOf( $event ) || null } )"></textarea>
+    </label>
+  </div>
+  <span confirm-btn-text>Save</span>
+</modal-dialog>

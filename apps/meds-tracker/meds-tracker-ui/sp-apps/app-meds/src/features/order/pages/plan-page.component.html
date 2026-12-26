@@ -1,0 +1,142 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action [name]="isCopied() ? 'Copied' : 'Copy list'"
+                  icon="clipboard"
+                  [disabled]="store.toBuy().length === 0"
+                  (action)="copy()"></toolbar-action>
+  <toolbar-action name="Mark as placed"
+                  icon="check-lg"
+                  bsStyle="primary"
+                  [disabled]="store.toBuy().length === 0"
+                  (action)="isPlacing.set( true )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.plan(); as plan ) {
+  <div class="page-content">
+    <h3>
+      @if( kind === 'EARLY' ) {
+        Buy early, before the order of {{ plan.orderDate | date:'d MMMM' }}
+      }
+      @else {
+        Order for {{ plan.orderDate | date:'d MMMM' }}
+      }
+    </h3>
+    <p class="hint">
+      If it is ordered on {{ plan.buyOn | date:'d MMMM' }}, it arrives on
+      {{ plan.arrivesOn | date:'d MMMM' }} and lasts until {{ plan.coversUntil | date:'d MMMM' }}.
+    </p>
+
+    @if( store.uncounted() > 0 ) {
+      <p class="warning">
+        {{ store.uncounted() }} not counted yet, so the order takes them as empty.
+        <a routerLink="/count">Count</a>
+      </p>
+    }
+
+    @if( isListShown() ) {
+      <pre>{{ store.list() }}</pre>
+    }
+
+    <table class="table table-sm lines">
+      <thead>
+        <tr>
+          <th>Medicine</th>
+          <th class="amount">Left then</th>
+          <th class="amount">Needed</th>
+          <th>Buy</th>
+          <th>Lasts until</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for( line of plan.lines; track line.medicineId ) {
+          <tr [class.nothing]="line.packs === 0">
+            <td class="name">
+              <a [routerLink]="[ '/medicines', line.medicineId ]">{{ line.name }}</a>
+            </td>
+            <td class="amount"
+                data-label="Left then">
+              {{ line.counted ? amountText( line.left, line.form ) : 'Not counted' }}
+              @if( line.onTheWay > 0 ) {
+                <div class="hint">+ {{ line.onTheWay }} on the way</div>
+              }
+            </td>
+            <td class="amount"
+                data-label="Needed">{{ amountText( line.needed, line.form ) }}</td>
+            <td class="buy">
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      [attr.aria-label]="'One less of ' + line.name"
+                      [disabled]="line.packs === 0"
+                      (click)="store.changePacks( line, line.packs - 1 )">
+                &minus;
+              </button>
+              <input type="number"
+                     class="form-control form-control-sm"
+                     min="0"
+                     max="999"
+                     [attr.aria-label]="'Packs of ' + line.name"
+                     [value]="line.packs"
+                     (change)="store.changePacks( line, numberOf( $event ) )">
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      [attr.aria-label]="'One more of ' + line.name"
+                      (click)="store.changePacks( line, line.packs + 1 )">
+                +
+              </button>
+              <span class="pack">{{ packText( line.packs, line ) }}</span>
+              @if( line.packs !== line.suggested ) {
+                <button type="button"
+                        class="btn btn-sm btn-link"
+                        (click)="store.changePacks( line, line.suggested )">
+                  Suggested: {{ line.suggested }}
+                </button>
+              }
+            </td>
+            <td data-label="Lasts until"
+                [class.short]="line.lastsUntil !== null && line.lastsUntil < plan.coversUntil">
+              @if( line.lastsUntil ) {
+                {{ line.lastsUntil | date:'d MMMM' }}
+              }
+              @else {
+                Over a year
+              }
+            </td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="5">
+              {{ kind === 'EARLY' ? 'Nothing runs out early.' : 'Nobody takes a medicine.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if( store.orders().length > 0 ) {
+      <h3>Earlier orders</h3>
+      <table class="table table-sm orders">
+        <tbody>
+          @for( order of store.orders(); track order.id ) {
+            <tr>
+              <td>
+                <a [routerLink]="[ '/order', order.id ]">{{ order.placedOn | date:'d MMMM y' }}</a>
+              </td>
+              <td>{{ order.kind === 'EARLY' ? 'Early' : 'Monthly' }}</td>
+              <td>{{ stateLabels[ order.state ] }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+}
+
+@if( isPlacing() ) {
+  <confirm-dialog title="Mark as placed"
+                  text="Have you ordered exactly this? The numbers can't be changed afterwards."
+                  action="Yes, ordered"
+                  (closed)="isPlacing.set( false )"
+                  (confirmed)="place()"></confirm-dialog>
+}

@@ -1,0 +1,159 @@
+/** Days are texts such as '2027-02-01', and amounts are in the unit of the medicine. */
+export type Day = string ;
+
+export type Form = 'TABLET' | 'CAPSULE' | 'SYRUP' | 'SPRAY' ;
+export type PackType = 'STRIP' | 'BOTTLE' | 'UNIT' ;
+export type DayPattern = 'DAILY' | 'WEEKDAYS' | 'INTERVAL' ;
+export type EntryKind = 'COUNT' | 'RECEIVED' | 'RETURNED' | 'DISCARDED' | 'CORRECTION' ;
+export type OrderKind = 'MONTHLY' | 'EARLY' ;
+export type OrderState = 'PLACED' | 'RECEIVED' | 'CANCELLED' ;
+
+export interface Medicine {
+  id:number ;
+  name:string ;
+  strength:string | null ;
+  fullName:string ;
+  form:Form ;
+  packType:PackType ;
+  packSize:number ;
+  left:number ;
+  onTheWay:number ;
+  // Null if that is far away, or nobody takes it
+  runsOut:Day | null ;
+  inUse:boolean ;
+  // Whether anybody has said yet how much there is
+  counted:boolean ;
+  lastCounted:Day | null ;
+  lastReceived:Day | null ;
+}
+
+export interface MedicineInput {
+  name:string ;
+  strength:string | null ;
+  form:Form ;
+  packType:PackType ;
+  packSize:number ;
+  composition:string | null ;
+  purpose:string | null ;
+  mechanism:string | null ;
+  notes:string | null ;
+}
+
+export interface StockEntry {
+  id:number ;
+  day:Day ;
+  kind:EntryKind ;
+  amount:number ;
+  note:string | null ;
+  fromOrder:boolean ;
+}
+
+export interface MedicineDetail {
+  medicine:Medicine ;
+  composition:string | null ;
+  purpose:string | null ;
+  mechanism:string | null ;
+  notes:string | null ;
+  formFixed:boolean ;
+  regimens:Regimen[] ;
+  entries:StockEntry[] ;
+}
+
+export interface RegimenInput {
+  medicineId:number ;
+  morning:number ;
+  afternoon:number ;
+  evening:number ;
+  night:number ;
+  dayPattern:DayPattern ;
+  weekdays:string[] ;
+  intervalDays:number | null ;
+  startDate:Day ;
+  endDate:Day | null ;
+  note:string | null ;
+}
+
+export interface Regimen extends RegimenInput {
+  id:number ;
+  personId:number ;
+  personName:string ;
+  medicineName:string ;
+  form:Form ;
+  // It lasts today, or begins later
+  current:boolean ;
+}
+
+export interface Person {
+  id:number ;
+  name:string ;
+  regimens:Regimen[] ;
+}
+
+export interface PlanLine {
+  medicineId:number ;
+  name:string ;
+  form:Form ;
+  packType:PackType ;
+  packSize:number ;
+  left:number ;
+  onTheWay:number ;
+  needed:number ;
+  suggested:number ;
+  packs:number ;
+  runsOut:Day | null ;
+  buyBy:Day | null ;
+  lastsUntil:Day | null ;
+  counted:boolean ;
+}
+
+/** What to buy, before it is ordered. */
+export interface Plan {
+  kind:OrderKind ;
+  orderDate:Day ;
+  buyOn:Day ;
+  arrivesOn:Day ;
+  coversUntil:Day ;
+  lines:PlanLine[] ;
+}
+
+export interface OrderItem {
+  medicineId:number ;
+  name:string ;
+  form:Form ;
+  packType:PackType ;
+  packSize:number ;
+  ordered:number ;
+  received:number | null ;
+}
+
+export interface Order {
+  id:number ;
+  kind:OrderKind ;
+  state:OrderState ;
+  orderDate:Day ;
+  placedOn:Day ;
+  expectedOn:Day ;
+  closedOn:Day | null ;
+  coversUntil:Day ;
+  items:OrderItem[] ;
+}
+
+export interface Schedule {
+  orderDay:number ;
+  deliveryDays:number ;
+  marginDays:number ;
+  noticeDays:number ;
+}
+
+export interface Overview {
+  today:Day ;
+  people:number ;
+  regimens:number ;
+  noticeOn:Day ;
+  next:Plan ;
+  early:Plan ;
+  waiting:Order[] ;
+  medicines:Medicine[] ;
+  // Names of people, by medicine
+  takenBy:Record<string, string[]> ;
+}

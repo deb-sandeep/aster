@@ -1,0 +1,77 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Save"
+                  icon="check-lg"
+                  bsStyle="primary"
+                  [disabled]="store.counted().length === 0"
+                  (action)="store.save()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action type="checkbox"
+                  name="Also what nobody takes"
+                  (toggled)="store.withUnused.set( $event )"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <p class="hint">
+    {{ today | date:'d MMMM' }}, before today's doses. What you leave empty isn't counted.
+  </p>
+
+  @for( row of store.rows(); track row.medicine.id ) {
+    <div class="medicine">
+      <div class="name">
+        {{ row.medicine.fullName }}
+        <div class="hint">
+          @if( row.medicine.counted ) {
+            Expected: {{ amountText( row.medicine.left, row.medicine.form ) }}
+          }
+          @else {
+            Never counted
+          }
+        </div>
+      </div>
+      <label>
+        Full {{ packName( row.medicine.packType, 2 ) }} of {{ row.medicine.packSize }}
+        <input type="number"
+               class="form-control form-control-sm"
+               inputmode="numeric"
+               min="0"
+               step="1"
+               [value]="row.full"
+               (input)="store.set( row.medicine, { full: textOf( $event ) } )">
+      </label>
+      <label>
+        Open: {{ infoOf( row.medicine.form ).units }}
+        <input type="number"
+               class="form-control form-control-sm"
+               inputmode="decimal"
+               min="0"
+               [step]="infoOf( row.medicine.form ).step"
+               [placeholder]="row.assumedOpen === null ? '' : 'as calculated: ' + row.assumedOpen"
+               [value]="row.open"
+               (input)="store.set( row.medicine, { open: textOf( $event ) } )">
+      </label>
+      <div class="parts">
+        @if( row.medicine.form === 'SYRUP' ) {
+          @for( p of parts; track p.part ) {
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    [attr.aria-label]="p.label + ' of a bottle of ' + row.medicine.fullName"
+                    (click)="fill( row.medicine, p.part )">
+              {{ p.label }}
+            </button>
+          }
+        }
+      </div>
+      <div class="total">
+        @if( row.total !== null ) {
+          <strong>{{ amountText( row.total, row.medicine.form ) }}</strong>
+        }
+        <div class="hint">{{ difference( row ) }}</div>
+      </div>
+    </div>
+  }
+  @empty {
+    <p>Nobody takes a medicine.</p>
+  }
+</div>
