@@ -83,6 +83,14 @@ td {
     background-color: #7fb58a;
 }
 
+.swatch.order-day {
+    width: 3px;
+    height: 14px;
+    margin-right: 3px;
+    vertical-align: middle;
+    background-color: #ff0000;
+}
+
 .swatch.gap {
     background-color: #c0392b;
 }

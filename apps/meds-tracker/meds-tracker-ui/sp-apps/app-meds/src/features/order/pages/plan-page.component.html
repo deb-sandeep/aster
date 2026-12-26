@@ -170,7 +170,9 @@
                           [to]="store.lastDay"></time-scale>
               <time-line [from]="store.firstDay"
                          [to]="store.lastDay"
-                         [segments]="row.segments"></time-line>
+                         [segments]="row.segments"
+                         [marked]="plan.buyOn"
+                         markedTitle="Day of this order"></time-line>
             </td>
           </tr>
         }
@@ -199,6 +201,7 @@
     @if( plan.lines.length > 0 ) {
       <p class="hint legend">
         <span class="swatch stock"></span> Your stock, from today
+        <span class="swatch order-day"></span> Day of this order, {{ plan.buyOn | date:'d MMMM' }}
         <span class="swatch order"></span> This order
         <span class="swatch gap"></span> Nothing left
         <span class="swatch goal"></span> Next order on {{ store.nextOrder() | date:'d MMMM' }}, with

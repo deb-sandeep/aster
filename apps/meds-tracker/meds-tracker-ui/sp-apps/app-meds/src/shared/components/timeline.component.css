@@ -42,6 +42,16 @@
     background-color: #222;
 }
 
+/* Above the line of a month, which is often the same day */
+.marked-day {
+    position: absolute;
+    top: -6px;
+    width: 3px;
+    height: 24px;
+    margin-left: -1px;
+    background-color: #ff0000;
+}
+
 /* Lines are only to look at, so that the parts below show their titles */
 .week,
 .month {

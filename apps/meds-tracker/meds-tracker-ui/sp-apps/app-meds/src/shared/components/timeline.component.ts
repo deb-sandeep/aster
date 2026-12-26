@@ -41,6 +41,12 @@ function percentOf( day:Day | null, from:Day, to:Day ):number {
         <div class="month"
              [style.left.%]="left"></div>
       }
+
+      @if( marked(); as day ) {
+        <div class="marked-day"
+             [title]="markedTitle()"
+             [style.left.%]="leftOf( day )"></div>
+      }
     </div>
   `,
   styleUrl: './timeline.component.css'
@@ -50,6 +56,9 @@ export class TimelineComponent {
   from = input.required<Day>() ;
   to = input.required<Day>() ;
   segments = input.required<Segment[]>() ;
+  // Gets a red line
+  marked = input<Day | null>( null ) ;
+  markedTitle = input( '' ) ;
 
   protected parts = computed( () => this.segments().map( s => {
     const left = percentOf( s.from, this.from(), this.to() ) ;
@@ -65,7 +74,11 @@ export class TimelineComponent {
   protected months = computed( () => this.place( monthStarts( this.from(), this.to() ) ) ) ;
 
   private place( days:Day[] ):number[] {
-    return days.map( d => percentOf( d, this.from(), this.to() ) ) ;
+    return days.map( d => this.leftOf( d ) ) ;
+  }
+
+  protected leftOf( day:Day ):number {
+    return percentOf( day, this.from(), this.to() ) ;
   }
 }
 
