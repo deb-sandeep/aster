@@ -191,3 +191,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 17 | 2026-12-26 | The description can't be changed by hand |
 | 18 | 2026-12-26 | A medicine lists its chemicals, and each has a page |
 | 19 | 2026-12-26 | Monthly doses, and "Weekly" instead of "Some weekdays" |
+| 20 | 2026-12-26 | Stronger colors for the bars, and the yellow part covers only their lower half |

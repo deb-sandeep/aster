@@ -1,3 +1,12 @@
+/* The bars of the overview and the order, and their legend. They differ in brightness too */
+:root {
+    --bar-stock: #1f5fa8;
+    --bar-order: #35b34a;
+    --bar-gap: #a3001b;
+    --bar-goal: #ffb400;
+    --bar-marked-day: #ff0000;
+}
+
 /* Bootstrap's small controls, one pixel smaller like the text of the pages */
 .page-content .btn-sm,
 .page-content .form-control-sm,

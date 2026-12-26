@@ -76,11 +76,11 @@ td {
 }
 
 .swatch.stock {
-    background-color: #7d9bb5;
+    background-color: var( --bar-stock );
 }
 
 .swatch.order {
-    background-color: #7fb58a;
+    background-color: var( --bar-order );
 }
 
 .swatch.order-day {
@@ -88,15 +88,19 @@ td {
     height: 14px;
     margin-right: 3px;
     vertical-align: middle;
-    background-color: #ff0000;
+    background-color: var( --bar-marked-day );
 }
 
 .swatch.gap {
-    background-color: #c0392b;
+    background-color: var( --bar-gap );
 }
 
 .swatch.goal {
-    background-color: rgba( 255, 193, 7, 0.6 );
+    background-color: var( --bar-goal );
+}
+
+.legend {
+    color: #222;
 }
 
 .discount {

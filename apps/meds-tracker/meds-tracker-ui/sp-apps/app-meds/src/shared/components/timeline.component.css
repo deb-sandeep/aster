@@ -13,20 +13,23 @@
 }
 
 .stock {
-    background-color: #7d9bb5;
+    background-color: var( --bar-stock );
 }
 
 .order {
-    background-color: #7fb58a;
+    background-color: var( --bar-order );
 }
 
 .short,
 .gap {
-    background-color: #c0392b;
+    background-color: var( --bar-gap );
 }
 
+/* Only the lower half, so that the bar below keeps its color and shows where it ends */
 .goal {
-    background-color: rgba( 255, 193, 7, 0.6 );
+    top: 50%;
+    height: 50%;
+    background-color: var( --bar-goal );
 }
 
 .week {
@@ -49,7 +52,7 @@
     width: 3px;
     height: 24px;
     margin-left: -1px;
-    background-color: #ff0000;
+    background-color: var( --bar-marked-day );
 }
 
 /* Lines are only to look at, so that the parts below show their titles */
