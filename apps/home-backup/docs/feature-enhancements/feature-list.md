@@ -28,3 +28,4 @@ Films of all days, one day or one topic, with hours, streaks and milestones.
 | 2026-12-25 | **One screen**, 1.2.1. The film of the journey and the heatmap fit on the screen together. | [decisions](2026-12-25/screenshot-journey/decisions.md) |
 | 2026-12-25 | **Only sessions in the films of topics**, 1.2.2. The dashboards between them are left out. | [decisions](2026-12-25/screenshot-journey/decisions.md) |
 | 2026-12-25 | **Topics by subject**, 1.2.3. In three columns, with the hours of each subject. | [decisions](2026-12-25/screenshot-journey/decisions.md) |
+| 2026-12-26 | **A calmer player**, 1.2.4. Its text no longer moves the page, and a paused film stays paused. | [decisions](2026-12-25/screenshot-journey/decisions.md) |

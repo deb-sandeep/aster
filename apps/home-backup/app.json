@@ -2,7 +2,7 @@
   "contract": 1,
   "id": "home-backup",
   "name": "Home Backup",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "section": "Backups",
   "server": { "port": 9102 },
   "spas": [

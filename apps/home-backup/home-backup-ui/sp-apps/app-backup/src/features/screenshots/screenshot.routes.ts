@@ -5,13 +5,14 @@ import { DayPageComponent } from './pages/day-page.component' ;
 import { JourneyPageComponent } from './pages/journey-page.component' ;
 import { MonthPageComponent } from './pages/month-page.component' ;
 import { TopicPageComponent } from './pages/topic-page.component' ;
+import { PlaybackStore } from './state/playback.store' ;
 import { ScreenshotsStore } from './state/screenshots.store' ;
 import { StudyStore } from './state/study.store' ;
 
 export function screenshotRoutes( path:string ):Route {
   return {
     path,
-    providers: [ ScreenshotsStore, StudyStore, Alert.AlertService ],
+    providers: [ PlaybackStore, ScreenshotsStore, StudyStore, Alert.AlertService ],
     children: [
       { path: '', title: 'The Journey', component: JourneyPageComponent },
       { path: 'archive', title: 'Screenshot Archive', component: ArchivePageComponent },

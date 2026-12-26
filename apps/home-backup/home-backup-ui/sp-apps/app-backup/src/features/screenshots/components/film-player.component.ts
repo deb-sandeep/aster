@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common' ;
 import { Component, computed, DestroyRef, effect, ElementRef, inject, input, model, signal,
          untracked, viewChild } from '@angular/core' ;
 import { Screenshot, ScreenshotApiService } from '../api/screenshot-api.service' ;
+import { PlaybackStore } from '../state/playback.store' ;
 
 /** A part of the film that one can jump to. */
 export interface Chapter {
@@ -41,13 +42,17 @@ const KEPT_BEHIND = 4 ;
 export class FilmPlayerComponent {
 
   private api = inject( ScreenshotApiService ) ;
+  private playback = inject( PlaybackStore ) ;
   private document = inject( DOCUMENT ) ;
   private host = inject<ElementRef<HTMLElement>>( ElementRef ).nativeElement ;
   private canvas = viewChild.required<ElementRef<HTMLCanvasElement>>( 'canvas' ) ;
 
   shots = input.required<Screenshot[]>() ;
 
-  /** Another name is another film, which starts to play. Its images can change meanwhile. */
+  /**
+   * Another name is another film, which starts to play unless the user has paused the
+   * last one. Its images can change meanwhile.
+   */
   film = input.required<string>() ;
   chapters = input<Chapter[]>( [] ) ;
   startSpeed = input( 4 ) ;
@@ -108,10 +113,13 @@ export class FilmPlayerComponent {
     } ) ;
     effect( () => {
       this.film() ;
-      untracked( () => {
-        this.speed.set( this.startSpeed() ) ;
-        this.playing.set( this.shots().length > 1 && !this.prefersStill() ) ;
-      } ) ;
+      untracked( () => this.speed.set( this.startSpeed() ) ) ;
+    } ) ;
+    effect( () => {
+      this.film() ;
+      if( !this.playback.isKnown() ) return ;
+      untracked( () => this.playing.set(
+        this.shots().length > 1 && !this.playback.paused() && !this.prefersStill() ) ) ;
     } ) ;
     // Also for a jump from outside
     effect( () => {
@@ -129,7 +137,7 @@ export class FilmPlayerComponent {
   }
 
   protected toggle() {
-    this.playing.update( playing => !playing ) ;
+    this.setPlaying( !this.playing() ) ;
     this.ended.set( false ) ;
     this.sinceStep = 0 ;
     if( this.playing() && this.index() === this.shots().length - 1 ) {
@@ -144,7 +152,7 @@ export class FilmPlayerComponent {
   }
 
   protected step( offset:number ) {
-    this.playing.set( false ) ;
+    this.setPlaying( false ) ;
     this.seek( this.index() + offset ) ;
   }
 
@@ -194,6 +202,11 @@ export class FilmPlayerComponent {
     }
     event.preventDefault() ;
     this.wake() ;
+  }
+
+  private setPlaying( playing:boolean ) {
+    this.playing.set( playing ) ;
+    this.playback.setPaused( !playing ) ;
   }
 
   // ---------------- The film -------------------------------------------------
