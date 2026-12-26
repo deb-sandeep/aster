@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router' ;
 import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
          ToolbarActionComponent } from '@aster/client-core' ;
 import { daysText } from '../../../shared/entities/day' ;
-import { amountText, packText } from '../../../shared/entities/form' ;
+import { packText, stockText } from '../../../shared/entities/form' ;
 import { OverviewStore } from '../state/overview.store' ;
 
 @Component( {
@@ -18,8 +18,8 @@ export class OverviewPageComponent implements OnInit {
 
   protected store = inject( OverviewStore ) ;
 
-  protected readonly amountText = amountText ;
   protected readonly packText = packText ;
+  protected readonly stockText = stockText ;
   protected readonly daysText = daysText ;
 
   ngOnInit() {

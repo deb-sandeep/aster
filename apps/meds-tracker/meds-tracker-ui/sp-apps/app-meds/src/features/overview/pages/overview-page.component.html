@@ -119,7 +119,7 @@
                   <a [routerLink]="[ '/medicines', row.medicine.id ]">{{ row.medicine.name }}</a>
                 </td>
                 <td>{{ row.takenBy }}</td>
-                <td class="amount">{{ amountText( row.medicine.left, row.medicine.form ) }}</td>
+                <td class="amount">{{ stockText( row.medicine.left, row.medicine ) }}</td>
                 <td>
                   @if( row.medicine.runsOut ) {
                     {{ row.medicine.runsOut | date:'d MMMM' }}

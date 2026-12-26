@@ -23,7 +23,7 @@
         {{ row.medicine.name }}
         <div class="hint">
           @if( row.medicine.counted ) {
-            Expected: {{ amountText( row.medicine.left, row.medicine.form ) }}
+            Expected: {{ stockText( row.medicine.left, row.medicine ) }}
           }
           @else {
             Never counted
@@ -65,7 +65,7 @@
       </div>
       <div class="total">
         @if( row.total !== null ) {
-          <strong>{{ amountText( row.total, row.medicine.form ) }}</strong>
+          <strong>{{ stockText( row.total, row.medicine ) }}</strong>
         }
         <div class="hint">{{ difference( row ) }}</div>
       </div>

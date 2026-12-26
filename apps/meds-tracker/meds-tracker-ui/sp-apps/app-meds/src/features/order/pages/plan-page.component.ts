@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router' ;
 import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
          ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
-import { amountText, packText } from '../../../shared/entities/form' ;
+import { packText, stockText } from '../../../shared/entities/form' ;
 import { OrderKind, OrderState } from '../../../shared/entities/meds' ;
 import { PlanStore } from '../state/plan.store' ;
 
@@ -33,8 +33,8 @@ export class PlanPageComponent implements OnInit {
   // For browsers that don't let a page copy, as over plain HTTP
   protected isListShown = signal( false ) ;
 
-  protected readonly amountText = amountText ;
   protected readonly packText = packText ;
+  protected readonly stockText = stockText ;
   protected readonly stateLabels = STATE_LABELS ;
 
   ngOnInit() {

@@ -56,13 +56,13 @@
             </td>
             <td class="amount"
                 data-label="Left then">
-              {{ line.counted ? amountText( line.left, line.form ) : 'Not counted' }}
+              {{ line.counted ? stockText( line.left, line ) : 'Not counted' }}
               @if( line.onTheWay > 0 ) {
-                <div class="hint">+ {{ line.onTheWay }} on the way</div>
+                <div class="hint">+ {{ stockText( line.onTheWay, line ) }} on the way</div>
               }
             </td>
             <td class="amount"
-                data-label="Needed">{{ amountText( line.needed, line.form ) }}</td>
+                data-label="Needed">{{ stockText( line.needed, line ) }}</td>
             <td class="buy">
               <button type="button"
                       class="btn btn-sm btn-outline-secondary"
