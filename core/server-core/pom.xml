@@ -4,12 +4,12 @@
     <parent>
         <groupId>com.sandy.aster</groupId>
         <artifactId>aster-parent</artifactId>
-        <version>1.3.0</version>
+        <version>1.4.0-SNAPSHOT</version>
         <relativePath/>
     </parent>
 
     <artifactId>server-core</artifactId>
-    <version>1.3.0</version>
+    <version>1.4.0-SNAPSHOT</version>
     <name>Aster server core</name>
     <description>What every Aster server shares</description>
 
@@ -72,7 +72,7 @@
         <dependency>
             <groupId>com.sandy.aster</groupId>
             <artifactId>server-rules</artifactId>
-            <version>1.3.0</version>
+            <version>1.4.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
