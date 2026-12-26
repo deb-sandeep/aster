@@ -39,7 +39,7 @@ The rules, and who notices when one is broken.
 | Know the user only from the `X-Aster-*` headers. No login or password of its own | Nobody |
 | Give every API an access rule, and check in code what depends on data | The gateway applies the rules. Nobody checks that they are right |
 | Use only its own schema, `aster_<id>` | The database login, which can't use others |
-| Write only to its own folders in `data/`, `logs/` and `status/` | Nobody |
+| Write only to its own folders in `data/`, `logs/`, `status/` and `alerts/` | Nobody |
 | Use another application only through its API | Nobody |
 | Stop within 20 seconds when asked | `launchd` ends it after 30 |
 | Keep passwords and addresses out of the repository | The pre-commit hook finds common cases |
@@ -280,6 +280,41 @@ An application without server core can write such files itself. Write to another
 **With server core, the folder belongs to core.** When the server starts, it deletes the files of jobs that aren't in its configuration. So a script beside the
 server can't report there by itself: let a job of the server run the script.
 
+### Alert files
+
+How an application says that something needs attention.
+
+Each event is a file of its own in `$ASTER_HOME/alerts/<id>/`. Server core writes them: see [Raising an alert](#raising-an-alert). This one is from the sample:
+
+```json
+{
+  "event": "raise",
+  "key": "board-full",
+  "severity": "warning",
+  "title": "The board is full",
+  "detail": "Somebody couldn't add a note. Finish some, or raise the limit.",
+  "link": "board/",
+  "role": "operator",
+  "at": "2026-12-26T05:30:00.120Z"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `event` | `raise` or `resolve`. For `resolve`, only `key` and `at` are needed |
+| `key` | Names the problem within the application. Letters, digits, `.`, `_`, `/` and `-`, up to 100 |
+| `severity` | `info`, `warning`, `error` or `critical` |
+| `title` | One line, up to 200 characters. It is also mailed |
+| `detail` | Plain text. Optional |
+| `link` | A page of the application, as `<spa>/<path>`. Optional |
+| `role` | Users with this role in the application see it too. Without it, only admins do |
+| `at` | When it happened |
+
+- **The gateway takes them in every 5 seconds**, in the order of their names, and deletes them. So begin the name with the time, end it with `.json`, and as
+  with job status files, write to another name first and then rename.
+- **The same key again**, while the problem lasts, adds an occurrence. After `resolve`, it is a new alert.
+- A file that isn't valid is renamed to `.bad`, and the gateway's log says why.
+
 ### Starting and stopping
 
 How the server is run on the machine, and what it has to expect.
@@ -342,7 +377,7 @@ One parent, one dependency, and three settings that matter.
 <parent>
     <groupId>com.sandy.aster</groupId>
     <artifactId>aster-parent</artifactId>
-    <version>1.2.0</version>
+    <version>1.3.0</version>
     <relativePath/>
 </parent>
 
@@ -350,7 +385,7 @@ One parent, one dependency, and three settings that matter.
 <version>1.0.0</version>
 
 <properties>
-    <server-core.version>1.2.0</server-core.version>
+    <server-core.version>1.3.0</server-core.version>
     <!-- The same code gives the same jar, so a UI-only release needs no restart -->
     <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
 </properties>
@@ -675,6 +710,36 @@ public String executeJob( JobContext ctx, JobState state ) {
 
 Without `checkpoint()`, the state is saved only if the whole run succeeds.
 
+### Raising an alert
+
+For what somebody should know, even if nobody looks at the application.
+
+**A failed or overdue job, and a server that is down, are reported without your help.** Raise an alert only for what the gateway can't see. The sample does it
+when its board is full:
+
+```java
+alerts.raise( Alert.of( Severity.WARNING, BOARD_FULL, "The board is full" )
+                   .withDetail( "Somebody couldn't add a note. Finish some, or raise the limit." )
+                   .withLink( "board/" ).withRole( "operator" ) ) ;
+```
+
+`Alerts` is a bean of server core, from version 1.3.0. When the problem is over, end it. That does nothing if there was none:
+
+```java
+alerts.resolve( BOARD_FULL ) ;
+```
+
+| Severity | For | Mailed |
+|---|---|---|
+| `INFO` | Good to know | No |
+| `WARNING` | Can wait until tomorrow | In a summary, once a day |
+| `ERROR` | Something doesn't work | At once |
+| `CRITICAL` | Data or the whole application is at risk | At once |
+
+- **One key for each problem**, not for each time it happens. Put what changes, such as a number, in the title or detail.
+- **Nothing private in the title.** Mails leave the house. The detail stays on the page.
+- Raising never fails, and works while the gateway is down. It isn't undone if the transaction around it is.
+
 ### Files and other machines
 
 Where the server may write, and what macOS can forbid.
@@ -828,13 +893,13 @@ What `package.json` and `angular.json` need for Aster.
     "build": "ng build app-board && ng build app-control"
   },
   "dependencies": {
-    "@aster/client-core": "file:../../../core/client-core/releases/aster-client-core-1.1.0.tgz"
+    "@aster/client-core": "file:../../../core/client-core/releases/aster-client-core-1.5.0.tgz"
   }
 }
 ```
 
 - `build` must build every SPA of the manifest.
-- Take the newest client core in `core/client-core/releases/`. The sample may be behind.
+- Take the newest client core in `core/client-core/releases/`.
 - Commit `package-lock.json`. The build installs exactly what is in it.
 
 In `angular.json`, for each SPA:

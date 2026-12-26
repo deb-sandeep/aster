@@ -27,7 +27,7 @@ The common services and management that an application gets by docking.
 | For | An application gets |
 |---|---|
 | Its users | A tile on the launchpad, the shared login, roles, and HTTPS |
-| Its administrators | Start, stop and restart, health, logs, history of events, and a warning when a job fails |
+| Its administrators | Start, stop and restart, health, logs, history of events, and alerts when something fails |
 | Its releases | Build, tests on both databases, deployment with a health check, and a way back |
 | Its data | A schema and login of its own, and a nightly backup of the schema and configuration |
 | Its developers | [Core libraries](#core-libraries) for errors, jobs, settings and logs, and for pages that look and behave alike |
@@ -127,6 +127,32 @@ Work on a schedule, with a history and a warning when it fails. Comes with serve
 
 An application without server core can report its jobs too, by writing the same status files.
 
+#### Alerts
+
+One place for everything that needs attention, and mails about it.
+
+- **A bell in the header of every page** shows how many alerts are unread, in red if something is broken now. It leads to the page with all of them.
+- **Failed and overdue jobs, and servers that are down for 2 minutes**, are noticed by the gateway. Applications can report anything else.
+- **A problem is one alert** from its beginning to its end. Repeats are counted.
+- **Each user** marks alerts as read or pins them. Admins see all, others only those for their role.
+- **Mails:** errors at once, warnings in a summary at 08:00. They have only titles and a link.
+- Alerts are deleted after 90 days, unless they are pinned.
+
+Mails are off until the gateway's external configuration has these settings. Many mail accounts need an app password. Restart the gateway afterwards:
+
+```properties
+aster.gateway.mail.to=me@example.com
+aster.gateway.mail.public-url=https://aster.example.com
+spring.mail.host=smtp.example.com
+spring.mail.port=587
+spring.mail.username=me@example.com
+spring.mail.password=change-me
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.required=true
+```
+
+If the server itself or the internet is down, no mail can be sent.
+
 #### Settings
 
 Values that can change while an application runs. Comes with server core.
@@ -213,6 +239,7 @@ It sets itself up when the server starts. The application needs only its ID, por
 | Settings | Values in the database that change while the server runs | `@NVPConfig`, `NVPManager` |
 | Saved choices | Any small piece of data that pages want to keep, for one user or for all | `ClientDataStore`, and its API |
 | Jobs | Schedule, history, memory between runs, status for the gateway | `AsterJob`, `JobManager` |
+| Alerts | Reporting a problem to the gateway, and that it is over | `Alerts` |
 | Logs | Files, format, clean-up, and an ID for each request and run | Nothing to do |
 | Database | Core's own tables, then the application's numbered scripts | Scripts in `db/migration` |
 | Safe defaults | Listens only on `127.0.0.1`, answers health checks, and lets requests finish before it stops | Nothing to do |
@@ -254,7 +281,7 @@ What Angular pages get from the package `@aster/client-core`.
 
 | Service | What the application can leave to it | Used through |
 |---|---|---|
-| Frame | Header, menu on the left, user name and logout, page titles, common look and fonts | `bootstrapAsterApp` |
+| Frame | Header with the bell for alerts, menu on the left, user name and logout, page titles, common look and fonts | `bootstrapAsterApp` |
 | Login handling | Who is logged in. When a session ends, it leads to the login and back to the same page, and warns first if a page reports unsaved work | `SessionService` |
 | Server calls | Addresses, unpacking answers, a wait dialog, and errors as messages fit for the user | `RemoteService`, `DownloadService` |
 | Page parts | Title, toolbar, messages, dialogs, text that can be edited in place | `page-title`, `page-toolbar`, `alerts-display`, `modal-dialog`, `editable-input` |
@@ -407,6 +434,7 @@ How the gateway notices trouble, and who decides what runs.
 - The gateway asks each application for its health every 5 seconds.
 - **Jobs** report through small files in `$ASTER_HOME/status/<id>/`. The gateway reads them, and notices a failed or overdue job even if its application is
   stopped.
+- **Alerts** come the same way: applications leave files in `$ASTER_HOME/alerts/<id>/`, and the gateway takes them in every 5 seconds.
 - **Only `launchd` knows what should run.** The gateway and `aster-ctl` both ask it, so they can't disagree. A stopped application stays stopped after a
   reboot.
 
@@ -473,6 +501,7 @@ Everything of Aster is in one folder, `$ASTER_HOME`.
 
 ```tree
 $ASTER_HOME/
+├── alerts/<id>/               alerts that the gateway hasn't taken in yet
 ├── apps/<id>/
 │   ├── releases/<version>/    manifest, server and pages
 │   └── current                link to the release in use
@@ -514,5 +543,5 @@ Why the platform is built this way.
 | Folder and manifest as the registry | No extra service. Works by copying files |
 | `launchd` for processes | Already on the server, and independent of the gateway |
 | Core as versioned libraries | Applications move to a new one when they are ready |
-| Job status in files | A job never depends on the gateway |
+| Job status and alerts in files | A job never depends on the gateway, and no alert gets lost while it is down |
 | Everything under one address | One cookie and one certificate, and no exceptions for calls between sites |

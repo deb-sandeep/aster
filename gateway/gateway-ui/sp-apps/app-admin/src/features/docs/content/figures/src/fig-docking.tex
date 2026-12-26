@@ -15,7 +15,7 @@
 \node[db, minimum width=25mm, minimum height=11mm] (sch) at (-2.8,-6.2) {\code{aster\_<id>}};
 \node[own] (dat) at (0,-6.2) {\code{data/<id>/}};
 \node[own] (log) at (2.8,-6.2) {\code{logs/<id>/}};
-\node[own] (sta) at (5.6,-6.2) {\code{status/<id>/}};
+\node[own] (sta) at (5.6,-6.2) {\code{status/<id>/}\\ \code{alerts/<id>/}};
 \node[frame, fit=(cfg)(sch)(dat)(log)(sta)] (keep) {};
 \node[note, anchor=north west] at (keep.south west) {The application's own: stays through all releases};
 \node[box, fill=tileorange, minimum height=12mm] (ld) at (9.3,-2.9) {\textbf{launchd}};
@@ -25,6 +25,6 @@
 \draw[flow] (ld) -- (srv);
 \node[note, anchor=north, align=center] at (ld.south) {starts and stops};
 \draw[flow, <->] (srv.south) -- (srv.south |- keep.north) node[note, pos=0.72, right] {reads and writes};
-\draw[flow] (gw.east) -- (11.1,0) -- (11.1,-6.2) -- node[note, below, align=center] {reads logs and\\ job status} (keep.east |- 0,-6.2);
+\draw[flow] (gw.east) -- (11.1,0) -- (11.1,-6.2) -- node[note, below, align=center] {reads logs and\\ job status,\\ takes alerts} (keep.east |- 0,-6.2);
 \end{tikzpicture}
 \end{document}

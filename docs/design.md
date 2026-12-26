@@ -47,7 +47,7 @@ machine paths never appear in it; this document uses placeholders such as
 |---|---|
 | Gateway: routing, registry, launchpad, login | Home-backup application (iteration 2) |
 | User management | Migrating the existing home page and its status pages |
-| Admin pages for applications | Email or push notifications |
+| Admin pages for applications | Push notifications. Mails about alerts came later |
 | `server-core`, `client-core` | Start/stop controls for services outside Aster |
 | Gateway database | Hosting existing applications |
 | Sample application | API tokens for scripts |
@@ -263,6 +263,26 @@ in" (401), "not allowed" (403) and "application is down" (503).
 Jobs report and the gateway reads. The reader decides that a job is overdue by comparing
 `next_scheduled` with the clock, so a job in a stopped application is still noticed.
 
+### Alerts
+
+An application may report problems, one file per event, in `$ASTER_HOME/alerts/<app-id>/`. The gateway takes them in by name order and deletes them:
+
+```json
+{
+  "event": "raise",
+  "key": "board-full",
+  "severity": "warning",
+  "title": "The board is full",
+  "detail": "Somebody couldn't add a note. Finish some, or raise the limit.",
+  "link": "board/",
+  "role": "operator",
+  "at": "2026-12-26T05:30:00.120Z"
+}
+```
+
+`"event": "resolve"` with the same `key` ends it. Only `event`, `key`, `at`, and for `raise` also `severity` and `title`, are required. The gateway raises
+alerts for failed and overdue jobs, and for servers that are down, by itself.
+
 ## 5. Gateway
 
 It contains only what must work the same for every application. It never holds
@@ -356,6 +376,7 @@ Under `/api/gateway`, following SConsoleNxt's naming:
 | `/Session` | Login, logout, current user |
 | `/Account` | Own password and sessions |
 | `/Launchpad` | Sections and tiles for the current user |
+| `/Alert` | Alerts for the current user, and what they have read or pinned |
 | `/Admin/User`, `/Admin/User/{id}/Role`, `/Admin/User/{id}/Session` | User management |
 | `/Admin/App`, `/Admin/App/{id}/{Start,Stop,Restart}` | Application control |
 | `/Admin/App/{id}/Log` | View, follow, search, download and clean logs |
@@ -374,6 +395,7 @@ expects a data source.
 com.sandy.aster.core
 ├── api           AR, exception handling, request logging
 ├── security      current user, role checks
+├── alert         reports problems to the gateway
 ├── job           scheduling, history, status files
 ├── nvpconfig     settings, with entity and annotations
 ├── clientdata    ClientDataStore, with entity and API
@@ -535,6 +557,8 @@ Each table arrives with the build step that needs it.
 | `launchpad_setting` | `id`, `item_key` (unique), `hidden`, `sort_order`, `column_no`, `last_seen_at` |
 | `external_link` | `id`, `section`, `group_name`, `name`, `url`, `icon`, `color`, `health_url`, `access` |
 | `audit_log` | `id`, `at`, `user_id`, `login_name`, `action`, `target`, `result`, `detail` |
+| `alert` | `id`, `app_id`, `platform`, `alert_key`, `severity`, `title`, `detail`, `link`, `role`, `raised_at`, `last_at`, `occurrences`, `resolved_at`, `mailed_at` |
+| `alert_user` | `alert_id`, `user_id` (unique together), `read_at`, `pinned` |
 | `app_session` | `id`, `token_hash` (unique), `user_id`, `device`, `address`, `created_at`, `last_used_at` |
 
 ### Core tables, in each schema that uses them
@@ -583,7 +607,8 @@ $ASTER_HOME/
 ├── config/<id>/                  external configuration
 ├── data/<id>/                    files the application owns
 ├── logs/<id>/
-└── status/<id>/                  job status files
+├── status/<id>/                  job status files
+└── alerts/<id>/                  alerts not taken in yet
 ```
 
 The gateway uses the same layout under the ID `gateway`, with `release.json` instead of `app.json`.

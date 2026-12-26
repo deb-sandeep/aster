@@ -1,0 +1,147 @@
+.alerts {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 12px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.filters .form-select {
+    width: auto;
+}
+
+.item {
+    --severity-color: #5b7f95;
+    margin-bottom: 6px;
+    border: 1px solid #ddd;
+    border-left: 4px solid var( --severity-color );
+    border-radius: 6px;
+    background-color: white;
+}
+
+.warning {
+    --severity-color: #d99000;
+}
+
+.error {
+    --severity-color: #d00;
+}
+
+.critical {
+    --severity-color: #8b0000;
+}
+
+.item.resolved {
+    border-left-color: #bbb;
+    background-color: #f7f7f7;
+}
+
+.row-line {
+    display: flex;
+    align-items: center;
+    padding-right: 6px;
+}
+
+.summary {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: none;
+    background: none;
+    color: inherit;
+    text-align: left;
+}
+
+.severity {
+    color: var( --severity-color );
+    font-size: 18px;
+}
+
+.resolved .severity {
+    color: #999;
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.title {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.unread .title {
+    font-weight: bold;
+}
+
+.about {
+    color: #666;
+    font-size: 12px;
+}
+
+.times,
+.over {
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background-color: #e6e6e6;
+    white-space: nowrap;
+}
+
+.over {
+    background-color: #d9f0d9;
+    color: #1c5c1c;
+}
+
+.tool {
+    padding: 6px 8px;
+    border: none;
+    background: none;
+    color: #777;
+    font-size: 16px;
+}
+
+.tool:hover,
+.tool.bi-pin-fill {
+    color: black;
+}
+
+.detail {
+    padding: 4px 14px 12px 40px;
+    font-size: 14px;
+}
+
+.detail p {
+    margin-bottom: 8px;
+}
+
+.detail-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.nothing {
+    padding: 30px;
+    color: #666;
+    font-size: 15px;
+    text-align: center;
+}
+
+.pages {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 10px;
+    font-size: 13px;
+}

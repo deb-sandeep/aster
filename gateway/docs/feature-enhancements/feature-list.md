@@ -7,6 +7,7 @@
 | [Routing and launchpad](#routing-and-launchpad) | One address and one home page for every application |
 | [Login and users](#login-and-users) | One login for every application, managed by admins |
 | [Admin pages](#admin-pages) | Applications, logs, history and the launchpad, managed from the browser |
+| [Alerts](#alerts) | What needs attention, on one page and by mail |
 | [UI structure](#ui-structure) | How the code of the UI is arranged |
 
 ## Routing and launchpad
@@ -37,6 +38,14 @@ Control of applications, logs, history, tiles and external links.
 |------|-------------|-------|
 | 2026-12-25 | **First version.** | [feature-design](2026-12-25/admin-pages/feature-design.md), [implementation-plan](2026-12-25/admin-pages/implementation-plan.md), [api-changes](2026-12-25/admin-pages/api-changes.md) |
 | 2026-12-25 | **Docs.** Aster's scripts and architecture as a tree of pages, with a search. | [feature-design](2026-12-25/admin-docs/feature-design.md) |
+
+## Alerts
+
+Problems of applications, jobs and servers, with a bell in the header, a page, and mails.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2026-12-26 | **First version**, gateway 1.4.0. | [feature-design](2026-12-26/alerts/feature-design.md), [api-changes](2026-12-26/alerts/api-changes.md) |
 
 ## UI structure
 

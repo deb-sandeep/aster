@@ -1,0 +1,143 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load( 0 )"></toolbar-action>
+  <toolbar-action name="Mark all as read"
+                  icon="check2-all"
+                  (action)="store.setAllRead()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.page(); as page ) {
+  <div class="alerts">
+    <div class="filters">
+      <div class="btn-group btn-group-sm"
+           role="group"
+           aria-label="Which alerts">
+        @for( view of views; track view.id ) {
+          <button type="button"
+                  class="btn btn-outline-secondary"
+                  [class.active]="store.filter().view === view.id"
+                  [attr.aria-pressed]="store.filter().view === view.id"
+                  (click)="store.change( { view: view.id } )">
+            {{ view.name }}
+          </button>
+        }
+      </div>
+      <select class="form-select form-select-sm"
+              aria-label="Application"
+              [value]="store.filter().app"
+              (change)="store.change( { app: valueOf( $event ) } )">
+        <option value="">All applications</option>
+        @for( app of page.apps; track app.id ) {
+          <option [value]="app.id">{{ app.name }}</option>
+        }
+      </select>
+      <select class="form-select form-select-sm"
+              aria-label="Severity"
+              [value]="store.filter().severity"
+              (change)="store.change( { severity: valueOf( $event ) } )">
+        <option value="">All severities</option>
+        @for( severity of severities; track severity.id ) {
+          <option [value]="severity.id">{{ severity.name }}</option>
+        }
+      </select>
+    </div>
+
+    @for( alert of page.alerts; track alert.id ) {
+      <div class="item {{ alert.severity.toLowerCase() }}"
+           [class.unread]="!alert.read"
+           [class.resolved]="alert.resolvedAt">
+        <div class="row-line">
+          <button type="button"
+                  class="summary"
+                  [attr.aria-expanded]="store.expandedId() === alert.id"
+                  (click)="store.toggle( alert )">
+            <span class="bi bi-{{ severityOf( alert.severity ).icon }} severity"
+                  role="img"
+                  [title]="severityOf( alert.severity ).text"
+                  [attr.aria-label]="severityOf( alert.severity ).text"></span>
+            <span class="text">
+              <span class="title">{{ alert.title }}</span>
+              <span class="about">
+                {{ alert.appName }}, {{ alert.lastAt | date:'d MMM, HH:mm' }}
+
+                @if( alert.occurrences > 1 ) {
+                  <span class="times">{{ alert.occurrences }} times</span>
+                }
+
+                @if( alert.resolvedAt ) {
+                  <span class="over">Resolved</span>
+                }
+              </span>
+            </span>
+          </button>
+          <button type="button"
+                  class="tool bi"
+                  [class.bi-envelope]="alert.read"
+                  [class.bi-envelope-open]="!alert.read"
+                  [title]="alert.read ? 'Mark as unread' : 'Mark as read'"
+                  [attr.aria-label]="alert.read ? 'Mark as unread' : 'Mark as read'"
+                  (click)="store.setRead( alert, !alert.read )"></button>
+          <button type="button"
+                  class="tool bi"
+                  [class.bi-pin-angle]="!alert.pinned"
+                  [class.bi-pin-fill]="alert.pinned"
+                  [title]="alert.pinned ? 'Unpin' : 'Pin'"
+                  [attr.aria-label]="alert.pinned ? 'Unpin' : 'Pin'"
+                  (click)="store.setPinned( alert, !alert.pinned )"></button>
+        </div>
+
+        @if( store.expandedId() === alert.id ) {
+          <div class="detail">
+            @if( alert.detail ) {
+              <p class="detail-text">{{ alert.detail }}</p>
+            }
+            <p>
+              Began {{ alert.raisedAt | date:'d MMM y, HH:mm:ss' }}.
+
+              @if( alert.occurrences > 1 ) {
+                Last reported {{ alert.lastAt | date:'d MMM y, HH:mm:ss' }}.
+              }
+
+              @if( alert.resolvedAt ) {
+                Resolved {{ alert.resolvedAt | date:'d MMM y, HH:mm:ss' }}.
+              }
+            </p>
+
+            @if( alert.link ) {
+              <a class="btn btn-sm btn-secondary"
+                 [href]="alert.link">Open the page</a>
+            }
+          </div>
+        }
+      </div>
+    }
+    @empty {
+      <p class="nothing">
+        <span class="bi bi-check-circle"
+              aria-hidden="true"></span>
+        No alerts here.
+      </p>
+    }
+
+    @if( page.totalPages > 1 ) {
+      <div class="pages">
+        <button type="button"
+                class="btn btn-sm btn-secondary"
+                [disabled]="page.page === 0"
+                (click)="store.load( page.page - 1 )">
+          Newer
+        </button>
+        <span>{{ page.totalAlerts }} alerts, page {{ page.page + 1 }} of {{ page.totalPages }}</span>
+        <button type="button"
+                class="btn btn-sm btn-secondary"
+                [disabled]="page.page + 1 >= page.totalPages"
+                (click)="store.load( page.page + 1 )">
+          Older
+        </button>
+      </div>
+    }
+  </div>
+}
