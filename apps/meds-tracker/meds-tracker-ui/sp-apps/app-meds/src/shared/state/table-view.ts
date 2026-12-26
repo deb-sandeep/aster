@@ -57,8 +57,9 @@ export class TableView<T> {
     this.ids() ;
     const sorting = this.sorting() ;
     const filters = Object.entries( this.filters() ).filter( ( [ , f ] ) => f !== '' ) ;
+    const condition = this.condition() ;
     return untracked( () => {
-      const rows = this.source().filter( row => filters.every( ( [ name, filter ] ) => {
+      const rows = this.source().filter( row => condition( row ) && filters.every( ( [ name, filter ] ) => {
         const value = this.columns[ name ].value( row ) ;
         return matches( value, this.columns[ name ].text?.( row ) ?? String( value ?? '' ), filter ) ;
       } ) ) ;
@@ -77,7 +78,10 @@ export class TableView<T> {
 
   constructor( private source:() => T[],
                private idOf:( row:T ) => number,
-               private columns:Record<string, Column<T>> ) {}
+               private columns:Record<string, Column<T>>,
+               // For an option of the page that hides rows, beside the filters. Returns
+               // the test for a row, and may read signals to choose it
+               private condition:() => ( row:T ) => boolean = () => () => true ) {}
 
   /** Up, then down, and then as it was. */
   toggleSort( column:string ) {

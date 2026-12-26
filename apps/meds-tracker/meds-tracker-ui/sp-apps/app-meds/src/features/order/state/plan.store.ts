@@ -40,6 +40,9 @@ export class PlanStore extends BaseStore {
   readonly toBuy = computed( () => this.plan()?.lines.filter( l => l.packs > 0 ) ?? [] ) ;
   readonly uncounted = computed( () => this.plan()?.lines.filter( l => !l.counted ).length ?? 0 ) ;
 
+  /** Hides what isn't bought. A row that is changed to 0 stays until the option is set again. */
+  readonly isOnlyToBuy = signal( false ) ;
+
   readonly firstDay = today() ;
   readonly lastDay = addMonths( this.firstDay, BAR_MONTHS ) ;
 
@@ -81,7 +84,7 @@ export class PlanStore extends BaseStore {
       value: r => r.line.lastsUntil,
       text: r => r.line.lastsUntil ? dayText( r.line.lastsUntil ) : 'Over a year',
     },
-  } ) ;
+  }, () => this.isOnlyToBuy() ? r => r.line.packs > 0 : () => true ) ;
 
   readonly ordersTable = new TableView<Order>( () => this.orders(), o => o.id, {
     placedOn: {

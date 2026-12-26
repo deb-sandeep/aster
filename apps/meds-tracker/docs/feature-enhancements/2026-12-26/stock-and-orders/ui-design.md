@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed (1.1.1)
+**Status:** implemented (1.2.0), deployed (1.1.1)
 
 The pages of [stock and orders](feature-design.md). One SPA, `meds`, with client core's shell. All names and numbers here are examples.
 
@@ -81,6 +81,8 @@ In this example, the early strip of medicine B has arrived.
 - **Cost** is packs times price for each medicine, with the estimated total above the list. It follows each change. What has no price is left out, and the page says so.
 - **10% discount** is a tick box beside the total, on for every new order. It applies to the total; the lines show full prices.
 - An order that was placed shows its cost with the prices of that day: of what came, or until then of what was ordered.
+- **What is bought has a light green background**, so that it stands out from medicines with 0 packs.
+- **Only what to buy**, a tick box above the list, hides medicines with 0 packs. One that is changed to 0 meanwhile stays until the box is ticked again.
 - **Copy list** gives plain text for a message to the pharmacy: name and packs, such as "Syrup F: 2 bottles of 200 ml".
 - **Buy early** on Overview opens the same page, for an early order with only the medicines that need it.
 
@@ -192,3 +194,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 18 | 2026-12-26 | A medicine lists its chemicals, and each has a page |
 | 19 | 2026-12-26 | Monthly doses, and "Weekly" instead of "Some weekdays" |
 | 20 | 2026-12-26 | Stronger colors for the bars, and the yellow part covers only their lower half |
+| 21 | 2026-12-26 | Order: what is bought is highlighted, and can be shown alone |

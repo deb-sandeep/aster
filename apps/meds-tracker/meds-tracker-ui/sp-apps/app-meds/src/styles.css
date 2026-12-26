@@ -5,6 +5,8 @@
     --bar-gap: #a3001b;
     --bar-goal: #ffb400;
     --bar-marked-day: #ff0000;
+    /* A light shade of the order's bar */
+    --row-bought: #dff3e3;
 }
 
 /* Bootstrap's small controls, one pixel smaller like the text of the pages */

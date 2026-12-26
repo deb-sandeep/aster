@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed (1.1.1)
+**Status:** implemented (1.2.0), deployed (1.1.1)
 
 Several adults take medicines for years. Each medicine runs out on its own day, so buying them interrupts more than once a week. Meds Tracker makes them all last
 until the same day, so that **one order a month** is enough. The pages are in [ui-design.md](ui-design.md).

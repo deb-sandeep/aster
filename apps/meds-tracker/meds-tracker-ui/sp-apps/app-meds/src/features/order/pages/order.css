@@ -35,6 +35,12 @@ td {
     width: 62px;
 }
 
+/* What this order buys. The cells take the variable, and the row itself shows on a phone */
+.lines tbody tr.bought {
+    --bs-table-bg: var( --row-bought );
+    background-color: var( --row-bought );
+}
+
 .nothing .pack,
 .hint {
     color: #666;
@@ -107,6 +113,11 @@ td {
     margin-left: 14px;
 }
 
+.only-to-buy {
+    margin-bottom: 8px;
+}
+
+.only-to-buy input,
 .discount input {
     vertical-align: middle;
 }

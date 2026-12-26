@@ -42,6 +42,8 @@ export class PlanPageComponent implements OnInit {
   protected readonly stateLabels = STATE_LABELS ;
 
   ngOnInit() {
+    // The store outlives the page, and each visit begins with all medicines
+    this.store.isOnlyToBuy.set( false ) ;
     this.store.load( this.kind ) ;
   }
 

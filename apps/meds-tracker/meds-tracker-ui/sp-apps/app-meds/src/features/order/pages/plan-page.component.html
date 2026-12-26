@@ -60,6 +60,15 @@
       <pre>{{ store.list() }}</pre>
     }
 
+    @if( plan.lines.length > 0 ) {
+      <label class="only-to-buy">
+        <input type="checkbox"
+               [checked]="store.isOnlyToBuy()"
+               (change)="store.isOnlyToBuy.set( isChecked( $event ) )">
+        Only what to buy
+      </label>
+    }
+
     <table class="table table-sm lines">
       <thead>
         <tr>
@@ -93,7 +102,8 @@
       <tbody>
         @for( row of store.table.rows(); track row.line.medicineId ) {
           @let line = row.line ;
-          <tr [class.nothing]="line.packs === 0">
+          <tr [class.nothing]="line.packs === 0"
+              [class.bought]="line.packs > 0">
             <td class="name">
               <a [routerLink]="[ '/medicines', line.medicineId ]">{{ line.name }}</a>
               <div class="hint">{{ packText( 1, line ) }}</div>
@@ -181,6 +191,9 @@
             <td colspan="7">
               @if( store.table.isFiltered() ) {
                 Nothing matches the filter.
+              }
+              @else if( plan.lines.length > 0 ) {
+                Nothing to buy.
               }
               @else {
                 {{ kind === 'EARLY' ? 'Nothing runs out early.' : 'Nobody takes a medicine.' }}
