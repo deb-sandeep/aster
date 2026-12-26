@@ -16,7 +16,7 @@
     "@angular/localize": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
-    "@aster/client-core": "file:../../../core/client-core/releases/aster-client-core-1.4.1.tgz",
+    "@aster/client-core": "file:../../../core/client-core/releases/aster-client-core-1.5.0.tgz",
     "@ng-bootstrap/ng-bootstrap": "^21.0.0",
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.9",
