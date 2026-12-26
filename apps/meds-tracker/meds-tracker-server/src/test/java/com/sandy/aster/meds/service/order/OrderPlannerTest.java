@@ -1,6 +1,8 @@
 package com.sandy.aster.meds.service.order;
 
 import com.sandy.aster.meds.dao.medicine.Form;
+import com.sandy.aster.meds.dao.regimen.DayPattern;
+import com.sandy.aster.meds.dao.regimen.Regimen;
 import com.sandy.aster.meds.service.stock.StockedMedicine;
 import com.sandy.aster.meds.service.stock.Supply;
 import org.junit.jupiter.api.Test;
@@ -39,6 +41,20 @@ class OrderPlannerTest {
                 .lines().getFirst() ;
         assertThat( line.needed() ).isEqualByComparingTo( needed ) ;
         assertThat( line.suggested() ).isEqualTo( packs ) ;
+    }
+
+    /** One on the 20th: none is left for January, one lasts until 20 February. */
+    @ParameterizedTest
+    @CsvSource( { "0, 1, 2027-05-20", "1, 0, 2027-02-20" } )
+    void aTabletAMonth( String stock, int packs, String end ) {
+        Regimen monthly = daily( "1", "2026-06-01", null ) ;
+        monthly.setDayPattern( DayPattern.MONTHLY ) ;
+        monthly.setMonthDay( 20 ) ;
+        Supply supply = new Supply( List.of( count( "2027-01-01", stock ) ), List.of( monthly ), List.of(), day( "2027-01-01" ) ) ;
+        Plan.Line line = monthly( "2027-01-01", "2027-01-01", medicine( Form.TABLET, "4", supply ) ).lines().getFirst() ;
+        assertThat( line.needed() ).isEqualByComparingTo( "1" ) ;
+        assertThat( line.suggested() ).isEqualTo( packs ) ;
+        assertThat( line.lastsUntil() ).isEqualTo( day( end ) ) ;
     }
 
     /** All aim at 11 February, and the next order arrives on 4 February. */

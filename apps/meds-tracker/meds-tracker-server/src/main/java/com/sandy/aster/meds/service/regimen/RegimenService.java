@@ -124,6 +124,7 @@ public class RegimenService {
         regimen.setDayPattern( draft.dayPattern() ) ;
         regimen.setWeekdays( null ) ;
         regimen.setIntervalDays( null ) ;
+        regimen.setMonthDay( null ) ;
         if( draft.dayPattern() == DayPattern.WEEKDAYS ) {
             Set<String> days = draft.weekdays() ;
             if( days == null || days.isEmpty() || !WEEKDAYS.containsAll( days ) ) {
@@ -137,6 +138,13 @@ public class RegimenService {
                 throw new InvalidRequestException( "Days between doses must be from 2 to 90" ) ;
             }
             regimen.setIntervalDays( interval ) ;
+        }
+        if( draft.dayPattern() == DayPattern.MONTHLY ) {
+            Integer day = draft.monthDay() ;
+            if( day == null || day < 1 || day > 31 ) {
+                throw new InvalidRequestException( "The day of the month must be from 1 to 31" ) ;
+            }
+            regimen.setMonthDay( day ) ;
         }
         if( draft.endDate() != null && draft.endDate().isBefore( draft.startDate() ) ) {
             throw new InvalidRequestException( "The last day can't be before the first one" ) ;

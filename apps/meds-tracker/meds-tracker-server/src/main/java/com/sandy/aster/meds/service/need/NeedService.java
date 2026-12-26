@@ -57,6 +57,7 @@ public class NeedService {
             case WEEKDAYS -> daily.multiply( BigDecimal.valueOf( r.getWeekdays().split( "," ).length ) )
                                   .divide( BigDecimal.valueOf( 7 ), 2, RoundingMode.HALF_UP ) ;
             case INTERVAL -> daily.divide( BigDecimal.valueOf( r.getIntervalDays() ), 2, RoundingMode.HALF_UP ) ;
+            case MONTHLY -> r.getPerDay() ;
         } ;
     }
 }

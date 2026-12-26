@@ -10,8 +10,9 @@ import java.util.Set;
  * Who takes how much of what, and when.
  *
  * @param weekdays Such as MON. Only for WEEKDAYS
+ * @param monthDay From 1 to 31. Only for MONTHLY
  * @param endDate  The last day. Can be null
  */
 public record RegimenDraft( long medicineId, BigDecimal morning, BigDecimal afternoon, BigDecimal evening,
                             BigDecimal night, DayPattern dayPattern, Set<String> weekdays, Integer intervalDays,
-                            LocalDate startDate, LocalDate endDate, String note ) {}
+                            Integer monthDay, LocalDate startDate, LocalDate endDate, String note ) {}

@@ -54,9 +54,11 @@
           <option value="DAILY"
                   [selected]="draft().dayPattern === 'DAILY'">Every day</option>
           <option value="WEEKDAYS"
-                  [selected]="draft().dayPattern === 'WEEKDAYS'">Some weekdays</option>
+                  [selected]="draft().dayPattern === 'WEEKDAYS'">Weekly</option>
           <option value="INTERVAL"
                   [selected]="draft().dayPattern === 'INTERVAL'">Every so many days</option>
+          <option value="MONTHLY"
+                  [selected]="draft().dayPattern === 'MONTHLY'">Monthly</option>
         </select>
       </label>
       <label>
@@ -68,6 +70,15 @@
                  max="90"
                  [value]="draft().intervalDays ?? ''"
                  (input)="change( { intervalDays: +textOf( $event ) || null } )">
+        }
+        @if( draft().dayPattern === 'MONTHLY' ) {
+          Day of the month
+          <input type="number"
+                 class="form-control form-control-sm"
+                 min="1"
+                 max="31"
+                 [value]="draft().monthDay ?? ''"
+                 (input)="change( { monthDay: +textOf( $event ) || null } )">
         }
       </label>
     </div>
@@ -83,6 +94,10 @@
           </label>
         }
       </div>
+    }
+
+    @if( draft().dayPattern === 'MONTHLY' && ( draft().monthDay ?? 0 ) > 28 ) {
+      <p class="hint">In a shorter month, it is the last day.</p>
     }
 
     <div class="line">

@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed (1.0.0)
+**Status:** deployed (1.1.0)
 
 The pages of [stock and orders](feature-design.md). One SPA, `meds`, with client core's shell. All names and numbers here are examples.
 
@@ -151,13 +151,14 @@ A card for each person with the medicines of today, three in a row, or one on a 
 ```
 P1                                                         [Add medicine]
 Medicine A 10 mg    1 - 0 - 0 - 1    every day         since 3 March 2025   [Change dose] [Stop]
-Medicine E 60k      1 - 0 - 0 - 0    Sundays           since 1 June 2026    [Change dose] [Stop]
+Medicine E 60k      1 - 0 - 0 - 0    weekly on Sun     since 1 June 2026    [Change dose] [Stop]
 Spray G             2 - 0 - 0 - 2 puffs   every day    since 5 May 2026     [Change dose] [Stop]
 
 Earlier
 Medicine A  5 mg    1 - 0 - 0 - 0    every day         January 2024 to 2 March 2025
 ```
 
+- **Days** are chosen as every day, weekly, every so many days or monthly.
 - **Change dose** asks from which day, ends the old regimen and starts the new one.
 - **Stop** asks for the last day. If stock is left over, it says so, with a link to "Not in use".
 - A mistake is put right with **Correct**, which changes the regimen itself, or **Delete**.
@@ -189,3 +190,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 16 | 2026-12-26 | Order: a red line for the day of the order |
 | 17 | 2026-12-26 | The description can't be changed by hand |
 | 18 | 2026-12-26 | A medicine lists its chemicals, and each has a page |
+| 19 | 2026-12-26 | Monthly doses, and "Weekly" instead of "Some weekdays" |

@@ -22,10 +22,17 @@ export function periodText( r:Regimen ):string {
   return dayText( r.startDate ) + ( r.endDate ? ` to ${dayText( r.endDate )}` : '' ) ;
 }
 
+/** Such as '1st' or '12th'. */
+function ordinal( day:number ):string {
+  const isTeen = day >= 11 && day <= 13 ;
+  return day + ( isTeen ? 'th' : [ 'th', 'st', 'nd', 'rd' ][ day % 10 ] ?? 'th' ) ;
+}
+
 export function daysOf( r:Regimen ):string {
   switch( r.dayPattern ) {
     case 'DAILY': return 'every day' ;
-    case 'WEEKDAYS': return r.weekdays.map( weekdayName ).join( ', ' ) ;
+    case 'WEEKDAYS': return 'weekly on ' + r.weekdays.map( weekdayName ).join( ', ' ) ;
     case 'INTERVAL': return `every ${r.intervalDays} days` ;
+    case 'MONTHLY': return `monthly on the ${ordinal( r.monthDay! )}` ;
   }
 }

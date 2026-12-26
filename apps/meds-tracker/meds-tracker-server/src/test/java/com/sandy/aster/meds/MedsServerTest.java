@@ -266,6 +266,10 @@ class MedsServerTest {
         assertThat( call( "manager", "POST", path, dose( tablet, 0, "2027-01-01" ) ).status() ).isEqualTo( 400 ) ;
         assertThat( call( "manager", "POST", path, Map.of( "medicineId", tablet, "morning", 1, "dayPattern", "WEEKDAYS",
                                                            "startDate", "2027-01-01" ) ).status() ).isEqualTo( 400 ) ;
+        for( int wrong : new int[]{ 0, 32 } ) {
+            assertThat( call( "manager", "POST", path, Map.of( "medicineId", tablet, "morning", 1, "dayPattern", "MONTHLY",
+                                                               "monthDay", wrong, "startDate", "2027-01-01" ) ).status() ).isEqualTo( 400 ) ;
+        }
         ok( "POST", path, dose( tablet, 0.25, "2027-01-01" ) ) ;
     }
 
@@ -436,18 +440,24 @@ class MedsServerTest {
                                                           "weekdays", List.of( "MON", "THU" ), "startDate", "2026-12-01" ) ) ;
         ok( "POST", "/Person/" + p1 + "/Regimen", Map.of( "medicineId", i, "morning", 1, "dayPattern", "INTERVAL",
                                                           "intervalDays", 3, "startDate", "2026-12-01" ) ) ;
+        long m = medicine( "M", "TABLET", "STRIP", 10 ) ;
+        JsonNode monthly = ok( "POST", "/Person/" + p2 + "/Regimen", Map.of(
+                "medicineId", m, "morning", 2, "dayPattern", "MONTHLY", "monthDay", 5, "startDate", "2026-12-01" ) ) ;
+        assertThat( monthly.at( "/regimens" ).valueStream().filter( r -> r.at( "/medicineId" ).asLong() == m )
+                           .findFirst().orElseThrow().at( "/monthDay" ).asInt() ).isEqualTo( 5 ) ;
         // Not today: one begins later, and one is over
         regimen( p1, medicine( "L", "TABLET", "STRIP", 10 ), 1, "2027-01-02" ) ;
         long over = regimen( person( "P3" ), medicine( "O", "TABLET", "STRIP", 10 ), 1, "2026-12-01" ) ;
         ok( "POST", "/Person/Regimen/" + over + "/Stop", Map.of( "day", "2026-12-31" ) ) ;
 
         JsonNode needs = get( "/Need" ) ;
-        assertThat( needs.size() ).isEqualTo( 3 ) ;
+        assertThat( needs.size() ).isEqualTo( 4 ) ;
         assertThat( needs.at( "/0/amount" ).asDouble() ).isEqualTo( 45 ) ;
         assertThat( needs.at( "/0/packPrice" ).asDouble() ).isEqualTo( 100 ) ;
         assertThat( needs.at( "/0/takenBy" ).size() ).isEqualTo( 2 ) ;
         assertThat( needs.at( "/1/amount" ).asDouble() ).isEqualTo( 10 ) ;
-        assertThat( needs.at( "/2/amount" ).asDouble() ).isEqualTo( 8.57 ) ;
+        assertThat( needs.at( "/2/amount" ).asDouble() ).isEqualTo( 2 ) ;
+        assertThat( needs.at( "/3/amount" ).asDouble() ).isEqualTo( 8.57 ) ;
     }
 
     @Test

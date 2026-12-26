@@ -93,6 +93,23 @@ class SupplyTest {
     }
 
     @Test
+    void onceAMonth() {
+        Regimen last = daily( "1", "2027-01-15", null ) ;
+        last.setDayPattern( DayPattern.MONTHLY ) ;
+        last.setMonthDay( 31 ) ;
+        // 31 January, 28 February, 31 March and 30 April
+        Supply s = supply( "2027-01-01", List.of( last ), count( "2027-01-01", "3" ) ) ;
+        assertThat( s.needed( day( "2027-01-01" ), day( "2027-05-01" ) ) ).isEqualByComparingTo( "4" ) ;
+        assertThat( s.on( day( "2027-02-28" ) ) ).isEqualByComparingTo( "2" ) ;
+        assertThat( s.on( day( "2027-03-01" ) ) ).isEqualByComparingTo( "1" ) ;
+        assertThat( s.runsOut() ).isEqualTo( day( "2027-04-30" ) ) ;
+
+        // Before its first day, nothing is taken
+        last.setMonthDay( 14 ) ;
+        assertThat( s.needed( day( "2027-01-01" ), day( "2027-02-14" ) ) ).isEqualByComparingTo( "0" ) ;
+    }
+
+    @Test
     void whatIsOnTheWayCountsWhenItArrives() {
         Supply s = new Supply( List.of( count( "2027-01-01", "5" ) ), ONE_A_DAY,
                                List.of( new Supply.Arrival( day( "2027-01-04" ), n( "15" ) ) ), day( "2027-01-01" ) ) ;

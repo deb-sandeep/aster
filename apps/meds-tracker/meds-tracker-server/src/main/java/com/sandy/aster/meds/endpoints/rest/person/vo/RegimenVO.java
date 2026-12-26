@@ -12,13 +12,13 @@ import java.util.List;
 /** @param current It lasts today or begins later */
 public record RegimenVO( long id, long personId, String personName, long medicineId, String medicineName, Form form,
                          BigDecimal morning, BigDecimal afternoon, BigDecimal evening, BigDecimal night,
-                         DayPattern dayPattern, List<String> weekdays, Integer intervalDays,
+                         DayPattern dayPattern, List<String> weekdays, Integer intervalDays, Integer monthDay,
                          LocalDate startDate, LocalDate endDate, String note, boolean current ) {
 
     public RegimenVO( Regimen r, String personName, Medicine m, LocalDate today ) {
         this( r.getId(), r.getPersonId(), personName, r.getMedicineId(), m.getName(), m.getForm(),
               r.getMorning(), r.getAfternoon(), r.getEvening(), r.getNight(), r.getDayPattern(),
               r.getWeekdays() == null ? List.of() : List.of( r.getWeekdays().split( "," ) ), r.getIntervalDays(),
-              r.getStartDate(), r.getEndDate(), r.getNote(), r.isCurrentOrLater( today ) ) ;
+              r.getMonthDay(), r.getStartDate(), r.getEndDate(), r.getNote(), r.isCurrentOrLater( today ) ) ;
     }
 }

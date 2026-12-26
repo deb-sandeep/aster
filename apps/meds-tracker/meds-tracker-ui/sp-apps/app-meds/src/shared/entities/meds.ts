@@ -4,7 +4,7 @@ export type Day = string ;
 export type Form = 'TABLET' | 'CAPSULE' | 'SYRUP' | 'SPRAY' ;
 export type PackType = 'STRIP' | 'BOTTLE' | 'UNIT' ;
 export type StrengthUnit = 'MCG' | 'MG' | 'G' | 'IU' | 'PERCENT' ;
-export type DayPattern = 'DAILY' | 'WEEKDAYS' | 'INTERVAL' ;
+export type DayPattern = 'DAILY' | 'WEEKDAYS' | 'INTERVAL' | 'MONTHLY' ;
 export type EntryKind = 'COUNT' | 'RECEIVED' | 'RETURNED' | 'DISCARDED' | 'CORRECTION' ;
 export type OrderKind = 'MONTHLY' | 'EARLY' ;
 export type OrderState = 'PLACED' | 'RECEIVED' | 'CANCELLED' ;
@@ -99,6 +99,8 @@ export interface RegimenInput {
   dayPattern:DayPattern ;
   weekdays:string[] ;
   intervalDays:number | null ;
+  // From 1 to 31. Only for MONTHLY
+  monthDay:number | null ;
   startDate:Day ;
   endDate:Day | null ;
   note:string | null ;

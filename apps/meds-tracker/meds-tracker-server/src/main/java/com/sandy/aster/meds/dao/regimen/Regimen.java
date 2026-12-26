@@ -38,6 +38,8 @@ public class Regimen {
     private String weekdays ;
     // Only for INTERVAL
     private Integer intervalDays ;
+    // From 1 to 31. Only for MONTHLY
+    private Integer monthDay ;
 
     private LocalDate startDate ;
     // The last day, or null if nobody knows it
@@ -55,6 +57,8 @@ public class Regimen {
             case DAILY -> true ;
             case WEEKDAYS -> weekdays.contains( day.getDayOfWeek().name().substring( 0, 3 ) ) ;
             case INTERVAL -> ChronoUnit.DAYS.between( startDate, day ) % intervalDays == 0 ;
+            // The 31st is the last day of a shorter month
+            case MONTHLY -> day.getDayOfMonth() == Math.min( monthDay, day.lengthOfMonth() ) ;
         } ;
         return isTaken ? getPerDay() : BigDecimal.ZERO ;
     }

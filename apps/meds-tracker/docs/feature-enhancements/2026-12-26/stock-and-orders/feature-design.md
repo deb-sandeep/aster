@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** deployed (1.0.0)
+**Status:** deployed (1.1.0)
 
 Several adults take medicines for years. Each medicine runs out on its own day, so buying them interrupts more than once a week. Meds Tracker makes them all last
 until the same day, so that **one order a month** is enough. The pages are in [ui-design.md](ui-design.md).
@@ -58,7 +58,8 @@ The form decides the unit. Doses, stock and pack size of a medicine are all in t
 ### Regimens
 
 - **How much:** morning, afternoon, evening and night, each in the medicine's unit, such as 0.5 tablets, 10 ml or 2 puffs.
-- **Which days:** every day, some weekdays, or every so many days from the start date.
+- **Which days:** every day, weekly on one or more weekdays, every so many days from the start date, or monthly on one day. A shorter month than that day has it
+  on its last day.
 - **A new dose is a new regimen.** The old one ends the day before, so what was taken in the past stays right.
 
 ## Stock
@@ -139,7 +140,7 @@ On 1 January, for each form:
 - **Order:** packs × price, an estimate. Placing an order saves the prices with it, so that a new price doesn't rewrite old orders.
 - **Discount:** 10% of the whole order, unless it is switched off. The choice is saved with the order. It isn't in the monthly need.
 - **Monthly need:** what 30 days take with the doses of today, and its cost. It has nothing to do with stock or whole packs, so it shows what the medicines cost
-  in the long run. Weekdays and intervals are averaged. Doses that begin later aren't in it.
+  in the long run. Weekdays and intervals are averaged, and a monthly dose counts once. Doses that begin later aren't in it.
 
 ### States
 
@@ -195,7 +196,7 @@ SQL for both MySQL and MariaDB, as section 9 of `design.md` asks. Amounts are `D
 | `medicine` | `id`, `name`, `form` (`TABLET`, `CAPSULE`, `SYRUP`, `SPRAY`), `pack_type` (`STRIP`, `BOTTLE`, `UNIT`), `pack_size`, `pack_price`, `notes`, `deleted_at` |
 | `chemical` | `id`, `name` (unique), `action` (what it does), `mechanism` (how it acts) |
 | `composition` | `id`, `medicine_id`, `chemical_id`, `strength`, `strength_unit` (`MCG`, `MG`, `G`, `IU`, `PERCENT`), `per_amount`, `position`. Unique: medicine and chemical |
-| `regimen` | `id`, `person_id`, `medicine_id`, `morning`, `afternoon`, `evening`, `night`, `day_pattern` (`DAILY`, `WEEKDAYS`, `INTERVAL`), `weekdays`, `interval_days`, `start_date`, `end_date`, `note` |
+| `regimen` | `id`, `person_id`, `medicine_id`, `morning`, `afternoon`, `evening`, `night`, `day_pattern` (`DAILY`, `WEEKDAYS`, `INTERVAL`, `MONTHLY`), `weekdays`, `interval_days`, `month_day`, `start_date`, `end_date`, `note` |
 | `stock_entry` | `id`, `medicine_id`, `entry_date`, `kind`, `amount`, `order_item_id`, `note`, `created_at` |
 | `purchase_order` | `id`, `kind` (`MONTHLY`, `EARLY`), `order_date`, `covers_until`, `discount_percent`, `state`, `placed_on`, `expected_on`, `closed_on` |
 | `purchase_item` | `id`, `order_id`, `medicine_id`, `pack_type`, `pack_size`, `pack_price`, `suggested_packs`, `ordered_packs`, `received_packs`. Unique: order and medicine |
@@ -263,3 +264,4 @@ The mail service comes first. The new schema has to be added to the external con
 | 7 | 2026-12-26 | Packs are rounded so that all medicines end close to the same day |
 | 8 | 2026-12-26 | The description is imported data |
 | 9 | 2026-12-26 | Tables for chemicals and compositions, instead of three texts of a medicine. A skill that fills them |
+| 10 | 2026-12-26 | Monthly doses, 1.1.0 |

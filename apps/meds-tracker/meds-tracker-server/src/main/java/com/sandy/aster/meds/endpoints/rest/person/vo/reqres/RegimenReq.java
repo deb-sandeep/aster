@@ -11,10 +11,10 @@ import java.util.Set;
 
 public record RegimenReq( @NotNull Long medicineId, BigDecimal morning, BigDecimal afternoon, BigDecimal evening,
                           BigDecimal night, @NotNull DayPattern dayPattern, Set<String> weekdays, Integer intervalDays,
-                          @NotNull LocalDate startDate, LocalDate endDate, @Size( max = 500 ) String note ) {
+                          Integer monthDay, @NotNull LocalDate startDate, LocalDate endDate, @Size( max = 500 ) String note ) {
 
     public RegimenDraft toDraft() {
         return new RegimenDraft( medicineId, morning, afternoon, evening, night, dayPattern, weekdays, intervalDays,
-                                 startDate, endDate, note ) ;
+                                 monthDay, startDate, endDate, note ) ;
     }
 }
