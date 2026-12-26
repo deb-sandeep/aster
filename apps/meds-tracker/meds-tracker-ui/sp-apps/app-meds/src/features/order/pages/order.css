@@ -1,11 +1,11 @@
 .page-content {
-    max-width: 950px;
+    max-width: 1300px;
     padding: 15px;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 h3 {
-    font-size: 18px;
+    font-size: 17px;
 }
 
 td {
@@ -34,7 +34,7 @@ td {
 }
 
 .hint {
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .warning {
@@ -43,8 +43,45 @@ td {
     background-color: white;
 }
 
-.short {
+.hint.short {
     color: #c0392b;
+}
+
+.bar-column {
+    width: 34%;
+    min-width: 260px;
+    padding-right: 20px;
+}
+
+.phone-only {
+    display: none;
+}
+
+.swatch {
+    display: inline-block;
+    width: 14px;
+    height: 10px;
+    margin-left: 12px;
+}
+
+.swatch:first-child {
+    margin-left: 0;
+}
+
+.swatch.stock {
+    background-color: #7d9bb5;
+}
+
+.swatch.order {
+    background-color: #7fb58a;
+}
+
+.swatch.gap {
+    background-color: #c0392b;
+}
+
+.swatch.goal {
+    background-color: rgba( 255, 193, 7, 0.6 );
 }
 
 .orders {
@@ -83,13 +120,23 @@ pre {
         text-align: left;
     }
 
-    .lines td.buy {
-        display: flex;
-    }
-
     .lines td[data-label]::before {
         content: attr( data-label ) ": ";
         color: #666;
+    }
+
+    .lines .bar-column {
+        width: auto;
+        padding: 3px 12px;
+    }
+
+    .phone-only {
+        display: block;
+    }
+
+    .buy input {
+        /* Below 16 pixels, iPhones zoom in */
+        font-size: 16px !important;
     }
 
     .lines .name {

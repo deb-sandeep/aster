@@ -24,7 +24,7 @@
     </h3>
     <p class="hint">
       If it is ordered on {{ plan.buyOn | date:'d MMMM' }}, it arrives on
-      {{ plan.arrivesOn | date:'d MMMM' }} and lasts until {{ plan.coversUntil | date:'d MMMM' }}.
+      {{ plan.arrivesOn | date:'d MMMM' }} and should last until {{ plan.coversUntil | date:'d MMMM' }}.
     </p>
 
     @if( store.uncounted() > 0 ) {
@@ -46,13 +46,19 @@
           <th class="amount">Needed</th>
           <th>Buy</th>
           <th>Lasts until</th>
+          <th class="bar-column">
+            <time-scale [from]="store.firstDay"
+                        [to]="store.lastDay"></time-scale>
+          </th>
         </tr>
       </thead>
       <tbody>
-        @for( line of plan.lines; track line.medicineId ) {
+        @for( row of store.rows(); track row.line.medicineId ) {
+          @let line = row.line ;
           <tr [class.nothing]="line.packs === 0">
             <td class="name">
               <a [routerLink]="[ '/medicines', line.medicineId ]">{{ line.name }}</a>
+              <div class="hint">{{ packText( 1, line ) }}</div>
             </td>
             <td class="amount"
                 data-label="Left then">
@@ -63,56 +69,90 @@
             </td>
             <td class="amount"
                 data-label="Needed">{{ stockText( line.needed, line ) }}</td>
-            <td class="buy">
-              <button type="button"
-                      class="btn btn-sm btn-outline-secondary"
-                      [attr.aria-label]="'One less of ' + line.name"
-                      [disabled]="line.packs === 0"
-                      (click)="store.changePacks( line, line.packs - 1 )">
-                &minus;
-              </button>
-              <input type="number"
-                     class="form-control form-control-sm"
-                     min="0"
-                     max="999"
-                     [attr.aria-label]="'Packs of ' + line.name"
-                     [value]="line.packs"
-                     (change)="store.changePacks( line, numberOf( $event ) )">
-              <button type="button"
-                      class="btn btn-sm btn-outline-secondary"
-                      [attr.aria-label]="'One more of ' + line.name"
-                      (click)="store.changePacks( line, line.packs + 1 )">
-                +
-              </button>
-              <span class="pack">{{ packText( line.packs, line ) }}</span>
-              @if( line.packs !== line.suggested ) {
+            <td>
+              <div class="buy">
                 <button type="button"
-                        class="btn btn-sm btn-link"
-                        (click)="store.changePacks( line, line.suggested )">
-                  Suggested: {{ line.suggested }}
+                        class="btn btn-sm btn-outline-secondary"
+                        [attr.aria-label]="'One less of ' + line.name"
+                        [disabled]="line.packs === 0"
+                        (click)="store.changePacks( line, line.packs - 1 )">
+                  &minus;
                 </button>
-              }
+                <input type="number"
+                       class="form-control form-control-sm"
+                       min="0"
+                       max="999"
+                       [attr.aria-label]="'Packs of ' + line.name"
+                       [value]="line.packs"
+                       (change)="store.changePacks( line, numberOf( $event ) )">
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        [attr.aria-label]="'One more of ' + line.name"
+                        (click)="store.changePacks( line, line.packs + 1 )">
+                  +
+                </button>
+                <span class="pack">{{ packName( line.packType, line.packs ) }}</span>
+                @if( line.packs !== line.suggested ) {
+                  <button type="button"
+                          class="btn btn-sm btn-link"
+                          (click)="store.changePacks( line, line.suggested )">
+                    Suggested: {{ line.suggested }}
+                  </button>
+                }
+              </div>
             </td>
-            <td data-label="Lasts until"
-                [class.short]="line.lastsUntil !== null && line.lastsUntil < plan.coversUntil">
+            <td data-label="Lasts until">
               @if( line.lastsUntil ) {
                 {{ line.lastsUntil | date:'d MMMM' }}
               }
               @else {
                 Over a year
               }
+
+              @if( row.spare !== null ) {
+                <div class="hint"
+                     [class.short]="row.spare < 0">
+                  @if( row.spare < 0 ) {
+                    {{ daysText( -row.spare ) }} too short
+                  }
+                  @else if( row.spare === 0 ) {
+                    Exactly
+                  }
+                  @else {
+                    {{ daysText( row.spare ) }} to spare
+                  }
+                </div>
+              }
+            </td>
+            <td class="bar-column">
+              <time-scale class="phone-only"
+                          [from]="store.firstDay"
+                          [to]="store.lastDay"></time-scale>
+              <time-line [from]="store.firstDay"
+                         [to]="store.lastDay"
+                         [segments]="row.segments"></time-line>
             </td>
           </tr>
         }
         @empty {
           <tr>
-            <td colspan="5">
+            <td colspan="6">
               {{ kind === 'EARLY' ? 'Nothing runs out early.' : 'Nobody takes a medicine.' }}
             </td>
           </tr>
         }
       </tbody>
     </table>
+
+    @if( plan.lines.length > 0 ) {
+      <p class="hint legend">
+        <span class="swatch stock"></span> Your stock, from today
+        <span class="swatch order"></span> This order
+        <span class="swatch gap"></span> Nothing left
+        <span class="swatch goal"></span> Next order on {{ store.nextOrder() | date:'d MMMM' }}, with
+        delivery and margin. Bars should reach the end of it.
+      </p>
+    }
 
     @if( store.orders().length > 0 ) {
       <h3>Earlier orders</h3>

@@ -102,12 +102,8 @@
               <th class="amount">Left</th>
               <th>Runs out</th>
               <th class="bar-column">
-                <div class="scale">
-                  @for( month of store.months(); track month.day ) {
-                    <span class="month-label"
-                          [style.left.%]="month.percent">{{ month.day | date:'d MMM' }}</span>
-                  }
-                </div>
+                <time-scale [from]="o.today"
+                            [to]="store.lastDay()"></time-scale>
               </th>
             </tr>
           </thead>
@@ -128,24 +124,9 @@
                   }
                 </td>
                 <td class="bar-column">
-                  <div class="track">
-                    <div class="bar"
-                         [class.short]="row.tooShort"
-                         [style.width.%]="row.percent"></div>
-                    <div class="delivery"
-                         title="From the next order until it can arrive"
-                         [style.left.%]="store.delivery().left"
-                         [style.width.%]="store.delivery().width"></div>
-                    @for( week of store.weeks(); track week.day ) {
-                      <div class="week"
-                           [style.left.%]="week.percent"></div>
-                    }
-
-                    @for( month of store.months(); track month.day ) {
-                      <div class="month"
-                           [style.left.%]="month.percent"></div>
-                    }
-                  </div>
+                  <time-line [from]="o.today"
+                             [to]="store.lastDay()"
+                             [segments]="row.segments"></time-line>
                 </td>
               </tr>
             }

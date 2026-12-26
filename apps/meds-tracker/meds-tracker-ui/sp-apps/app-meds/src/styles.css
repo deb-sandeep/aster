@@ -1,0 +1,9 @@
+/* Bootstrap's small controls, one pixel smaller like the text of the pages */
+.page-content .btn-sm,
+.page-content .form-control-sm,
+.page-content .form-select-sm,
+.fields .btn-sm,
+.fields .form-control-sm,
+.fields .form-select-sm {
+    font-size: 13px;
+}

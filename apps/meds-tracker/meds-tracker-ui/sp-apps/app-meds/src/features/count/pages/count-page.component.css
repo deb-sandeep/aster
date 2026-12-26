@@ -1,7 +1,7 @@
 .page-content {
     max-width: 900px;
     padding: 15px;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .modes {
@@ -9,7 +9,7 @@
     flex-wrap: wrap;
     gap: 4px 20px;
     margin-bottom: 8px;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .medicine {
@@ -25,12 +25,12 @@
 
 .name {
     align-self: center;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .hint {
     color: #666;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .parts {

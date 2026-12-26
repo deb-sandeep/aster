@@ -1,0 +1,61 @@
+.track {
+    position: relative;
+    height: 12px;
+    margin: 4px 0;
+    background-color: #eee;
+}
+
+.part,
+.week {
+    position: absolute;
+    top: 0;
+    height: 100%;
+}
+
+.stock {
+    background-color: #7d9bb5;
+}
+
+.order {
+    background-color: #7fb58a;
+}
+
+.short,
+.gap {
+    background-color: #c0392b;
+}
+
+.goal {
+    background-color: rgba( 255, 193, 7, 0.6 );
+}
+
+.week {
+    width: 1px;
+    background-color: rgba( 0, 0, 0, 0.18 );
+}
+
+.month {
+    position: absolute;
+    top: -4px;
+    width: 1px;
+    height: 20px;
+    background-color: #222;
+}
+
+/* Lines are only to look at, so that the parts below show their titles */
+.week,
+.month {
+    pointer-events: none;
+}
+
+.scale {
+    position: relative;
+    height: 18px;
+    font-weight: normal;
+}
+
+.month-label {
+    position: absolute;
+    transform: translateX( -50% );
+    white-space: nowrap;
+}

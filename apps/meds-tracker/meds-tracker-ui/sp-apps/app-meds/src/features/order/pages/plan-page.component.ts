@@ -4,7 +4,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router' ;
 import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
          ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
-import { packText, stockText } from '../../../shared/entities/form' ;
+import { TimelineComponent, TimeScaleComponent } from '../../../shared/components/timeline.component' ;
+import { daysText } from '../../../shared/entities/day' ;
+import { packName, packText, stockText } from '../../../shared/entities/form' ;
 import { OrderKind, OrderState } from '../../../shared/entities/meds' ;
 import { PlanStore } from '../state/plan.store' ;
 
@@ -18,7 +20,8 @@ export const STATE_LABELS:Record<OrderState, string> = {
 @Component( {
   selector: 'plan-page',
   imports: [ AlertsDisplayComponent, ConfirmDialogComponent, DatePipe, PageTitleComponent,
-             PageToolbarComponent, RouterLink, ToolbarActionComponent ],
+             PageToolbarComponent, RouterLink, TimelineComponent, TimeScaleComponent,
+             ToolbarActionComponent ],
   templateUrl: './plan-page.component.html',
   styleUrl: './order.css'
 } )
@@ -33,6 +36,8 @@ export class PlanPageComponent implements OnInit {
   // For browsers that don't let a page copy, as over plain HTTP
   protected isListShown = signal( false ) ;
 
+  protected readonly daysText = daysText ;
+  protected readonly packName = packName ;
   protected readonly packText = packText ;
   protected readonly stockText = stockText ;
   protected readonly stateLabels = STATE_LABELS ;

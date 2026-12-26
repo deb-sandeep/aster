@@ -30,7 +30,8 @@
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/bootstrap-icons/font/bootstrap-icons.min.css",
               "node_modules/@aster/client-core/assets/bootstrap-overrides.css",
-              "node_modules/@aster/client-core/assets/styles.css"
+              "node_modules/@aster/client-core/assets/styles.css",
+              "sp-apps/app-meds/src/styles.css"
             ]
           },
           "configurations": {

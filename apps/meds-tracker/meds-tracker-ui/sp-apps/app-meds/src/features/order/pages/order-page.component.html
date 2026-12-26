@@ -57,15 +57,16 @@
             <td class="name">{{ item.name }}</td>
             <td data-label="Ordered">{{ item.ordered }} {{ packText( item.ordered, item ) }}</td>
             @if( order.state === 'PLACED' ) {
-              <td class="buy"
-                  data-label="Came">
-                <input type="number"
-                       class="form-control form-control-sm"
-                       min="0"
-                       max="999"
-                       [attr.aria-label]="'Packs of ' + item.name + ' that came'"
-                       [value]="store.received()[ item.medicineId ]"
-                       (input)="store.setReceived( item.medicineId, +textOf( $event ) )">
+              <td data-label="Came">
+                <div class="buy">
+                  <input type="number"
+                         class="form-control form-control-sm"
+                         min="0"
+                         max="999"
+                         [attr.aria-label]="'Packs of ' + item.name + ' that came'"
+                         [value]="store.received()[ item.medicineId ]"
+                         (input)="store.setReceived( item.medicineId, +textOf( $event ) )">
+                </div>
               </td>
             }
             @else {

@@ -61,6 +61,13 @@ Earlier orders:  1 January · received    ...
 | Placed | The packs are fixed. For each medicine, what came: filled in with what was ordered. **Received** closes the order |
 | Received | To read only |
 
+Each medicine has a bar, to choose packs that make all medicines last equally long:
+
+- **From today on:** the days that the stock covers, then those that this order adds. A red part has nothing left until the order arrives.
+- **The goal** is a yellow part, from the next order day until the end of delivery and margin. A bar should reach its end.
+- **Lasts until** says how many days are to spare, or missing. Bar and date follow each change of the packs.
+- Bars show four months, with lines as on Overview.
+
 In this example, the early strip of medicine B has arrived.
 
 - **Copy list** gives plain text for a message to the pharmacy: name and packs, such as "Syrup F: 2 bottles of 200 ml".
@@ -151,3 +158,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 6 | 2026-12-26 | Stock as packs and loose |
 | 7 | 2026-12-26 | Count can also add |
 | 8 | 2026-12-26 | Overview: bars of three months, with weeks and months |
+| 9 | 2026-12-26 | Order: bars of stock, order and goal. Smaller text |
