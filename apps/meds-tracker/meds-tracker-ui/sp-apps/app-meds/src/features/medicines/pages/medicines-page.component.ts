@@ -6,7 +6,7 @@ import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { EntryDialogComponent } from '../../../shared/components/entry-dialog.component' ;
 import { MedicineDialogComponent } from '../../../shared/components/medicine-dialog.component' ;
-import { amountText, packName, packText } from '../../../shared/entities/form' ;
+import { amountText, packName, packText, stockText } from '../../../shared/entities/form' ;
 import { EntryKind, Medicine, MedicineDetail } from '../../../shared/entities/meds' ;
 import { MedicinesStore } from '../state/medicines.store' ;
 
@@ -33,8 +33,8 @@ export class MedicinesPageComponent implements OnInit {
   protected removal = signal<Removal | null>( null ) ;
   protected deleting = signal<Medicine | null>( null ) ;
 
-  protected readonly amountText = amountText ;
   protected readonly packText = packText ;
+  protected readonly stockText = stockText ;
 
   ngOnInit() {
     this.store.load() ;

@@ -82,7 +82,7 @@ Spray G             136 puffs   [ 1 ] unit      [    ] puffs   as calculated: 16
 
 ## Medicines
 
-A list with a search, in two parts: **In use** and **Not in use**.
+A list with a search, in two parts: **In use** and **Not in use**. What is left is shown as it lies in the box: "2 strips, 4 loose" or "1 bottle, 80 ml loose".
 
 ```
 Not in use
@@ -143,3 +143,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 3 | 2026-12-26 | As built |
 | 4 | 2026-12-26 | A new medicine comes with its stock, and without a description |
 | 5 | 2026-12-26 | No strength: the brand name tells it |
+| 6 | 2026-12-26 | Medicines: what is left, as packs and loose |

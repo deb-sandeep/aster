@@ -7,7 +7,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ENTRY_KINDS, EntryDialogComponent } from '../../../shared/components/entry-dialog.component' ;
 import { MedicineDialogComponent } from '../../../shared/components/medicine-dialog.component' ;
 import { daysOf, doseText } from '../../../shared/entities/dose' ;
-import { amountText, packText } from '../../../shared/entities/form' ;
+import { amountText, packText, stockText } from '../../../shared/entities/form' ;
 import { EntryKind, MedicineDetail, StockEntry } from '../../../shared/entities/meds' ;
 import { MedicineStore } from '../state/medicine.store' ;
 
@@ -32,6 +32,7 @@ export class MedicinePageComponent implements OnInit {
 
   protected readonly amountText = amountText ;
   protected readonly packText = packText ;
+  protected readonly stockText = stockText ;
   protected readonly doseText = doseText ;
   protected readonly daysOf = daysOf ;
 

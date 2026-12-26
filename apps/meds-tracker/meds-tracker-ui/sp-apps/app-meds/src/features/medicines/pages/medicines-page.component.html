@@ -33,7 +33,7 @@
             <a [routerLink]="[ '/medicines', m.id ]">{{ m.name }}</a>
           </td>
           <td>{{ packText( 1, m ) }}</td>
-          <td class="amount">{{ m.counted ? amountText( m.left, m.form ) : 'Not counted' }}</td>
+          <td class="amount">{{ m.counted ? stockText( m ) : 'Not counted' }}</td>
           <td>{{ m.counted ? ( m.runsOut | date:'d MMMM' ) : '' }}</td>
           <td>{{ m.lastCounted | date:'d MMMM' }}</td>
         </tr>

@@ -26,7 +26,8 @@
     <p>
       One {{ packText( 1, d.medicine ) }}.
       @if( d.medicine.counted ) {
-        <strong>{{ amountText( d.medicine.left, d.medicine.form ) }}</strong> left.
+        Left: <strong>{{ stockText( d.medicine ) }}</strong>
+        ({{ amountText( d.medicine.left, d.medicine.form ) }}).
       }
       @else {
         Not counted yet.

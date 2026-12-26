@@ -46,3 +46,15 @@ export function amountText( amount:number, form:Form ):string {
 export function packText( count:number, item:{ packType:PackType ; packSize:number ; form:Form } ):string {
   return `${packName( item.packType, count )} of ${amountText( item.packSize, item.form )}` ;
 }
+
+/** Such as '2 strips, 4 loose' or '1 bottle, 80 ml loose'. */
+export function stockText( m:{ left:number ; packType:PackType ; packSize:number ; form:Form } ):string {
+  const full = Math.floor( m.left / m.packSize ) ;
+  // Without the tiny errors of calculating with fractions
+  const loose = Math.round( ( m.left - full * m.packSize ) * 100 ) / 100 ;
+  const isCounted = m.form === 'TABLET' || m.form === 'CAPSULE' ;
+  const looseText = ( isCounted ? loose : amountText( loose, m.form ) ) + ' loose' ;
+  const fullText = `${full} ${packName( m.packType, full )}` ;
+  if( loose === 0 ) return fullText ;
+  return full === 0 ? looseText : `${fullText}, ${looseText}` ;
+}
