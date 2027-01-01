@@ -178,7 +178,7 @@ class AdminTest {
     void groupsTheTilesOfAnApplication() throws Exception {
         assertThat( shown( ADMIN ) ).containsExactly( "Aster Platform: Applications", "Aster Platform: Docs",
                                                       "Aster Platform: History", "Aster Platform: Launchpad",
-                                                      "Aster Platform: Mail", "Aster Platform: Users", "Tests: Alone",
+                                                      "Aster Platform: Users", "Aster Services: Mail", "Tests: Alone",
                                                       "Tests: Demo[A page, Jobs, Main]" ) ;
         assertThat( shown( USER ) ).containsExactly( "Tests: Alone", "Tests: Demo[A page, Main]" ) ;
         // 'A page' says open, but its SPA needs a login
@@ -192,8 +192,8 @@ class AdminTest {
         items.stream().filter( i -> Set.of( "tile:demo/main/jobs", "tile:gateway/admin/docs" ).contains( i.get( "key" ) ) )
              .forEach( i -> i.put( "hidden", true ) ) ;
         assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items ).statusCode() ).isEqualTo( 200 ) ;
-        List<String> expected = List.of( "Tests: Demo[Main, A page]", "Tests: Alone", "Aster Platform: Users",
-                                         "Aster Platform: Mail", "Aster Platform: Launchpad",
+        List<String> expected = List.of( "Tests: Demo[Main, A page]", "Tests: Alone", "Aster Services: Mail",
+                                         "Aster Platform: Users", "Aster Platform: Launchpad",
                                          "Aster Platform: History", "Aster Platform: Applications" ) ;
         assertThat( shown( ADMIN ) ).isEqualTo( expected ) ;
 
@@ -211,15 +211,15 @@ class AdminTest {
 
     @Test
     void sectionsStayInTheirColumn() throws Exception {
-        assertThat( columns() ).containsExactly( "Aster Platform 1", "Tests 1" ) ;
+        assertThat( columns() ).containsExactly( "Aster Platform 1", "Aster Services 1", "Tests 1" ) ;
         List<Map<String, Object>> items = items() ;
         items.stream().filter( i -> i.get( "key" ).equals( "section:Aster Platform" ) ).forEach( i -> i.put( "column", 2 ) ) ;
         assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items ).statusCode() ).isEqualTo( 200 ) ;
-        assertThat( columns() ).containsExactly( "Tests 1", "Aster Platform 2" ) ;
+        assertThat( columns() ).containsExactly( "Aster Services 1", "Tests 1", "Aster Platform 2" ) ;
 
         // Without a column, it stays where it is
         assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items() ).statusCode() ).isEqualTo( 200 ) ;
-        assertThat( columns() ).containsExactly( "Tests 1", "Aster Platform 2" ) ;
+        assertThat( columns() ).containsExactly( "Aster Services 1", "Tests 1", "Aster Platform 2" ) ;
 
         items.getFirst().put( "column", 3 ) ;
         assertThat( send( ADMIN, "PUT", "/Admin/Launchpad", items ).statusCode() ).isEqualTo( 400 ) ;

@@ -302,9 +302,9 @@ class GatewayServerTest {
 
     private List<String> tiles( String user ) throws Exception {
         JsonNode sections = json( get( user, "/api/gateway/Launchpad" ) ).at( "/data" ) ;
-        // Only an admin also gets the gateway's own section
+        // Only an admin also gets the gateway's own sections
         assertThat( sections.valueStream().map( s -> s.at( "/section" ).asString() ).toList() )
-                .isEqualTo( user.equals( "operator" ) ? List.of( "Aster Platform", "Tests" ) : List.of( "Tests" ) ) ;
+                .isEqualTo( user.equals( "operator" ) ? List.of( "Aster Platform", "Aster Services", "Tests" ) : List.of( "Tests" ) ) ;
         // These are groups, which have the problem instead of their tiles
         return sections.at( "/" + ( sections.size() - 1 ) + "/entries" ).valueStream()
                 .flatMap( e -> e.at( "/tiles" ).valueStream().map( t -> t.at( "/url" ).asString() + " " +

@@ -63,7 +63,8 @@ The home page, with a tile for everything that a user may open.
 - **Admins arrange it.** They set the order and the column of each section, and hide tiles, groups or whole sections. Hiding is only tidiness: access rules do the protecting.
 - **Links to other things** can have tiles too, such as a router's page, a shared folder or a remote screen. The gateway can check each minute whether a web
   address is up. Links that belong together can form a group.
-- **Aster's own admin pages** have tiles too, in the section "Aster Platform". Only admins see them.
+- **Aster's own admin pages** have tiles too, which only admins see. Mail is in the section "Aster Services", beside applications that serve
+  others, such as the AI hub. The rest are in "Aster Platform".
 
 #### Routing
 

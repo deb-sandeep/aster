@@ -22,7 +22,7 @@ structure or API.
 | Field | Value |
 |---|---|
 | ID, port, schema | `ai-hub`, 9104, `aster_ai_hub` |
-| Launchpad | Tiles "AI Hub" and "AI Hub Live", in a new section "Services" |
+| Launchpad | Tiles "AI Hub" and "AI Hub Live", in the section "Aster Services" |
 | Roles | `viewer`: dashboard and reports, without content. `auditor`: also prompts and replies. Changes are for admins of Aster, by the role `operator` |
 
 ## Concepts

@@ -42,16 +42,19 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class LaunchpadService {
 
-    private static final String OWN_SECTION = "Aster Platform" ;
+    private static final String PLATFORM = "Aster Platform" ;
+    // Applications that serve others, such as the AI hub, are there too
+    private static final String SERVICES = "Aster Services" ;
     private static final String FOR_ADMINS = Access.ROLE + UserRoles.ADMIN ;
 
     // The pages of app-admin, as in its menu
-    private static final List<Tile> OWN_TILES = List.of( ownTile( "apps", "Applications", "hdd-stack" ),
-                                                         ownTile( "launchpad", "Launchpad", "grid" ),
-                                                         ownTile( "users", "Users", "people" ),
-                                                         ownTile( "mail", "Mail", "envelope" ),
-                                                         ownTile( "history", "History", "clock-history" ),
-                                                         ownTile( "docs", "Docs", "book" ) ) ;
+    private static final Map<String, List<Tile>> OWN_TILES = Map.of(
+            PLATFORM, List.of( ownTile( "apps", "Applications", "hdd-stack" ),
+                               ownTile( "launchpad", "Launchpad", "grid" ),
+                               ownTile( "users", "Users", "people" ),
+                               ownTile( "history", "History", "clock-history" ),
+                               ownTile( "docs", "Docs", "book" ) ),
+            SERVICES, List.of( ownTile( "mail", "Mail", "envelope" ) ) ) ;
 
     // Leads to the page that shows hidden tiles again
     private static final String ALWAYS_SHOWN = "tile:gateway/admin/launchpad" ;
@@ -117,8 +120,8 @@ public class LaunchpadService {
             }
         }
         addLinks( sections, settings ) ;
-        OWN_TILES.forEach( t -> sections.computeIfAbsent( OWN_SECTION, n -> new ArrayList<>() )
-                                        .add( alone( withSetting( t, settings ) ) ) ) ;
+        OWN_TILES.forEach( ( section, tiles ) -> tiles.forEach( t ->
+                sections.computeIfAbsent( section, n -> new ArrayList<>() ).add( alone( withSetting( t, settings ) ) ) ) ) ;
 
         List<Section> all = sections.entrySet().stream().map( e -> {
             String key = "section:" + e.getKey() ;
