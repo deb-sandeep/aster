@@ -2,8 +2,11 @@
   --page-header-bgcolor   : #4a4a4a;
   --page-header-height    : 42px ;
   --feature-menubar-width : 50px ;
-  --body-background       : #f1f1f1;
-  --body-foreground       : #1f1f1f ;
+  /* Far apart, since the font is thin */
+  --body-background       : #fbfbfb ;
+  --body-foreground       : #111111 ;
+  /* For notes and labels beside the text that matters */
+  --quiet-foreground      : #4d4d4d ;
   --page-title-height     : 30px ;
   --page-title-bgcolor    : var( --page-header-bgcolor );
   --page-title-fgcolor    : white ;

@@ -983,7 +983,7 @@ What `package.json` and `angular.json` need for Aster.
     "build": "ng build app-board && ng build app-control"
   },
   "dependencies": {
-    "@aster/client-core": "file:../../../core/client-core/releases/aster-client-core-1.6.0.tgz"
+    "@aster/client-core": "file:../../../core/client-core/releases/aster-client-core-1.8.0.tgz"
   }
 }
 ```
@@ -1178,6 +1178,19 @@ Specification<AuditEntry> matching = ( entry, query, cb ) -> {
 ```
 
 - Let the request name one of an `enum`, as here, and never a column of the database.
+
+### Colours
+
+The style sheet of client core has the colours of the page, from version 1.8.0.
+
+| Variable | Use |
+|---|---|
+| `--body-background` | The page. The shell sets it |
+| `--body-foreground` | The text. The shell sets it |
+| `--quiet-foreground` | Notes and labels beside the text that matters, as `color: var( --quiet-foreground )` |
+
+- Don't use a lighter grey for text. The font is thin, and hard to read then.
+- Give a white panel a border, because the page is almost white too.
 
 ### Dialogs
 

@@ -31,6 +31,7 @@ The application shell, components, API access, login state, client data, jobs pa
 | 2026-12-26 | **A bell in the header**, client core 1.5.0, with the unread alerts. | [api-changes](2026-12-26/alerts/api-changes.md) |
 | 2027-01-01 | **Tables that sort and filter**, client core 1.6.0. Headers for every table, also on the jobs page. | [feature-design](2027-01-01/table-controls/feature-design.md), [api-changes](2027-01-01/table-controls/api-changes.md) |
 | 2027-01-01 | **Dialogs as large as their content**, client core 1.7.0. | [api-changes](2027-01-01/dialog-size/api-changes.md) |
+| 2027-01-01 | **Brighter pages and darker text**, client core 1.8.0. | [api-changes](2027-01-01/colours/api-changes.md) |
 
 ## Deployment
 
