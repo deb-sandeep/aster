@@ -31,7 +31,7 @@
 
 .hint {
     margin: 0;
-    color: #666;
+    color: var(--quiet);
     font-size: 12px;
 }
 

@@ -6,7 +6,11 @@
     --failed: #dc3c3d;
     --good: #0aac23;
     --warn: #fbb315;
-    --quiet: #666666;
+    --quiet: #4d4d4d;
+
+    /* Brighter than client core's, since its font is thin */
+    --body-background: #fbfbfb;
+    --body-foreground: #111111;
 }
 
 .page-content {

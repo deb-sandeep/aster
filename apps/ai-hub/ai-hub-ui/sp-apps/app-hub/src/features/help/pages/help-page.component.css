@@ -24,7 +24,7 @@ nav input {
 
 .count {
     margin: 0 6px 5px;
-    color: #666;
+    color: var(--quiet);
 }
 
 .result {
@@ -41,7 +41,7 @@ nav input {
 
 .result small {
     display: block;
-    color: #666;
+    color: var(--quiet);
 }
 
 main {
@@ -58,7 +58,7 @@ main > * {
 
 .path {
     font-size: 13px;
-    color: #666;
+    color: var(--quiet);
 }
 
 h1 {
@@ -105,7 +105,7 @@ footer .next {
 
 footer small {
     display: block;
-    color: #666;
+    color: var(--quiet);
 }
 
 @media ( max-width: 700px ) {
