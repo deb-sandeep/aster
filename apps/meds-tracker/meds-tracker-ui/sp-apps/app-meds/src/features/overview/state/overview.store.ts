@@ -1,10 +1,10 @@
 import { computed, Injectable, signal } from '@angular/core' ;
+import { numberColumn, TableView, textColumn } from '@aster/client-core' ;
 import { Segment } from '../../../shared/components/timeline.component' ;
-import { addMonths, daysBetween, dayText } from '../../../shared/entities/day' ;
-import { stockText } from '../../../shared/entities/form' ;
+import { addMonths, daysBetween } from '../../../shared/entities/day' ;
 import { Medicine, Overview } from '../../../shared/entities/meds' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
-import { TableView } from '../../../shared/state/table-view' ;
+import { dayColumn } from '../../../shared/state/day-column' ;
 
 // What the bars show
 const BAR_MONTHS = 3 ;
@@ -57,17 +57,11 @@ export class OverviewStore extends BaseStore {
   readonly isAnythingOnTheWay = computed(
     () => this.rows().some( r => r.medicine.nextArrival !== null ) ) ;
 
-  readonly table = new TableView<ForecastRow>( () => this.rows(), r => r.medicine.id, {
-    name: { value: r => r.medicine.name },
-    takenBy: { value: r => r.takenBy },
-    left: {
-      value: r => r.medicine.left / r.medicine.packSize,
-      text: r => stockText( r.medicine.left, r.medicine ),
-    },
-    runsOut: {
-      value: r => r.medicine.runsOut,
-      text: r => r.medicine.runsOut ? dayText( r.medicine.runsOut ) : 'In over a year',
-    },
+  readonly table = new TableView<ForecastRow>( () => this.rows(), {
+    name: textColumn( r => r.medicine.name ),
+    takenBy: textColumn( r => r.takenBy ),
+    left: numberColumn( r => r.medicine.left / r.medicine.packSize, 'packs' ),
+    runsOut: dayColumn( r => r.medicine.runsOut ),
   } ) ;
 
   load():Promise<boolean> {

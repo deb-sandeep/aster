@@ -19,8 +19,9 @@ The pages of [stock and orders](feature-design.md). One SPA, `meds`, with client
 
 **Stock is shown as it lies in the box**, on all pages and in the mails: "2 strips, 4 loose" or "1 bottle, 80 ml loose". The sketches below still have plain totals.
 
-**All tables can be sorted and filtered.** A click on a heading sorts up, then down, then as it was. The funnel beside it opens a filter for that column, and closing it
-takes the filter away. A filter is a part of the text as shown, or for numbers also a comparison such as `<2`. Stock is compared in packs, whatever the unit is.
+**All tables can be sorted and filtered.** A click on a heading sorts up, then down, then as it was. The funnel beside it opens a filter for that column, and is filled while
+that is active. Texts are found by any part, and numbers and days by the lowest and the highest. Columns with few values have a list. Stock is compared in packs, whatever the
+unit is. The headers are those of client core.
 
 - Rows stay where they are while packs are changed, or one would jump away from under its button.
 - Filters only hide rows. The cost and the order are for all medicines, and the page says so. Only the total of Monthly need follows its filter.
@@ -213,3 +214,4 @@ the medicine on the way, so most of it happens on the page of the person.
 | 22 | 2026-12-26 | Earlier orders on a page of their own, with details beside the list. What came is entered in Count |
 | 23 | 2026-12-26 | Overview: what is on its way is a lighter part of the bar. Count: the current stock has its own column |
 | 24 | 2026-12-26 | Overview: a truck for what is on its way |
+| 25 | 2027-01-01 | The headers of client core, as in the other applications |

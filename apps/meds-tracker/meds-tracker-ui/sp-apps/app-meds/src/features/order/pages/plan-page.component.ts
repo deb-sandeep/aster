@@ -1,11 +1,10 @@
 import { DatePipe } from '@angular/common' ;
 import { Component, inject, OnInit, signal } from '@angular/core' ;
 import { ActivatedRoute, Router, RouterLink } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
-         ToolbarActionComponent } from '@aster/client-core' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent, PageTitleComponent,
+         PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { TimelineComponent, TimeScaleComponent } from '../../../shared/components/timeline.component' ;
-import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
 import { daysText } from '../../../shared/entities/day' ;
 import { packName, packText, stockText } from '../../../shared/entities/form' ;
 import { OrderKind } from '../../../shared/entities/meds' ;
@@ -15,7 +14,7 @@ import { PlanStore } from '../state/plan.store' ;
 /** The next monthly order, or the early one, while its numbers can be changed. */
 @Component( {
   selector: 'plan-page',
-  imports: [ AlertsDisplayComponent, ColumnHeadComponent, ConfirmDialogComponent, DatePipe, PageTitleComponent,
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, ConfirmDialogComponent, DatePipe, PageTitleComponent,
              PageToolbarComponent, RouterLink, TimelineComponent, TimeScaleComponent,
              ToolbarActionComponent ],
   templateUrl: './plan-page.component.html',

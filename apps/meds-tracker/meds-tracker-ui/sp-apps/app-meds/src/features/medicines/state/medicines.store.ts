@@ -1,10 +1,9 @@
 import { computed, Injectable, signal } from '@angular/core' ;
-import { dayText } from '../../../shared/entities/day' ;
-import { amountText, packName, packText, stockText } from '../../../shared/entities/form' ;
+import { choiceColumn, numberColumn, TableView, textColumn } from '@aster/client-core' ;
+import { amountText, packName, packText } from '../../../shared/entities/form' ;
 import { Medicine } from '../../../shared/entities/meds' ;
-import { moneyFilterText } from '../../../shared/entities/money' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
-import { TableView } from '../../../shared/state/table-view' ;
+import { dayColumn } from '../../../shared/state/day-column' ;
 
 export function fullPacks( m:Medicine ):number {
   return Math.floor( m.left / m.packSize ) ;
@@ -33,41 +32,20 @@ export class MedicinesStore extends BaseStore {
   readonly inUse = computed( () => this.found().filter( m => m.inUse ) ) ;
   readonly notInUse = computed( () => this.found().filter( m => !m.inUse ) ) ;
 
-  readonly inUseTable = new TableView<Medicine>( () => this.inUse(), m => m.id, {
-    name: { value: m => m.name },
-    pack: { value: m => packText( 1, m ) },
-    price: {
-      value: m => m.packPrice,
-      text: m => moneyFilterText( m.packPrice ),
-    },
-    left: {
-      value: m => m.counted ? m.left / m.packSize : null,
-      text: m => m.counted ? stockText( m.left, m ) : 'Not counted',
-    },
-    runsOut: {
-      value: m => m.counted ? m.runsOut : null,
-      text: m => m.counted ? dayText( m.runsOut ) : '',
-    },
-    lastCounted: {
-      value: m => m.lastCounted,
-      text: m => dayText( m.lastCounted ),
-    },
+  readonly inUseTable = new TableView<Medicine>( () => this.inUse(), {
+    name: textColumn( m => m.name ),
+    pack: choiceColumn( m => packText( 1, m ) ),
+    price: numberColumn( m => m.packPrice, '₹' ),
+    left: numberColumn( m => m.counted ? m.left / m.packSize : null, 'packs' ),
+    runsOut: dayColumn( m => m.counted ? m.runsOut : null ),
+    lastCounted: dayColumn( m => m.lastCounted ),
   } ) ;
 
-  readonly notInUseTable = new TableView<Medicine>( () => this.notInUse(), m => m.id, {
-    name: { value: m => m.name },
-    full: {
-      value: m => fullPacks( m ),
-      text: m => fullText( m ),
-    },
-    open: {
-      value: m => m.left % m.packSize,
-      text: m => openText( m ),
-    },
-    lastReceived: {
-      value: m => m.lastReceived,
-      text: m => dayText( m.lastReceived ),
-    },
+  readonly notInUseTable = new TableView<Medicine>( () => this.notInUse(), {
+    name: textColumn( m => m.name ),
+    full: numberColumn( fullPacks, 'packs' ),
+    open: numberColumn( m => m.left % m.packSize ),
+    lastReceived: dayColumn( m => m.lastReceived ),
   } ) ;
 
   load():Promise<boolean> {

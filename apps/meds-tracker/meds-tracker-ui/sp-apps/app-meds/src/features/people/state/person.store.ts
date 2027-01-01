@@ -1,23 +1,14 @@
 import { computed, Injectable, signal } from '@angular/core' ;
+import { choiceColumn, Columns, TableView, textColumn } from '@aster/client-core' ;
 import { daysOf, doseText, perDay, periodText } from '../../../shared/entities/dose' ;
 import { Day, Medicine, Person, Regimen } from '../../../shared/entities/meds' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
-import { Column, TableView } from '../../../shared/state/table-view' ;
 
-const COLUMNS:Record<string, Column<Regimen>> = {
-  medicine: {
-    value: r => r.medicineName,
-    text: r => `${r.medicineName} ${r.note ?? ''}`,
-  },
-  dose: {
-    value: r => perDay( r ),
-    text: r => doseText( r ),
-  },
-  days: { value: r => daysOf( r ) },
-  period: {
-    value: r => r.startDate,
-    text: r => periodText( r ),
-  },
+const COLUMNS:Columns<Regimen> = {
+  medicine: textColumn( r => r.medicineName, r => `${r.medicineName} ${r.note ?? ''}` ),
+  dose: textColumn( perDay, doseText ),
+  days: choiceColumn( daysOf ),
+  period: textColumn( r => r.startDate, periodText ),
 } ;
 
 @Injectable()
@@ -29,8 +20,8 @@ export class PersonStore extends BaseStore {
   readonly current = computed( () => this.person()?.regimens.filter( r => r.current ) ?? [] ) ;
   readonly ended = computed( () => this.person()?.regimens.filter( r => !r.current ) ?? [] ) ;
 
-  readonly currentTable = new TableView<Regimen>( () => this.current(), r => r.id, COLUMNS ) ;
-  readonly endedTable = new TableView<Regimen>( () => this.ended(), r => r.id, COLUMNS ) ;
+  readonly currentTable = new TableView<Regimen>( () => this.current(), COLUMNS ) ;
+  readonly endedTable = new TableView<Regimen>( () => this.ended(), COLUMNS ) ;
 
   load( id:number ):Promise<boolean> {
     return this.attempt( async () => {

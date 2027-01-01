@@ -1155,6 +1155,9 @@ Import `ColumnHeaderComponent` in the page. A click on a name sorts up, then dow
 | `dateColumn` | ISO times | First and last day, in the browser's time zone |
 
 - Return the value to sort by, and not a formatted text. Empty values come last in both directions.
+- For days without a time, give `dateColumn` the day with `T00:00:00`. Without it, the browser takes midnight in UTC.
+- Rows are sorted and filtered again when their values change. If a button in the row changes the value, the row can move away from it. `plan.store.ts` of Meds Tracker
+  shows how rows stay in place.
 - Make the table as wide as its content, with `width: auto`. A row is hard to follow across a wide screen.
 - **If the rows come in pages,** the browser can't sort them. Use `SearchHead` instead of `TableView`. It calls a function shortly after each change, which reads `sort()` and `filters()` and
   asks the server. History in Admin is an example.

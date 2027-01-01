@@ -1,14 +1,13 @@
 import { Component, inject, OnInit } from '@angular/core' ;
 import { ActivatedRoute, Router, RouterLink } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
-         ToolbarActionComponent } from '@aster/client-core' ;
-import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent, PageTitleComponent,
+         PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
 import { strengthText } from '../../../shared/entities/strength' ;
 import { ChemicalStore, leftText } from '../state/chemical.store' ;
 
 @Component( {
   selector: 'chemical-page',
-  imports: [ AlertsDisplayComponent, ColumnHeadComponent, PageTitleComponent, PageToolbarComponent,
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, PageTitleComponent, PageToolbarComponent,
              RouterLink, ToolbarActionComponent ],
   templateUrl: './chemical-page.component.html',
   styleUrl: './medicines.css'

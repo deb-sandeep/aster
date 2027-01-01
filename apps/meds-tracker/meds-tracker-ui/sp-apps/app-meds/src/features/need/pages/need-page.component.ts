@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core' ;
 import { RouterLink } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent } from '@aster/client-core' ;
-import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent,
+         PageTitleComponent } from '@aster/client-core' ;
 import { amountText, packText } from '../../../shared/entities/form' ;
 import { moneyText } from '../../../shared/entities/money' ;
 import { NeedStore, packsText } from '../state/need.store' ;
@@ -9,7 +9,7 @@ import { NeedStore, packsText } from '../state/need.store' ;
 /** What a month takes and costs with the doses of today. */
 @Component( {
   selector: 'need-page',
-  imports: [ AlertsDisplayComponent, ColumnHeadComponent, PageTitleComponent, RouterLink ],
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, PageTitleComponent, RouterLink ],
   templateUrl: './need-page.component.html',
   styleUrl: './need-page.component.css'
 } )

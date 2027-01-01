@@ -2,9 +2,8 @@ import { DatePipe } from '@angular/common' ;
 import { Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core' ;
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop' ;
 import { ActivatedRoute, Router } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
-         ToolbarActionComponent } from '@aster/client-core' ;
-import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent, PageTitleComponent,
+         PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { packText } from '../../../shared/entities/form' ;
 import { Order } from '../../../shared/entities/meds' ;
@@ -17,7 +16,7 @@ const ONE_PANE = '( max-width: 1150px )' ;
 /** The orders that were placed on the left, and the details of one on the right. */
 @Component( {
   selector: 'orders-page',
-  imports: [ AlertsDisplayComponent, ColumnHeadComponent, ConfirmDialogComponent, DatePipe,
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, ConfirmDialogComponent, DatePipe,
              PageTitleComponent, PageToolbarComponent, ToolbarActionComponent ],
   templateUrl: './orders-page.component.html',
   styleUrls: [ './order.css', './orders-page.component.css' ]

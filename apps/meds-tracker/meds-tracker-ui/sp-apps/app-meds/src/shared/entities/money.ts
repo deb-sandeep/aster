@@ -9,11 +9,6 @@ export function moneyText( rupees:number ):string {
   } ).format( amount ) ;
 }
 
-/** For a filter: also without the commas. */
-export function moneyFilterText( rupees:number | null ):string {
-  return rupees === null ? 'No price' : `${moneyText( rupees )} ${rupees}` ;
-}
-
 /** What the pharmacy usually gives, in percent. The server has the same, in Plan.java. */
 export const USUAL_DISCOUNT = 10 ;
 

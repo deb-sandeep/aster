@@ -104,7 +104,7 @@
         </tr>
       </thead>
       <tbody>
-        @for( row of store.table.rows(); track row.line.medicineId ) {
+        @for( row of store.shownRows(); track row.line.medicineId ) {
           @let line = row.line ;
           <tr [class.nothing]="line.packs === 0"
               [class.bought]="line.packs > 0">
@@ -208,9 +208,9 @@
       </tbody>
     </table>
 
-    @if( store.table.rows().length < plan.lines.length ) {
+    @if( store.shownRows().length < plan.lines.length ) {
       <p class="warning">
-        {{ store.table.rows().length }} of {{ plan.lines.length }} medicines shown. The cost, the list
+        {{ store.shownRows().length }} of {{ plan.lines.length }} medicines shown. The cost, the list
         and the order are still for all of them.
       </p>
     }

@@ -1,12 +1,11 @@
 import { DatePipe } from '@angular/common' ;
 import { Component, inject, OnInit, signal } from '@angular/core' ;
 import { ActivatedRoute, Router, RouterLink } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
-         ToolbarActionComponent } from '@aster/client-core' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent, PageTitleComponent,
+         PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { EntryDialogComponent } from '../../../shared/components/entry-dialog.component' ;
 import { MedicineDialogComponent } from '../../../shared/components/medicine-dialog.component' ;
-import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
 import { daysOf, doseText } from '../../../shared/entities/dose' ;
 import { amountText, packText, stockText } from '../../../shared/entities/form' ;
 import { MedicineDetail, StockEntry } from '../../../shared/entities/meds' ;
@@ -16,7 +15,7 @@ import { labelOf, MedicineStore } from '../state/medicine.store' ;
 
 @Component( {
   selector: 'medicine-page',
-  imports: [ AlertsDisplayComponent, ColumnHeadComponent, ConfirmDialogComponent, DatePipe, EntryDialogComponent,
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, ConfirmDialogComponent, DatePipe, EntryDialogComponent,
              MedicineDialogComponent, PageTitleComponent, PageToolbarComponent, RouterLink,
              ToolbarActionComponent ],
   templateUrl: './medicine-page.component.html',

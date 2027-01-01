@@ -1,10 +1,9 @@
 import { DatePipe } from '@angular/common' ;
 import { Component, inject, OnInit } from '@angular/core' ;
 import { RouterLink } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
-         ToolbarActionComponent } from '@aster/client-core' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent, PageTitleComponent,
+         PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
 import { TimelineComponent, TimeScaleComponent } from '../../../shared/components/timeline.component' ;
-import { ColumnHeadComponent } from '../../../shared/components/column-head.component' ;
 import { daysText, dayText } from '../../../shared/entities/day' ;
 import { packText, stockText } from '../../../shared/entities/form' ;
 import { Medicine } from '../../../shared/entities/meds' ;
@@ -12,7 +11,7 @@ import { OverviewStore } from '../state/overview.store' ;
 
 @Component( {
   selector: 'overview-page',
-  imports: [ AlertsDisplayComponent, ColumnHeadComponent, DatePipe, PageTitleComponent, PageToolbarComponent,
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, DatePipe, PageTitleComponent, PageToolbarComponent,
              RouterLink, TimelineComponent, TimeScaleComponent, ToolbarActionComponent ],
   templateUrl: './overview-page.component.html',
   styleUrl: './overview-page.component.css'

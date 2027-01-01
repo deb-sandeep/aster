@@ -1,12 +1,13 @@
-import { computed, Injectable, signal } from '@angular/core' ;
+import { computed, Injectable, signal, untracked } from '@angular/core' ;
+import { numberColumn, TableView, textColumn } from '@aster/client-core' ;
 import { Segment } from '../../../shared/components/timeline.component' ;
-import { addMonths, daysBetween, dayText, today } from '../../../shared/entities/day' ;
-import { packText, stockText } from '../../../shared/entities/form' ;
+import { addMonths, daysBetween, today } from '../../../shared/entities/day' ;
+import { packText } from '../../../shared/entities/form' ;
 import { Order, OrderKind, Plan, PlanLine } from '../../../shared/entities/meds' ;
-import { costOf, discounted, moneyFilterText, totalOf,
+import { costOf, discounted, totalOf,
          USUAL_DISCOUNT } from '../../../shared/entities/money' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
-import { TableView } from '../../../shared/state/table-view' ;
+import { dayColumn } from '../../../shared/state/day-column' ;
 
 // What the bars show: enough for an order a month ahead that lasts for another one
 const BAR_MONTHS = 4 ;
@@ -53,26 +54,35 @@ export class PlanStore extends BaseStore {
     } ) ) ;
   } ) ;
 
-  readonly table = new TableView<OrderRow>( () => this.rows(), r => r.line.medicineId, {
-    name: { value: r => r.line.name },
-    left: {
-      value: r => r.line.left / r.line.packSize,
-      text: r => r.line.counted ? stockText( r.line.left, r.line ) : 'Not counted',
-    },
-    needed: {
-      value: r => r.line.needed / r.line.packSize,
-      text: r => stockText( r.line.needed, r.line ),
-    },
-    packs: { value: r => r.line.packs },
-    cost: {
-      value: r => r.cost,
-      text: r => moneyFilterText( r.cost ),
-    },
-    lastsUntil: {
-      value: r => r.line.lastsUntil,
-      text: r => r.line.lastsUntil ? dayText( r.line.lastsUntil ) : 'Over a year',
-    },
-  }, () => this.isOnlyToBuy() ? r => r.line.packs > 0 : () => true ) ;
+  readonly table = new TableView<OrderRow>( () => this.rows(), {
+    name: textColumn( r => r.line.name ),
+    left: numberColumn( r => r.line.counted ? r.line.left / r.line.packSize : null, 'packs' ),
+    needed: numberColumn( r => r.line.needed / r.line.packSize, 'packs' ),
+    packs: numberColumn( r => r.line.packs, 'packs' ),
+    cost: numberColumn( r => r.cost, '₹' ),
+    lastsUntil: dayColumn( r => r.line.lastsUntil ),
+  } ) ;
+
+  // Changes only if medicines come, go or arrive in another order
+  private ids = computed( () => this.rows().map( r => r.line.medicineId ).join() ) ;
+
+  private shownIds = computed( () => {
+    this.ids() ;
+    this.table.sort() ;
+    this.table.filters() ;
+    const isOnlyToBuy = this.isOnlyToBuy() ;
+    return untracked( () => this.table.rows().filter( r => !isOnlyToBuy || r.line.packs > 0 )
+                                .map( r => r.line.medicineId ) ) ;
+  } ) ;
+
+  /**
+   * As they were sorted and filtered. Rows stay where they are while only their
+   * values change, or one would jump away from under the button that changes it.
+   */
+  readonly shownRows = computed<OrderRow[]>( () => {
+    const byId = new Map( this.rows().map( r => [ r.line.medicineId, r ] ) ) ;
+    return this.shownIds().map( id => byId.get( id )! ) ;
+  } ) ;
 
   /** Without the discount. */
   readonly fullCost = computed( () => totalOf( this.rows().map( r => r.cost ) ) ) ;

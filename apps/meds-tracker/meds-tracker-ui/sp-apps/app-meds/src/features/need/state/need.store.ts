@@ -1,9 +1,9 @@
 import { computed, Injectable, signal } from '@angular/core' ;
-import { amountText, packName, packText } from '../../../shared/entities/form' ;
+import { numberColumn, TableView, textColumn } from '@aster/client-core' ;
+import { packName, packText } from '../../../shared/entities/form' ;
 import { MonthlyNeed } from '../../../shared/entities/meds' ;
-import { costOf, moneyFilterText, totalOf } from '../../../shared/entities/money' ;
+import { costOf, totalOf } from '../../../shared/entities/money' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
-import { TableView } from '../../../shared/state/table-view' ;
 
 export interface NeedRow {
   need:MonthlyNeed ;
@@ -36,28 +36,13 @@ export class NeedStore extends BaseStore {
     } ;
   } ) ) ;
 
-  readonly table = new TableView<NeedRow>( () => this.rows(), r => r.need.medicineId, {
-    name: {
-      value: r => r.need.name,
-      text: r => `${r.need.name} ${packText( 1, r.need )}`,
-    },
-    takenBy: { value: r => r.need.takenBy.join( ', ' ) },
-    amount: {
-      value: r => r.need.amount,
-      text: r => amountText( r.need.amount, r.need.form ),
-    },
-    packs: {
-      value: r => r.packs,
-      text: r => packsText( r ),
-    },
-    price: {
-      value: r => r.need.packPrice,
-      text: r => moneyFilterText( r.need.packPrice ),
-    },
-    cost: {
-      value: r => r.cost,
-      text: r => moneyFilterText( r.cost ),
-    },
+  readonly table = new TableView<NeedRow>( () => this.rows(), {
+    name: textColumn( r => r.need.name, r => `${r.need.name} ${packText( 1, r.need )}` ),
+    takenBy: textColumn( r => r.need.takenBy.join( ', ' ) ),
+    amount: numberColumn( r => r.need.amount ),
+    packs: numberColumn( r => r.packs, 'packs' ),
+    price: numberColumn( r => r.need.packPrice, '₹' ),
+    cost: numberColumn( r => r.cost, '₹' ),
   } ) ;
 
   /** Of the rows that are shown. */

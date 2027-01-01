@@ -1,10 +1,9 @@
 import { computed, Injectable, signal } from '@angular/core' ;
-import { dayText } from '../../../shared/entities/day' ;
-import { packText } from '../../../shared/entities/form' ;
+import { choiceColumn, numberColumn, TableView, textColumn } from '@aster/client-core' ;
 import { Order, OrderItem, OrderState } from '../../../shared/entities/meds' ;
-import { costOf, discounted, moneyFilterText, totalOf } from '../../../shared/entities/money' ;
+import { costOf, discounted, totalOf } from '../../../shared/entities/money' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
-import { TableView } from '../../../shared/state/table-view' ;
+import { dayColumn } from '../../../shared/state/day-column' ;
 
 export const STATE_LABELS:Record<OrderState, string> = {
   PLACED: 'On its way',
@@ -51,31 +50,19 @@ export class OrdersStore extends BaseStore {
   readonly selected = computed<PlacedRow | null>(
     () => this.rows().find( r => r.order.id === this.chosenId() ) ?? this.rows()[ 0 ] ?? null ) ;
 
-  readonly table = new TableView<PlacedRow>( () => this.rows(), r => r.order.id, {
-    placedOn: {
-      value: r => r.order.placedOn,
-      text: r => dayText( r.order.placedOn ) + ( r.order.kind === 'EARLY' ? ' Early' : '' ),
-    },
-    medicines: { value: r => r.order.items.length },
-    cost: {
-      value: r => r.cost,
-      text: r => moneyFilterText( r.cost ),
-    },
-    state: { value: r => STATE_LABELS[ r.order.state ] },
+  readonly table = new TableView<PlacedRow>( () => this.rows(), {
+    placedOn: dayColumn( r => r.order.placedOn ),
+    medicines: numberColumn( r => r.order.items.length ),
+    cost: numberColumn( r => r.cost, '₹' ),
+    state: choiceColumn( r => STATE_LABELS[ r.order.state ] ),
   } ) ;
 
   readonly itemsTable = new TableView<OrderItem>(
-    () => this.selected()?.order.items ?? [], i => i.medicineId, {
-      name: { value: i => i.name },
-      ordered: {
-        value: i => i.ordered,
-        text: i => `${i.ordered} ${packText( i.ordered, i )}`,
-      },
-      came: { value: i => i.received },
-      cost: {
-        value: i => costOfItem( i ),
-        text: i => moneyFilterText( costOfItem( i ) ),
-      },
+    () => this.selected()?.order.items ?? [], {
+      name: textColumn( i => i.name ),
+      ordered: numberColumn( i => i.ordered, 'packs' ),
+      came: numberColumn( i => i.received, 'packs' ),
+      cost: numberColumn( costOfItem, '₹' ),
     } ) ;
 
   load():Promise<boolean> {
