@@ -5,7 +5,11 @@
 **Status:** built, in ai-hub 1.1.0
 
 A feature **Help** in `app-hub`, for whoever uses the hub: a tree of contents, one page for each topic, and a search. It is the last entry of the menu, and open to every
-role. It works like Docs in Aster's admin pages.
+role. It works like Docs in Aster's admin pages,
+except for moving around:
+
+- **Back** and **Forward** in the toolbar go through the pages that were visited, like those of the browser.
+- **Previous** and **Next** at the end of each page go through the tree, in reading order.
 
 ## Content
 
@@ -35,3 +39,4 @@ Markdown files in `content/` of the feature, one for each book:
 | Rev | Date | Change |
 |-----|------|--------|
 | 1 | 2027-01-01 | Initial version |
+| 2 | 2027-01-01 | Back and Forward in the toolbar, Previous and Next at the end of each page |

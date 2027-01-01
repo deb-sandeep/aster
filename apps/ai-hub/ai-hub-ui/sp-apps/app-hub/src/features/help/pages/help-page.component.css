@@ -81,6 +81,32 @@ h1 {
     background-color: #e4e4e4;
 }
 
+footer {
+    display: flex;
+    gap: 15px;
+    margin-top: 35px;
+    padding-top: 15px;
+    border-top: 1px solid #ccc;
+}
+
+footer a {
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+footer .next {
+    margin-left: auto;
+    text-align: right;
+}
+
+footer small {
+    display: block;
+    color: #666;
+}
+
 @media ( max-width: 700px ) {
     .with-contents nav {
         width: 100%;
