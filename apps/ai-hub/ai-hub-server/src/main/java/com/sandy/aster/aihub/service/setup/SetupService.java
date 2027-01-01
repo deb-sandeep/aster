@@ -11,8 +11,8 @@ import com.sandy.aster.core.api.InvalidRequestException;
 import com.sandy.aster.core.api.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -169,20 +169,14 @@ public class SetupService {
     }
 
     private void refuse( List<String> problems ) {
-        if( !problems.isEmpty() ) throw new InvalidRequestException( "Not saved: " + String.join( "; ", problems ) ) ;
+        if( !problems.isEmpty() ) throw new InvalidRequestException( "Not saved: " + String.join( "; ", problems ), problems ) ;
     }
 
     private <T> T parse( String content, Class<T> type ) {
-        try {
-            T value = strict.readValue( content, type ) ;
-            if( value == null ) throw new InvalidRequestException( "The configuration is empty" ) ;
-            return value ;
-        }
-        catch( JacksonException e ) {
-            String at = e.getPath().stream().map( r -> r.getPropertyName() == null ? "[" + r.getIndex() + "]" : r.getPropertyName() )
-                         .collect( Collectors.joining( "." ) ) ;
-            throw new InvalidRequestException( "Not a configuration" + ( at.isEmpty() ? "" : ", at " + at ) + ": " + e.getOriginalMessage() ) ;
-        }
+        JsonNode json = strict.readTree( content ) ;
+        if( json.isNull() ) throw new InvalidRequestException( "The configuration is empty" ) ;
+        refuse( ShapeChecker.check( json, type ) ) ;
+        return strict.treeToValue( json, type ) ;
     }
 
     private static String noteOf( String note ) {

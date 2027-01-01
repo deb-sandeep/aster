@@ -1,5 +1,5 @@
 import { Component, computed, input, OnInit, output, signal } from '@angular/core' ;
-import { ModalDialogComponent } from '@aster/client-core' ;
+import { ModalDialogComponent, RemoteError } from '@aster/client-core' ;
 import { isChecked, textOf } from '../entities/words' ;
 import { OrderListComponent } from './order-list.component' ;
 
@@ -16,6 +16,12 @@ export interface Field {
 }
 
 export type FormValue = Record<string, unknown> ;
+
+/** The server lists each mistake in a configuration. */
+function problemsOf( e:unknown ):string[] {
+  if( e instanceof RemoteError && Array.isArray( e.data ) ) return e.data as string[] ;
+  return [ e instanceof Error ? e.message : String( e ) ] ;
+}
 
 /** Edits the values of a few fields. Create it only while it is open. */
 @Component( {
@@ -71,7 +77,7 @@ export class FormDialogComponent implements OnInit {
       this.closed.emit() ;
     }
     catch( e ) {
-      this.messages.set( [ `ERROR: ${e instanceof Error ? e.message : e}` ] ) ;
+      this.messages.set( problemsOf( e ).map( p => `ERROR: ${p}` ) ) ;
     }
     finally {
       this.isSaving = false ;

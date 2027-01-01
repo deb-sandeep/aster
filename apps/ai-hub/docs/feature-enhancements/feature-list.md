@@ -15,6 +15,7 @@ Gateways, models, applications with keys, routing, audit, costs and the live das
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2027-01-01 | **First version.** Deployed as 1.0.0. | [feature-design](2027-01-01/hub/feature-design.md), [api-changes](2027-01-01/hub/api-changes.md) |
+| 2027-01-01 | **Clear messages for edited JSON**, ai-hub 1.1.0. All wrong settings at once, with their place and a suggestion, and the line of a syntax error. | None. See `ShapeChecker` and `json-check.ts` |
 
 ## Help
 

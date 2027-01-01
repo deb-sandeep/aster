@@ -207,8 +207,9 @@ The hub stores each change of the configuration as a new version. The toolbar co
 
 - :bi-clock-history: **Versions** lists all changes, with the time and the user. Select **Restore** to use an earlier version again. The hub checks the restored version in the same way as any other
   change. It rejects the version if a required item no longer exists.
-- :bi-braces: **Edit as JSON** displays the complete configuration as text. This is useful for extensive changes. When you select **Save**, the hub checks the text. It rejects invalid JSON and unknown options, and displays
-  the reason. The dialog then stays open, and nothing is saved.
+- :bi-braces: **Edit as JSON** displays the complete configuration as text. This is useful for extensive changes. When you select **Save**, the hub checks the text. If it finds a mistake, it saves
+  nothing, and the dialog stays open. For invalid JSON, the message contains the number and the text of the line. For wrong or missing settings, the hub lists all mistakes with their
+  position, such as `gateways.studio.enabled`. If a name is misspelt, the hub suggests the correct name.
 - :bi-download: **Export** saves the configuration as a file. To import a file, copy its content into **Edit as JSON**.
 
 Versions and exports do not contain keys. For an application, they contain only the roots and the models. They do not contain its permissions and limits.

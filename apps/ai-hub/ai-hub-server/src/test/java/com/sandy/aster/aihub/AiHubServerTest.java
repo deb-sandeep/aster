@@ -427,7 +427,8 @@ class AiHubServerTest {
         long version = ok( "GET", "/Setup/App/" + app, null ).at( "/version" ).asLong() ;
         Reply r = call( "operator", "PUT", "/Setup/App/" + app + "/Routing", Map.of( "base", version, "setup", Map.of( "rots", Map.of() ) ), null ) ;
         assertThat( r.status() ).isEqualTo( 400 ) ;
-        assertThat( r.message() ).contains( "rots" ) ;
+        assertThat( r.message() ).startsWith( "Not saved: " ) ;
+        assertThat( r.data().at( "/0" ).asString() ).isEqualTo( "The configuration has an unknown setting \"rots\". Did you mean \"roots\"?" ) ;
     }
 
     @Test
