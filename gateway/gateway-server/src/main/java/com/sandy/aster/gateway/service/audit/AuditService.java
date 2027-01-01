@@ -1,20 +1,18 @@
 package com.sandy.aster.gateway.service.audit;
 
+import com.sandy.aster.core.db.ListConditions;
 import com.sandy.aster.core.security.AsterUser;
 import com.sandy.aster.core.security.CurrentUser;
 import com.sandy.aster.gateway.dao.audit.AuditEntry;
 import com.sandy.aster.gateway.dao.audit.repo.AuditEntryRepo;
-import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 
 /** Records who did what. Never pass it a password or a token. */
@@ -65,33 +63,42 @@ public class AuditService {
     /**
      * All parts are optional.
      *
-     * @param user   Login name
+     * @param user   Part of the login name
      * @param target Part of the name of what was changed
+     * @param detail Part of the details
      */
-    public record AuditFilter( String user, String action, String target, String result, Instant from, Instant to ) {}
+    public record AuditFilter( String user, List<String> action, String target, List<String> result, String detail,
+                               Instant from, Instant to ) {}
 
-    public Page<AuditEntry> search( AuditFilter f, int page, int size ) {
+    /** What the history can be sorted by. */
+    public enum AuditSort { TIME, USER, ACTION, TARGET, RESULT, DETAIL }
+
+    /** @param sort The newest first if it is null */
+    public Page<AuditEntry> search( AuditFilter f, AuditSort sort, boolean descending, int page, int size ) {
         Specification<AuditEntry> matching = ( entry, query, cb ) -> {
-            List<Predicate> all = new ArrayList<>() ;
-            if( isSet( f.user() ) )   all.add( cb.equal( entry.get( "loginName" ), f.user() ) ) ;
-            if( isSet( f.action() ) ) all.add( cb.equal( entry.get( "action" ), f.action() ) ) ;
-            if( isSet( f.result() ) ) all.add( cb.equal( entry.get( "result" ), f.result() ) ) ;
-            // Not LIKE, in which '_' and '%' would match anything
-            if( isSet( f.target() ) ) all.add( cb.gt( cb.locate( entry.get( "target" ), f.target() ), 0 ) ) ;
-            if( f.from() != null )    all.add( cb.greaterThanOrEqualTo( entry.get( "at" ), f.from() ) ) ;
-            if( f.to() != null )      all.add( cb.lessThan( entry.get( "at" ), f.to() ) ) ;
-            return cb.and( all.toArray( Predicate[]::new ) ) ;
+            ListConditions conditions = new ListConditions( cb )
+                    .contains( entry.get( "loginName" ), f.user() )
+                    .oneOf( entry.get( "action" ), f.action() )
+                    .contains( entry.get( "target" ), f.target() )
+                    .oneOf( entry.get( "result" ), f.result() )
+                    .contains( entry.get( "detail" ), f.detail() )
+                    .atLeast( entry.<Instant>get( "at" ), f.from() )
+                    .before( entry.<Instant>get( "at" ), f.to() ) ;
+            conditions.sort( query, sort == null ? null : switch( sort ) {
+                case TIME   -> entry.get( "at" ) ;
+                case USER   -> entry.get( "loginName" ) ;
+                case ACTION -> entry.get( "action" ) ;
+                case TARGET -> entry.get( "target" ) ;
+                case RESULT -> entry.get( "result" ) ;
+                case DETAIL -> entry.get( "detail" ) ;
+            }, descending, entry.get( "id" ) ) ;
+            return conditions.toPredicate() ;
         } ;
-        return repo.findAll( matching, PageRequest.of( Math.max( page, 0 ), Math.clamp( size, 1, MAX_PAGE ),
-                                                       Sort.Direction.DESC, "id" ) ) ;
+        return repo.findAll( matching, PageRequest.of( Math.max( page, 0 ), Math.clamp( size, 1, MAX_PAGE ) ) ) ;
     }
 
     /** Those that occur. */
     public List<String> getActions() {
         return repo.findActions() ;
-    }
-
-    private boolean isSet( String s ) {
-        return s != null && !s.isBlank() ;
     }
 }

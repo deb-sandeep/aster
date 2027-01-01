@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core' ;
 import { AppState } from '../api/app-api.service' ;
 
-const TEXTS:Record<AppState, string> = {
+export const APP_STATES:Record<AppState, string> = {
   STOPPED: 'Stopped',
   STOPPING: 'Stopping',
   STARTING: 'Starting',
@@ -51,5 +51,5 @@ export class AppStateComponent {
 
   state = input.required<AppState | null>() ;
 
-  protected texts = TEXTS ;
+  protected texts = APP_STATES ;
 }

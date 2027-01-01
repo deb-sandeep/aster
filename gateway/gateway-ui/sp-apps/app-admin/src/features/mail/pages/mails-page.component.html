@@ -5,7 +5,8 @@
                   (action)="store.load( store.page()?.page ?? 0 )"></toolbar-action>
   <toolbar-action name="Show all"
                   icon="x-lg"
-                  (action)="showAll()"></toolbar-action>
+                  [disabled]="!store.table.isFiltered()"
+                  (action)="store.table.clearFilters()"></toolbar-action>
   <toolbar-action type="spacer"></toolbar-action>
   <toolbar-action name="Settings"
                   icon="gear"
@@ -15,52 +16,6 @@
                   (action)="open( 'keys' )"></toolbar-action>
 </page-toolbar>
 <alerts-display></alerts-display>
-
-<div class="filters">
-  <label>
-    From
-    <select class="form-select form-select-sm"
-            [value]="store.filter().sender"
-            (change)="store.change( { sender: valueOf( $event ) } )">
-      <option value="">All</option>
-      @for( sender of store.page()?.senders; track sender ) {
-        <option [value]="sender">{{ sender }}</option>
-      }
-    </select>
-  </label>
-  <label>
-    State
-    <select class="form-select form-select-sm"
-            [value]="store.filter().state"
-            (change)="store.change( { state: valueOf( $event ) } )">
-      <option value="">All</option>
-      <option value="SENT">Sent</option>
-      <option value="QUEUED">Waiting</option>
-      <option value="FAILED">Failed</option>
-    </select>
-  </label>
-  <label>
-    Subject
-    <input type="text"
-           class="form-control form-control-sm"
-           [value]="store.filter().text"
-           (change)="store.change( { text: valueOf( $event ) } )">
-  </label>
-  <label>
-    From day
-    <input type="date"
-           class="form-control form-control-sm"
-           [value]="store.filter().from"
-           (change)="store.change( { from: valueOf( $event ) } )">
-  </label>
-  <label>
-    To day
-    <input type="date"
-           class="form-control form-control-sm"
-           [value]="store.filter().to"
-           (change)="store.change( { to: valueOf( $event ) } )">
-  </label>
-</div>
 
 @if( store.page(); as page ) {
   <div class="page-content">
@@ -111,11 +66,21 @@
                    [checked]="store.areAllSelected()"
                    (change)="store.toggleAll()">
           </th>
-          <th>Time</th>
-          <th>From</th>
-          <th>Subject</th>
-          <th>Size</th>
-          <th>State</th>
+          <th column="time"
+              label="Time"
+              [table]="store.table"></th>
+          <th column="sender"
+              label="From"
+              [table]="store.table"></th>
+          <th column="subject"
+              label="Subject"
+              [table]="store.table"></th>
+          <th column="size"
+              label="Size"
+              [table]="store.table"></th>
+          <th column="state"
+              label="State"
+              [table]="store.table"></th>
         </tr>
       </thead>
       <tbody>
@@ -154,7 +119,7 @@
         }
         @empty {
           <tr>
-            <td colspan="6">No mails.</td>
+            <td colspan="6">{{ store.table.isFiltered() ? 'Nothing matches the filters' : 'No mails' }}</td>
           </tr>
         }
       </tbody>

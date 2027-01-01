@@ -1,15 +1,11 @@
 import { inject, Injectable, signal } from '@angular/core' ;
-import { Alert } from '@aster/client-core' ;
-import { HistoryApiService, HistoryFilter, HistoryPage } from '../api/history-api.service' ;
+import { Alert, choiceColumn, ColumnChoice, dateColumn, SearchHead, startOf, textColumn } from '@aster/client-core' ;
+import { HistoryApiService, HistoryEntry, HistoryFilter, HistoryPage } from '../api/history-api.service' ;
 
-export const NO_FILTER:HistoryFilter = {
-  user: '',
-  action: '',
-  target: '',
-  result: '',
-  from: '',
-  to: '',
-} ;
+const RESULTS:ColumnChoice[] = [ 'OK', 'REFUSED', 'FAILED' ].map( id => ( {
+  id,
+  label: id === 'OK' ? id : textOf( id ),
+} ) ) ;
 
 @Injectable()
 export class HistoryStore {
@@ -17,9 +13,23 @@ export class HistoryStore {
   private api = inject( HistoryApiService ) ;
   private alerts = inject( Alert.AlertService ) ;
 
-  readonly filter = signal( NO_FILTER ) ;
   readonly page = signal<HistoryPage | null>( null ) ;
-  readonly actions = signal<string[]>( [] ) ;
+  private actions = signal<string[]>( [] ) ;
+
+  readonly table = new SearchHead<HistoryEntry>( {
+    time: dateColumn( e => e.at ),
+    user: textColumn( e => e.loginName ),
+    action: choiceColumn( e => e.action ),
+    target: textColumn( e => e.target ),
+    result: choiceColumn( e => e.result ),
+    detail: textColumn( e => e.detail ),
+  }, {
+    action: () => this.actions().map( id => ( {
+      id,
+      label: textOf( id ),
+    } ) ),
+    result: () => RESULTS,
+  }, () => this.load( 0 ) ) ;
 
   // Only the last question counts, whichever answer comes last
   private version = 0 ;
@@ -37,7 +47,7 @@ export class HistoryStore {
   async load( page:number ):Promise<void> {
     const version = ++this.version ;
     try {
-      const result = await this.api.search( this.filter(), page ) ;
+      const result = await this.api.search( this.filter(), this.table.sort(), page ) ;
       if( version === this.version ) {
         this.page.set( result ) ;
       }
@@ -47,8 +57,22 @@ export class HistoryStore {
     }
   }
 
-  change( part:Partial<HistoryFilter> ):Promise<void> {
-    this.filter.update( f => ( { ...f, ...part } ) ) ;
-    return this.load( 0 ) ;
+  private filter():HistoryFilter {
+    const { time, user, action, target, result, detail } = this.table.filters() ;
+    return {
+      user: user?.text,
+      actions: action?.choices,
+      target: target?.text,
+      results: result?.choices,
+      detail: detail?.text,
+      from: startOf( time?.from ),
+      to: startOf( time?.to, 1 ),
+    } ;
   }
+}
+
+/** 'NEW_VERSION' becomes 'New version'. */
+export function textOf( code:string ):string {
+  const text = code.toLowerCase().replaceAll( '_', ' ' ) ;
+  return text.charAt( 0 ).toUpperCase() + text.substring( 1 ) ;
 }

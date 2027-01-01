@@ -54,21 +54,34 @@
       <table class="table table-sm">
         <thead>
           <tr>
-            <th>Job</th>
-            <th>Last result</th>
-            <th>Last run</th>
-            <th>Next run</th>
+            <th column="name"
+                label="Job"
+                [table]="jobTable"></th>
+            <th column="result"
+                label="Last result"
+                [table]="jobTable"></th>
+            <th column="last"
+                label="Last run"
+                [table]="jobTable"></th>
+            <th column="next"
+                label="Next run"
+                [table]="jobTable"></th>
           </tr>
         </thead>
         <tbody>
-          @for( job of app.jobs; track job.name ) {
+          @for( job of jobTable.rows(); track job.name ) {
             <tr>
               <td>{{ job.name }}</td>
               <td [class.bad]="job.problem">
-                {{ job.problem === 'JOB_OVERDUE' ? 'Overdue' : job.overall === 'running' ? 'Running' : job.headline }}
+                {{ resultOf( job ) }}
               </td>
               <td>{{ job.lastStart | date:'d MMM, HH:mm' }}</td>
               <td>{{ job.nextRun | date:'d MMM, HH:mm' }}</td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="4">Nothing matches the filters</td>
             </tr>
           }
         </tbody>

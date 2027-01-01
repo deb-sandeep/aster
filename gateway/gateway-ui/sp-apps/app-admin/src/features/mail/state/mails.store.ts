@@ -1,14 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core' ;
-import { Alert } from '@aster/client-core' ;
-import { MailApiService, MailFilter, MailPage } from '../api/mail-api.service' ;
+import { Alert, choiceColumn, dateColumn, numberColumn, numberOf, SearchHead, startOf,
+         textColumn } from '@aster/client-core' ;
+import { Mail, MailApiService, MailFilter, MailPage } from '../api/mail-api.service' ;
+import { MAIL_STATES } from '../components/mail-state.component' ;
 
-export const NO_FILTER:MailFilter = {
-  sender: '',
-  state: '',
-  text: '',
-  from: '',
-  to: '',
-} ;
+const KB = 1024 ;
 
 @Injectable()
 export class MailsStore {
@@ -16,8 +12,24 @@ export class MailsStore {
   private api = inject( MailApiService ) ;
   private alerts = inject( Alert.AlertService ) ;
 
-  readonly filter = signal( NO_FILTER ) ;
   readonly page = signal<MailPage | null>( null ) ;
+  readonly table = new SearchHead<Mail>( {
+    time: dateColumn( m => m.sentAt ?? m.createdAt ),
+    sender: choiceColumn( m => m.sender ),
+    subject: textColumn( m => m.subject ),
+    size: numberColumn( m => m.sizeBytes, 'KB', KB ),
+    state: choiceColumn( m => m.state ),
+  }, {
+    sender: () => ( this.page()?.senders ?? [] ).map( s => ( {
+      id: s,
+      label: s,
+    } ) ),
+    state: () => Object.entries( MAIL_STATES ).map( ( [ id, label ] ) => ( {
+      id,
+      label,
+    } ) ),
+  }, () => this.load( 0 ) ) ;
+
   readonly selected = signal<ReadonlySet<number>>( new Set() ) ;
 
   readonly selectedIds = computed( () => [ ...this.selected() ] ) ;
@@ -32,7 +44,7 @@ export class MailsStore {
   async load( page:number ):Promise<void> {
     const version = ++this.version ;
     try {
-      const result = await this.api.search( this.filter(), page ) ;
+      const result = await this.api.search( this.filter(), this.table.sort(), page ) ;
       if( version === this.version ) {
         this.page.set( result ) ;
         // What can't be seen can't be deleted by mistake
@@ -43,11 +55,6 @@ export class MailsStore {
     catch( e ) {
       this.alerts.error( String( e ) ) ;
     }
-  }
-
-  change( part:Partial<MailFilter> ):Promise<void> {
-    this.filter.update( f => ( { ...f, ...part } ) ) ;
-    return this.load( 0 ) ;
   }
 
   toggle( id:number ) {
@@ -75,6 +82,19 @@ export class MailsStore {
     return this.act( () => this.api.delete( this.selectedIds() ), 'Deleted' ) ;
   }
 
+  private filter():MailFilter {
+    const { time, sender, subject, size, state } = this.table.filters() ;
+    return {
+      senders: sender?.choices,
+      states: state?.choices,
+      text: subject?.text,
+      from: startOf( time?.from ),
+      to: startOf( time?.to, 1 ),
+      minBytes: wholeOf( size?.from ),
+      maxBytes: wholeOf( size?.to ),
+    } ;
+  }
+
   private async act( action:() => Promise<void>, done:string ):Promise<void> {
     try {
       await action() ;
@@ -86,4 +106,9 @@ export class MailsStore {
     }
     await this.load( this.page()?.page ?? 0 ) ;
   }
+}
+
+function wholeOf( entered:string | undefined ):number | null {
+  const bytes = numberOf( entered, KB ) ;
+  return bytes === null ? null : Math.round( bytes ) ;
 }

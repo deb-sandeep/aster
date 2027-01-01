@@ -342,6 +342,12 @@ class AdminTest {
         assertThat( targets( "?target=%25" ) ).isEmpty() ;
         assertThat( targets( "?user=operator&action=LINK_ADDED&result=OK" ) ).hasSize( 3 ) ;
         assertThat( targets( "?user=someone" ) ).isEmpty() ;
+        assertThat( targets( "?user=OPER&result=OK,FAILED&detail=" ) ).hasSize( 3 ) ;
+        assertThat( targets( "?sort=TARGET" ) ).containsExactly( "Link_1", "Link_2", "Link_3" ) ;
+        assertThat( targets( "?sort=TARGET&descending=true&size=2" ) ).containsExactly( "Link_3", "Link_2" ) ;
+        for( String sort : List.of( "TIME", "USER", "ACTION", "RESULT", "DETAIL" ) ) {
+            assertThat( targets( "?sort=" + sort ) ).as( sort ).hasSize( 3 ) ;
+        }
         assertThat( targets( "?from=2099-01-01T00:00:00Z" ) ).isEmpty() ;
         assertThat( targets( "?to=2099-01-01T00:00:00Z&from=2020-01-01T00:00:00Z" ) ).hasSize( 3 ) ;
         assertThat( data( ADMIN, "/Admin/Audit" ).at( "/totalEntries" ).asInt() ).isEqualTo( 3 ) ;

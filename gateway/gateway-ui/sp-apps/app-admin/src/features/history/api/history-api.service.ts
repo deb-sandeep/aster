@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core' ;
-import { RemoteService } from '@aster/client-core' ;
+import { ColumnSort, RemoteService } from '@aster/client-core' ;
 
 export interface HistoryEntry {
   id:number ;
@@ -19,14 +19,16 @@ export interface HistoryPage {
   totalEntries:number ;
 }
 
-/** Empty parts match everything. The dates are days, both included. */
+/** Parts that are left out match everything. */
 export interface HistoryFilter {
-  user:string ;
-  action:string ;
-  target:string ;
-  result:string ;
-  from:string ;
-  to:string ;
+  user?:string ;
+  actions?:string[] ;
+  target?:string ;
+  results?:string[] ;
+  detail?:string ;
+  // From the first on, and before the second
+  from?:Date | null ;
+  to?:Date | null ;
 }
 
 @Injectable( {
@@ -38,19 +40,19 @@ export class HistoryApiService extends RemoteService {
     return this.getPromise( '/Admin/Audit/Action' ) ;
   }
 
-  search( filter:HistoryFilter, page:number ):Promise<HistoryPage> {
+  search( filter:HistoryFilter, sort:ColumnSort | null, page:number ):Promise<HistoryPage> {
     const params = new URLSearchParams( { page: String( page ) } ) ;
-    for( const name of [ 'user', 'action', 'target', 'result' ] as const ) {
-      if( filter[ name ].trim() ) params.set( name, filter[ name ].trim() ) ;
+    for( const name of [ 'user', 'target', 'detail' ] as const ) {
+      if( filter[ name ]?.trim() ) params.set( name, filter[ name ].trim() ) ;
     }
-    if( filter.from ) params.set( 'from', this.beginningOf( filter.from, 0 ) ) ;
-    if( filter.to ) params.set( 'to', this.beginningOf( filter.to, 1 ) ) ;
+    filter.actions?.forEach( a => params.append( 'action', a ) ) ;
+    filter.results?.forEach( r => params.append( 'result', r ) ) ;
+    if( filter.from ) params.set( 'from', filter.from.toISOString() ) ;
+    if( filter.to ) params.set( 'to', filter.to.toISOString() ) ;
+    if( sort ) {
+      params.set( 'sort', sort.column.toUpperCase() ) ;
+      params.set( 'descending', String( sort.descending ) ) ;
+    }
     return this.getPromise( `/Admin/Audit?${params}` ) ;
-  }
-
-  // In the time zone of the browser, like the times that are shown
-  private beginningOf( day:string, daysLater:number ):string {
-    const [ year, month, date ] = day.split( '-' ).map( Number ) ;
-    return new Date( year, month - 1, date + daysLater ).toISOString() ;
   }
 }

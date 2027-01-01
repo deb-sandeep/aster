@@ -14,6 +14,7 @@ import com.sandy.aster.gateway.service.mail.MailService;
 import com.sandy.aster.gateway.service.mail.MailService.Download;
 import com.sandy.aster.gateway.service.mail.MailService.MailFileInfo;
 import com.sandy.aster.gateway.service.mail.MailService.MailFilter;
+import com.sandy.aster.gateway.service.mail.MailService.MailSort;
 import com.sandy.aster.gateway.service.mail.MailSettingsService;
 import com.sandy.aster.gateway.service.mail.MailTransport;
 import jakarta.validation.Valid;
@@ -60,9 +61,11 @@ public class MailAdminAPIs {
 
     @GetMapping
     public ResponseEntity<AR<MailPageVO>> search( MailFilter filter,
+                                                  @RequestParam( required = false ) MailSort sort,
+                                                  @RequestParam( defaultValue = "false" ) boolean descending,
                                                   @RequestParam( defaultValue = "0" ) int page,
                                                   @RequestParam( defaultValue = "50" ) int size ) {
-        return AR.success( new MailPageVO( mails.search( filter, page, size ), mails.getSenders(),
+        return AR.success( new MailPageVO( mails.search( filter, sort, descending, page, size ), mails.getSenders(),
                                            settings.getReady().isPresent(), transport.isReal() ) ) ;
     }
 

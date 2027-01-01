@@ -5,76 +5,34 @@
                   (action)="store.load( 0 )"></toolbar-action>
   <toolbar-action name="Show all"
                   icon="x-lg"
-                  (action)="showAll()"></toolbar-action>
+                  [disabled]="!store.table.isFiltered()"
+                  (action)="store.table.clearFilters()"></toolbar-action>
 </page-toolbar>
 <alerts-display></alerts-display>
-
-<div class="filters">
-  <label>
-    User
-    <input type="text"
-           class="form-control form-control-sm"
-           autocapitalize="none"
-           [value]="store.filter().user"
-           (change)="store.change( { user: valueOf( $event ) } )">
-  </label>
-  <label>
-    Action
-    <select class="form-select form-select-sm"
-            [value]="store.filter().action"
-            (change)="store.change( { action: valueOf( $event ) } )">
-      <option value="">All</option>
-      @for( action of store.actions(); track action ) {
-        <option [value]="action">{{ textOf( action ) }}</option>
-      }
-    </select>
-  </label>
-  <label>
-    Concerning
-    <input type="text"
-           class="form-control form-control-sm"
-           autocapitalize="none"
-           [value]="store.filter().target"
-           (change)="store.change( { target: valueOf( $event ) } )">
-  </label>
-  <label>
-    Result
-    <select class="form-select form-select-sm"
-            [value]="store.filter().result"
-            (change)="store.change( { result: valueOf( $event ) } )">
-      <option value="">All</option>
-      <option value="OK">OK</option>
-      <option value="REFUSED">Refused</option>
-      <option value="FAILED">Failed</option>
-    </select>
-  </label>
-  <label>
-    From
-    <input type="date"
-           class="form-control form-control-sm"
-           [value]="store.filter().from"
-           (change)="store.change( { from: valueOf( $event ) } )">
-  </label>
-  <label>
-    To
-    <input type="date"
-           class="form-control form-control-sm"
-           [value]="store.filter().to"
-           (change)="store.change( { to: valueOf( $event ) } )">
-  </label>
-</div>
 
 @if( store.page(); as page ) {
   <div class="page-content">
     <table class="table table-sm table-hover">
       <thead>
         <tr>
-          <th>Time</th>
-          <th>User</th>
-          <th>Action</th>
-          <th>Concerning</th>
-          <th>Result</th>
-          <th>Details</th>
+          <th column="time"
+              label="Time"
+              [table]="store.table"></th>
+          <th column="user"
+              label="User"
+              [table]="store.table"></th>
+          <th column="action"
+              label="Action"
+              [table]="store.table"></th>
+          <th column="target"
+              label="Concerning"
+              [table]="store.table"></th>
+          <th column="result"
+              label="Result"
+              [table]="store.table"></th>
+          <th column="detail"
+              label="Details"
+              [table]="store.table"></th>
         </tr>
       </thead>
       <tbody>
@@ -104,6 +62,11 @@
               }
             </td>
             <td class="detail">{{ entry.detail }}</td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="6">{{ store.table.isFiltered() ? 'Nothing matches the filters' : 'No entries' }}</td>
           </tr>
         }
       </tbody>

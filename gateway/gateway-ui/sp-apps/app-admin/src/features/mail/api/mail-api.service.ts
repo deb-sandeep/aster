@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core' ;
-import { RemoteService } from '@aster/client-core' ;
+import { ColumnSort, RemoteService } from '@aster/client-core' ;
 
 export type MailState = 'QUEUED' | 'SENDING' | 'SENT' | 'FAILED' ;
 export type MailSecurity = 'STARTTLS' | 'TLS' ;
@@ -75,13 +75,16 @@ export interface MailKey {
   revokedAt:string | null ;
 }
 
-/** Empty parts match everything. The dates are days, both included. */
+/** Parts that are left out match everything. */
 export interface MailFilter {
-  sender:string ;
-  state:string ;
-  text:string ;
-  from:string ;
-  to:string ;
+  senders?:string[] ;
+  states?:string[] ;
+  text?:string ;
+  // From the first on, and before the second
+  from?:Date | null ;
+  to?:Date | null ;
+  minBytes?:number | null ;
+  maxBytes?:number | null ;
 }
 
 @Injectable( {
@@ -89,13 +92,19 @@ export interface MailFilter {
 } )
 export class MailApiService extends RemoteService {
 
-  search( filter:MailFilter, page:number ):Promise<MailPage> {
+  search( filter:MailFilter, sort:ColumnSort | null, page:number ):Promise<MailPage> {
     const params = new URLSearchParams( { page: String( page ) } ) ;
-    for( const name of [ 'sender', 'state', 'text' ] as const ) {
-      if( filter[ name ].trim() ) params.set( name, filter[ name ].trim() ) ;
+    filter.senders?.forEach( s => params.append( 'sender', s ) ) ;
+    filter.states?.forEach( s => params.append( 'state', s ) ) ;
+    if( filter.text?.trim() ) params.set( 'text', filter.text.trim() ) ;
+    if( filter.from ) params.set( 'from', filter.from.toISOString() ) ;
+    if( filter.to ) params.set( 'to', filter.to.toISOString() ) ;
+    if( filter.minBytes != null ) params.set( 'minBytes', String( filter.minBytes ) ) ;
+    if( filter.maxBytes != null ) params.set( 'maxBytes', String( filter.maxBytes ) ) ;
+    if( sort ) {
+      params.set( 'sort', sort.column.toUpperCase() ) ;
+      params.set( 'descending', String( sort.descending ) ) ;
     }
-    if( filter.from ) params.set( 'from', this.beginningOf( filter.from, 0 ) ) ;
-    if( filter.to ) params.set( 'to', this.beginningOf( filter.to, 1 ) ) ;
     return this.getPromise( `/Admin/Mail?${params}` ) ;
   }
 
@@ -147,11 +156,5 @@ export class MailApiService extends RemoteService {
 
   revokeKey( id:number ):Promise<void> {
     return this.deletePromise( `/Admin/Mail/Key/${id}`, true ) ;
-  }
-
-  // In the time zone of the browser, like the times that are shown
-  private beginningOf( day:string, daysLater:number ):string {
-    const [ year, month, date ] = day.split( '-' ).map( Number ) ;
-    return new Date( year, month - 1, date + daysLater ).toISOString() ;
   }
 }

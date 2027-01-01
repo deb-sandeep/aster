@@ -106,7 +106,7 @@ class AlertTest {
 
     /** The latest first. */
     private List<MailDetail> mailed() {
-        return mails.search( new MailFilter( null, null, null, null, null ), 0, 50 ).getContent().stream()
+        return mails.search( new MailFilter( null, null, null, null, null, null, null ), null, false, 0, 50 ).getContent().stream()
                 .map( m -> mails.get( m.getId() ) ).toList() ;
     }
 

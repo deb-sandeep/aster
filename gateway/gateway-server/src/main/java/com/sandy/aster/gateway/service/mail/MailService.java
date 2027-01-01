@@ -2,6 +2,7 @@ package com.sandy.aster.gateway.service.mail;
 
 import com.sandy.aster.core.api.ConflictException;
 import com.sandy.aster.core.api.NotFoundException;
+import com.sandy.aster.core.db.ListConditions;
 import com.sandy.aster.gateway.dao.mail.Mail;
 import com.sandy.aster.gateway.dao.mail.MailState;
 import com.sandy.aster.gateway.dao.mail.SenderKind;
@@ -12,13 +13,12 @@ import com.sandy.aster.gateway.service.mail.MailMessages.Content;
 import com.sandy.aster.gateway.service.mail.MailSettingsService.Settings;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Expression;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -55,7 +55,12 @@ public class MailService {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern( "yyyy-MM-dd" ).withZone( ZoneId.systemDefault() ) ;
 
     /** All parts are optional. Text is a part of the subject. */
-    public record MailFilter( String sender, MailState state, String text, Instant from, Instant to ) {}
+    /** All parts are optional. The time of a mail is when it was sent or, until then, when it was queued. */
+    public record MailFilter( List<String> sender, List<MailState> state, String text, Instant from, Instant to,
+                              Long minBytes, Long maxBytes ) {}
+
+    /** What the list can be sorted by. */
+    public enum MailSort { TIME, SENDER, SUBJECT, SIZE, STATE }
 
     public record AttachmentInfo( int number, String name, String contentType, long sizeBytes ) {}
 
@@ -136,19 +141,28 @@ public class MailService {
     // ---------------- Showing ------------------------------------------------
 
     /** The latest first. */
-    public Page<Mail> search( MailFilter f, int page, int size ) {
+    /** @param sort The newest first if it is null */
+    public Page<Mail> search( MailFilter f, MailSort sort, boolean descending, int page, int size ) {
         Specification<Mail> matching = ( mail, query, cb ) -> {
-            List<Predicate> all = new ArrayList<>() ;
-            if( isSet( f.sender() ) ) all.add( cb.equal( mail.get( "sender" ), f.sender() ) ) ;
-            if( f.state() != null )   all.add( cb.equal( mail.get( "state" ), f.state() ) ) ;
-            // Not LIKE, in which '_' and '%' would match anything
-            if( isSet( f.text() ) )   all.add( cb.gt( cb.locate( mail.get( "subject" ), f.text().strip() ), 0 ) ) ;
-            if( f.from() != null )    all.add( cb.greaterThanOrEqualTo( mail.get( "createdAt" ), f.from() ) ) ;
-            if( f.to() != null )      all.add( cb.lessThan( mail.get( "createdAt" ), f.to() ) ) ;
-            return cb.and( all.toArray( Predicate[]::new ) ) ;
+            Expression<Instant> time = cb.coalesce( mail.get( "sentAt" ), mail.get( "createdAt" ) ) ;
+            ListConditions conditions = new ListConditions( cb )
+                    .oneOf( mail.get( "sender" ), f.sender() )
+                    .oneOf( mail.get( "state" ), f.state() )
+                    .contains( mail.get( "subject" ), f.text() )
+                    .atLeast( time, f.from() )
+                    .before( time, f.to() )
+                    .atLeast( mail.<Long>get( "sizeBytes" ), f.minBytes() )
+                    .atMost( mail.<Long>get( "sizeBytes" ), f.maxBytes() ) ;
+            conditions.sort( query, sort == null ? null : switch( sort ) {
+                case TIME    -> time ;
+                case SENDER  -> mail.get( "sender" ) ;
+                case SUBJECT -> mail.get( "subject" ) ;
+                case SIZE    -> mail.get( "sizeBytes" ) ;
+                case STATE   -> mail.get( "state" ) ;
+            }, descending, mail.get( "id" ) ) ;
+            return conditions.toPredicate() ;
         } ;
-        return repo.findAll( matching, PageRequest.of( Math.max( page, 0 ), Math.clamp( size, 1, MAX_PAGE ),
-                                                       Sort.Direction.DESC, "id" ) ) ;
+        return repo.findAll( matching, PageRequest.of( Math.max( page, 0 ), Math.clamp( size, 1, MAX_PAGE ) ) ) ;
     }
 
     /** Those that occur. */
@@ -316,9 +330,5 @@ public class MailService {
             if( m.getLastError() == null ) m.setLastError( "Sending was turned off for too long" ) ;
             repo.save( m ) ;
         }
-    }
-
-    private boolean isSet( String s ) {
-        return s != null && !s.isBlank() ;
     }
 }

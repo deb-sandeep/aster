@@ -14,33 +14,38 @@
   <table class="table table-sm table-hover">
     <thead>
       <tr>
-        <th>Login name</th>
-        <th>Name</th>
-        <th>Role</th>
-        <th>State</th>
-        <th>Last login</th>
+        <th column="login"
+            label="Login name"
+            [table]="table"></th>
+        <th column="name"
+            label="Name"
+            [table]="table"></th>
+        <th column="role"
+            label="Role"
+            [table]="table"></th>
+        <th column="state"
+            label="State"
+            [table]="table"></th>
+        <th column="lastLogin"
+            label="Last login"
+            [table]="table"></th>
       </tr>
     </thead>
     <tbody>
-      @for( user of store.users(); track user.id ) {
+      @for( user of table.rows(); track user.id ) {
         <tr [class.disabled]="!user.enabled">
           <td>
             <a [routerLink]="[ '/users', user.id ]">{{ user.loginName }}</a>
           </td>
           <td>{{ user.displayName }}</td>
-          <td>{{ user.gatewayRole === 'ADMIN' ? 'Admin' : 'User' }}</td>
-          <td>
-            @if( !user.enabled ) {
-              Disabled
-            }
-            @else if( user.mustChangePassword ) {
-              Must change password
-            }
-            @else {
-              Active
-            }
-          </td>
+          <td>{{ roleOf( user ) }}</td>
+          <td>{{ stateOf( user ) }}</td>
           <td>{{ user.lastLoginAt ? ( user.lastLoginAt | date:'d MMM y, HH:mm' ) : 'Never' }}</td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="5">{{ table.isFiltered() ? 'Nothing matches the filters' : '' }}</td>
         </tr>
       }
     </tbody>

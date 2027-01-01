@@ -17,17 +17,32 @@
   <table class="table table-sm table-hover">
     <thead>
       <tr>
-        <th>Application</th>
-        <th>State</th>
-        <th class="extra">Version</th>
-        <th class="extra">Running for</th>
-        <th class="extra">Memory</th>
-        <th>Jobs</th>
+        <th column="name"
+            label="Application"
+            [table]="table"></th>
+        <th column="state"
+            label="State"
+            [table]="table"></th>
+        <th class="extra"
+            column="version"
+            label="Version"
+            [table]="table"></th>
+        <th class="extra"
+            column="uptime"
+            label="Running for"
+            [table]="table"></th>
+        <th class="extra"
+            column="memory"
+            label="Memory"
+            [table]="table"></th>
+        <th column="jobs"
+            label="Jobs"
+            [table]="table"></th>
         <th></th>
       </tr>
     </thead>
     <tbody>
-      @for( app of store.apps(); track app.id ) {
+      @for( app of table.rows(); track app.id ) {
         <tr>
           <td>
             <a [routerLink]="[ '/apps', app.id ]">{{ app.name }}</a>
@@ -45,6 +60,11 @@
           <td class="buttons">
             <app-actions [app]="app"></app-actions>
           </td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="7">{{ table.isFiltered() ? 'Nothing matches the filters' : '' }}</td>
         </tr>
       }
     </tbody>

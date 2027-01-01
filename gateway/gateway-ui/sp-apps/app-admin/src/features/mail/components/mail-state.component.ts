@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core' ;
 import { MailState } from '../api/mail-api.service' ;
 
-const TEXTS:Record<MailState, string> = {
+export const MAIL_STATES:Record<MailState, string> = {
   QUEUED: 'Waiting',
   SENDING: 'Sending',
   SENT: 'Sent',
@@ -31,5 +31,5 @@ export class MailStateComponent {
 
   state = input.required<MailState>() ;
 
-  protected text = computed( () => TEXTS[ this.state() ] ) ;
+  protected text = computed( () => MAIL_STATES[ this.state() ] ) ;
 }

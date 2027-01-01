@@ -194,6 +194,12 @@ class MailTest {
         dispatcher.retryNow() ;
         dispatcher.sendQueued() ;
         assertThat( list( "?state=FAILED" ).at( "/mails/0/lastError" ).asString() ).isEqualTo( "No such address" ) ;
+        for( String sort : List.of( "TIME", "SENDER", "SUBJECT", "SIZE", "STATE" ) ) {
+            JsonNode up = list( "?sort=" + sort ), down = list( "?descending=true&sort=" + sort ) ;
+            assertThat( up.at( "/totalMails" ).asInt() ).as( sort ).isPositive().isEqualTo( down.at( "/totalMails" ).asInt() ) ;
+        }
+        assertThat( list( "?state=SENT,QUEUED,SENDING,FAILED&minBytes=0" ).at( "/totalMails" ).asInt() ).isPositive() ;
+        assertThat( list( "?minBytes=99999999" ).at( "/totalMails" ).asInt() ).isZero() ;
         assertThat( mails.getTrouble() ).isNotNull() ;
     }
 
