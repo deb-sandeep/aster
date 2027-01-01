@@ -47,6 +47,7 @@ async page => {
     setup: { roots, models },
     budget: { spentToday: spent[ 0 ], dailyBudget: day, spentThisMonth: spent[ 1 ], monthlyBudget: month },
   } ) ;
+  let isKeyMade = false ;
   const root = ( models, localOnly = false, cacheHours = 0 ) => ( { models, localOnly, cacheHours } ) ;
   const apps = [
     app( 1, 'Finance', [ 'LOCAL' ], 0, 0, [ 0, 0 ], { news: root( [ QWEN ], true ) }, { [ QWEN ]: use( {} ) } ),
@@ -211,9 +212,9 @@ async page => {
     [ 'POST /Setup/GatewayTest', () => ( { problem: null, models: [ GEMMA, 'mistral-nano:latest', QWEN ] } ) ],
     [ 'GET /Setup/App', () => apps ],
     [ 'GET /Setup/App/2', () => apps[ 1 ] ],
-    [ 'GET /Setup/App/2/Key', () => [ { id: 4, createdAt: ago( 60 ), lastUsedAt: null, revokedAt: null },
+    [ 'GET /Setup/App/2/Key', () => [ ...( isKeyMade ? [ { id: 4, createdAt: ago( 0 ), lastUsedAt: null, revokedAt: null } ] : [] ),
                                       { id: 2, createdAt: ago( 41 * DAY ), lastUsedAt: ago( 40 ), revokedAt: null } ] ],
-    [ 'POST /Setup/App/2/Key', () => 'aihub_EXAMPLE-ONLY-this-is-not-a-real-key' ],
+    [ 'POST /Setup/App/2/Key', () => { isKeyMade = true ; return 'aihub_EXAMPLE-ONLY-this-is-not-a-real-key' ; } ],
     [ 'GET /Setup/Event', () => events ],
     [ 'GET /NVPConfig/Hub', () => settings ],
     [ 'GET /Audit/Job', () => jobs ],
@@ -368,7 +369,7 @@ async page => {
   await p.screenshot( { path: `${FOLDER}application-fallbacks.png`, clip: { ...form, y: middle, height: end - middle } } ) ;
   taken.push( 'application-fallbacks' ) ;
   await open( 'applications/2' ) ;
-  await p.getByRole( 'button', { name: 'Make a key' } ).click() ;
+  await button( 'Replace' ).click() ;
   await button( 'I have it' ).waitFor() ;
   await part( 'application-key', heading( 'Keys' ), p.locator( '.new-key + table' ) ) ;
 

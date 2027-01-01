@@ -14,6 +14,7 @@ export class ApplicationStore extends BaseStore {
   readonly versions = signal<Version[] | null>( null ) ;
   // Shown once, and then gone
   readonly newKey = signal<string | null>( null ) ;
+  readonly validKeys = computed( () => this.keys().filter( k => k.revokedAt === null ).length ) ;
   private central = signal<Central | null>( null ) ;
 
   /** Models and aliases that it could use. */

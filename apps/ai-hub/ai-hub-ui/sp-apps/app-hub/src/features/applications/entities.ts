@@ -81,3 +81,6 @@ export function formToBounds( value:FormValue, models:string[] | null ):Bounds {
     maxWaiting: Number( value[ 'maxWaiting' ] ),
   } ;
 }
+
+/** Tells the page of an application, when it is opened, that it needs its first key. */
+export const NEW_APPLICATION = 'new-application' ;

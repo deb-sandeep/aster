@@ -14,6 +14,7 @@ dd {
 }
 
 .new-key {
+    max-width: 480px;
     margin-bottom: 8px;
     padding: 8px 10px;
     border-left: 4px solid var(--good);

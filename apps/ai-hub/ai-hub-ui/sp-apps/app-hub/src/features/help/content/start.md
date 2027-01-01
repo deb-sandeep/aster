@@ -101,7 +101,7 @@ This procedure describes how to give an application access to the hub.
    run in the cloud, and their providers may store the data that they receive.
 3. Select **Add**. The hub creates the application and opens its page. The application has one root with the name `default`. This root starts on the first local model. The
    other permitted local and free models are its fallbacks. The hub does not add paid models automatically. You must add them yourself.
-4. Select :bi-plus-circle: next to the heading **Keys**. The hub creates a key immediately. Copy the key immediately. The hub displays it only once.
+4. Copy the key that appears at the top of the page. The hub creates the first key together with the application, and displays it only once.
 5. Store the key in the configuration of your program. The section **How to call it** contains examples for `curl`, PHP and Java.
 6. Test the routing on the page [:bi-chat-dots: Try it](/try).
 7. Start your program. Observe its first requests on the page [:bi-activity: Live](/live).

@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core' ;
-import { ActivatedRoute, RouterLink } from '@angular/router' ;
+import { NgTemplateOutlet } from '@angular/common' ;
+import { ActivatedRoute, Router, RouterLink } from '@angular/router' ;
 import { AlertsDisplayComponent, choiceColumn, ColumnHeaderComponent, dateColumn,
          numberColumn, PageTitleComponent, PageToolbarComponent, TableView, textColumn,
          ToolbarActionComponent } from '@aster/client-core' ;
@@ -9,7 +10,7 @@ import { VersionsDialogComponent } from '../../../shared/components/versions-dia
 import { AppKey, AppSetup, ModelUse, Root, Sampler } from '../../../shared/entities/hub' ;
 import { parseJson, pretty, saveAsFile } from '../../../shared/entities/json' ;
 import { dollars, named, TIER_NAMES, whenText } from '../../../shared/entities/words' ;
-import { BOUNDS_FIELDS, boundsToForm, formToBounds } from '../entities' ;
+import { BOUNDS_FIELDS, boundsToForm, formToBounds, NEW_APPLICATION } from '../entities' ;
 import { snippets } from '../snippets' ;
 import { ApplicationStore } from '../state/application.store' ;
 
@@ -70,8 +71,8 @@ const NEW_USE:ModelUse = {
 /** What one application may do, its keys, and how its requests are routed. */
 @Component( {
   selector: 'application-page',
-  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, ConfirmDialogComponent, FormDialogComponent, PageTitleComponent,
-             PageToolbarComponent, RouterLink, ToolbarActionComponent, VersionsDialogComponent ],
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, ConfirmDialogComponent, FormDialogComponent, NgTemplateOutlet,
+             PageTitleComponent, PageToolbarComponent, RouterLink, ToolbarActionComponent, VersionsDialogComponent ],
   templateUrl: './application-page.component.html',
   styleUrl: './application-page.component.css'
 } )
@@ -79,6 +80,9 @@ export class ApplicationPageComponent implements OnInit {
 
   protected store = inject( ApplicationStore ) ;
   private route = inject( ActivatedRoute ) ;
+
+  // Only when it was just added, and not after a reload. Its first key is shown at the top then
+  protected isNew = signal( inject( Router ).currentNavigation()?.extras.info === NEW_APPLICATION ) ;
 
   protected form = signal<Form | null>( null ) ;
   protected question = signal<Question | null>( null ) ;
@@ -114,7 +118,14 @@ export class ApplicationPageComponent implements OnInit {
   } ) ;
 
   ngOnInit() {
-    this.route.paramMap.subscribe( params => this.store.load( Number( params.get( 'id' ) ) ) ) ;
+    this.route.paramMap.subscribe( params => this.open( Number( params.get( 'id' ) ) ) ) ;
+  }
+
+  private async open( id:number ) {
+    this.store.newKey.set( null ) ;
+    if( await this.store.load( id ) && this.isNew() ) {
+      await this.store.addKey() ;
+    }
   }
 
   protected guardsOf( use:ModelUse ):{ label:string ; models:string }[] {
@@ -135,6 +146,11 @@ export class ApplicationPageComponent implements OnInit {
       value: boundsToForm( app.bounds ),
       save: value => this.store.saveBounds( app.enabled, formToBounds( value, app.bounds.models ) ),
     } ) ;
+  }
+
+  protected closeKey() {
+    this.store.newKey.set( null ) ;
+    this.isNew.set( false ) ;
   }
 
   protected revoke( key:AppKey ) {

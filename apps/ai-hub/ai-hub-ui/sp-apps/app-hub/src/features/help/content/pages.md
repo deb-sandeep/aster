@@ -233,7 +233,13 @@ next to the heading.
 
 ![The page of an application](screenshots/application.png)
 
-**Switch off** blocks an application. The hub rejects its new requests immediately. Jobs that are already waiting remain in the queue. They continue when you switch the application on again.
+**Switch off** blocks an application:
+
+- The hub rejects its new requests immediately, with the status 403.
+- The application cannot retrieve the results of earlier jobs.
+- Requests that a model is already processing are completed.
+- Waiting jobs remain in the queue. They continue when you switch the application on again.
+- The keys, the routing, the limits and the history are kept.
 
 You cannot delete or rename an application. This keeps the history in the audit consistent.
 
@@ -330,15 +336,22 @@ A key identifies an application to the hub. The application must send it with ea
 
 ![A new key, shown this one time](screenshots/application-key.png)
 
-- **To create a key**, select :bi-plus-circle: next to the heading **Keys**. Copy the key immediately, because the hub displays it only once. The hub does not store the key itself, and cannot show it again. If a key is lost, create a new one.
+The hub creates the first key when you add an application. It displays the key at the top of the page of the application.
+
+The hub displays each key only once. It does not store the key itself, and cannot show it again. Therefore, copy a new key immediately. If a key is lost, replace it.
+
+- **To create a key**, select :bi-plus-circle: next to the heading **Keys**.
+- **To replace a key**, select **Replace**. The hub creates a second key. The old key remains valid until you revoke it.
 - **To revoke a key**, select **Revoke**. The key becomes invalid immediately. You cannot undo this action.
 
 An application can have two valid keys at the same time. You can therefore replace a key without an interruption:
 
-1. Create a second key.
+1. Select **Replace** next to the key, and copy the new key.
 2. Enter the new key in the configuration of the program.
 3. Check the information "Last used" of the new key, to make sure that the program uses it.
 4. Revoke the old key.
+
+If an application already has two valid keys, you must revoke one of them before you can create another one.
 
 Replace a key in the following cases:
 

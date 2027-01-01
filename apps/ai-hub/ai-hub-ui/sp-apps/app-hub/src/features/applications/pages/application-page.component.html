@@ -14,6 +14,9 @@
 
 @if( store.app(); as a ) {
   <div class="page-content">
+    @if( store.newKey() && isNew() ) {
+      <ng-container [ngTemplateOutlet]="newKey"></ng-container>
+    }
     @for( p of a.problems; track p ) {
       <p class="problem">
         <i class="bi bi-exclamation-triangle"></i>
@@ -189,23 +192,16 @@
       <h2>Keys</h2>
       <button type="button"
               class="add"
-              title="Make a key"
+              [title]="store.validKeys() < 2 ? 'Make a key' : 'There are two keys already. Revoke one first'"
               aria-label="Make a key"
+              [disabled]="store.validKeys() > 1"
               (click)="store.addKey()">
         <i class="bi bi-plus-circle"></i>
       </button>
     </div>
 
-    @if( store.newKey(); as key ) {
-      <div class="new-key">
-        Copy the new key now. It isn't shown again.
-        <code>{{ key }}</code>
-        <button type="button"
-                class="btn btn-sm btn-outline-secondary"
-                (click)="store.newKey.set( null )">
-          I have it
-        </button>
-      </div>
+    @if( store.newKey() && !isNew() ) {
+      <ng-container [ngTemplateOutlet]="newKey"></ng-container>
     }
     <table class="table table-sm">
       <thead>
@@ -219,6 +215,7 @@
           <th column="revoked"
               label="Revoked"
               [table]="keyTable"></th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -226,11 +223,16 @@
           <tr>
             <td>{{ whenText( k.createdAt ) }}</td>
             <td>{{ k.lastUsedAt ? whenText( k.lastUsedAt ) : 'Never' }}</td>
-            <td>
-              @if( k.revokedAt ) {
-                {{ whenText( k.revokedAt ) }}
-              }
-              @else {
+            <td>{{ k.revokedAt ? whenText( k.revokedAt ) : '' }}</td>
+            <td class="amount">
+              @if( !k.revokedAt ) {
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        [title]="store.validKeys() < 2 ? 'Makes a second key. This one works until you revoke it' : 'There are two keys already. Revoke one first'"
+                        [disabled]="store.validKeys() > 1"
+                        (click)="store.addKey()">
+                  Replace
+                </button>
                 <button type="button"
                         class="btn btn-sm btn-outline-secondary"
                         (click)="revoke( k )">
@@ -242,7 +244,7 @@
         }
         @empty {
           <tr>
-            <td colspan="3">{{ keyTable.isFiltered() ? 'Nothing matches the filters' : 'None yet. The application needs one to use the hub' }}</td>
+            <td colspan="4">{{ keyTable.isFiltered() ? 'Nothing matches the filters' : 'None yet. The application needs one to use the hub' }}</td>
           </tr>
         }
       </tbody>
@@ -261,6 +263,21 @@
     }
   </div>
 }
+
+<ng-template #newKey>
+  <div class="new-key">
+    Copy the new key now, and enter it in the program. It isn't shown again.
+    @if( store.validKeys() > 1 ) {
+      The old key works until you revoke it.
+    }
+    <code>{{ store.newKey() }}</code>
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            (click)="closeKey()">
+      I have it
+    </button>
+  </div>
+</ng-template>
 
 @if( form(); as f ) {
   <form-dialog [title]="f.title"
