@@ -4,16 +4,6 @@ export function pretty( value:unknown ):string {
   return JSON.stringify( value, null, 2 ) ;
 }
 
-/** Indented if it is JSON, or else as it is. */
-export function prettyText( text:string ):string {
-  try {
-    return pretty( JSON.parse( text ) ) ;
-  }
-  catch {
-    return text ;
-  }
-}
-
 export function parseJson<T>( text:unknown ):T {
   try {
     return JSON.parse( String( text ) ) as T ;

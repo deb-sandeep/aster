@@ -54,10 +54,19 @@
         <img alt="Sent with the request"
              [src]="url">
       }
-      @for( f of store.files(); track f.part ) {
-        <details [open]="f.part === 'request' || f.part === 'result'">
-          <summary>{{ f.title }}</summary>
-          <pre>{{ f.text }}</pre>
+      @for( s of store.sections(); track s.id ) {
+        <details [open]="s.isOpen">
+          <summary>{{ s.title }}</summary>
+
+          @if( s.note ) {
+            <p class="hint">{{ s.note }}</p>
+          }
+          @defer( on viewport ) {
+            <reply-view [text]="s.text"></reply-view>
+          }
+          @placeholder {
+            <p class="hint">Loading…</p>
+          }
         </details>
       }
     }

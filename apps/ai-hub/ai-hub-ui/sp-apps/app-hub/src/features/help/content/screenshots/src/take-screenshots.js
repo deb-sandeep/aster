@@ -136,10 +136,11 @@ async page => {
     { question: 'What does it pass through?', answer: 'A membrane that holds back what is dissolved' },
     { question: 'Which way does it go?', answer: 'To the side where more is dissolved' },
   ] } ;
+  const received = JSON.stringify( { status: 200, body: JSON.stringify( { message: { content: '{ "questions": [] }' } } ) } ) ;
   const content = {
     'request': JSON.stringify( ask ),
-    'a1.sent': '{}', 'a1.received': '{}', 'a2.sent': '{}', 'a2.received': '{}', 'a3.sent': '{}', 'a3.received': '{}',
-    'result': JSON.stringify( { id: 1842, state: 'DONE', json: questions, model: PAID, tier: 'paid', attempts: 3, cost: 0.0024 } ),
+    'a1.sent': '{}', 'a1.received': received, 'a2.sent': '{}', 'a2.received': received, 'a3.sent': '{}', 'a3.received': received,
+    'result': JSON.stringify( { id: 1842, state: 'DONE', text: JSON.stringify( questions ), json: questions, model: PAID, tier: 'paid', attempts: 3, cost: 0.0024 } ),
   } ;
 
   // ---------------- Usage and storage ----------------
@@ -325,6 +326,9 @@ async page => {
   await p.screenshot( { path: `${FOLDER}table-filter.png` } ) ;
   taken.push( 'table-filter' ) ;
   await open( 'audit/1842' ) ;
+  // Each text is formatted when it is in sight
+  await p.setViewportSize( { width: 1180, height: 2400 } ) ;
+  await p.locator( 'reply-view' ).nth( 1 ).waitFor() ;
   await whole( 'audit-job', 1440 ) ;
 
   await open( 'usage' ) ;

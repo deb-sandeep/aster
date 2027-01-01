@@ -1,7 +1,7 @@
 <div class="views">
   <div class="btn-group"
        role="group"
-       aria-label="Format of the answer">
+       aria-label="Format">
     <button type="button"
             class="btn btn-sm btn-outline-secondary"
             [class.active]="view() === 'MARKDOWN'"
@@ -14,7 +14,7 @@
             [class.active]="view() === 'JSON'"
             [attr.aria-pressed]="view() === 'JSON'"
             [disabled]="json() === null"
-            [title]="json() === null ? 'The answer is not valid JSON' : ''"
+            [title]="json() === null ? 'This is not valid JSON' : ''"
             (click)="view.set( 'JSON' )">
       JSON
     </button>

@@ -444,7 +444,9 @@ Select the number of a job to open its page. The page has three sections.
 - **Summary.** This section shows the application, the root, the purpose, the times and the result. If the job is a follow-up request, **Follows** contains a link to the earlier job.
 - **Attempts.** This table lists each attempt, with its model, the reason for the selection, the outcome, the duration, the tokens and the cost. The word "estimated" means that the
   gateway did not report the cost. The hub then calculates it from the price of the model.
-- **Content.** This section is visible only to auditors. It shows the request of the application, the data that was sent to each model, the data that was received, and the final result.
+- **Content.** This section is visible only to auditors. It begins with the request of the application and the answer. Below them are the details of each
+  attempt: the data that was sent, the text that the model wrote, and everything that the gateway returned. Select a title to open or close its text. Each text can be displayed as Markdown,
+  JSON or raw text, as on the page [Try it](#try-it).
 
 Select **Download all as ZIP** to save the content and the images as files.
 

@@ -23,6 +23,14 @@ reply-view .raw {
     overflow-wrap: anywhere;
 }
 
+/* A page with many texts limits their height */
+reply-view .markdown,
+reply-view .raw,
+reply-view .code {
+    max-height: var(--reply-height, none);
+    overflow: auto;
+}
+
 reply-view .raw {
     white-space: pre-wrap;
 }
