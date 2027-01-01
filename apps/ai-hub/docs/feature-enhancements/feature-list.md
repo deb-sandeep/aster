@@ -6,6 +6,7 @@
 |---------|--------------|
 | [Hub](#hub) | One place through which every application at home uses AI models |
 | [Help](#help) | A manual in the hub itself |
+| [Tables](#tables) | Sorting and filtering in the column headers |
 
 ## Hub
 
@@ -22,3 +23,11 @@ What each page does, its options, and how to use it.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2027-01-01 | **First version**, ai-hub 1.1.0. | [feature-design](2027-01-01/help/feature-design.md) |
+
+## Tables
+
+How the tables of the hub's pages are used.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2027-01-01 | **Sorting and filtering** in the column headers, ai-hub 1.1.0. | [feature-design](2027-01-01/table-controls/feature-design.md) |

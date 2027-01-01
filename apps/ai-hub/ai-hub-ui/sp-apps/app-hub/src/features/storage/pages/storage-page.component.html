@@ -38,12 +38,27 @@
     </p>
 
     <div class="columns">
-      @for( t of [ { title: 'What', rows: o.byKind }, { title: 'Applications', rows: o.byApp }, { title: 'Months', rows: o.byMonth } ]; track t.title ) {
+      @for( t of sizes; track t.title ) {
         <section>
           <h2>{{ t.title }}</h2>
           <table class="table table-sm">
+            <thead>
+              <tr>
+                <th column="name"
+                    label="Name"
+                    [table]="t.table"></th>
+                <th column="count"
+                    class="amount"
+                    label="Number"
+                    [table]="t.table"></th>
+                <th column="bytes"
+                    class="amount"
+                    label="Size"
+                    [table]="t.table"></th>
+              </tr>
+            </thead>
             <tbody>
-              @for( s of t.rows; track s.name ) {
+              @for( s of t.table.rows(); track s.name ) {
                 <tr>
                   <td>{{ s.name }}</td>
                   <td class="amount">{{ count( s.count ) }}</td>
@@ -52,7 +67,7 @@
               }
               @empty {
                 <tr>
-                  <td>Nothing</td>
+                  <td colspan="3">{{ t.table.isFiltered() ? 'Nothing matches the filters' : 'Nothing' }}</td>
                 </tr>
               }
             </tbody>

@@ -50,8 +50,25 @@
     <h2>Roots</h2>
     <p class="hint">A request names a root. It decides on which models the job starts.</p>
     <table class="table table-sm">
+      <thead>
+        <tr>
+          <th column="name"
+              label="Root"
+              [table]="rootTable"></th>
+          <th column="models"
+              label="Starts on"
+              [table]="rootTable"></th>
+          <th column="local"
+              label="Cloud models"
+              [table]="rootTable"></th>
+          <th column="cache"
+              label="Cache"
+              [table]="rootTable"></th>
+          <th></th>
+        </tr>
+      </thead>
       <tbody>
-        @for( entry of roots(); track entry.name ) {
+        @for( entry of rootTable.rows(); track entry.name ) {
           @let name = entry.name ;
           @let r = entry.value ;
 
@@ -60,8 +77,8 @@
               <strong>{{ name }}</strong>
             </td>
             <td>{{ r.models.join( ', ' ) }}</td>
-            <td>{{ r.localOnly ? 'Only local models' : '' }}</td>
-            <td>{{ r.cacheHours > 0 ? 'Cached for ' + r.cacheHours + ' h' : 'Not cached' }}</td>
+            <td>{{ r.localOnly ? 'Never' : 'Permitted' }}</td>
+            <td>{{ r.cacheHours > 0 ? r.cacheHours + ' h' : 'Off' }}</td>
             <td class="amount">
               <button type="button"
                       class="btn btn-sm btn-outline-secondary"
@@ -74,6 +91,11 @@
                 Remove
               </button>
             </td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="5">{{ rootTable.isFiltered() ? 'Nothing matches the filters' : 'None yet' }}</td>
           </tr>
         }
       </tbody>
@@ -89,15 +111,23 @@
       <table class="table table-sm">
         <thead>
           <tr>
-            <th>Model</th>
-            <th>State</th>
-            <th>Tries</th>
-            <th>After a failure</th>
+            <th column="name"
+                label="Model"
+                [table]="modelTable"></th>
+            <th column="state"
+                label="State"
+                [table]="modelTable"></th>
+            <th column="tries"
+                label="Tries"
+                [table]="modelTable"></th>
+            <th column="fallbacks"
+                label="After a failure"
+                [table]="modelTable"></th>
             <th></th>
           </tr>
         </thead>
         <tbody>
-          @for( entry of models(); track entry.name ) {
+          @for( entry of modelTable.rows(); track entry.name ) {
             @let name = entry.name ;
             @let m = entry.value ;
 
@@ -133,6 +163,11 @@
               </td>
             </tr>
           }
+          @empty {
+            <tr>
+              <td colspan="5">{{ modelTable.isFiltered() ? 'Nothing matches the filters' : 'None yet' }}</td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>
@@ -156,14 +191,27 @@
       </div>
     }
     <table class="table table-sm">
+      <thead>
+        <tr>
+          <th column="made"
+              label="Made"
+              [table]="keyTable"></th>
+          <th column="used"
+              label="Last used"
+              [table]="keyTable"></th>
+          <th column="revoked"
+              label="Revoked"
+              [table]="keyTable"></th>
+        </tr>
+      </thead>
       <tbody>
-        @for( k of store.keys(); track k.id ) {
+        @for( k of keyTable.rows(); track k.id ) {
           <tr>
-            <td>Made {{ whenText( k.createdAt ) }}</td>
-            <td>{{ k.lastUsedAt ? 'Last used ' + whenText( k.lastUsedAt ) : 'Never used' }}</td>
-            <td class="amount">
+            <td>{{ whenText( k.createdAt ) }}</td>
+            <td>{{ k.lastUsedAt ? whenText( k.lastUsedAt ) : 'Never' }}</td>
+            <td>
               @if( k.revokedAt ) {
-                Revoked {{ whenText( k.revokedAt ) }}
+                {{ whenText( k.revokedAt ) }}
               }
               @else {
                 <button type="button"
@@ -177,7 +225,7 @@
         }
         @empty {
           <tr>
-            <td>None yet. The application needs one to use the hub</td>
+            <td colspan="3">{{ keyTable.isFiltered() ? 'Nothing matches the filters' : 'None yet. The application needs one to use the hub' }}</td>
           </tr>
         }
       </tbody>

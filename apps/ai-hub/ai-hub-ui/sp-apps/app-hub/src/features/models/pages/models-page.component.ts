@@ -1,12 +1,14 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core' ;
 import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
+import { ColumnHeaderComponent } from '../../../shared/components/column-header.component' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { Field, FormDialogComponent, FormValue } from '../../../shared/components/form-dialog.component' ;
 import { TierBadgeComponent } from '../../../shared/components/tier-badge.component' ;
 import { VersionsDialogComponent } from '../../../shared/components/versions-dialog.component' ;
 import { CentralSetup, Gateway, Model } from '../../../shared/entities/hub' ;
 import { parseJson, pretty, saveAsFile } from '../../../shared/entities/json' ;
-import { named } from '../../../shared/entities/words' ;
+import { named, TIER_NAMES } from '../../../shared/entities/words' ;
+import { choice, number, TableView, text } from '../../../shared/state/table-view' ;
 import { ModelsStore } from '../state/models.store' ;
 
 interface Form {
@@ -131,8 +133,8 @@ const NEW_MODEL:FormValue = {
 /** What can be used at all, for every application. */
 @Component( {
   selector: 'models-page',
-  imports: [ AlertsDisplayComponent, ConfirmDialogComponent, FormDialogComponent, PageTitleComponent, PageToolbarComponent,
-             TierBadgeComponent, ToolbarActionComponent, VersionsDialogComponent ],
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, ConfirmDialogComponent, FormDialogComponent, PageTitleComponent,
+             PageToolbarComponent, TierBadgeComponent, ToolbarActionComponent, VersionsDialogComponent ],
   templateUrl: './models-page.component.html'
 } )
 export class ModelsPageComponent implements OnInit {
@@ -146,12 +148,45 @@ export class ModelsPageComponent implements OnInit {
   protected models = computed( () => named( this.store.setup().models ) ) ;
   protected aliases = computed( () => named( this.store.setup().aliases ) ) ;
 
+  protected gatewayTable = new TableView( () => this.gateways(), {
+    name: text( g => g.name ),
+    address: text( g => `${g.value.url} ${this.kindOf( g.value )}` ),
+    state: choice( g => g.value.enabled ? 'In use' : 'Off' ),
+    key: choice( g => this.hasKey( g.name ) ? 'Stored' : 'None' ),
+    limits: text( g => this.limits( g.value ) ),
+  } ) ;
+  protected modelTable = new TableView( () => this.models(), {
+    name: text( m => `${m.name} ${m.value.displayName ?? ''} ${m.value.gateway}` ),
+    tier: choice( m => this.tierOf( m.name ) ),
+    state: choice( m => m.value.enabled ? 'In use' : 'Off' ),
+    abilities: text( m => this.abilitiesOf( m.value ) ),
+    price: number( m => m.value.price?.input, 'dollars in' ),
+    limits: text( m => this.limits( m.value ) ),
+  } ) ;
+  protected aliasTable = new TableView( () => this.aliases(), {
+    name: text( a => a.name ),
+    model: text( a => a.value ),
+  } ) ;
+
   ngOnInit() {
     this.store.load() ;
   }
 
   protected hasKey( gateway:string ):boolean {
     return this.store.central()?.gatewaysWithKey.includes( gateway ) ?? false ;
+  }
+
+  protected kindOf( g:Gateway ):string {
+    return `${g.type === 'OLLAMA' ? 'Ollama' : 'OpenRouter'}, ${g.cloud ? 'cloud' : 'local'}` ;
+  }
+
+  protected abilitiesOf( m:Model ):string {
+    return `Text${m.images ? ', images' : ''}${m.schema ? ', schema' : ''}` ;
+  }
+
+  private tierOf( model:string ):string | null {
+    const tier = this.store.central()?.tiers?.[ model ] ;
+    return tier ? TIER_NAMES[ tier ] : null ;
   }
 
   protected limits( x:Gateway | Model ):string {

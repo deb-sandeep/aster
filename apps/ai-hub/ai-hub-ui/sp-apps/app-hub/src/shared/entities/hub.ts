@@ -303,8 +303,9 @@ export interface JobDetail {
 }
 
 /** What is undefined isn't searched for. */
+/** Several values of app, state and tier are separated by commas. */
 export interface JobFilter {
-  app?:number ;
+  app?:string ;
   root?:string ;
   purpose?:string ;
   ref?:string ;
@@ -313,7 +314,16 @@ export interface JobFilter {
   tier?:string ;
   from?:string ;
   to?:string ;
-  before?:number ;
+  minId?:number ;
+  maxId?:number ;
+  minAttempts?:number ;
+  maxAttempts?:number ;
+  minTook?:number ;
+  maxTook?:number ;
+  sort?:string ;
+  descending?:boolean ;
+  offset?:number ;
+  count?:number ;
 }
 
 /** The answer, as the application gets it. */

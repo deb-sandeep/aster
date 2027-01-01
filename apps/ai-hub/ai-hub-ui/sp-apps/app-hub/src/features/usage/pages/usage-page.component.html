@@ -70,44 +70,84 @@
 
     <h2>Why did we pay?</h2>
     <table class="table table-sm">
+      <thead>
+        <tr>
+          <th column="app"
+              label="Application"
+              [table]="whyPaid"></th>
+          <th column="model"
+              label="Model"
+              [table]="whyPaid"></th>
+          <th column="reason"
+              label="Reason"
+              [table]="whyPaid"></th>
+          <th column="requests"
+              class="amount"
+              label="Requests"
+              [table]="whyPaid"></th>
+          <th column="cost"
+              class="amount"
+              label="Cost"
+              [table]="whyPaid"></th>
+        </tr>
+      </thead>
       <tbody>
-        @for( w of store.whyPaid(); track $index ) {
+        @for( w of whyPaid.rows(); track $index ) {
           <tr>
             <td>{{ w.app }}</td>
             <td>{{ w.model }}</td>
             <td>{{ w.reason }}</td>
-            <td class="amount">{{ count( w.requests ) }} requests</td>
+            <td class="amount">{{ count( w.requests ) }}</td>
             <td class="amount">{{ dollars( w.cost ) }}</td>
           </tr>
         }
         @empty {
           <tr>
-            <td>We didn't</td>
+            <td colspan="5">{{ whyPaid.isFiltered() ? 'Nothing matches the filters' : 'No paid model was used' }}</td>
           </tr>
         }
       </tbody>
     </table>
 
     <div class="columns">
-      @for( t of [ { title: 'Applications', rows: store.byApp() }, { title: 'Purposes', rows: store.byPurpose() },
-                   { title: 'Models', rows: store.byModel() } ]; track t.title ) {
+      @for( t of totals; track t.title ) {
         <section>
           <h2>{{ t.title }}</h2>
           <div class="scroll">
             <table class="table table-sm">
               <thead>
                 <tr>
-                  <th></th>
-                  <th class="amount">Requests</th>
-                  <th class="amount">Paid ones</th>
-                  <th class="amount">Failed</th>
-                  <th class="amount">Tokens in</th>
-                  <th class="amount">Tokens out</th>
-                  <th class="amount">Cost</th>
+                  <th column="name"
+                      label="Name"
+                      [table]="t.table"></th>
+                  <th column="requests"
+                      class="amount"
+                      label="Requests"
+                      [table]="t.table"></th>
+                  <th column="paid"
+                      class="amount"
+                      label="Paid ones"
+                      [table]="t.table"></th>
+                  <th column="failures"
+                      class="amount"
+                      label="Failed"
+                      [table]="t.table"></th>
+                  <th column="in"
+                      class="amount"
+                      label="Tokens in"
+                      [table]="t.table"></th>
+                  <th column="out"
+                      class="amount"
+                      label="Tokens out"
+                      [table]="t.table"></th>
+                  <th column="cost"
+                      class="amount"
+                      label="Cost"
+                      [table]="t.table"></th>
                 </tr>
               </thead>
               <tbody>
-                @for( x of t.rows; track x.name ) {
+                @for( x of t.table.rows(); track x.name ) {
                   <tr>
                     <td>
                       @if( x.tier ) {
@@ -125,7 +165,7 @@
                 }
                 @empty {
                   <tr>
-                    <td colspan="7">Nothing in this period</td>
+                    <td colspan="7">{{ t.table.isFiltered() ? 'Nothing matches the filters' : 'Nothing in this period' }}</td>
                   </tr>
                 }
               </tbody>

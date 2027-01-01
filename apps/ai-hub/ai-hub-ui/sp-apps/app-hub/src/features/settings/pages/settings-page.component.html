@@ -4,8 +4,18 @@
 <div class="page-content">
   <p class="hint">A change is saved when you leave the field, and counts at once.</p>
   <table class="table table-sm">
+    <thead>
+      <tr>
+        <th column="name"
+            label="Setting"
+            [table]="settingTable"></th>
+        <th column="value"
+            label="Value"
+            [table]="settingTable"></th>
+      </tr>
+    </thead>
     <tbody>
-      @for( s of store.settings(); track s.configName ) {
+      @for( s of settingTable.rows(); track s.configName ) {
         <tr>
           <td>{{ s.description }}</td>
           <td>
@@ -37,8 +47,27 @@
   <h2>What people did</h2>
   <div class="scroll">
     <table class="table table-sm">
+      <thead>
+        <tr>
+          <th column="at"
+              label="When"
+              [table]="eventTable"></th>
+          <th column="by"
+              label="Person"
+              [table]="eventTable"></th>
+          <th column="action"
+              label="Action"
+              [table]="eventTable"></th>
+          <th column="target"
+              label="Target"
+              [table]="eventTable"></th>
+          <th column="detail"
+              label="Details"
+              [table]="eventTable"></th>
+        </tr>
+      </thead>
       <tbody>
-        @for( e of store.events(); track e.id ) {
+        @for( e of eventTable.rows(); track e.id ) {
           <tr>
             <td>{{ whenText( e.at ) }}</td>
             <td>{{ e.loginName }}</td>
@@ -49,7 +78,7 @@
         }
         @empty {
           <tr>
-            <td>Nothing yet</td>
+            <td colspan="5">{{ eventTable.isFiltered() ? 'Nothing matches the filters' : 'Nothing yet' }}</td>
           </tr>
         }
       </tbody>

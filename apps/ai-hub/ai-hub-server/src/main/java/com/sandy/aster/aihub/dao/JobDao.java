@@ -38,9 +38,28 @@ public class JobDao {
                               String outcome, String failureKind, String failure, Instant startedAt, Long elapsedMs, Integer tokensIn,
                               Integer tokensCached, Integer tokensOut, Integer tokensReasoning, BigDecimal cost, String costSource ) {}
 
-    /** What is null isn't filtered by. */
-    public record Filter( Long appId, String root, String purpose, String ref, String model, String state, String tier, Instant from,
-                          Instant to, Long beforeId, int count ) {}
+    private static final String TOOK_MS = "TIMESTAMPDIFF( MICROSECOND, created_at, ended_at ) / 1000" ;
+    // An answer from the cache is a state of its own in the list
+    private static final String SHOWN_STATE = "CASE WHEN from_cache THEN 'CACHED' ELSE state END" ;
+
+    /** What the list can be sorted by. */
+    @RequiredArgsConstructor
+    public enum Sort {
+        ID( "id" ), ASKED( "created_at" ), APP( "app_name" ), ROOT( "root" ), PURPOSE( "purpose" ), REF( "ref" ), MODEL( "model" ),
+        TIER( "tier" ), STATE( SHOWN_STATE ), ATTEMPTS( "attempts" ), TOOK( TOOK_MS ) ;
+
+        private final String sql ;
+    }
+
+    /**
+     * What is null isn't filtered by. Texts only have to be contained, and both ends of a range belong to it, except "to".
+     *
+     * @param state As in the table, or CACHED
+     * @param sort  The newest first if it is null
+     */
+    public record Filter( List<Long> app, String root, String purpose, String ref, String model, List<String> state, List<String> tier,
+                          Instant from, Instant to, Long minId, Long maxId, Integer minAttempts, Integer maxAttempts, Long minTook,
+                          Long maxTook, Sort sort, Boolean descending, Integer offset, Integer count ) {}
 
     public record Sent( String key, int count ) {}
 
@@ -87,18 +106,29 @@ public class JobDao {
     public List<JobRow> find( Filter f ) {
         StringBuilder sql = new StringBuilder( "SELECT * FROM ai_job WHERE 1 = 1" ) ;
         List<Object> params = new ArrayList<>() ;
-        add( sql, params, " AND app_id = ?", f.appId() ) ;
-        add( sql, params, " AND root = ?", f.root() ) ;
-        add( sql, params, " AND purpose = ?", f.purpose() ) ;
-        add( sql, params, " AND ref = ?", f.ref() ) ;
-        add( sql, params, " AND model = ?", f.model() ) ;
-        add( sql, params, " AND state = ?", f.state() ) ;
-        add( sql, params, " AND tier = ?", f.tier() ) ;
+        addAny( sql, params, "app_id", f.app() ) ;
+        addText( sql, params, "root", f.root() ) ;
+        addText( sql, params, "purpose", f.purpose() ) ;
+        addText( sql, params, "ref", f.ref() ) ;
+        addText( sql, params, "model", f.model() ) ;
+        addAny( sql, params, SHOWN_STATE, f.state() ) ;
+        addAny( sql, params, "tier", f.tier() ) ;
         add( sql, params, " AND created_at >= ?", Times.utc( f.from() ) ) ;
         add( sql, params, " AND created_at < ?", Times.utc( f.to() ) ) ;
-        add( sql, params, " AND id < ?", f.beforeId() ) ;
+        add( sql, params, " AND id >= ?", f.minId() ) ;
+        add( sql, params, " AND id <= ?", f.maxId() ) ;
+        add( sql, params, " AND attempts >= ?", f.minAttempts() ) ;
+        add( sql, params, " AND attempts <= ?", f.maxAttempts() ) ;
+        add( sql, params, " AND " + TOOK_MS + " >= ?", f.minTook() ) ;
+        add( sql, params, " AND " + TOOK_MS + " <= ?", f.maxTook() ) ;
+        sql.append( " ORDER BY " ) ;
+        if( f.sort() != null ) {
+            // Empty ones come last in both directions
+            sql.append( f.sort().sql ).append( " IS NULL, " ).append( f.sort().sql ).append( Boolean.TRUE.equals( f.descending() ) ? " DESC, " : ", " ) ;
+        }
         params.add( f.count() ) ;
-        return db.sql( sql + " ORDER BY id DESC LIMIT ?" ).params( params ).query( JobDao::job ).list() ;
+        params.add( f.offset() ) ;
+        return db.sql( sql + "id DESC LIMIT ? OFFSET ?" ).params( params ).query( JobDao::job ).list() ;
     }
 
     public void setState( long id, String state, Instant startedAt ) {
@@ -182,6 +212,18 @@ public class JobDao {
         if( value == null || value.toString().isBlank() ) return ;
         sql.append( condition ) ;
         params.add( value ) ;
+    }
+
+    private static void addAny( StringBuilder sql, List<Object> params, String column, List<?> values ) {
+        if( values == null || values.isEmpty() ) return ;
+        sql.append( " AND " ).append( column ).append( " IN ( ?" ).append( ", ?".repeat( values.size() - 1 ) ).append( " )" ) ;
+        params.addAll( values ) ;
+    }
+
+    private static void addText( StringBuilder sql, List<Object> params, String column, String text ) {
+        if( text == null || text.isBlank() ) return ;
+        sql.append( " AND " ).append( column ).append( " LIKE ? ESCAPE '!'" ) ;
+        params.add( "%" + text.strip().replaceAll( "[!%_]", "!$0" ) + "%" ) ;
     }
 
     // List.of() takes no nulls

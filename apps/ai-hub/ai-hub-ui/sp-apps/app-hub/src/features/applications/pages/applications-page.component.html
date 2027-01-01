@@ -6,16 +6,30 @@
     <table class="table table-sm">
       <thead>
         <tr>
-          <th>Application</th>
-          <th>State</th>
-          <th>May use</th>
-          <th>Roots</th>
-          <th class="amount">Paid today</th>
-          <th class="amount">Paid this month</th>
+          <th column="name"
+              label="Application"
+              [table]="table"></th>
+          <th column="state"
+              label="State"
+              [table]="table"></th>
+          <th column="tiers"
+              label="May use"
+              [table]="table"></th>
+          <th column="roots"
+              label="Roots"
+              [table]="table"></th>
+          <th column="today"
+              class="amount"
+              label="Paid today"
+              [table]="table"></th>
+          <th column="month"
+              class="amount"
+              label="Paid this month"
+              [table]="table"></th>
         </tr>
       </thead>
       <tbody>
-        @for( a of store.apps(); track a.id ) {
+        @for( a of table.rows(); track a.id ) {
           <tr>
             <td>
               <a [routerLink]="[ '/applications', a.id ]">{{ a.name }}</a>
@@ -30,18 +44,14 @@
               }
             </td>
             <td>{{ tiersOf( a ) }}</td>
-            <td>
-              @for( r of a.setup.roots | keyvalue; track r.key ) {
-                {{ r.key }}{{ $last ? '' : ', ' }}
-              }
-            </td>
+            <td>{{ rootsOf( a ) }}</td>
             <td class="amount">{{ dollars( a.budget.spentToday ) }} of {{ dollars( a.budget.dailyBudget ) }}</td>
             <td class="amount">{{ dollars( a.budget.spentThisMonth ) }} of {{ dollars( a.budget.monthlyBudget ) }}</td>
           </tr>
         }
         @empty {
           <tr>
-            <td colspan="6">{{ store.isLoaded() ? 'None yet' : 'Loading…' }}</td>
+            <td colspan="6">{{ table.isFiltered() ? 'Nothing matches the filters' : store.isLoaded() ? 'None yet' : 'Loading…' }}</td>
           </tr>
         }
       </tbody>

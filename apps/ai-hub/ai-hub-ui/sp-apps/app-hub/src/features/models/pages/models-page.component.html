@@ -18,16 +18,26 @@
     <table class="table table-sm">
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Address</th>
-          <th>State</th>
-          <th>Key</th>
-          <th>Limits</th>
+          <th column="name"
+              label="Name"
+              [table]="gatewayTable"></th>
+          <th column="address"
+              label="Address"
+              [table]="gatewayTable"></th>
+          <th column="state"
+              label="State"
+              [table]="gatewayTable"></th>
+          <th column="key"
+              label="Key"
+              [table]="gatewayTable"></th>
+          <th column="limits"
+              label="Limits"
+              [table]="gatewayTable"></th>
           <th></th>
         </tr>
       </thead>
       <tbody>
-        @for( entry of gateways(); track entry.name ) {
+        @for( entry of gatewayTable.rows(); track entry.name ) {
           @let name = entry.name ;
           @let g = entry.value ;
 
@@ -35,7 +45,7 @@
             <td>{{ name }}</td>
             <td>
               {{ g.url }}
-              <div class="hint">{{ g.type === 'OLLAMA' ? 'Ollama' : 'OpenRouter' }}, {{ g.cloud ? 'cloud' : 'local' }}</div>
+              <div class="hint">{{ kindOf( g ) }}</div>
             </td>
             <td>{{ g.enabled ? 'In use' : 'Off' }}</td>
             <td>{{ hasKey( name ) ? 'Stored' : 'None' }}</td>
@@ -85,7 +95,7 @@
         }
         @empty {
           <tr>
-            <td colspan="6">None yet</td>
+            <td colspan="6">{{ gatewayTable.isFiltered() ? 'Nothing matches the filters' : 'None yet' }}</td>
           </tr>
         }
       </tbody>
@@ -102,17 +112,30 @@
     <table class="table table-sm">
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Tier</th>
-          <th>State</th>
-          <th>Can do</th>
-          <th title="Dollars for a million tokens in and out">Price</th>
-          <th>Limits</th>
+          <th column="name"
+              label="Name"
+              [table]="modelTable"></th>
+          <th column="tier"
+              label="Tier"
+              [table]="modelTable"></th>
+          <th column="state"
+              label="State"
+              [table]="modelTable"></th>
+          <th column="abilities"
+              label="Can do"
+              [table]="modelTable"></th>
+          <th column="price"
+              title="Dollars for a million tokens in and out"
+              label="Price"
+              [table]="modelTable"></th>
+          <th column="limits"
+              label="Limits"
+              [table]="modelTable"></th>
           <th></th>
         </tr>
       </thead>
       <tbody>
-        @for( entry of models(); track entry.name ) {
+        @for( entry of modelTable.rows(); track entry.name ) {
           @let name = entry.name ;
           @let m = entry.value ;
 
@@ -127,7 +150,7 @@
               }
             </td>
             <td>{{ m.enabled ? 'In use' : 'Off' }}</td>
-            <td>Text{{ m.images ? ', images' : '' }}{{ m.schema ? ', schema' : '' }}</td>
+            <td>{{ abilitiesOf( m ) }}</td>
             <td>{{ priceOf( m ) }}</td>
             <td>{{ limits( m ) }}</td>
             <td class="amount">
@@ -146,7 +169,7 @@
         }
         @empty {
           <tr>
-            <td colspan="7">None yet</td>
+            <td colspan="7">{{ modelTable.isFiltered() ? 'Nothing matches the filters' : 'None yet' }}</td>
           </tr>
         }
       </tbody>
@@ -162,8 +185,19 @@
   <h2>Aliases</h2>
   <p class="hint">A name that stays when the model behind it is replaced. Applications can use it wherever they name a model.</p>
   <table class="table table-sm">
+    <thead>
+      <tr>
+        <th column="name"
+            label="Alias"
+            [table]="aliasTable"></th>
+        <th column="model"
+            label="Stands for"
+            [table]="aliasTable"></th>
+        <th></th>
+      </tr>
+    </thead>
     <tbody>
-      @for( entry of aliases(); track entry.name ) {
+      @for( entry of aliasTable.rows(); track entry.name ) {
         @let name = entry.name ;
         @let model = entry.value ;
 
@@ -186,7 +220,7 @@
       }
       @empty {
         <tr>
-          <td>None yet</td>
+          <td colspan="3">{{ aliasTable.isFiltered() ? 'Nothing matches the filters' : 'None yet' }}</td>
         </tr>
       }
     </tbody>

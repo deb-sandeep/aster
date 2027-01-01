@@ -27,6 +27,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
@@ -338,6 +339,33 @@ class AiHubServerTest {
         ws.abort() ;
         assertThat( client.newWebSocketBuilder().buildAsync( URI.create( "ws://127.0.0.1:" + port + "/Live" ), listener )
                           .handle( ( w, e ) -> e != null ).get( 5, TimeUnit.SECONDS ) ).isTrue() ;
+    }
+
+    @Test
+    void sortsAndFiltersTheListOfJobs() throws Exception {
+        for( String purpose : List.of( "b_100%", "a", "c" ) ) {
+            ask( Map.of( "root", "default", "prompt", "Hi " + purpose, "purpose", purpose, "ref", "Page " + purpose ) ) ;
+        }
+        assertThat( purposes( "" ) ).containsExactly( "c", "a", "b_100%" ) ;
+        assertThat( purposes( "&sort=PURPOSE" ) ).containsExactly( "a", "b_100%", "c" ) ;
+        assertThat( purposes( "&sort=PURPOSE&descending=true&offset=1&count=1" ) ).containsExactly( "b_100%" ) ;
+        for( String sort : List.of( "ID", "ASKED", "APP", "ROOT", "REF", "MODEL", "TIER", "STATE", "ATTEMPTS", "TOOK" ) ) {
+            assertThat( purposes( "&sort=" + sort ) ).as( sort ).hasSize( 3 ) ;
+        }
+        // Part of a text, in which these characters mean nothing special
+        assertThat( purposes( "&purpose=_100%25" ) ).containsExactly( "b_100%" ) ;
+        assertThat( purposes( "&ref=page" ) ).hasSize( 3 ) ;
+        assertThat( purposes( "&ref=%25" ) ).containsExactly( "b_100%" ) ;
+        assertThat( purposes( "&state=DONE,FAILED&minAttempts=1&maxAttempts=1&minTook=0&maxTook=600000" ) ).hasSize( 3 ) ;
+        assertThat( purposes( "&state=CACHED" ) ).isEmpty() ;
+        assertThat( purposes( "&minTook=600000" ) ).isEmpty() ;
+        assertThat( call( "auditor", "GET", "/Audit/Job?sort=password", null, null ).status() ).isEqualTo( 400 ) ;
+    }
+
+    private List<String> purposes( String query ) throws Exception {
+        List<String> found = new ArrayList<>() ;
+        ok( "GET", "/Audit/Job?app=" + app + query, null ).forEach( j -> found.add( j.at( "/purpose" ).asString() ) ) ;
+        return found ;
     }
 
     @Test

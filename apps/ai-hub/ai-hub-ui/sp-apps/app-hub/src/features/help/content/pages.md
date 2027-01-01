@@ -2,6 +2,45 @@
 
 This part describes each page of the hub: its purpose, its options, and how to use it.
 
+## Sorting and filtering tables
+
+You can sort and filter the tables on the pages of the hub with the controls in the column headers.
+
+![The list of jobs, with an open filter](screenshots/table-filter.png)
+
+To sort a table, select the name of a column:
+
+1. The first click sorts the rows in ascending order. An arrow that points up appears next to the name.
+2. The second click sorts the rows in descending order. The arrow points down.
+3. The third click restores the original order.
+
+Only one column can be sorted at a time. Empty values always come last.
+
+To filter a table, perform these steps:
+
+1. Select the symbol :bi-funnel: next to the name of the column. A small window opens.
+2. Enter the values that you want to see. The table is updated immediately.
+3. To close the window, press Enter or select any place outside it.
+
+The type of the filter depends on the column:
+
+| Column contains | Filter |
+|---|---|
+| **Text** | Enter a part of the text. Uppercase and lowercase letters are treated as equal |
+| **A few fixed values**, such as a state | Select one or more values. If you select no value, the table shows all rows |
+| **Numbers** | Enter the lowest value, the highest value, or both. The window shows the unit, such as seconds |
+| **Dates** | Enter the first day, the last day, or both. Both days are included |
+
+You can filter several columns at the same time. The table then shows only the rows that match all filters. The symbol :bi-funnel-fill: marks each column that has an active filter.
+To remove a filter, open it and select **Clear**.
+
+Note the following:
+
+- The hub does not store the order or the filters. When you leave the page, they are reset.
+- On the page Live, the order and the filters remain active while new data arrives. Models always stay below their gateway.
+- On the page Usage and cost, the filters of a table do not change the chart or the key figures.
+- The tables on the page [Jobs](#jobs) do not have these controls. This page has its own filters for the list of runs.
+
 ## :bi-activity: Live
 
 The page Live shows the current activity of the hub. It is updated automatically.
@@ -117,23 +156,27 @@ Use the audit to answer questions such as the following:
 
 ### Finding a job
 
-The audit lists the most recent jobs first. You can use one or more filters to find specific jobs.
+The audit lists the most recent jobs first. Use the column headers to sort the list and to find specific jobs.
 
-![The list of jobs, with the filters above it](screenshots/audit.png)
+![The list of jobs, with sorting and filters in the column headers](screenshots/audit.png)
 
-| Filter | Result |
+The topic [Sorting and filtering tables](#sorting-and-filtering-tables) explains the controls. In this list, sorting and filtering always include all jobs of the audit, not only the jobs that are displayed.
+
+| Column | Filter |
 |---|---|
-| **Application** | Jobs of one application. The list contains only the applications of the jobs that were loaded so far. If an application is missing, select **Earlier ones** |
-| **State** | Jobs that are waiting, running, done, failed or cancelled |
-| **Tier** | Jobs whose last model was local, free or paid |
-| **Purpose** | Jobs with this value in the field `purpose`. The value must match exactly |
-| **Reference** | Jobs with this value in the field `ref`. The value must match exactly |
-| **Model** | Jobs whose last model has this name. Enter the full name, as shown on the page Gateways and models |
-| **From**, **To** | Jobs that were received in this period. Both days are included |
+| **Job** | The number of the job |
+| **Asked** | The days on which the hub received the job |
+| **Application** | One or more applications. The filter offers only the applications of the jobs that were loaded so far. If an application is missing, select **Show more** |
+| **Root** | A part of the name of the root |
+| **Purpose** | A part of the field `purpose` of the request |
+| **Reference** | A part of the field `ref` of the request |
+| **Model** | A part of the name of the last model |
+| **Tier** | The tier of the last model: local, free or paid |
+| **State** | Waiting, running, done, from the cache, failed or cancelled |
+| **Attempts** | The number of attempts |
+| **Took** | The total duration in seconds |
 
-To apply a text filter, press Enter or leave the field.
-
-The page shows 100 jobs at a time. Select **Earlier ones** to load more.
+The page shows 100 jobs at a time. Select **Show more** to load more.
 
 The column **Attempts** shows 0 if the answer came from the cache. The column **Took** shows the total duration, including the waiting time.
 

@@ -317,6 +317,13 @@ async page => {
 
   await open( 'audit' ) ;
   await whole( 'audit' ) ;
+  await p.setViewportSize( { width: 1180, height: 400 } ) ;
+  await p.getByLabel( 'Filter State' ).first().click() ;
+  await p.locator( '.panel:popover-open' ).getByLabel( 'failed' ).check() ;
+  await p.locator( '.panel:popover-open' ).getByLabel( 'done' ).check() ;
+  await p.waitForTimeout( 600 ) ;
+  await p.screenshot( { path: `${FOLDER}table-filter.png` } ) ;
+  taken.push( 'table-filter' ) ;
   await open( 'audit/1842' ) ;
   await whole( 'audit-job', 1440 ) ;
 

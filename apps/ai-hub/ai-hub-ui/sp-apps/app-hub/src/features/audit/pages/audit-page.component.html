@@ -7,79 +7,45 @@
 <alerts-display></alerts-display>
 
 <div class="page-content">
-  <div class="line">
-    <label>
-      Application
-      <select class="form-select form-select-sm"
-              (change)="store.set( { app: +textOf( $event ) || undefined } )">
-        <option value="">All</option>
-        @for( a of store.apps(); track a.id ) {
-          <option [value]="a.id"
-                  [selected]="store.filter().app === a.id">{{ a.name }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      State
-      <select class="form-select form-select-sm"
-              (change)="store.set( { state: textOf( $event ) } )">
-        <option value="">All</option>
-        @for( s of states; track s ) {
-          <option [value]="s">{{ s.toLowerCase() }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      Tier
-      <select class="form-select form-select-sm"
-              (change)="store.set( { tier: textOf( $event ) } )">
-        <option value="">All</option>
-        <option value="LOCAL">Local</option>
-        <option value="FREE">Free</option>
-        <option value="PAID">Paid</option>
-      </select>
-    </label>
-    <label>
-      Purpose
-      <input class="form-control form-control-sm"
-             (change)="store.set( { purpose: textOf( $event ).trim() } )">
-    </label>
-    <label>
-      Reference
-      <input class="form-control form-control-sm"
-             (change)="store.set( { ref: textOf( $event ).trim() } )">
-    </label>
-    <label>
-      Model
-      <input class="form-control form-control-sm"
-             (change)="store.set( { model: textOf( $event ).trim() } )">
-    </label>
-    <label>
-      From
-      <input type="date"
-             class="form-control form-control-sm"
-             (change)="setFrom( $event )">
-    </label>
-    <label>
-      To
-      <input type="date"
-             class="form-control form-control-sm"
-             (change)="setTo( $event )">
-    </label>
-  </div>
   <div class="scroll">
     <table class="table table-sm">
       <thead>
         <tr>
-          <th>Job</th>
-          <th>Asked</th>
-          <th>Application</th>
-          <th>Root</th>
-          <th>Purpose</th>
-          <th>Model</th>
-          <th>State</th>
-          <th class="amount">Attempts</th>
-          <th class="amount">Took</th>
+          <th column="id"
+              label="Job"
+              [table]="store.table"></th>
+          <th column="asked"
+              label="Asked"
+              [table]="store.table"></th>
+          <th column="app"
+              label="Application"
+              [table]="store.table"></th>
+          <th column="root"
+              label="Root"
+              [table]="store.table"></th>
+          <th column="purpose"
+              label="Purpose"
+              [table]="store.table"></th>
+          <th column="ref"
+              label="Reference"
+              [table]="store.table"></th>
+          <th column="model"
+              label="Model"
+              [table]="store.table"></th>
+          <th column="tier"
+              label="Tier"
+              [table]="store.table"></th>
+          <th column="state"
+              label="State"
+              [table]="store.table"></th>
+          <th column="attempts"
+              class="amount"
+              label="Attempts"
+              [table]="store.table"></th>
+          <th column="took"
+              class="amount"
+              label="Took"
+              [table]="store.table"></th>
         </tr>
       </thead>
       <tbody>
@@ -91,17 +57,13 @@
             <td>{{ whenText( j.createdAt ) }}</td>
             <td>{{ j.appName }}</td>
             <td>{{ j.root }}</td>
+            <td>{{ j.purpose }}</td>
+            <td>{{ j.ref }}</td>
+            <td>{{ j.model }}</td>
             <td>
-              {{ j.purpose }}
-              @if( j.ref ) {
-                <div class="hint">{{ j.ref }}</div>
+              @if( j.tier; as tier ) {
+                <tier-badge [tier]="tier"></tier-badge>
               }
-            </td>
-            <td>
-              @if( j.tier ) {
-                <span class="tier-dot {{ j.tier }}"></span>
-              }
-              {{ j.model }}
             </td>
             <td>
               {{ j.fromCache ? 'from the cache' : j.state.toLowerCase() }}
@@ -115,7 +77,7 @@
         }
         @empty {
           <tr>
-            <td colspan="9">{{ store.isLoading() ? 'Loading…' : 'No jobs' }}</td>
+            <td colspan="11">{{ store.isLoading() ? 'Loading…' : store.table.isFiltered() ? 'Nothing matches the filters' : 'No jobs' }}</td>
           </tr>
         }
       </tbody>
@@ -127,7 +89,7 @@
             class="btn btn-sm btn-outline-secondary"
             [disabled]="store.isLoading()"
             (click)="store.load( true )">
-      Earlier ones
+      Show more
     </button>
   }
 </div>

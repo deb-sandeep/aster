@@ -37,6 +37,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AuditAPIs {
 
+    private static final int DEFAULT_ROWS = 100 ;
     private static final int MAX_ROWS = 500 ;
 
     private final AuditService audit ;
@@ -45,13 +46,12 @@ public class AuditAPIs {
     private final UsageService usage ;
 
     @GetMapping( "/Audit/Job" )
-    public ResponseEntity<AR<List<JobRow>>> find( @RequestParam( required = false ) Long app, @RequestParam( required = false ) String root,
-            @RequestParam( required = false ) String purpose, @RequestParam( required = false ) String ref,
-            @RequestParam( required = false ) String model, @RequestParam( required = false ) String state,
-            @RequestParam( required = false ) String tier, @RequestParam( required = false ) Instant from,
-            @RequestParam( required = false ) Instant to, @RequestParam( required = false ) Long before,
-            @RequestParam( defaultValue = "100" ) int count ) {
-        return AR.success( audit.find( new Filter( app, root, purpose, ref, model, state, tier, from, to, before, Math.clamp( count, 1, MAX_ROWS ) ) ) ) ;
+    public ResponseEntity<AR<List<JobRow>>> find( Filter f ) {
+        int count = f.count() == null ? DEFAULT_ROWS : Math.clamp( f.count(), 1, MAX_ROWS ) ;
+        int offset = f.offset() == null ? 0 : Math.max( f.offset(), 0 ) ;
+        return AR.success( audit.find( new Filter( f.app(), f.root(), f.purpose(), f.ref(), f.model(), f.state(), f.tier(), f.from(), f.to(),
+                                                   f.minId(), f.maxId(), f.minAttempts(), f.maxAttempts(), f.minTook(), f.maxTook(), f.sort(),
+                                                   f.descending(), offset, count ) ) ) ;
     }
 
     @GetMapping( "/Audit/Job/{id}" )

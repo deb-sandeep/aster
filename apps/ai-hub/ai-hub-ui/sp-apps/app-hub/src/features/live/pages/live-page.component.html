@@ -63,13 +63,32 @@
       <table class="table table-sm">
         <thead>
           <tr>
-            <th>Model</th>
-            <th>Tier</th>
-            <th class="state-column">State</th>
-            <th class="amount">In flight</th>
-            <th class="amount">Waiting</th>
-            <th class="amount">Average</th>
-            <th class="amount">Today</th>
+            <th column="model"
+                label="Model"
+                [table]="models"></th>
+            <th column="tier"
+                label="Tier"
+                [table]="models"></th>
+            <th column="state"
+                class="state-column"
+                label="State"
+                [table]="models"></th>
+            <th column="running"
+                class="amount"
+                label="In flight"
+                [table]="models"></th>
+            <th column="waiting"
+                class="amount"
+                label="Waiting"
+                [table]="models"></th>
+            <th column="average"
+                class="amount"
+                label="Average"
+                [table]="models"></th>
+            <th column="today"
+                class="amount"
+                label="Today"
+                [table]="models"></th>
 
             @if( store.isOperator ) {
               <th></th>
@@ -77,7 +96,7 @@
           </tr>
         </thead>
         <tbody>
-          @for( g of store.groups(); track g.name ) {
+          @for( g of groups(); track g.name ) {
             <tr class="gateway">
               <th colspan="2">{{ g.name }}</th>
               <td>{{ !g.enabled ? 'Off' : g.hold ? holdText( g.hold ) : 'OK' }}</td>
@@ -126,8 +145,13 @@
           @empty {
             <tr>
               <td colspan="8">
-                There are no models yet.
-                <a routerLink="/models">Add one</a>
+                @if( models.isFiltered() ) {
+                  Nothing matches the filters
+                }
+                @else {
+                  There are no models yet.
+                  <a routerLink="/models">Add one</a>
+                }
               </td>
             </tr>
           }
@@ -139,8 +163,26 @@
       <section>
         <h2>In flight</h2>
         <table class="table table-sm">
+          <thead>
+            <tr>
+              <th column="app"
+                  label="Application"
+                  [table]="running"></th>
+              <th column="model"
+                  label="Model"
+                  [table]="running"></th>
+              <th column="time"
+                  class="amount"
+                  label="Time"
+                  [table]="running"></th>
+
+              @if( store.isOperator ) {
+                <th></th>
+              }
+            </tr>
+          </thead>
           <tbody>
-            @for( j of store.running(); track j.job ) {
+            @for( j of running.rows(); track j.job ) {
               <tr>
                 <td>
                   <a [routerLink]="[ '/audit', j.job ]">{{ j.app }}</a>
@@ -169,7 +211,8 @@
             }
             @empty {
               <tr>
-                <td class="hint">Nothing</td>
+                <td class="hint"
+                    colspan="4">{{ running.isFiltered() ? 'Nothing matches the filters' : 'Nothing' }}</td>
               </tr>
             }
           </tbody>
@@ -179,18 +222,35 @@
       <section>
         <h2>Waiting</h2>
         <table class="table table-sm">
+          <thead>
+            <tr>
+              <th column="app"
+                  label="Application"
+                  [table]="waiting"></th>
+              <th column="model"
+                  label="Waits for"
+                  [table]="waiting"></th>
+              <th column="time"
+                  class="amount"
+                  label="Time"
+                  [table]="waiting"></th>
+
+              @if( store.isOperator ) {
+                <th></th>
+              }
+            </tr>
+          </thead>
           <tbody>
-            @for( j of store.waiting(); track j.job ) {
+            @for( j of waiting.rows(); track j.job ) {
               <tr>
                 <td>
                   <a [routerLink]="[ '/audit', j.job ]">{{ j.app }}</a>
                   <div class="hint">{{ j.purpose ?? j.root }}</div>
                 </td>
                 <td>
-                  {{ j.model ? 'For ' + store.nameOf( j.model ) : '' }}
+                  {{ store.nameOf( j.model ) }}
                   <div class="hint">
-                    {{ j.held ? kindText( j.held ) : '' }}
-                    {{ j.due === 'NOW' ? '' : 'needed ' + j.due.toLowerCase() }}
+                    {{ waitsFor( j ) }}
                   </div>
                 </td>
                 <td class="amount">{{ since( j.since ) }}</td>
@@ -208,7 +268,8 @@
             }
             @empty {
               <tr>
-                <td class="hint">Nothing</td>
+                <td class="hint"
+                    colspan="4">{{ waiting.isFiltered() ? 'Nothing matches the filters' : 'Nothing' }}</td>
               </tr>
             }
           </tbody>
@@ -223,8 +284,39 @@
     <h2>Traffic</h2>
     <div class="scroll">
       <table class="table table-sm">
+        <thead>
+          <tr>
+            <th column="at"
+                label="Ended"
+                [table]="ended"></th>
+            <th column="app"
+                label="Application"
+                [table]="ended"></th>
+            <th column="purpose"
+                label="Purpose"
+                [table]="ended"></th>
+            <th column="model"
+                label="Model"
+                [table]="ended"></th>
+            <th column="result"
+                label="Result"
+                [table]="ended"></th>
+            <th column="took"
+                class="amount"
+                label="Took"
+                [table]="ended"></th>
+            <th column="tokens"
+                class="amount"
+                label="Tokens"
+                [table]="ended"></th>
+            <th column="cost"
+                class="amount"
+                label="Cost"
+                [table]="ended"></th>
+          </tr>
+        </thead>
         <tbody>
-          @for( j of store.ended(); track j.job ) {
+          @for( j of ended.rows(); track j.job ) {
             <tr>
               <td>{{ timeText( j.at ) }}</td>
               <td>
@@ -246,16 +338,17 @@
                 }
               </td>
               <td [class.failed]="j.state === 'FAILED'">
-                {{ j.fromCache ? 'From the cache' : j.state === 'DONE' ? 'OK' : j.state.toLowerCase() }}
+                {{ resultOf( j ) }}
               </td>
               <td class="amount">{{ seconds( j.elapsedMs ) }}</td>
-              <td class="amount">{{ j.tokens ? count( j.tokens ) + ' tokens' : '' }}</td>
+              <td class="amount">{{ j.tokens ? count( j.tokens ) : '' }}</td>
               <td class="amount">{{ j.cost ? dollars( j.cost ) : '' }}</td>
             </tr>
           }
           @empty {
             <tr>
-              <td class="hint">Nothing since the hub was started</td>
+              <td class="hint"
+                    colspan="8">{{ ended.isFiltered() ? 'Nothing matches the filters' : 'Nothing since the hub was started' }}</td>
             </tr>
           }
         </tbody>

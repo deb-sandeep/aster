@@ -1,12 +1,14 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core' ;
 import { ActivatedRoute, RouterLink } from '@angular/router' ;
 import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
+import { ColumnHeaderComponent } from '../../../shared/components/column-header.component' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { Field, FormDialogComponent, FormValue } from '../../../shared/components/form-dialog.component' ;
 import { VersionsDialogComponent } from '../../../shared/components/versions-dialog.component' ;
 import { AppKey, AppSetup, ModelUse, Root, Sampler } from '../../../shared/entities/hub' ;
 import { parseJson, pretty, saveAsFile } from '../../../shared/entities/json' ;
 import { dollars, named, TIER_NAMES, whenText } from '../../../shared/entities/words' ;
+import { choice, date, number, TableView, text } from '../../../shared/state/table-view' ;
 import { BOUNDS_FIELDS, boundsToForm, formToBounds } from '../entities' ;
 import { snippets } from '../snippets' ;
 import { ApplicationStore } from '../state/application.store' ;
@@ -68,8 +70,8 @@ const NEW_USE:ModelUse = {
 /** What one application may do, its keys, and how its requests are routed. */
 @Component( {
   selector: 'application-page',
-  imports: [ AlertsDisplayComponent, ConfirmDialogComponent, FormDialogComponent, PageTitleComponent, PageToolbarComponent,
-             RouterLink, ToolbarActionComponent, VersionsDialogComponent ],
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, ConfirmDialogComponent, FormDialogComponent, PageTitleComponent,
+             PageToolbarComponent, RouterLink, ToolbarActionComponent, VersionsDialogComponent ],
   templateUrl: './application-page.component.html',
   styleUrl: './application-page.component.css'
 } )
@@ -83,6 +85,23 @@ export class ApplicationPageComponent implements OnInit {
 
   protected roots = computed( () => named( this.setup().roots ) ) ;
   protected models = computed( () => named( this.setup().models ) ) ;
+  protected rootTable = new TableView( () => this.roots(), {
+    name: text( r => r.name ),
+    models: text( r => r.value.models.join( ', ' ) ),
+    local: choice( r => r.value.localOnly ? 'Never' : 'Permitted' ),
+    cache: number( r => r.value.cacheHours, 'hours' ),
+  } ) ;
+  protected modelTable = new TableView( () => this.models(), {
+    name: text( m => m.name ),
+    state: choice( m => m.value.enabled ? 'In use' : 'Off' ),
+    tries: number( m => m.value.retries + 1 ),
+    fallbacks: text( m => this.guardsOf( m.value ).map( g => `${g.label}: ${g.models}` ).join( ' ' ) ),
+  } ) ;
+  protected keyTable = new TableView<AppKey>( () => this.store.keys(), {
+    made: date( k => k.createdAt ),
+    used: date( k => k.lastUsedAt ),
+    revoked: date( k => k.revokedAt ),
+  } ) ;
   protected tiers = computed( () => this.store.app()?.bounds.tiers.map( t => TIER_NAMES[ t ] ).join( ', ' ) ) ;
   protected snippets = computed( () => snippets( location.hostname, this.roots()[ 0 ]?.name ?? 'default' ) ) ;
 
