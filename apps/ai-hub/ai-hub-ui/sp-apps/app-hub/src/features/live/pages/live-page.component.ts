@@ -1,11 +1,11 @@
 import { Component, computed, inject, OnInit } from '@angular/core' ;
 import { RouterLink } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
-import { ColumnHeaderComponent } from '../../../shared/components/column-header.component' ;
+import { AlertsDisplayComponent, choiceColumn, ColumnHeaderComponent, numberColumn,
+         PageTitleComponent, PageToolbarComponent, TableView, textColumn,
+         ToolbarActionComponent } from '@aster/client-core' ;
 import { TierBadgeComponent } from '../../../shared/components/tier-badge.component' ;
 import { EndedJob, Hold, LiveModel, RunningJob, WaitingJob } from '../../../shared/entities/hub' ;
 import { count, dollars, kindText, seconds, textOf, TIER_NAMES, timeText, whenText } from '../../../shared/entities/words' ;
-import { choice, number, TableView, text } from '../../../shared/state/table-view' ;
 import { MinutesChartComponent } from '../components/minutes-chart.component' ;
 import { LiveStore } from '../state/live.store' ;
 
@@ -21,33 +21,33 @@ export class LivePageComponent implements OnInit {
   protected store = inject( LiveStore ) ;
 
   protected models = new TableView<LiveModel>( () => this.store.view()?.models ?? [], {
-    model: text( m => m.displayName ),
-    tier: choice( m => TIER_NAMES[ m.tier ] ),
-    state: text( m => this.stateOf( m ) ),
-    running: number( m => m.running ),
-    waiting: number( m => m.waiting ),
-    average: number( m => m.averageMs, 'seconds', 1000 ),
-    today: number( m => m.today ),
+    model: textColumn( m => m.displayName ),
+    tier: choiceColumn( m => TIER_NAMES[ m.tier ] ),
+    state: textColumn( m => this.stateOf( m ) ),
+    running: numberColumn( m => m.running ),
+    waiting: numberColumn( m => m.waiting ),
+    average: numberColumn( m => m.averageMs, 'seconds', 1000 ),
+    today: numberColumn( m => m.today ),
   } ) ;
   protected running = new TableView<RunningJob>( () => this.store.running(), {
-    app: text( j => `${j.app} ${j.purpose ?? j.root}` ),
-    model: text( j => this.store.nameOf( j.model ) ),
-    time: number( j => this.store.now() - Date.parse( j.since ), 'seconds', 1000 ),
+    app: textColumn( j => `${j.app} ${j.purpose ?? j.root}` ),
+    model: textColumn( j => this.store.nameOf( j.model ) ),
+    time: numberColumn( j => this.store.now() - Date.parse( j.since ), 'seconds', 1000 ),
   } ) ;
   protected waiting = new TableView<WaitingJob>( () => this.store.waiting(), {
-    app: text( j => `${j.app} ${j.purpose ?? j.root}` ),
-    model: text( j => `${this.store.nameOf( j.model )} ${this.waitsFor( j )}`.trim() ),
-    time: number( j => this.store.now() - Date.parse( j.since ), 'seconds', 1000 ),
+    app: textColumn( j => `${j.app} ${j.purpose ?? j.root}` ),
+    model: textColumn( j => `${this.store.nameOf( j.model )} ${this.waitsFor( j )}`.trim() ),
+    time: numberColumn( j => this.store.now() - Date.parse( j.since ), 'seconds', 1000 ),
   } ) ;
   protected ended = new TableView<EndedJob>( () => this.store.ended(), {
-    at: text( j => j.at, j => timeText( j.at ) ),
-    app: text( j => j.app ),
-    purpose: text( j => j.purpose ?? j.root ),
-    model: text( j => this.store.nameOf( j.model ) ),
-    result: choice( j => this.resultOf( j ) ),
-    took: number( j => j.elapsedMs, 'seconds', 1000 ),
-    tokens: number( j => j.tokens ),
-    cost: number( j => j.cost, 'dollars' ),
+    at: textColumn( j => j.at, j => timeText( j.at ) ),
+    app: textColumn( j => j.app ),
+    purpose: textColumn( j => j.purpose ?? j.root ),
+    model: textColumn( j => this.store.nameOf( j.model ) ),
+    result: choiceColumn( j => this.resultOf( j ) ),
+    took: numberColumn( j => j.elapsedMs, 'seconds', 1000 ),
+    tokens: numberColumn( j => j.tokens ),
+    cost: numberColumn( j => j.cost, 'dollars' ),
   } ) ;
 
   // Models stay with their gateway, whatever they are sorted by

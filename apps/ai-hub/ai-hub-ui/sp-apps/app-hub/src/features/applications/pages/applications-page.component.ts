@@ -1,11 +1,10 @@
 import { Component, inject, OnInit, signal } from '@angular/core' ;
 import { Router, RouterLink } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent } from '@aster/client-core' ;
-import { ColumnHeaderComponent } from '../../../shared/components/column-header.component' ;
+import { AlertsDisplayComponent, choiceColumn, ColumnHeaderComponent, numberColumn,
+         PageTitleComponent, TableView, textColumn } from '@aster/client-core' ;
 import { Field, FormDialogComponent, FormValue } from '../../../shared/components/form-dialog.component' ;
 import { Application } from '../../../shared/entities/hub' ;
 import { dollars, TIER_NAMES } from '../../../shared/entities/words' ;
-import { choice, number, TableView, text } from '../../../shared/state/table-view' ;
 import { BOUNDS_FIELDS, boundsToForm, formToBounds, NEW_BOUNDS } from '../entities' ;
 import { ApplicationsStore } from '../state/applications.store' ;
 
@@ -22,12 +21,12 @@ export class ApplicationsPageComponent implements OnInit {
 
   protected isAdding = signal( false ) ;
   protected table = new TableView<Application>( () => this.store.apps(), {
-    name: text( a => a.name ),
-    state: choice( a => a.problems.length > 0 ? 'Problems' : a.enabled ? 'In use' : 'Off' ),
-    tiers: text( a => this.tiersOf( a ) ),
-    roots: text( a => this.rootsOf( a ) ),
-    today: number( a => a.budget.spentToday, 'dollars' ),
-    month: number( a => a.budget.spentThisMonth, 'dollars' ),
+    name: textColumn( a => a.name ),
+    state: choiceColumn( a => a.problems.length > 0 ? 'Problems' : a.enabled ? 'In use' : 'Off' ),
+    tiers: textColumn( a => this.tiersOf( a ) ),
+    roots: textColumn( a => this.rootsOf( a ) ),
+    today: numberColumn( a => a.budget.spentToday, 'dollars' ),
+    month: numberColumn( a => a.budget.spentThisMonth, 'dollars' ),
   } ) ;
 
   protected readonly dollars = dollars ;

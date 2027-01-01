@@ -5,7 +5,7 @@
 **Status:** built, in ai-hub 1.1.0
 
 Every table on the hub's own pages can be sorted and filtered in its column headers. That includes the attempts of a job and the dialog with versions. The tables in the
-manual are text, and the page Jobs belongs to client core: both are left out.
+manual are text, and are left out.
 
 ## Use
 
@@ -22,14 +22,14 @@ manual are text, and the page Jobs belongs to client core: both are left out.
 
 ## Structure
 
-- **`shared/state/table-view.ts`:** a page describes its columns once, and makes a `TableView` of its rows. The template shows `table.rows()`.
-- **`shared/components/column-header.component`:** `<th column="name" label="Name" [table]="table"></th>`. The filter is a native popover, so neither a table that scrolls
+- **`TableView`:** a page describes its columns once, and makes a `TableView` of its rows. The template shows `table.rows()`.
+- **`ColumnHeaderComponent`:** `<th column="name" label="Name" [table]="table"></th>`. The filter is a native popover, so neither a table that scrolls
   nor a dialog cuts it off.
 - **Live:** models are sorted within their gateway. A gateway without a match is hidden.
 - **Audit:** the browser has only the first 100 jobs, so the server sorts and filters. `TableHead` holds what was chosen, and `AuditStore` asks for it. This replaces the
   filters above the list. Tier and reference became columns.
 
-It starts in ai-hub, and moves to client core when a second application needs it.
+It started in ai-hub, and is part of [client core 1.6.0](../../../../../../core/docs/feature-enhancements/2027-01-01/table-controls/feature-design.md) since rev 2.
 
 ## API
 
@@ -48,3 +48,4 @@ It starts in ai-hub, and moves to client core when a second application needs it
 | Rev | Date | Change |
 |-----|------|--------|
 | 1 | 2027-01-01 | Initial version |
+| 2 | 2027-01-01 | Moved to client core, which also brings it to the page Jobs |

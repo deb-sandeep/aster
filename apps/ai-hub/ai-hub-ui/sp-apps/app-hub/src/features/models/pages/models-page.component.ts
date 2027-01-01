@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core' ;
-import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
-import { ColumnHeaderComponent } from '../../../shared/components/column-header.component' ;
+import { AlertsDisplayComponent, choiceColumn, ColumnHeaderComponent, numberColumn,
+         PageTitleComponent, PageToolbarComponent, TableView, textColumn,
+         ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { Field, FormDialogComponent, FormValue } from '../../../shared/components/form-dialog.component' ;
 import { TierBadgeComponent } from '../../../shared/components/tier-badge.component' ;
@@ -8,7 +9,6 @@ import { VersionsDialogComponent } from '../../../shared/components/versions-dia
 import { CentralSetup, Gateway, Model } from '../../../shared/entities/hub' ;
 import { parseJson, pretty, saveAsFile } from '../../../shared/entities/json' ;
 import { named, TIER_NAMES } from '../../../shared/entities/words' ;
-import { choice, number, TableView, text } from '../../../shared/state/table-view' ;
 import { ModelsStore } from '../state/models.store' ;
 
 interface Form {
@@ -149,23 +149,23 @@ export class ModelsPageComponent implements OnInit {
   protected aliases = computed( () => named( this.store.setup().aliases ) ) ;
 
   protected gatewayTable = new TableView( () => this.gateways(), {
-    name: text( g => g.name ),
-    address: text( g => `${g.value.url} ${this.kindOf( g.value )}` ),
-    state: choice( g => g.value.enabled ? 'In use' : 'Off' ),
-    key: choice( g => this.hasKey( g.name ) ? 'Stored' : 'None' ),
-    limits: text( g => this.limits( g.value ) ),
+    name: textColumn( g => g.name ),
+    address: textColumn( g => `${g.value.url} ${this.kindOf( g.value )}` ),
+    state: choiceColumn( g => g.value.enabled ? 'In use' : 'Off' ),
+    key: choiceColumn( g => this.hasKey( g.name ) ? 'Stored' : 'None' ),
+    limits: textColumn( g => this.limits( g.value ) ),
   } ) ;
   protected modelTable = new TableView( () => this.models(), {
-    name: text( m => `${m.name} ${m.value.displayName ?? ''} ${m.value.gateway}` ),
-    tier: choice( m => this.tierOf( m.name ) ),
-    state: choice( m => m.value.enabled ? 'In use' : 'Off' ),
-    abilities: text( m => this.abilitiesOf( m.value ) ),
-    price: number( m => m.value.price?.input, 'dollars in' ),
-    limits: text( m => this.limits( m.value ) ),
+    name: textColumn( m => `${m.name} ${m.value.displayName ?? ''} ${m.value.gateway}` ),
+    tier: choiceColumn( m => this.tierOf( m.name ) ),
+    state: choiceColumn( m => m.value.enabled ? 'In use' : 'Off' ),
+    abilities: textColumn( m => this.abilitiesOf( m.value ) ),
+    price: numberColumn( m => m.value.price?.input, 'dollars in' ),
+    limits: textColumn( m => this.limits( m.value ) ),
   } ) ;
   protected aliasTable = new TableView( () => this.aliases(), {
-    name: text( a => a.name ),
-    model: text( a => a.value ),
+    name: textColumn( a => a.name ),
+    model: textColumn( a => a.value ),
   } ) ;
 
   ngOnInit() {

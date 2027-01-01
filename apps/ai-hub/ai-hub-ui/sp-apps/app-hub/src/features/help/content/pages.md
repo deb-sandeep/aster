@@ -39,7 +39,7 @@ Note the following:
 - The hub does not store the order or the filters. When you leave the page, they are reset.
 - On the page Live, the order and the filters remain active while new data arrives. Models always stay below their gateway.
 - On the page Usage and cost, the filters of a table do not change the chart or the key figures.
-- The tables on the page [Jobs](#jobs) do not have these controls. This page has its own filters for the list of runs.
+- On the page [Jobs](#jobs), sorting and filtering include all past runs, not only the runs that are displayed.
 
 ## :bi-activity: Live
 
@@ -525,7 +525,11 @@ The hub has one scheduled task, with the name `storage`. It runs every night and
 The following actions are available:
 
 - **Run now** starts the task immediately.
-- **Delete selected** and **Delete all found** delete entries from the list of past runs. They do not delete any other data.
+- **Delete selected** deletes the selected entries from the list of past runs.
+- **Delete all found** deletes all entries that match the filters of this list, including entries on other pages. If no filter is active, it deletes the whole list.
+- **Show all** removes all filters of this list. The button appears only if a filter is active.
+
+Deleting entries does not delete any other data.
 
 Select a remark in the list to see its details.
 

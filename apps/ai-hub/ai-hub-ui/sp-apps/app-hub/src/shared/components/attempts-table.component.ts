@@ -1,8 +1,7 @@
 import { Component, input } from '@angular/core' ;
+import { choiceColumn, ColumnHeaderComponent, numberColumn, TableView, textColumn } from '@aster/client-core' ;
 import { Attempt } from '../entities/hub' ;
 import { count, dollars, seconds, TIER_NAMES, timeText } from '../entities/words' ;
-import { choice, number, TableView, text } from '../state/table-view' ;
-import { ColumnHeaderComponent } from './column-header.component' ;
 import { TierBadgeComponent } from './tier-badge.component' ;
 
 /** Which models worked on a job, and why each was chosen. */
@@ -97,16 +96,16 @@ export class AttemptsTableComponent {
   attempts = input.required<Attempt[]>() ;
 
   protected table = new TableView<Attempt>( () => this.attempts(), {
-    number: number( a => a.number ),
-    began: text( a => a.startedAt, a => timeText( a.startedAt ) ),
-    model: text( a => a.model ),
-    tier: choice( a => TIER_NAMES[ a.tier ] ),
-    reason: text( a => a.reason ),
-    outcome: text( a => this.outcomeOf( a ) ),
-    took: number( a => a.elapsedMs, 'seconds', 1000 ),
-    in: number( a => a.tokensIn ),
-    out: number( a => a.tokensOut ),
-    cost: number( a => a.cost, 'dollars' ),
+    number: numberColumn( a => a.number ),
+    began: textColumn( a => a.startedAt, a => timeText( a.startedAt ) ),
+    model: textColumn( a => a.model ),
+    tier: choiceColumn( a => TIER_NAMES[ a.tier ] ),
+    reason: textColumn( a => a.reason ),
+    outcome: textColumn( a => this.outcomeOf( a ) ),
+    took: numberColumn( a => a.elapsedMs, 'seconds', 1000 ),
+    in: numberColumn( a => a.tokensIn ),
+    out: numberColumn( a => a.tokensOut ),
+    cost: numberColumn( a => a.cost, 'dollars' ),
   } ) ;
 
   protected readonly count = count ;

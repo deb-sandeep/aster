@@ -1,20 +1,21 @@
 import { Injectable, OnDestroy, signal } from '@angular/core' ;
+import { choiceColumn, ColumnChoice, dateColumn, numberColumn, numberOf, startOf,
+         TableHead, textColumn } from '@aster/client-core' ;
 import { Job, JobFilter } from '../../../shared/entities/hub' ;
 import { TIER_NAMES } from '../../../shared/entities/words' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
-import { Choice, choice, date, number, numberOf, startOf, TableHead, text } from '../../../shared/state/table-view' ;
 
 // As many as the server sends at once
 const PAGE = 100 ;
 // Until nothing more is typed
 const PAUSE_MS = 300 ;
 
-const STATES:Choice[] = [ 'WAITING', 'RUNNING', 'DONE', 'CACHED', 'FAILED', 'CANCELLED' ].map( id => ( {
+const STATES:ColumnChoice[] = [ 'WAITING', 'RUNNING', 'DONE', 'CACHED', 'FAILED', 'CANCELLED' ].map( id => ( {
   id,
   label: id === 'CACHED' ? 'from the cache' : id.toLowerCase(),
 } ) ) ;
 
-const TIERS:Choice[] = Object.entries( TIER_NAMES ).map( ( [ id, label ] ) => ( {
+const TIERS:ColumnChoice[] = Object.entries( TIER_NAMES ).map( ( [ id, label ] ) => ( {
   id,
   label,
 } ) ) ;
@@ -27,21 +28,21 @@ class JobTable extends TableHead<Job> {
 
   constructor( private reload:() => void ) {
     super( {
-      id: number( j => j.id ),
-      asked: date( j => j.createdAt ),
-      app: choice( j => j.appId ),
-      root: text( j => j.root ),
-      purpose: text( j => j.purpose ),
-      ref: text( j => j.ref ),
-      model: text( j => j.model ),
-      tier: choice( j => j.tier ),
-      state: choice( j => j.state ),
-      attempts: number( j => j.attempts ),
-      took: number( () => null, 'seconds', 1000 ),
+      id: numberColumn( j => j.id ),
+      asked: dateColumn( j => j.createdAt ),
+      app: choiceColumn( j => j.appId ),
+      root: textColumn( j => j.root ),
+      purpose: textColumn( j => j.purpose ),
+      ref: textColumn( j => j.ref ),
+      model: textColumn( j => j.model ),
+      tier: choiceColumn( j => j.tier ),
+      state: choiceColumn( j => j.state ),
+      attempts: numberColumn( j => j.attempts ),
+      took: numberColumn( () => null, 'seconds', 1000 ),
     } ) ;
   }
 
-  choicesOf( column:string ):Choice[] {
+  choicesOf( column:string ):ColumnChoice[] {
     if( column === 'state' ) return STATES ;
     if( column === 'tier' ) return TIERS ;
     return Object.entries( this.apps() )

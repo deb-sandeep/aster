@@ -1,9 +1,8 @@
 import { Component, input, output } from '@angular/core' ;
-import { ModalDialogComponent } from '@aster/client-core' ;
+import { choiceColumn, ColumnHeaderComponent, dateColumn, ModalDialogComponent,
+         TableView, textColumn } from '@aster/client-core' ;
 import { Version } from '../entities/hub' ;
 import { whenText } from '../entities/words' ;
-import { choice, date, TableView, text } from '../state/table-view' ;
-import { ColumnHeaderComponent } from './column-header.component' ;
 
 /** Earlier versions of a configuration. Create it only while it is open. */
 @Component( {
@@ -70,9 +69,9 @@ export class VersionsDialogComponent {
   restore = output<number>() ;
 
   protected table = new TableView<Version>( () => this.versions(), {
-    at: date( v => v.createdAt ),
-    by: choice( v => v.createdBy ),
-    note: text( v => v.note ),
+    at: dateColumn( v => v.createdAt ),
+    by: choiceColumn( v => v.createdBy ),
+    note: textColumn( v => v.note ),
   } ) ;
 
   protected readonly whenText = whenText ;

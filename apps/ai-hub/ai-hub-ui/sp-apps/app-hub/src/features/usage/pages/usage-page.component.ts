@@ -1,20 +1,19 @@
 import { Component, inject, OnInit } from '@angular/core' ;
 import { RouterLink } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent } from '@aster/client-core' ;
-import { ColumnHeaderComponent } from '../../../shared/components/column-header.component' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent, Columns, numberColumn,
+         PageTitleComponent, TableView, textColumn } from '@aster/client-core' ;
 import { TierChartComponent } from '../../../shared/components/tier-chart.component' ;
 import { count, dollars, textOf } from '../../../shared/entities/words' ;
-import { Columns, number, TableView, text } from '../../../shared/state/table-view' ;
 import { Total, UsageStore } from '../state/usage.store' ;
 
 const TOTALS:Columns<Total> = {
-  name: text( t => t.name ),
-  requests: number( t => t.requests ),
-  paid: number( t => t.paid ),
-  failures: number( t => t.failures ),
-  in: number( t => t.tokensIn ),
-  out: number( t => t.tokensOut ),
-  cost: number( t => t.cost, 'dollars' ),
+  name: textColumn( t => t.name ),
+  requests: numberColumn( t => t.requests ),
+  paid: numberColumn( t => t.paid ),
+  failures: numberColumn( t => t.failures ),
+  in: numberColumn( t => t.tokensIn ),
+  out: numberColumn( t => t.tokensOut ),
+  cost: numberColumn( t => t.cost, 'dollars' ),
 } ;
 
 /** What was used, what it cost, and why. */
@@ -28,11 +27,11 @@ export class UsagePageComponent implements OnInit {
   protected store = inject( UsageStore ) ;
 
   protected whyPaid = new TableView( () => this.store.whyPaid(), {
-    app: text( w => w.app ),
-    model: text( w => w.model ),
-    reason: text( w => w.reason ),
-    requests: number( w => w.requests ),
-    cost: number( w => w.cost, 'dollars' ),
+    app: textColumn( w => w.app ),
+    model: textColumn( w => w.model ),
+    reason: textColumn( w => w.reason ),
+    requests: numberColumn( w => w.requests ),
+    cost: numberColumn( w => w.cost, 'dollars' ),
   } ) ;
   protected totals = [
     { title: 'Applications', table: new TableView( () => this.store.byApp(), TOTALS ) },

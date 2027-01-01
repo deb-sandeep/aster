@@ -1,16 +1,16 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core' ;
-import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
-import { ColumnHeaderComponent } from '../../../shared/components/column-header.component' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent, Columns, numberColumn,
+         PageTitleComponent, PageToolbarComponent, TableView, textColumn,
+         ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { Size } from '../../../shared/entities/hub' ;
 import { bytesText, count, isChecked, textOf } from '../../../shared/entities/words' ;
-import { Columns, number, TableView, text } from '../../../shared/state/table-view' ;
 import { StorageStore } from '../state/storage.store' ;
 
 const SIZES:Columns<Size> = {
-  name: text( s => s.name ),
-  count: number( s => s.count ),
-  bytes: number( s => s.bytes, 'MB', 1_000_000 ),
+  name: textColumn( s => s.name ),
+  count: numberColumn( s => s.count ),
+  bytes: numberColumn( s => s.bytes, 'MB', 1_000_000 ),
 } ;
 
 /** How much the audit takes, how long there is space, and how to make some. */

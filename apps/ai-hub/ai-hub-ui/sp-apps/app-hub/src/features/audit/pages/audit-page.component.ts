@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core' ;
 import { RouterLink } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
-import { ColumnHeaderComponent } from '../../../shared/components/column-header.component' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent, PageTitleComponent,
+         PageToolbarComponent, ToolbarActionComponent } from '@aster/client-core' ;
 import { TierBadgeComponent } from '../../../shared/components/tier-badge.component' ;
 import { Job } from '../../../shared/entities/hub' ;
 import { seconds, whenText } from '../../../shared/entities/words' ;
