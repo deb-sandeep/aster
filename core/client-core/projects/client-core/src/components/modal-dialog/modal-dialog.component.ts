@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, input, model, output, viewChild } from '@angular/core' ;
+import { Component, effect, ElementRef, input, model, output, viewChild } from '@angular/core' ;
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), ' +
                   'select:not(:disabled), textarea:not(:disabled), ' +
@@ -17,8 +17,9 @@ const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), ' +
 export class ModalDialogComponent {
 
   title = input.required<string>() ;
-  width = input( 500 ) ; // In pixels
-  height = input( 500 ) ; // In pixels
+  // In pixels. Without them, the dialog is as large as its content
+  width = input<number | null>( null ) ;
+  height = input<number | null>( null ) ;
   show = input.required<boolean>() ;
   hideFooter = input( false ) ;
   messages = model<string[]>( [] ) ;
@@ -38,21 +39,6 @@ export class ModalDialogComponent {
       onCleanup( () => previous?.focus() ) ;
     } ) ;
   }
-
-  protected dialogStyle = computed( () => ( {
-    top: `calc( 50dvh - ${this.height()}px/2)`,
-    left: `calc( 50dvw - ${this.width()}px/2)`,
-    height: `${this.height()}px`,
-    width: `${this.width()}px`,
-  } ) ) ;
-
-  // Placed below the dialog
-  protected messagesStyle = computed( () => ( {
-    top: `calc( 50dvh + ${this.height()}px/2)`,
-    left: `calc( 50dvw - ${this.width()}px/2)`,
-    height: '150px',
-    width: `${this.width()}px`,
-  } ) ) ;
 
   protected cancel( event:Event ) {
     event.stopPropagation() ;

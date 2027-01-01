@@ -1176,6 +1176,26 @@ Specification<AuditEntry> matching = ( entry, query, cb ) -> {
 
 - Let the request name one of an `enum`, as here, and never a column of the database.
 
+### Dialogs
+
+A dialog is as large as its content, from client core 1.7.0.
+
+```xml
+<modal-dialog title="Delete note"
+              [width]="400"
+              [show]="isAsking()"
+              (hide)="isAsking.set( false )"
+              (confirm)="delete()">
+  The note is deleted for good.
+  <span confirm-btn-text>Delete</span>
+</modal-dialog>
+```
+
+- **Leave out `height`.** The dialog grows with its content, up to the height of the window, and then scrolls.
+- **Give a `width` for texts and forms,** because their content has no width of its own. Leave it out for a table, which then sets the width.
+- The page owns `show`. `hide` and `confirm` only ask it to close the dialog.
+- `[hideFooter]="true"` leaves out the buttons, for a dialog that only shows something.
+
 ### Calling the server
 
 A service for each feature, with one short method for each API.

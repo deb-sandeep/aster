@@ -180,8 +180,6 @@
 </div>
 
 <modal-dialog [title]="shownRun()?.jobName ?? ''"
-              [width]="900"
-              [height]="600"
               [hideFooter]="true"
               [show]="shownRun() !== null"
               (hide)="shownRun.set( null )">
@@ -201,7 +199,6 @@
 
 <modal-dialog title="Delete history"
               [width]="420"
-              [height]="170"
               [show]="deleting() !== null"
               (hide)="deleting.set( null )"
               (confirm)="confirmDelete()">

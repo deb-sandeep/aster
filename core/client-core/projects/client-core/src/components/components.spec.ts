@@ -21,6 +21,8 @@ import { ToolbarActionComponent } from './toolbar-action/toolbar-action.componen
                     attribute="name"
                     (save)="log( 'save ' + $event.attributeValue )"></editable-input>
     <modal-dialog title="Edit"
+                  [width]="size()"
+                  [height]="size()"
                   [show]="show()"
                   (hide)="log( 'hide' ) ; show.set( false )">
       <input id="inside">
@@ -30,6 +32,7 @@ import { ToolbarActionComponent } from './toolbar-action/toolbar-action.componen
 class HostComponent {
   target = signal( { name: 'old' } ) ;
   show = signal( false ) ;
+  size = signal<number | null>( null ) ;
   events:string[] = [] ;
   log( e:string ) { this.events.push( e ) ; }
 }
@@ -98,6 +101,18 @@ describe( 'components', () => {
     host.target.set( { name: 'new' } ) ;
     await fixture.whenStable() ;
     expect( find( 'editable-input span' ).textContent ).toBe( 'new' ) ;
+  } ) ;
+
+  it( 'the dialog has the size of its content, unless one is given', async () => {
+    host.show.set( true ) ;
+    await fixture.whenStable() ;
+    expect( find( '.dialog-stack' ).style.width ).toBe( '' ) ;
+    expect( find( '[role=dialog]' ).style.height ).toBe( '' ) ;
+
+    host.size.set( 300 ) ;
+    await fixture.whenStable() ;
+    expect( find( '.dialog-stack' ).style.width ).toBe( '300px' ) ;
+    expect( find( '[role=dialog]' ).style.height ).toBe( '300px' ) ;
   } ) ;
 
   it( 'the dialog holds the focus, closes on Escape and gives the focus back', async () => {

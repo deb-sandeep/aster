@@ -30,6 +30,7 @@ The application shell, components, API access, login state, client data, jobs pa
 | 2026-12-24 | **Foundation.** `lib-core` moved to the current Angular version, plus the shell. | [feature-design](2026-12-24/client-core-foundation/feature-design.md), [implementation-plan](2026-12-24/client-core-foundation/implementation-plan.md), [api-changes](2026-12-24/client-core-foundation/api-changes.md) |
 | 2026-12-26 | **A bell in the header**, client core 1.5.0, with the unread alerts. | [api-changes](2026-12-26/alerts/api-changes.md) |
 | 2027-01-01 | **Tables that sort and filter**, client core 1.6.0. Headers for every table, also on the jobs page. | [feature-design](2027-01-01/table-controls/feature-design.md), [api-changes](2027-01-01/table-controls/api-changes.md) |
+| 2027-01-01 | **Dialogs as large as their content**, client core 1.7.0. | [api-changes](2027-01-01/dialog-size/api-changes.md) |
 
 ## Deployment
 

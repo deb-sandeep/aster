@@ -47,22 +47,19 @@
     font-size: 13px;
 }
 
-.details {
-    height: 530px;
-    overflow: auto;
-}
-
+/* The rest of a long line of a trace is reached by scrolling */
 .details pre {
+    max-width: 900px;
     white-space: pre-wrap;
     font-size: 13px;
 }
 
 .details .trace {
     white-space: pre;
-    overflow: visible;
     color: #a00;
 }
 
 .question {
+    margin: 5px 0;
     font-size: 16px;
 }

@@ -5,6 +5,10 @@
     width: 100dvw;
     height: 100dvh;
     z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
     background-color: rgba(60, 60, 60, 0.55);
     outline: none;
 
@@ -14,11 +18,21 @@
     color: var(--body-foreground) ;
 }
 
+/* The dialog, and its messages below it. Never larger than the window */
+.dialog-stack {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    max-height: 100%;
+}
+
 .dialog-container {
     display: flex;
     flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+    min-width: 260px;
     outline: none;
-    position: absolute;
     background-color: var(--dlg-bg-color) ;
     border-radius: 10px;
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.35);
@@ -52,9 +66,9 @@
     border-radius: 15px;
 }
 
-/* Takes the height that is left, so that the footer is at the bottom */
+/* Takes the height that is left, and scrolls if that is too little */
 .dialog-body {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-height: 0;
     padding: 5px 10px 5px 10px;
     overflow-y: auto;
@@ -71,10 +85,14 @@
     margin-left: 10px;
 }
 
+/* As wide as the dialog, which long messages don't widen */
 .message-container {
     display: flex;
     flex-direction: column;
-    position: absolute;
+    flex: none;
+    width: 0;
+    min-width: 100%;
+    max-height: 150px;
     background-color: var(--dlg-bg-color) ;
     border-radius: 10px;
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.35);

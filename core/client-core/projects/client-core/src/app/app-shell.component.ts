@@ -25,7 +25,6 @@ import { ASTER_APP } from './app-config' ;
     </div>
     <modal-dialog title="Session expired"
                   [width]="420"
-                  [height]="190"
                   [show]="session.isExpired()"
                   (hide)="session.dismissExpired()"
                   (confirm)="session.login()">

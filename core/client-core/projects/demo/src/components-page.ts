@@ -39,7 +39,7 @@ import { Alert, AlertsDisplayComponent, CloseableBadgeComponent, EditableInputCo
                       (save)="note.set( { text: $event.attributeValue } )"></editable-input>
     </div>
     <modal-dialog title="Dialog"
-                  [height]="250"
+                  [width]="500"
                   [show]="dialog()"
                   [(messages)]="messages"
                   (hide)="dialog.set( false )"
