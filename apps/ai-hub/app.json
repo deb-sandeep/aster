@@ -4,7 +4,7 @@
   "name": "AI Hub",
   "version": "1.0.0",
   "section": "Services",
-  "server": { "port": 9104, "maxHeapMb": 512 },
+  "server": { "port": 9104, "maxHeapMb": 1024 },
   "spas": [
     { "id": "hub", "name": "AI Hub", "icon": "cpu", "color": "#d9e2ff", "access": "role:viewer" }
   ],
