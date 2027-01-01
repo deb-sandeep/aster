@@ -83,11 +83,11 @@ This procedure describes how to configure a new hub. You need the role `operator
 
 Perform the steps in the order shown. A new application receives its initial routing from the models that exist at that time. Therefore, add the models before you add an application.
 
-1. **Add a gateway.** Open [:bi-cpu: Gateways and models](/models) and select **Add gateway**. For an Ollama server on the same computer, enter the address
+1. **Add a gateway.** Open [:bi-cpu: Gateways and models](/models) and select :bi-plus-circle: next to the heading **Gateways**. For an Ollama server on the same computer, enter the address
    `http://localhost:11434`.
 2. **Store the key of the gateway.** This step is necessary only for a cloud gateway. Select **Key** and enter the key that the provider gave you.
 3. **Test the gateway.** Select **Test**. The hub displays the models that the gateway offers.
-4. **Add the models.** Select **Add model** for each model that you want to use. Copy the exact name from the test result into the field **Its name at the gateway**. For a
+4. **Add the models.** Select :bi-plus-circle: next to the heading **Models** for each model that you want to use. Copy the exact name from the test result into the field **Its name at the gateway**. For a
    cloud model, also enter its price. The hub treats a cloud model without a price as a paid model.
 5. **Add an application.** Follow the procedure in [Connecting an application](#connecting-an-application).
 6. **Send a test request.** Open [:bi-chat-dots: Try it](/try) and send a request.

@@ -246,6 +246,11 @@ On this page, operators define the gateways and models that are available to all
 
 ![Gateways, models and aliases](screenshots/models.png)
 
+To add a gateway, a model or an alias, select :bi-plus-circle: next to the heading of the table. You need a gateway before you can add a model, and a model before you can
+add an alias.
+
+The table **Models** shows the gateway and the aliases of each model. To see all models of one gateway together, sort or filter the column **Gateway**.
+
 Changes take effect immediately. A restart is not necessary. Requests that are in progress are completed with the previous settings.
 
 ### Gateways

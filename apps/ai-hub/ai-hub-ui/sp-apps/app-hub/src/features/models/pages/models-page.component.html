@@ -13,7 +13,16 @@
 <alerts-display></alerts-display>
 
 <div class="page-content">
-  <h2>Gateways</h2>
+  <div class="heading">
+    <h2>Gateways</h2>
+    <button type="button"
+            class="add"
+            title="Add gateway"
+            aria-label="Add gateway"
+            (click)="editGateway( null )">
+      <i class="bi bi-plus-circle"></i>
+    </button>
+  </div>
   <div class="scroll">
     <table class="table table-sm">
       <thead>
@@ -101,19 +110,30 @@
       </tbody>
     </table>
   </div>
-  <button type="button"
-          class="btn btn-sm btn-primary"
-          (click)="editGateway( null )">
-    Add gateway
-  </button>
 
-  <h2>Models</h2>
+  <div class="heading">
+    <h2>Models</h2>
+    <button type="button"
+            class="add"
+            title="Add model"
+            aria-label="Add model"
+            [disabled]="gateways().length === 0"
+            (click)="editModel( null )">
+      <i class="bi bi-plus-circle"></i>
+    </button>
+  </div>
   <div class="scroll">
     <table class="table table-sm">
       <thead>
         <tr>
           <th column="name"
               label="Name"
+              [table]="modelTable"></th>
+          <th column="gateway"
+              label="Gateway"
+              [table]="modelTable"></th>
+          <th column="aliases"
+              label="Aliases"
               [table]="modelTable"></th>
           <th column="tier"
               label="Tier"
@@ -142,7 +162,13 @@
           <tr>
             <td>
               {{ name }}
-              <div class="hint">{{ m.displayName }} {{ m.displayName ? '·' : '' }} {{ m.gateway }}</div>
+              <div class="hint">{{ m.displayName }}</div>
+            </td>
+            <td>{{ m.gateway }}</td>
+            <td>
+              @for( alias of aliasesOf( name ); track alias ) {
+                <div>{{ alias }}</div>
+              }
             </td>
             <td>
               @if( store.central()?.tiers?.[ name ]; as tier ) {
@@ -169,20 +195,24 @@
         }
         @empty {
           <tr>
-            <td colspan="7">{{ modelTable.isFiltered() ? 'Nothing matches the filters' : 'None yet' }}</td>
+            <td colspan="9">{{ modelTable.isFiltered() ? 'Nothing matches the filters' : 'None yet' }}</td>
           </tr>
         }
       </tbody>
     </table>
   </div>
-  <button type="button"
-          class="btn btn-sm btn-primary"
-          [disabled]="gateways().length === 0"
-          (click)="editModel( null )">
-    Add model
-  </button>
 
-  <h2>Aliases</h2>
+  <div class="heading">
+    <h2>Aliases</h2>
+    <button type="button"
+            class="add"
+            title="Add alias"
+            aria-label="Add alias"
+            [disabled]="models().length === 0"
+            (click)="editAlias( null )">
+      <i class="bi bi-plus-circle"></i>
+    </button>
+  </div>
   <p class="hint">A name that stays when the model behind it is replaced. Applications can use it wherever they name a model.</p>
   <table class="table table-sm">
     <thead>
@@ -225,12 +255,6 @@
       }
     </tbody>
   </table>
-  <button type="button"
-          class="btn btn-sm btn-primary"
-          [disabled]="models().length === 0"
-          (click)="editAlias( null )">
-    Add alias
-  </button>
 </div>
 
 @if( form(); as f ) {

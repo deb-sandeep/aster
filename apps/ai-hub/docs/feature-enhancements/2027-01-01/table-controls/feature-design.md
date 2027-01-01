@@ -29,6 +29,8 @@ manual are text, and are left out.
 - **Audit:** the browser has only the first 100 jobs, so the server sorts and filters. `TableHead` holds what was chosen, and `AuditStore` asks for it. This replaces the
   filters above the list. Tier and reference became columns.
 
+- **Gateways and models:** the gateway and the aliases of a model are columns of their own. A plus next to each heading adds an entry, in place of a button below the table.
+
 It started in ai-hub, and is part of [client core 1.6.0](../../../../../../core/docs/feature-enhancements/2027-01-01/table-controls/feature-design.md) since rev 2.
 
 ## API

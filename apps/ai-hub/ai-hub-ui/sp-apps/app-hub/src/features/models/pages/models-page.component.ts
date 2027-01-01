@@ -156,7 +156,9 @@ export class ModelsPageComponent implements OnInit {
     limits: textColumn( g => this.limits( g.value ) ),
   } ) ;
   protected modelTable = new TableView( () => this.models(), {
-    name: textColumn( m => `${m.name} ${m.value.displayName ?? ''} ${m.value.gateway}` ),
+    name: textColumn( m => `${m.name} ${m.value.displayName ?? ''}` ),
+    gateway: choiceColumn( m => m.value.gateway ),
+    aliases: textColumn( m => this.aliasesOf( m.name ).join( ' ' ) ),
     tier: choiceColumn( m => this.tierOf( m.name ) ),
     state: choiceColumn( m => m.value.enabled ? 'In use' : 'Off' ),
     abilities: textColumn( m => this.abilitiesOf( m.value ) ),
@@ -182,6 +184,10 @@ export class ModelsPageComponent implements OnInit {
 
   protected abilitiesOf( m:Model ):string {
     return `Text${m.images ? ', images' : ''}${m.schema ? ', schema' : ''}` ;
+  }
+
+  protected aliasesOf( model:string ):string[] {
+    return this.aliases().filter( a => a.value === model ).map( a => a.name ) ;
   }
 
   private tierOf( model:string ):string | null {

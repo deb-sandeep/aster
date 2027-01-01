@@ -33,6 +33,40 @@
     margin-top: 0;
 }
 
+/* A heading with the button that adds to the table below it */
+.page-content .heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 6px;
+}
+
+.page-content .heading:first-child {
+    margin-top: 0;
+}
+
+.page-content .heading h2 {
+    margin: 0;
+}
+
+.page-content .heading .add {
+    padding: 0 3px;
+    border: 0;
+    background: none;
+    color: var(--bs-primary);
+    font-size: 17px;
+    line-height: 1;
+}
+
+.page-content .heading .add:hover {
+    color: var(--bs-link-hover-color);
+}
+
+.page-content .heading .add:disabled {
+    color: var(--quiet);
+    opacity: 0.5;
+}
+
 .page-content td {
     vertical-align: middle;
 }
