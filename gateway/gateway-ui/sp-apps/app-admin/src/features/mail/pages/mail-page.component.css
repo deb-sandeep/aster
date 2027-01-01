@@ -17,7 +17,7 @@ p {
 }
 
 .facts {
-    color: #666;
+    color: var(--quiet-foreground);
 }
 
 .error {

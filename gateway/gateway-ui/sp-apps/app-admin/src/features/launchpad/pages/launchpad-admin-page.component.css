@@ -47,7 +47,7 @@
 }
 
 .is-hidden .name {
-    color: #888;
+    color: var(--quiet-foreground);
     text-decoration: line-through;
 }
 
@@ -67,7 +67,7 @@
 
 .access,
 .url {
-    color: #666;
+    color: var(--quiet-foreground);
     font-size: 13px;
 }
 

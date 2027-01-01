@@ -72,7 +72,6 @@
 
 <modal-dialog title="New key"
               [width]="400"
-              [height]="190"
               [show]="name() !== null"
               [(messages)]="messages"
               (hide)="name.set( null )"
@@ -90,7 +89,6 @@
 
 <modal-dialog title="The new key"
               [width]="460"
-              [height]="210"
               [hideFooter]="true"
               [show]="newKey() !== null"
               (hide)="newKey.set( null )">
@@ -108,7 +106,6 @@
 @if( revoking(); as key ) {
   <modal-dialog title="Revoke key"
                 [width]="400"
-                [height]="180"
                 [show]="true"
                 (hide)="revoking.set( null )"
                 (confirm)="revoke( key )">

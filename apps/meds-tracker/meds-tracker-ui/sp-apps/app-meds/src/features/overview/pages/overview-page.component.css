@@ -36,7 +36,7 @@ ol {
 }
 
 .done {
-    color: #888;
+    color: var(--quiet-foreground);
     text-decoration: line-through;
 }
 
@@ -52,7 +52,7 @@ ol {
 }
 
 .hint {
-    color: #666;
+    color: var(--quiet-foreground);
     font-size: 12px;
 }
 

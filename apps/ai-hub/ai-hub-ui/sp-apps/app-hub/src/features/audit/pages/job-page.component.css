@@ -6,7 +6,7 @@ dl {
 
 dt {
     font-weight: normal;
-    color: var(--quiet);
+    color: var(--quiet-foreground);
 }
 
 dd {

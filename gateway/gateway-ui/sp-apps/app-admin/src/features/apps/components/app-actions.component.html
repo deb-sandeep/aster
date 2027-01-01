@@ -35,7 +35,6 @@
 @if( question(); as action ) {
   <modal-dialog title="{{ action }} {{ app().name }}"
                 [width]="400"
-                [height]="230"
                 [show]="true"
                 (hide)="question.set( null )"
                 (confirm)="perform( action )">

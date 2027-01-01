@@ -16,7 +16,7 @@ pre {
 }
 
 .revoked td {
-    color: #888;
+    color: var(--quiet-foreground);
 }
 
 .btn {

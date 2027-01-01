@@ -45,7 +45,7 @@ h4 {
 h4 span {
     margin-left: 6px;
     font-weight: normal;
-    color: #666;
+    color: var(--quiet-foreground);
 }
 
 dl {
@@ -57,7 +57,7 @@ dl {
 
 dt {
     font-weight: normal;
-    color: #666;
+    color: var(--quiet-foreground);
 }
 
 dd {
@@ -66,5 +66,5 @@ dd {
 }
 
 .ended td {
-    color: #888;
+    color: var(--quiet-foreground);
 }

@@ -1,6 +1,5 @@
 <modal-dialog [title]="detail() ? 'Change medicine' : 'New medicine'"
               [width]="560"
-              [height]="detail() ? 400 : 460"
               [show]="true"
               [(messages)]="messages"
               (hide)="closed.emit()"

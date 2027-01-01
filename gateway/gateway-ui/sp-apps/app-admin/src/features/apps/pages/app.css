@@ -51,7 +51,7 @@ dl {
 
 dt {
     font-weight: normal;
-    color: #666;
+    color: var(--quiet-foreground);
 }
 
 dd {

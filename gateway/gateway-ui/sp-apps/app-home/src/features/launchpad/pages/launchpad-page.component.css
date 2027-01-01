@@ -117,7 +117,7 @@
 }
 
 .problem.expected {
-    color: #555;
+    color: var(--quiet-foreground);
 }
 
 .problem.expected::before {

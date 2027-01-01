@@ -15,6 +15,7 @@ h2 {
 }
 
 pre {
+    border: 1px solid #ddd;
     background-color: white;
     border: 1px solid lightgray;
     padding: 8px;

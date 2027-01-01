@@ -6,11 +6,6 @@
     --failed: #dc3c3d;
     --good: #0aac23;
     --warn: #fbb315;
-    --quiet: #4d4d4d;
-
-    /* Brighter than client core's, since its font is thin */
-    --body-background: #fbfbfb;
-    --body-foreground: #111111;
 }
 
 .page-content {
@@ -67,7 +62,7 @@
 }
 
 .page-content .heading .add:disabled {
-    color: var(--quiet);
+    color: var(--quiet-foreground);
     opacity: 0.5;
 }
 
@@ -125,7 +120,7 @@ modal-dialog .table td:last-child {
 }
 
 .page-content .hint {
-    color: var(--quiet);
+    color: var(--quiet-foreground);
     font-size: 12px;
 }
 

@@ -41,3 +41,4 @@ Sorting and filtering in the column headers.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2027-01-01 | **First version**, 1.4.0, with client core 1.6.0. Also on the jobs page. A filter for remarks also searches those of the single results of a run. | [feature-design](../../../../core/docs/feature-enhancements/2027-01-01/table-controls/feature-design.md) of core |
+| 2027-01-01 | **Brighter pages, darker text, and dialogs that fit their content**, 1.4.0, with client core 1.8.0. | [api-changes](../../../../core/docs/feature-enhancements/2027-01-01/colours/api-changes.md) of core |

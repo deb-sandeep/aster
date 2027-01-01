@@ -35,3 +35,4 @@ How the tables of the hub's pages are used.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2027-01-01 | **Sorting and filtering** in the column headers, ai-hub 1.1.0. | [feature-design](2027-01-01/table-controls/feature-design.md) |
+| 2027-01-01 | **Brighter pages, darker text, and dialogs that fit their content**, ai-hub 1.1.0, with client core 1.8.0. | [api-changes](../../../../core/docs/feature-enhancements/2027-01-01/colours/api-changes.md) of core |

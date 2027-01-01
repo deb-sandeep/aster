@@ -41,12 +41,12 @@
 
 .DEBUG,
 .TRACE {
-    color: #666;
+    color: var(--quiet-foreground);
 }
 
 .file {
     margin-top: 6px;
-    color: #666;
+    color: var(--quiet-foreground);
 }
 
 .info {

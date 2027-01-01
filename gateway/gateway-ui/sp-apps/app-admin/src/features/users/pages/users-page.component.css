@@ -19,7 +19,7 @@
 
 .disabled td,
 .disabled a {
-    color: #999;
+    color: var(--quiet-foreground);
 }
 
 .new-user {

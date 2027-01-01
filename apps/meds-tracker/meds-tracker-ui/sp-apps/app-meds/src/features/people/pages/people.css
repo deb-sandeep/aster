@@ -61,7 +61,7 @@ h3 {
 }
 
 .hint {
-    color: #666;
+    color: var(--quiet-foreground);
     font-size: 12px;
 }
 
@@ -77,7 +77,7 @@ h3 {
 }
 
 .ended td {
-    color: #888;
+    color: var(--quiet-foreground);
 }
 
 .field {

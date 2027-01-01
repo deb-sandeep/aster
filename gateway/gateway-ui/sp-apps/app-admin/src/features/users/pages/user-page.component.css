@@ -29,7 +29,7 @@ fieldset label {
 
 .dates,
 .gone {
-    color: #666;
+    color: var(--quiet-foreground);
     font-size: 13px;
 }
 

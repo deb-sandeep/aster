@@ -43,6 +43,7 @@ Control of applications, logs, history, tiles and external links.
 | 2026-12-25 | **Docs.** Aster's scripts and architecture as a tree of pages, with a search. | [feature-design](2026-12-25/admin-docs/feature-design.md) |
 | 2027-01-01 | **Docs: moving around**, gateway 1.5.3. Back and Forward in the toolbar, Previous and Next at the end of each page. Compact tables. | [feature-design](2026-12-25/admin-docs/feature-design.md) |
 | 2027-01-01 | **Sorting and filtering** in the column headers of all tables, gateway 1.5.3. | [feature-design](2027-01-01/table-controls/feature-design.md) |
+| 2027-01-01 | **Brighter pages, darker text, and dialogs that fit their content**, gateway 1.5.3, with client core 1.8.0. | [api-changes](../../../core/docs/feature-enhancements/2027-01-01/colours/api-changes.md) of core |
 
 ## Alerts
 

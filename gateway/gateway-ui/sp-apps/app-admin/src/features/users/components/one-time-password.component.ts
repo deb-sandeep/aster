@@ -8,7 +8,6 @@ import { ModalDialogComponent } from '@aster/client-core' ;
   template: `
     <modal-dialog title="One-time password"
                   [width]="380"
-                  [height]="210"
                   [hideFooter]="true"
                   [show]="password() !== null"
                   (hide)="close()">

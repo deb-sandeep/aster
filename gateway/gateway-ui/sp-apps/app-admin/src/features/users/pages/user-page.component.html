@@ -103,7 +103,6 @@
 
   <modal-dialog title="Reset password"
                 [width]="400"
-                [height]="190"
                 [show]="question() === 'reset'"
                 (hide)="question.set( null )"
                 (confirm)="reset( user )">
@@ -115,7 +114,6 @@
 
   <modal-dialog title="Delete user"
                 [width]="400"
-                [height]="230"
                 [show]="question() === 'delete'"
                 [(messages)]="messages"
                 (hide)="question.set( null )"

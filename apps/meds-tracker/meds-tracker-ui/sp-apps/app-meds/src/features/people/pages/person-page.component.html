@@ -163,7 +163,6 @@
   @if( stopping(); as r ) {
     <modal-dialog title="Stop medicine"
                   [width]="380"
-                  [height]="210"
                   [show]="true"
                   (hide)="stopping.set( null )"
                   (confirm)="stop( r )">
@@ -189,7 +188,6 @@
 
   <modal-dialog title="Rename"
                 [width]="380"
-                [height]="190"
                 [show]="newName() !== null"
                 (hide)="newName.set( null )"
                 (confirm)="rename()">

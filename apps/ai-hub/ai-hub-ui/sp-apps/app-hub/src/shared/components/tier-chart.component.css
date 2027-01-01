@@ -20,7 +20,7 @@
     position: absolute;
     left: 2px;
     top: 0;
-    color: var(--quiet);
+    color: var(--quiet-foreground);
     font-size: 11px;
 }
 
@@ -50,6 +50,6 @@
     display: flex;
     justify-content: space-between;
     padding-left: 40px;
-    color: var(--quiet);
+    color: var(--quiet-foreground);
     font-size: 11px;
 }

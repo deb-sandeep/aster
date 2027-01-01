@@ -8,7 +8,6 @@ import { ModalDialogComponent } from '@aster/client-core' ;
   template: `
     <modal-dialog [title]="title()"
                   [width]="400"
-                  [height]="190"
                   [show]="true"
                   (hide)="closed.emit()"
                   (confirm)="confirmed.emit()">

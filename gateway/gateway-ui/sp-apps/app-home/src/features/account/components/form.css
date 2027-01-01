@@ -8,7 +8,7 @@ form {
 
 .hint {
     margin: 0;
-    color: #666;
+    color: var(--quiet-foreground);
     font-size: 13px;
 }
 

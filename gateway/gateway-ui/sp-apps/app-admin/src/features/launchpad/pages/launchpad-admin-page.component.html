@@ -107,7 +107,6 @@
 @if( editing(); as link ) {
   <modal-dialog title="{{ link.id === null ? 'New link' : 'Change link' }}"
                 [width]="400"
-                [height]="640"
                 [show]="true"
                 [(messages)]="messages"
                 (hide)="editing.set( null )"
@@ -197,7 +196,6 @@
 @if( deleting(); as link ) {
   <modal-dialog title="Delete link"
                 [width]="400"
-                [height]="180"
                 [show]="true"
                 (hide)="deleting.set( null )"
                 (confirm)="delete( link )">

@@ -66,7 +66,7 @@
 }
 
 .resolved .severity {
-    color: #999;
+    color: var(--quiet-foreground);
 }
 
 .text {
@@ -85,7 +85,7 @@
 }
 
 .about {
-    color: #666;
+    color: var(--quiet-foreground);
     font-size: 12px;
 }
 
@@ -107,7 +107,7 @@
     padding: 6px 8px;
     border: none;
     background: none;
-    color: #777;
+    color: var(--quiet-foreground);
     font-size: 16px;
 }
 
@@ -132,7 +132,7 @@
 
 .nothing {
     padding: 30px;
-    color: #666;
+    color: var(--quiet-foreground);
     font-size: 15px;
     text-align: center;
 }

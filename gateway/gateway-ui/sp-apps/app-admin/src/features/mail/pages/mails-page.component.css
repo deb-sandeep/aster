@@ -20,7 +20,7 @@
 }
 
 .kind {
-    color: #666;
+    color: var(--quiet-foreground);
     font-size: 12px;
 }
 
