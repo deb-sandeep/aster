@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** approved. The server and the pages are built, not deployed yet. The API is in [api-changes.md](api-changes.md)
+**Status:** approved. Deployed as 1.0.0. The API is in [api-changes.md](api-changes.md)
 
 Every application at home that needs an AI model asks the hub. The hub picks the model, keeps to limits and budgets, and records everything. This gives one place
 to control AI use, and to spend fewer paid tokens.
