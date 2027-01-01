@@ -19,6 +19,9 @@
             "index": "sp-apps/app-hub/src/index.html",
             "tsConfig": "sp-apps/app-hub/tsconfig.app.json",
             "baseHref": "/apps/ai-hub/hub/",
+            "loader": {
+              ".md": "text"
+            },
             "outputPath": {
               "base": "dist/hub",
               "browser": ""

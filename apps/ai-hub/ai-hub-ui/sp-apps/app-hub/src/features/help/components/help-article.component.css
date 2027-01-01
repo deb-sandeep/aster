@@ -1,0 +1,69 @@
+help-article {
+    display: block;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+help-article table {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 15px 0;
+    overflow-x: auto;
+}
+
+help-article th,
+help-article td {
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    vertical-align: top;
+}
+
+help-article th {
+    background-color: #e4e4e4;
+}
+
+help-article th:empty {
+    padding: 0;
+}
+
+help-article code {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background-color: #e4e4e4;
+    color: inherit;
+    font-size: 13px;
+}
+
+/* Long addresses, on a phone */
+help-article td code {
+    overflow-wrap: anywhere;
+}
+
+help-article td:first-child code {
+    white-space: nowrap;
+}
+
+help-article pre {
+    padding: 12px;
+    border-radius: 4px;
+    background-color: #2d2d2d;
+    color: #f1f1f1;
+}
+
+help-article pre code {
+    padding: 0;
+    background: none;
+}
+
+/* Colours of code: the classes come from highlight.js */
+help-article .hljs-literal { color: #7ab8f0; }
+help-article .hljs-string { color: #e0a98f; }
+help-article .hljs-number { color: #b5cea8; }
+help-article .hljs-built_in { color: #62d2b6; }
+help-article .hljs-attr,
+help-article .hljs-variable { color: #a5d8f7; }
+
+help-article li {
+    margin-bottom: 4px;
+}

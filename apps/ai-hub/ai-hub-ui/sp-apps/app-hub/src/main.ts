@@ -33,6 +33,7 @@ bootstrapAsterApp( {
     { routePath: '/storage', iconName: 'hdd', label: 'Storage' },
     { routePath: '/jobs', iconName: 'clock-history', label: 'Jobs', role: 'operator' },
     { routePath: '/settings', iconName: 'sliders', label: 'Settings', role: 'operator' },
+    { routePath: '/help', iconName: 'question-circle', label: 'Help' },
   ],
   routes: [
     { path: '', pathMatch: 'full', redirectTo: 'live' },
@@ -97,5 +98,9 @@ bootstrapAsterApp( {
       providers: [ SettingsStore, Alert.AlertService ],
     },
     jobsRoute( 'jobs', 'operator' ),
+    {
+      path: 'help',
+      loadChildren: () => import( './features/help/help.routes' ).then( m => m.HELP_ROUTES ),
+    },
   ],
 } ).catch( err => console.error( err ) ) ;

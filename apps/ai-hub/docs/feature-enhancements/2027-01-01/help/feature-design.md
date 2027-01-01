@@ -1,0 +1,37 @@
+# Help
+
+> Format: see [Feature enhancements README](../../README.md)
+
+**Status:** built, in ai-hub 1.1.0
+
+A feature **Help** in `app-hub`, for whoever uses the hub: a tree of contents, one page for each topic, and a search. It is the last entry of the menu, and open to every
+role. It works like Docs in Aster's admin pages.
+
+## Content
+
+Markdown files in `content/` of the feature, one for each book:
+
+| File | Book | Covers |
+|---|---|---|
+| `start.md` | Getting started | What the hub is for, words, roles, first setup, connecting an application |
+| `pages.md` | The pages | Each page: what it shows, its options, how to use it |
+| `routing.md` | How a model is chosen | Tiers, fallbacks, holds, `when`, budgets, the cache |
+| `calling.md` | Calling the hub | The API, for whoever writes a program |
+| `problems.md` | When something is wrong | Alerts, and remedies by symptom |
+
+- **It describes what the code does**, not what the design planned. Change it in the same commit as a page, an option, a rule or an alert that it describes.
+- **Headings `##` to `####` are pages**, and must differ from each other, across all books. Each starts with a summary of one line.
+- **Links:** `#roots` and `pages.md#roots` lead to a topic, and `/live` to a page of the hub. A link that leads nowhere becomes plain text.
+- Code blocks are `bash`, `json` or without a language. Another one has to be registered in `state/highlight.ts`.
+
+## Choices
+
+- **The viewer is a copy of that of Docs**, without figures. Moving it to client core would also need a release of the gateway. That is worth doing when either
+  of them changes, or a third application wants a manual.
+- **Loaded only when opened**, about 50 kB, so that the other pages stay as light as before.
+
+## Revision log
+
+| Rev | Date | Change |
+|-----|------|--------|
+| 1 | 2027-01-01 | Initial version |
