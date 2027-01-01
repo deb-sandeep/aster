@@ -1,0 +1,133 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <div class="line">
+    <label>
+      Application
+      <select class="form-select form-select-sm"
+              (change)="store.set( { app: +textOf( $event ) || undefined } )">
+        <option value="">All</option>
+        @for( a of store.apps(); track a.id ) {
+          <option [value]="a.id"
+                  [selected]="store.filter().app === a.id">{{ a.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      State
+      <select class="form-select form-select-sm"
+              (change)="store.set( { state: textOf( $event ) } )">
+        <option value="">All</option>
+        @for( s of states; track s ) {
+          <option [value]="s">{{ s.toLowerCase() }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Tier
+      <select class="form-select form-select-sm"
+              (change)="store.set( { tier: textOf( $event ) } )">
+        <option value="">All</option>
+        <option value="LOCAL">Local</option>
+        <option value="FREE">Free</option>
+        <option value="PAID">Paid</option>
+      </select>
+    </label>
+    <label>
+      Purpose
+      <input class="form-control form-control-sm"
+             (change)="store.set( { purpose: textOf( $event ).trim() } )">
+    </label>
+    <label>
+      Reference
+      <input class="form-control form-control-sm"
+             (change)="store.set( { ref: textOf( $event ).trim() } )">
+    </label>
+    <label>
+      Model
+      <input class="form-control form-control-sm"
+             (change)="store.set( { model: textOf( $event ).trim() } )">
+    </label>
+    <label>
+      From
+      <input type="date"
+             class="form-control form-control-sm"
+             (change)="setFrom( $event )">
+    </label>
+    <label>
+      To
+      <input type="date"
+             class="form-control form-control-sm"
+             (change)="setTo( $event )">
+    </label>
+  </div>
+  <div class="scroll">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Job</th>
+          <th>Asked</th>
+          <th>Application</th>
+          <th>Root</th>
+          <th>Purpose</th>
+          <th>Model</th>
+          <th>State</th>
+          <th class="amount">Attempts</th>
+          <th class="amount">Took</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for( j of store.jobs(); track j.id ) {
+          <tr>
+            <td>
+              <a [routerLink]="[ '/audit', j.id ]">{{ j.id }}</a>
+            </td>
+            <td>{{ whenText( j.createdAt ) }}</td>
+            <td>{{ j.appName }}</td>
+            <td>{{ j.root }}</td>
+            <td>
+              {{ j.purpose }}
+              @if( j.ref ) {
+                <div class="hint">{{ j.ref }}</div>
+              }
+            </td>
+            <td>
+              @if( j.tier ) {
+                <span class="tier-dot {{ j.tier }}"></span>
+              }
+              {{ j.model }}
+            </td>
+            <td>
+              {{ j.fromCache ? 'from the cache' : j.state.toLowerCase() }}
+              @if( j.failure ) {
+                <div class="hint">{{ j.failure }}</div>
+              }
+            </td>
+            <td class="amount">{{ j.attempts }}</td>
+            <td class="amount">{{ took( j ) }}</td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="9">{{ store.isLoading() ? 'Loading…' : 'No jobs' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if( store.hasMore() ) {
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            [disabled]="store.isLoading()"
+            (click)="store.load( true )">
+      Earlier ones
+    </button>
+  }
+</div>

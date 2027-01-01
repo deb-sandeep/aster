@@ -1,0 +1,26 @@
+<div class="legend">
+  <strong>{{ title() }}</strong>
+  @for( t of tiers; track t ) {
+    <span>
+      <span class="tier-dot {{ t }}"></span>
+      {{ names[ t ] }}
+    </span>
+  }
+</div>
+<div class="plot">
+  <span class="top">{{ count( max() ) }}</span>
+  @for( c of bars(); track c.id ) {
+    <div class="column"
+         [title]="c.text">
+      @for( p of c.parts; track p.tier ) {
+        <div class="part"
+             [style.height.%]="100 * p.count / max()"
+             [style.background-color]="'var(--tier-' + p.tier + ')'"></div>
+      }
+    </div>
+  }
+</div>
+<div class="axis">
+  <span>{{ from() }}</span>
+  <span>{{ to() }}</span>
+</div>

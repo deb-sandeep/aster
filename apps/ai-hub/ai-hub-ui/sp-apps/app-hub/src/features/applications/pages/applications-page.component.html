@@ -1,0 +1,64 @@
+<page-title></page-title>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <div class="scroll">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Application</th>
+          <th>State</th>
+          <th>May use</th>
+          <th>Roots</th>
+          <th class="amount">Paid today</th>
+          <th class="amount">Paid this month</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for( a of store.apps(); track a.id ) {
+          <tr>
+            <td>
+              <a [routerLink]="[ '/applications', a.id ]">{{ a.name }}</a>
+            </td>
+            <td>
+              @if( a.problems.length > 0 ) {
+                <i class="bi bi-exclamation-triangle"></i>
+                Its routing has problems
+              }
+              @else {
+                {{ a.enabled ? 'In use' : 'Off' }}
+              }
+            </td>
+            <td>{{ tiersOf( a ) }}</td>
+            <td>
+              @for( r of a.setup.roots | keyvalue; track r.key ) {
+                {{ r.key }}{{ $last ? '' : ', ' }}
+              }
+            </td>
+            <td class="amount">{{ dollars( a.budget.spentToday ) }} of {{ dollars( a.budget.dailyBudget ) }}</td>
+            <td class="amount">{{ dollars( a.budget.spentThisMonth ) }} of {{ dollars( a.budget.monthlyBudget ) }}</td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="6">{{ store.isLoaded() ? 'None yet' : 'Loading…' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <button type="button"
+          class="btn btn-sm btn-primary"
+          (click)="isAdding.set( true )">
+    Add application
+  </button>
+</div>
+
+@if( isAdding() ) {
+  <form-dialog title="New application"
+               action="Add"
+               [fields]="fields"
+               [value]="newValue"
+               [save]="add"
+               (closed)="isAdding.set( false )"></form-dialog>
+}

@@ -1,0 +1,95 @@
+/* The tiers, in this order wherever they are stacked. Checked for colour blindness */
+:root {
+    --tier-LOCAL: #257de0;
+    --tier-FREE: #00b894;
+    --tier-PAID: #f47230;
+    --failed: #dc3c3d;
+    --good: #0aac23;
+    --warn: #fbb315;
+    --quiet: #666666;
+}
+
+.page-content {
+    padding: 15px;
+    font-size: 13px;
+}
+
+.page-content .btn-sm,
+.page-content .form-control-sm,
+.page-content .form-select-sm,
+.fields .btn-sm,
+.fields .form-control-sm,
+.fields .form-select-sm {
+    font-size: 13px;
+}
+
+.page-content h2 {
+    margin: 18px 0 6px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.page-content h2:first-child {
+    margin-top: 0;
+}
+
+.page-content td {
+    vertical-align: middle;
+}
+
+.page-content .amount {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.page-content .hint {
+    color: var(--quiet);
+    font-size: 12px;
+}
+
+.page-content .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px 12px;
+    margin-bottom: 10px;
+}
+
+.page-content .problem {
+    padding: 6px 10px;
+    border-left: 4px solid var(--failed);
+    background-color: white;
+}
+
+.page-content .scroll {
+    overflow-x: auto;
+}
+
+.tier-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.LOCAL.tier-dot { background-color: var(--tier-LOCAL); }
+.FREE.tier-dot { background-color: var(--tier-FREE); }
+.PAID.tier-dot { background-color: var(--tier-PAID); }
+
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 34px;
+    margin-bottom: 14px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+/* Angular leaves no space between elements */
+.page-content .btn + .btn {
+    margin-left: 5px;
+}

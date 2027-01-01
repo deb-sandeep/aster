@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * Decides which models may take a job. A later model in a list takes it only
@@ -43,6 +44,16 @@ public final class Router {
         }
         if( isLeft( job.lastModel() ) ) return true ;
         return route.models().get( job.lastModel() ).after( job.lastKind() ).stream().anyMatch( this::isLeft ) ;
+    }
+
+    /** The model that the job would go to if nothing were held back or busy. Empty if none is left. */
+    public Optional<String> next() {
+        if( job.pinned() != null ) return Optional.of( job.pinned() ) ;
+        if( job.lastModel() == null ) {
+            return Stream.concat( route.entry().stream(), insteadOfExcluded().stream() ).filter( this::isLeft ).findFirst() ;
+        }
+        if( isLeft( job.lastModel() ) ) return Optional.of( job.lastModel() ) ;
+        return route.models().get( job.lastModel() ).after( job.lastKind() ).stream().filter( this::isLeft ).findFirst() ;
     }
 
     private Optional<String> reasonToStart( String model ) {

@@ -1,0 +1,265 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action [name]="store.isPaused() ? 'Go on' : 'Pause'"
+                  [icon]="store.isPaused() ? 'play-fill' : 'pause-fill'"
+                  (action)="store.togglePause()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <div class="line">
+    <span class="connection"
+          role="status"
+          [class.lost]="!store.isConnected()">
+      <i class="bi"
+         [class.bi-broadcast]="store.isConnected()"
+         [class.bi-plug]="!store.isConnected()"></i>
+      {{ store.isPaused() ? 'Paused' : store.isConnected() ? 'Live' : 'Connecting…' }}
+    </span>
+    <select class="form-select form-select-sm app"
+            aria-label="Application"
+            (change)="store.app.set( textOf( $event ) )">
+      <option value="">All applications</option>
+      @for( a of store.apps(); track a ) {
+        <option [value]="a"
+                [selected]="store.app() === a">{{ a }}</option>
+      }
+    </select>
+  </div>
+
+  @if( store.view(); as v ) {
+    @if( v.stopped ) {
+      <p class="problem">
+        <i class="bi bi-exclamation-octagon"></i>
+        Nothing is sent, because the audit can't be stored. {{ v.stopped }}.
+        <a routerLink="/storage">Storage</a>
+      </p>
+    }
+
+    <div class="stats">
+      <div class="stat">
+        <strong>{{ v.runningTotal }}</strong>
+        In flight
+      </div>
+      <div class="stat">
+        <strong>{{ v.waitingTotal }}</strong>
+        Waiting
+      </div>
+      <div class="stat">
+        <strong>{{ store.lastMinute() }}</strong>
+        Ended in the last minute
+      </div>
+      <div class="stat">
+        <strong>{{ dollars( v.paidToday ) }}</strong>
+        Paid today
+      </div>
+    </div>
+
+    <minutes-chart [minutes]="v.minutes"
+                   [now]="store.now()"></minutes-chart>
+
+    <h2>Gateways and models</h2>
+    <div class="scroll">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Tier</th>
+            <th>State</th>
+            <th class="amount">In flight</th>
+            <th class="amount">Waiting</th>
+            <th class="amount">Average</th>
+            <th class="amount">Today</th>
+
+            @if( store.isOperator ) {
+              <th></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for( g of store.groups(); track g.name ) {
+            <tr class="gateway">
+              <th colspan="2">{{ g.name }}</th>
+              <td>{{ !g.enabled ? 'Off' : g.hold ? holdText( g.hold ) : 'OK' }}</td>
+              <td class="amount">{{ g.running }}{{ g.max > 0 ? ' / ' + g.max : '' }}</td>
+              <td [attr.colspan]="store.isOperator ? 4 : 3"></td>
+            </tr>
+            @for( m of g.models; track m.name ) {
+              <tr>
+                <td class="model"
+                    [title]="m.name">{{ m.displayName }}</td>
+                <td>
+                  <tier-badge [tier]="m.tier"></tier-badge>
+                </td>
+                <td>
+                  <span class="state {{ stateClass( m ) }}"></span>
+                  {{ stateOf( m ) }}
+                </td>
+                <td class="amount">{{ m.running }}{{ m.max > 0 ? ' / ' + m.max : '' }}</td>
+                <td class="amount">{{ m.waiting }}</td>
+                <td class="amount">{{ seconds( m.averageMs ) }}</td>
+                <td class="amount">{{ count( m.today ) }}{{ m.perDay > 0 ? ' / ' + count( m.perDay ) : '' }}</td>
+
+                @if( store.isOperator ) {
+                  <td class="actions">
+                    @if( m.enabled ) {
+                      <button type="button"
+                              class="btn btn-sm btn-outline-secondary"
+                              title="Its jobs go to its fallbacks, until you end it"
+                              (click)="store.togglePassThrough( m )">
+                        {{ m.passthrough ? 'Use again' : 'Pass through' }}
+                      </button>
+                    }
+                    @if( isRepairable( m ) ) {
+                      <button type="button"
+                              class="btn btn-sm btn-outline-secondary"
+                              title="Ends the hold at once, such as after a repair"
+                              (click)="store.release( m.name )">
+                        Release
+                      </button>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          }
+          @empty {
+            <tr>
+              <td colspan="8">
+                There are no models yet.
+                <a routerLink="/models">Add one</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="columns">
+      <section>
+        <h2>In flight</h2>
+        <table class="table table-sm">
+          <tbody>
+            @for( j of store.running(); track j.job ) {
+              <tr>
+                <td>
+                  <a [routerLink]="[ '/audit', j.job ]">{{ j.app }}</a>
+                  <div class="hint">{{ j.purpose ?? j.root }}</div>
+                </td>
+                <td>
+                  <span class="tier-dot {{ j.tier }}"></span>
+                  {{ store.nameOf( j.model ) }}
+                  @if( j.attempt > 1 ) {
+                    <div class="hint">Attempt {{ j.attempt }}</div>
+                  }
+                </td>
+                <td class="amount">{{ since( j.since ) }}</td>
+
+                @if( store.isOperator ) {
+                  <td class="actions">
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            title="Breaks off this attempt. The job goes on as after a timeout"
+                            (click)="store.terminate( j.job )">
+                      Terminate
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td class="hint">Nothing</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Waiting</h2>
+        <table class="table table-sm">
+          <tbody>
+            @for( j of store.waiting(); track j.job ) {
+              <tr>
+                <td>
+                  <a [routerLink]="[ '/audit', j.job ]">{{ j.app }}</a>
+                  <div class="hint">{{ j.purpose ?? j.root }}</div>
+                </td>
+                <td>
+                  {{ j.model ? 'For ' + store.nameOf( j.model ) : '' }}
+                  <div class="hint">
+                    {{ j.held ? kindText( j.held ) : '' }}
+                    {{ j.due === 'NOW' ? '' : 'needed ' + j.due.toLowerCase() }}
+                  </div>
+                </td>
+                <td class="amount">{{ since( j.since ) }}</td>
+
+                @if( store.isOperator ) {
+                  <td class="actions">
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            (click)="store.cancel( j.job )">
+                      Cancel
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td class="hint">Nothing</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if( v.waitingTotal > v.waiting.length ) {
+          <p class="hint">The first {{ v.waiting.length }} of {{ v.waitingTotal }}</p>
+        }
+      </section>
+    </div>
+
+    <h2>Traffic</h2>
+    <div class="scroll">
+      <table class="table table-sm">
+        <tbody>
+          @for( j of store.ended(); track j.job ) {
+            <tr>
+              <td>{{ timeText( j.at ) }}</td>
+              <td>
+                <a [routerLink]="[ '/audit', j.job ]">{{ j.app }}</a>
+              </td>
+              <td>{{ j.purpose ?? j.root }}</td>
+              <td>
+                @if( j.tier ) {
+                  <span class="tier-dot {{ j.tier }}"></span>
+                }
+                {{ store.nameOf( j.model ) }}
+                @if( j.steps.length > 1 ) {
+                  <div class="hint">
+                    @for( s of j.steps; track $index ) {
+                      {{ $index > 0 ? '→' : '' }} {{ store.nameOf( s.model ) }}
+                      {{ s.outcome === 'OK' ? '' : kindText( s.outcome ) }}
+                    }
+                  </div>
+                }
+              </td>
+              <td [class.failed]="j.state === 'FAILED'">
+                {{ j.fromCache ? 'From the cache' : j.state === 'DONE' ? 'OK' : j.state.toLowerCase() }}
+              </td>
+              <td class="amount">{{ seconds( j.elapsedMs ) }}</td>
+              <td class="amount">{{ j.tokens ? count( j.tokens ) + ' tokens' : '' }}</td>
+              <td class="amount">{{ j.cost ? dollars( j.cost ) : '' }}</td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td class="hint">Nothing since the hub was started</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

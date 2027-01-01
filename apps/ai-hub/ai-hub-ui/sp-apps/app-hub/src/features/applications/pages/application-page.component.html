@@ -1,0 +1,225 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Versions"
+                  icon="clock-history"
+                  (action)="store.openVersions()"></toolbar-action>
+  <toolbar-action name="Edit as JSON"
+                  icon="braces"
+                  (action)="editJson()"></toolbar-action>
+  <toolbar-action name="Export"
+                  icon="download"
+                  (action)="exportJson()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.app(); as a ) {
+  <div class="page-content">
+    @for( p of a.problems; track p ) {
+      <p class="problem">
+        <i class="bi bi-exclamation-triangle"></i>
+        {{ p }}
+      </p>
+    }
+
+    <h2>What it may do</h2>
+    <dl>
+      <dt>State</dt>
+      <dd>{{ a.enabled ? 'In use' : 'Off. Its requests are refused' }}</dd>
+      <dt>Models</dt>
+      <dd>{{ tiers() || 'None' }}{{ a.bounds.models ? ', only ' + a.bounds.models.join( ', ' ) : '' }}</dd>
+      <dt>Paid today</dt>
+      <dd>{{ dollars( a.budget.spentToday ) }} of {{ dollars( a.budget.dailyBudget ) }}</dd>
+      <dt>Paid this month</dt>
+      <dd>{{ dollars( a.budget.spentThisMonth ) }} of {{ dollars( a.budget.monthlyBudget ) }}</dd>
+      <dt>Address</dt>
+      <dd>{{ a.bounds.httpsOnly ? 'Only with HTTPS' : 'HTTP and HTTPS' }}</dd>
+      <dt>Jobs waiting</dt>
+      <dd>{{ a.bounds.maxWaiting }} at most</dd>
+    </dl>
+    <button type="button"
+            class="btn btn-sm btn-primary"
+            (click)="editBounds()">
+      Edit
+    </button>
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            (click)="store.toggle()">
+      {{ a.enabled ? 'Switch off' : 'Switch on' }}
+    </button>
+
+    <h2>Roots</h2>
+    <p class="hint">A request names a root. It decides on which models the job starts.</p>
+    <table class="table table-sm">
+      <tbody>
+        @for( entry of roots(); track entry.name ) {
+          @let name = entry.name ;
+          @let r = entry.value ;
+
+          <tr>
+            <td>
+              <strong>{{ name }}</strong>
+            </td>
+            <td>{{ r.models.join( ', ' ) }}</td>
+            <td>{{ r.localOnly ? 'Only local models' : '' }}</td>
+            <td>{{ r.cacheHours > 0 ? 'Cached for ' + r.cacheHours + ' h' : 'Not cached' }}</td>
+            <td class="amount">
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="editRoot( name )">
+                Edit
+              </button>
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="removeRoot( name )">
+                Remove
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <button type="button"
+            class="btn btn-sm btn-primary"
+            (click)="editRoot( null )">
+      Add root
+    </button>
+
+    <h2>Models</h2>
+    <div class="scroll">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>State</th>
+            <th>Tries</th>
+            <th>After a failure</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for( entry of models(); track entry.name ) {
+            @let name = entry.name ;
+            @let m = entry.value ;
+
+            <tr>
+              <td>{{ name }}</td>
+              <td>{{ m.enabled ? 'In use' : 'Off' }}</td>
+              <td>
+                {{ m.retries + 1 }}, each {{ m.timeoutSeconds }} s at most
+                <div class="hint">{{ m.maxParallel }} at once</div>
+              </td>
+              <td>
+                @for( g of guardsOf( m ); track g.label ) {
+                  <div>
+                    <span class="hint">{{ g.label }}:</span>
+                    {{ g.models }}
+                  </div>
+                }
+                @empty {
+                  The job fails
+                }
+              </td>
+              <td class="amount">
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="editModel( name )">
+                  Edit
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="removeModel( name )">
+                  Remove
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <button type="button"
+            class="btn btn-sm btn-primary"
+            (click)="editModel( null )">
+      Add model
+    </button>
+
+    <h2>Keys</h2>
+
+    @if( store.newKey(); as key ) {
+      <div class="new-key">
+        Copy the new key now. It isn't shown again.
+        <code>{{ key }}</code>
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                (click)="store.newKey.set( null )">
+          I have it
+        </button>
+      </div>
+    }
+    <table class="table table-sm">
+      <tbody>
+        @for( k of store.keys(); track k.id ) {
+          <tr>
+            <td>Made {{ whenText( k.createdAt ) }}</td>
+            <td>{{ k.lastUsedAt ? 'Last used ' + whenText( k.lastUsedAt ) : 'Never used' }}</td>
+            <td class="amount">
+              @if( k.revokedAt ) {
+                Revoked {{ whenText( k.revokedAt ) }}
+              }
+              @else {
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="revoke( k )">
+                  Revoke
+                </button>
+              }
+            </td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td>None yet. The application needs one to use the hub</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <button type="button"
+            class="btn btn-sm btn-primary"
+            (click)="store.addKey()">
+      Make a key
+    </button>
+
+    <h2>How to call it</h2>
+    <p class="hint">
+      With HTTPS, the program must trust the certificate of this server. To see what the routing does, use
+      <a routerLink="/try">Try it</a>.
+    </p>
+    @for( s of snippets(); track s.name ) {
+      <details [open]="$first">
+        <summary>{{ s.name }}</summary>
+        <pre>{{ s.code }}</pre>
+      </details>
+    }
+  </div>
+}
+
+@if( form(); as f ) {
+  <form-dialog [title]="f.title"
+               [fields]="f.fields"
+               [value]="f.value"
+               [width]="f.width ?? 560"
+               [save]="f.save"
+               (closed)="form.set( null )"></form-dialog>
+}
+@if( question(); as q ) {
+  <confirm-dialog [title]="q.title"
+                  [text]="q.text"
+                  [action]="q.action"
+                  (closed)="question.set( null )"
+                  (confirmed)="answer( q )"></confirm-dialog>
+}
+@if( store.versions(); as v ) {
+  <versions-dialog [versions]="v"
+                   [current]="store.app()?.version ?? null"
+                   (closed)="store.versions.set( null )"
+                   (restore)="store.restore( $event )"></versions-dialog>
+}

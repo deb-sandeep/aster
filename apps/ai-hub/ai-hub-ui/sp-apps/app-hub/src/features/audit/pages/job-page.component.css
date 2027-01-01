@@ -1,0 +1,31 @@
+dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 2px 20px;
+}
+
+dt {
+    font-weight: normal;
+    color: var(--quiet);
+}
+
+dd {
+    margin: 0;
+}
+
+img {
+    max-width: 260px;
+    max-height: 260px;
+    margin: 0 10px 10px 0;
+    border: 1px solid #ddd;
+}
+
+pre {
+    max-height: 500px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    background-color: white;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}

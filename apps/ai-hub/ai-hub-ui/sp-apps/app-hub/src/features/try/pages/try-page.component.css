@@ -1,0 +1,19 @@
+.page-content {
+    max-width: 950px;
+}
+
+.wide {
+    display: block;
+    margin-bottom: 10px;
+}
+
+.json {
+    font-family: monospace;
+}
+
+pre {
+    padding: 10px;
+    border: 1px solid #ddd;
+    background-color: white;
+    white-space: pre-wrap;
+}

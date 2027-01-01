@@ -1,0 +1,146 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="store.load()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.overview(); as o ) {
+  <div class="page-content">
+    @if( o.stopped ) {
+      <p class="problem">
+        <i class="bi bi-exclamation-octagon"></i>
+        Nothing is sent, because the audit can't be stored. {{ o.stopped }}
+      </p>
+    }
+    <div class="stats">
+      <div class="stat">
+        <strong>{{ bytesText( o.forecast.usedBytes ) }}</strong>
+        Used by the audit
+      </div>
+      <div class="stat">
+        <strong>{{ bytesText( o.forecast.freeBytes ) }}</strong>
+        Free on the disk
+      </div>
+      <div class="stat">
+        <strong>{{ o.forecast.growthPerDay === null ? '–' : bytesText( o.forecast.growthPerDay ) }}</strong>
+        Growth per day
+      </div>
+      <div class="stat">
+        <strong>{{ lasts( o.forecast.daysLeft ) }}</strong>
+        Until sending stops
+      </div>
+    </div>
+    <p class="hint">
+      Sending stops when less than {{ bytesText( o.forecast.stopAtBytes ) }} is free, since nothing is sent that can't be recorded.
+      Nothing is deleted by itself. Alerts come long before.
+    </p>
+
+    <div class="columns">
+      @for( t of [ { title: 'What', rows: o.byKind }, { title: 'Applications', rows: o.byApp }, { title: 'Months', rows: o.byMonth } ]; track t.title ) {
+        <section>
+          <h2>{{ t.title }}</h2>
+          <table class="table table-sm">
+            <tbody>
+              @for( s of t.rows; track s.name ) {
+                <tr>
+                  <td>{{ s.name }}</td>
+                  <td class="amount">{{ count( s.count ) }}</td>
+                  <td class="amount">{{ bytesText( s.bytes ) }}</td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td>Nothing</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+    </div>
+
+    @if( o.pruning; as p ) {
+      <h2>{{ p.active ? 'Pruning now' : 'The last pruning' }}</h2>
+      <p>
+        {{ p.request.from }} to {{ p.request.to }}, {{ p.request.app ?? 'all applications' }}:
+        {{ count( p.done ) }} of {{ count( p.total ) }} jobs, {{ bytesText( p.freedBytes ) }} made free.
+        @if( p.problem ) {
+          <strong>{{ p.problem }}</strong>
+        }
+        @if( p.active && store.isOperator ) {
+          <button type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  (click)="store.cancel()">
+            Stop
+          </button>
+        }
+      </p>
+    }
+
+    @if( store.isOperator ) {
+      <h2>Prune</h2>
+      <div class="line">
+        <label>
+          From
+          <input type="date"
+                 class="form-control form-control-sm"
+                 [value]="store.request().from"
+                 (change)="store.change( { from: textOf( $event ) } )">
+        </label>
+        <label>
+          To, with this day
+          <input type="date"
+                 class="form-control form-control-sm"
+                 [value]="store.request().to"
+                 (change)="store.change( { to: textOf( $event ) } )">
+        </label>
+        <label>
+          Application
+          <select class="form-select form-select-sm"
+                  (change)="store.change( { app: textOf( $event ) || null } )">
+            <option value="">All</option>
+            @for( a of o.byApp; track a.name ) {
+              <option [value]="a.name"
+                      [selected]="store.request().app === a.name">{{ a.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <input type="checkbox"
+                 [checked]="store.request().rows"
+                 (change)="store.change( { rows: isChecked( $event ) } )">
+          Also what reports need
+        </label>
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                [disabled]="store.isPruning()"
+                (click)="store.look()">
+          Show what it frees
+        </button>
+      </div>
+
+      @if( store.preview(); as p ) {
+        <p>
+          {{ count( p.count ) }} jobs, {{ bytesText( p.bytes ) }}.
+          @if( p.count > 0 ) {
+            <button type="button"
+                    class="btn btn-sm btn-danger"
+                    (click)="isAsking.set( true )">
+              Prune…
+            </button>
+          }
+        </p>
+      }
+    }
+  </div>
+}
+
+@if( isAsking() ) {
+  <confirm-dialog title="Prune the audit"
+                  action="Delete"
+                  [text]="question()"
+                  (closed)="isAsking.set( false )"
+                  (confirmed)="prune()"></confirm-dialog>
+}

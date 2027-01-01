@@ -1,0 +1,86 @@
+<page-title></page-title>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <p class="hint">
+    Asks as an application would, with its routing and its budget. It is recorded with the purpose "try-it", and never answered from the cache.
+  </p>
+  <div class="line">
+    <label>
+      Application
+      <select class="form-select form-select-sm"
+              (change)="store.choose( +textOf( $event ) )">
+        @for( a of store.apps(); track a.id ) {
+          <option [value]="a.id"
+                  [selected]="store.appId() === a.id">{{ a.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Root
+      <select class="form-select form-select-sm"
+              (change)="store.root.set( textOf( $event ) )">
+        @for( r of store.roots(); track r ) {
+          <option [value]="r"
+                  [selected]="store.root() === r">{{ r }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Images
+      <input type="file"
+             class="form-control form-control-sm"
+             accept="image/png,image/jpeg,image/webp,image/gif"
+             multiple
+             (change)="store.addPictures( filesOf( $event ) )">
+    </label>
+
+    @if( store.pictures().length > 0 ) {
+      <button type="button"
+              class="btn btn-sm btn-outline-secondary"
+              (click)="store.pictures.set( [] )">
+        Remove {{ store.pictures().length }} images
+      </button>
+    }
+  </div>
+  <label class="wide">
+    Prompt
+    <textarea class="form-control form-control-sm"
+              rows="5"
+              [value]="store.prompt()"
+              (input)="store.prompt.set( textOf( $event ) )"></textarea>
+  </label>
+  <label class="wide">
+    JSON schema for the reply, if you want one
+    <textarea class="form-control form-control-sm json"
+              rows="4"
+              spellcheck="false"
+              [value]="store.schema()"
+              (input)="store.schema.set( textOf( $event ) )"></textarea>
+  </label>
+  <button type="button"
+          class="btn btn-sm btn-primary"
+          [disabled]="store.isAsking() || !store.prompt().trim() || !store.root()"
+          (click)="store.ask()">
+    {{ store.isAsking() ? 'Waiting for the answer…' : 'Ask' }}
+  </button>
+
+  @if( store.answer(); as a ) {
+    @if( a.state === 'DONE' || a.state === 'FAILED' || a.state === 'CANCELLED' ) {
+      <h2>{{ a.state === 'DONE' ? 'Answer' : 'No answer' }}</h2>
+      <pre>{{ a.text ?? a.failure?.reason ?? a.state }}</pre>
+      <p>
+        {{ a.model }} · {{ seconds( a.elapsedMs ?? null ) }} · {{ dollars( a.cost ?? null ) }} ·
+        <a [routerLink]="[ '/audit', a.id ]">Job {{ a.id }}</a>
+      </p>
+    }
+    @else {
+      <p class="hint">Job {{ a.id }} is {{ a.state.toLowerCase() }}</p>
+    }
+  }
+
+  @if( store.detail(); as d ) {
+    <h2>How it got there</h2>
+    <attempts-table [attempts]="d.attempts"></attempts-table>
+  }
+</div>

@@ -1,0 +1,134 @@
+<page-title></page-title>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <div class="line">
+    <label>
+      From
+      <input type="date"
+             class="form-control form-control-sm"
+             [value]="store.from()"
+             (change)="store.setPeriod( textOf( $event ), store.to() )">
+    </label>
+    <label>
+      To
+      <input type="date"
+             class="form-control form-control-sm"
+             [value]="store.to()"
+             (change)="store.setPeriod( store.from(), textOf( $event ) )">
+    </label>
+    <label>
+      Application
+      <select class="form-select form-select-sm"
+              (change)="store.app.set( textOf( $event ) )">
+        <option value="">All</option>
+        @for( a of store.apps(); track a ) {
+          <option [value]="a"
+                  [selected]="store.app() === a">{{ a }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if( store.report(); as r ) {
+    <div class="stats">
+      <div class="stat">
+        <strong>{{ dollars( store.all()?.cost ?? 0 ) }}</strong>
+        Paid
+      </div>
+      <div class="stat">
+        <strong>{{ count( store.all()?.requests ?? 0 ) }}</strong>
+        Requests to models
+      </div>
+      <div class="stat">
+        <strong>{{ count( ( store.all()?.tokensIn ?? 0 ) + ( store.all()?.tokensOut ?? 0 ) ) }}</strong>
+        Tokens
+      </div>
+
+      @if( store.app() === '' ) {
+        <div class="stat">
+          <strong>{{ count( r.cached.jobs ) }}</strong>
+          Answers from the cache
+        </div>
+        <div class="stat">
+          <strong>{{ dollars( r.saved.amount ) }}</strong>
+          @if( r.saved.comparedWith ) {
+            Saved, if {{ r.saved.comparedWith }} had answered all
+          }
+          @else {
+            Saved. Choose a model to compare with in
+            <a routerLink="/settings">Settings</a>
+          }
+        </div>
+      }
+    </div>
+
+    <tier-chart title="Requests to models per day"
+                [columns]="store.days()"
+                [from]="store.from()"
+                [to]="store.to()"></tier-chart>
+
+    <h2>Why did we pay?</h2>
+    <table class="table table-sm">
+      <tbody>
+        @for( w of store.whyPaid(); track $index ) {
+          <tr>
+            <td>{{ w.app }}</td>
+            <td>{{ w.model }}</td>
+            <td>{{ w.reason }}</td>
+            <td class="amount">{{ count( w.requests ) }} requests</td>
+            <td class="amount">{{ dollars( w.cost ) }}</td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td>We didn't</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @for( t of [ { title: 'Applications', rows: store.byApp() }, { title: 'Purposes', rows: store.byPurpose() },
+                 { title: 'Models', rows: store.byModel() } ]; track t.title ) {
+      <h2>{{ t.title }}</h2>
+      <div class="scroll">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th></th>
+              <th class="amount">Requests</th>
+              <th class="amount">Paid ones</th>
+              <th class="amount">Failed</th>
+              <th class="amount">Tokens in</th>
+              <th class="amount">Tokens out</th>
+              <th class="amount">Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for( x of t.rows; track x.name ) {
+              <tr>
+                <td>
+                  @if( x.tier ) {
+                    <span class="tier-dot {{ x.tier }}"></span>
+                  }
+                  {{ x.name }}
+                </td>
+                <td class="amount">{{ count( x.requests ) }}</td>
+                <td class="amount">{{ count( x.paid ) }}</td>
+                <td class="amount">{{ count( x.failures ) }}</td>
+                <td class="amount">{{ count( x.tokensIn ) }}</td>
+                <td class="amount">{{ count( x.tokensOut ) }}</td>
+                <td class="amount">{{ dollars( x.cost ) }}</td>
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="7">Nothing in this period</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

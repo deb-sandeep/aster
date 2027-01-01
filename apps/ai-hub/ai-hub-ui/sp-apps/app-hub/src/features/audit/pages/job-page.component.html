@@ -1,0 +1,65 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Refresh"
+                  icon="arrow-clockwise"
+                  (action)="reload()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+@if( store.detail(); as d ) {
+  <div class="page-content">
+    <dl>
+      <dt>Application</dt>
+      <dd>{{ d.job.appName }}, root {{ d.job.root }}</dd>
+      <dt>Purpose</dt>
+      <dd>{{ d.job.purpose ?? '–' }}</dd>
+      <dt>Reference</dt>
+      <dd>{{ d.job.ref ?? '–' }}</dd>
+      <dt>State</dt>
+      <dd>{{ d.job.fromCache ? 'from the cache' : d.job.state.toLowerCase() }}{{ d.job.failure ? ': ' + d.job.failure : '' }}</dd>
+      <dt>Needed</dt>
+      <dd>{{ d.job.due.toLowerCase() }}</dd>
+      <dt>Asked</dt>
+      <dd>{{ whenText( d.job.createdAt ) }}</dd>
+      <dt>Ended</dt>
+      <dd>{{ whenText( d.job.endedAt ) }}</dd>
+
+      @if( d.job.followsId ) {
+        <dt>Follows</dt>
+        <dd>
+          <a [routerLink]="[ '/audit', d.job.followsId ]">Job {{ d.job.followsId }}</a>
+        </dd>
+      }
+      <dt>Stored</dt>
+      <dd>{{ bytesText( d.job.requestBytes + d.job.replyBytes ) }}</dd>
+    </dl>
+
+    <h2>Attempts</h2>
+    <attempts-table [attempts]="d.attempts"></attempts-table>
+
+    <h2>Content</h2>
+
+    @if( d.job.prunedAt ) {
+      <p>It was pruned {{ whenText( d.job.prunedAt ) }}.</p>
+    }
+    @else if( !store.isAuditor ) {
+      <p>Only auditors can read prompts and replies.</p>
+    }
+    @else {
+      <p>
+        <a [href]="store.zipUrl()"
+           download>Download all as ZIP</a>
+      </p>
+      @for( url of store.images(); track url ) {
+        <img alt="Sent with the request"
+             [src]="url">
+      }
+      @for( f of store.files(); track f.part ) {
+        <details [open]="f.part === 'request' || f.part === 'result'">
+          <summary>{{ f.title }}</summary>
+          <pre>{{ f.text }}</pre>
+        </details>
+      }
+    }
+  </div>
+}

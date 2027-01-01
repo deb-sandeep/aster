@@ -17,7 +17,7 @@ public record LiveView( Instant at, String stopped, int waitingTotal, int runnin
 
     public record RunView( long job, String app, String root, String purpose, String model, String tier, int attempt, Instant since ) {}
 
-    public record WaitView( long job, String app, String root, String purpose, String due, String model, int attempts, Instant since ) {}
+    public record WaitView( long job, String app, String root, String purpose, String due, String model, String held, int attempts, Instant since ) {}
 
     public record StepView( String model, String outcome ) {}
 

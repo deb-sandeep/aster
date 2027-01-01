@@ -575,7 +575,7 @@ public class Scheduler implements SmartLifecycle, SmartInitializingSingleton {
             SetupSet set = setup.current() ;
             CentralSetup central = set.getCentral() ;
             Map<Long, String> targets = new HashMap<>() ;
-            for( LiveJob j : waiting.values() ) targets.put( j.id, targetOf( set, j ) ) ;
+            for( LiveJob j : waiting.values() ) targets.put( j.id, targetOf( set, j, now ) ) ;
             List<GatewayView> gateways = central.gateways().entrySet().stream().map( e -> new GatewayView( e.getKey(), e.getValue().enabled(),
                     (int)running.values().stream().filter( a -> a.definition.gateway().equals( e.getKey() ) ).count(), e.getValue().maxParallel(),
                     viewOf( holds.get( Holds.gateway( e.getKey() ) ) ) ) ).toList() ;
@@ -583,8 +583,7 @@ public class Scheduler implements SmartLifecycle, SmartInitializingSingleton {
             List<RunView> run = running.values().stream().map( a -> new RunView( a.job.id, a.job.appName, a.job.root, a.job.purpose, a.model,
                     a.tier.name(), a.number, a.startedAt ) ).toList() ;
             List<WaitView> wait = waiting.values().stream().sorted( Comparator.<LiveJob>comparingInt( j -> j.due.ordinal() ).thenComparingLong( j -> j.id ) )
-                    .limit( SHOWN_WAITING ).map( j -> new WaitView( j.id, j.appName, j.root, j.purpose, j.due.name(), targets.get( j.id ),
-                            j.attempts, j.waitingSince ) ).toList() ;
+                    .limit( SHOWN_WAITING ).map( j -> waitView( set, j, targets.get( j.id ), now ) ).toList() ;
             return new LiveView( now, guard.problem(), waiting.size(), running.size(), budgets.allToday(), gateways, models, run, wait,
                                  List.copyOf( ended ), List.copyOf( minutes ) ) ;
         } ) ;
@@ -606,13 +605,16 @@ public class Scheduler implements SmartLifecycle, SmartInitializingSingleton {
                               average == null ? null : Math.round( average ), holds.get( Holds.passthrough( name ) ) != null, hold ) ;
     }
 
-    /** The model that a waiting job hopes for. Null if that isn't clear. */
-    private static String targetOf( SetupSet set, LiveJob job ) {
-        if( job.pinned != null ) return job.pinned ;
-        Route route = set.routeOf( job.appId, job.root, job.images ).orElse( null ) ;
-        if( route == null ) return null ;
-        if( job.lastModel != null && job.lastKind.isHandedBack() && route.models().containsKey( job.lastModel ) ) return job.lastModel ;
-        return route.entry().isEmpty() ? null : route.entry().getFirst() ;
+    /** The model that a waiting job hopes for. Null if there is none. */
+    private String targetOf( SetupSet set, LiveJob job, Instant now ) {
+        return set.routeOf( job.appId, job.root, job.images )
+                  .flatMap( route -> new Router( route, progress( job, now ), m -> null ).next() ).orElse( null ) ;
+    }
+
+    private WaitView waitView( SetupSet set, LiveJob j, String target, Instant now ) {
+        App app = set.getApps().get( j.appId ) ;
+        FailureKind held = target == null || app == null ? null : holdOf( set, app, target, now ) ;
+        return new WaitView( j.id, j.appName, j.root, j.purpose, j.due.name(), target, held == null ? null : held.name(), j.attempts, j.waitingSince ) ;
     }
 
     private static HoldView viewOf( Hold h ) { return h == null ? null : new HoldView( h.kind().name(), h.reason(), h.until() ) ; }

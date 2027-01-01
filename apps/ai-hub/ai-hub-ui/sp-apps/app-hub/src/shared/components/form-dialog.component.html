@@ -1,0 +1,83 @@
+<modal-dialog [title]="title()"
+              [width]="width()"
+              [height]="height()"
+              [show]="true"
+              [(messages)]="messages"
+              (hide)="closed.emit()"
+              (confirm)="confirm()">
+  <div class="fields">
+    <ng-content></ng-content>
+
+    @for( f of fields(); track f.name ) {
+      @if( f.heading ) {
+        <strong>{{ f.heading }}</strong>
+      }
+      @switch( f.type ) {
+        @case( 'check' ) {
+          <label>
+            <input type="checkbox"
+                   [checked]="current()[ f.name ]"
+                   (change)="set( f.name, isChecked( $event ) )">
+            {{ f.label }}
+          </label>
+        }
+        @case( 'select' ) {
+          <label>
+            {{ f.label }}
+            <select class="form-select form-select-sm"
+                    (change)="set( f.name, textOf( $event ) || null )">
+              @for( o of f.options; track o.id ) {
+                <option [value]="o.id"
+                        [selected]="( current()[ f.name ] ?? '' ) === o.id">{{ o.label }}</option>
+              }
+            </select>
+          </label>
+        }
+        @case( 'names' ) {
+          <div>
+            {{ f.label }}
+            <order-list [label]="f.label"
+                        [names]="names()( f )"
+                        [options]="optionNames()( f )"
+                        (changed)="set( f.name, $event )"></order-list>
+          </div>
+        }
+        @case( 'json' ) {
+          <label>
+            {{ f.label }}
+            <textarea class="form-control form-control-sm json"
+                      rows="18"
+                      spellcheck="false"
+                      [value]="current()[ f.name ]"
+                      (input)="set( f.name, textOf( $event ) )"></textarea>
+          </label>
+        }
+        @case( 'number' ) {
+          <label>
+            {{ f.label }}
+            <input type="number"
+                   step="any"
+                   class="form-control form-control-sm"
+                   [value]="current()[ f.name ] ?? ''"
+                   (input)="setNumber( f.name, $event )">
+          </label>
+        }
+        @default {
+          <label>
+            {{ f.label }}
+            <input class="form-control form-control-sm"
+                   autocomplete="off"
+                   [type]="f.type"
+                   [value]="current()[ f.name ] ?? ''"
+                   (input)="set( f.name, textOf( $event ) )">
+          </label>
+        }
+      }
+
+      @if( f.hint ) {
+        <p class="hint">{{ f.hint }}</p>
+      }
+    }
+  </div>
+  <span confirm-btn-text>{{ action() }}</span>
+</modal-dialog>

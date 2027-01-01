@@ -1,0 +1,229 @@
+<page-title></page-title>
+<page-toolbar>
+  <toolbar-action name="Versions"
+                  icon="clock-history"
+                  (action)="store.openVersions()"></toolbar-action>
+  <toolbar-action name="Edit as JSON"
+                  icon="braces"
+                  (action)="editJson()"></toolbar-action>
+  <toolbar-action name="Export"
+                  icon="download"
+                  (action)="exportJson()"></toolbar-action>
+</page-toolbar>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <h2>Gateways</h2>
+  <div class="scroll">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Address</th>
+          <th>State</th>
+          <th>Key</th>
+          <th>Limits</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for( entry of gateways(); track entry.name ) {
+          @let name = entry.name ;
+          @let g = entry.value ;
+
+          <tr>
+            <td>{{ name }}</td>
+            <td>
+              {{ g.url }}
+              <div class="hint">{{ g.type === 'OLLAMA' ? 'Ollama' : 'OpenRouter' }}, {{ g.cloud ? 'cloud' : 'local' }}</div>
+            </td>
+            <td>{{ g.enabled ? 'In use' : 'Off' }}</td>
+            <td>{{ hasKey( name ) ? 'Stored' : 'None' }}</td>
+            <td>{{ limits( g ) }}</td>
+            <td class="amount">
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      [disabled]="store.testing() !== null"
+                      (click)="store.test( name )">
+                {{ store.testing() === name ? 'Testing…' : 'Test' }}
+              </button>
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="editKey( name )">
+                Key
+              </button>
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="editGateway( name )">
+                Edit
+              </button>
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="removeGateway( name )">
+                Remove
+              </button>
+            </td>
+          </tr>
+          @if( store.tests()[ name ]; as t ) {
+            <tr>
+              <td colspan="6">
+                @if( t.problem ) {
+                  <i class="bi bi-exclamation-octagon"></i>
+                  {{ t.problem }}
+                }
+                @else {
+                  <details>
+                    <summary>It works, and offers {{ t.models.length }} models</summary>
+                    @for( m of t.models; track m ) {
+                      <div>{{ m }}</div>
+                    }
+                  </details>
+                }
+              </td>
+            </tr>
+          }
+        }
+        @empty {
+          <tr>
+            <td colspan="6">None yet</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <button type="button"
+          class="btn btn-sm btn-primary"
+          (click)="editGateway( null )">
+    Add gateway
+  </button>
+
+  <h2>Models</h2>
+  <div class="scroll">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Tier</th>
+          <th>State</th>
+          <th>Can do</th>
+          <th title="Dollars for a million tokens in and out">Price</th>
+          <th>Limits</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for( entry of models(); track entry.name ) {
+          @let name = entry.name ;
+          @let m = entry.value ;
+
+          <tr>
+            <td>
+              {{ name }}
+              <div class="hint">{{ m.displayName }} {{ m.displayName ? '·' : '' }} {{ m.gateway }}</div>
+            </td>
+            <td>
+              @if( store.central()?.tiers?.[ name ]; as tier ) {
+                <tier-badge [tier]="tier"></tier-badge>
+              }
+            </td>
+            <td>{{ m.enabled ? 'In use' : 'Off' }}</td>
+            <td>Text{{ m.images ? ', images' : '' }}{{ m.schema ? ', schema' : '' }}</td>
+            <td>{{ priceOf( m ) }}</td>
+            <td>{{ limits( m ) }}</td>
+            <td class="amount">
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="editModel( name )">
+                Edit
+              </button>
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="removeModel( name )">
+                Remove
+              </button>
+            </td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="7">None yet</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <button type="button"
+          class="btn btn-sm btn-primary"
+          [disabled]="gateways().length === 0"
+          (click)="editModel( null )">
+    Add model
+  </button>
+
+  <h2>Aliases</h2>
+  <p class="hint">A name that stays when the model behind it is replaced. Applications can use it wherever they name a model.</p>
+  <table class="table table-sm">
+    <tbody>
+      @for( entry of aliases(); track entry.name ) {
+        @let name = entry.name ;
+        @let model = entry.value ;
+
+        <tr>
+          <td>{{ name }}</td>
+          <td>{{ model }}</td>
+          <td class="amount">
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="editAlias( name )">
+              Edit
+            </button>
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="removeAlias( name )">
+              Remove
+            </button>
+          </td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td>None yet</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <button type="button"
+          class="btn btn-sm btn-primary"
+          [disabled]="models().length === 0"
+          (click)="editAlias( null )">
+    Add alias
+  </button>
+</div>
+
+@if( form(); as f ) {
+  <form-dialog [title]="f.title"
+               [fields]="f.fields"
+               [value]="f.value"
+               [width]="f.width ?? 560"
+               [save]="f.save"
+               (closed)="form.set( null )"></form-dialog>
+}
+@if( question(); as q ) {
+  <confirm-dialog [title]="q.title"
+                  [text]="q.text"
+                  [action]="q.action"
+                  (closed)="question.set( null )"
+                  (confirmed)="answer( q )"></confirm-dialog>
+}
+@if( store.doubtful(); as d ) {
+  <confirm-dialog title="This breaks applications"
+                  action="Save all the same"
+                  [text]="d.problems.join( '. ' )"
+                  (closed)="store.doubtful.set( null )"
+                  (confirmed)="store.saveAllTheSame()"></confirm-dialog>
+}
+@if( store.versions(); as v ) {
+  <versions-dialog [versions]="v"
+                   [current]="store.central()?.version ?? null"
+                   (closed)="store.versions.set( null )"
+                   (restore)="store.restore( $event )"></versions-dialog>
+}

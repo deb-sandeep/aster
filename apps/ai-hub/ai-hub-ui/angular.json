@@ -1,0 +1,80 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "sp-apps",
+  "projects": {
+    "app-hub": {
+      "projectType": "application",
+      "root": "sp-apps/app-hub",
+      "sourceRoot": "sp-apps/app-hub/src",
+      "prefix": "",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "sp-apps/app-hub/src/main.ts",
+            "index": "sp-apps/app-hub/src/index.html",
+            "tsConfig": "sp-apps/app-hub/tsconfig.app.json",
+            "baseHref": "/apps/ai-hub/hub/",
+            "outputPath": {
+              "base": "dist/hub",
+              "browser": ""
+            },
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/bootstrap-icons/font/bootstrap-icons.min.css",
+              "node_modules/@aster/client-core/assets/bootstrap-overrides.css",
+              "node_modules/@aster/client-core/assets/styles.css",
+              "sp-apps/app-hub/src/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "4MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4206,
+            "proxyConfig": "proxy.hub.json"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "app-hub:build:production"
+            },
+            "development": {
+              "buildTarget": "app-hub:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  }
+}

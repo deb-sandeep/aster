@@ -1,0 +1,58 @@
+<page-title></page-title>
+<alerts-display></alerts-display>
+
+<div class="page-content">
+  <p class="hint">A change is saved when you leave the field, and counts at once.</p>
+  <table class="table table-sm">
+    <tbody>
+      @for( s of store.settings(); track s.configName ) {
+        <tr>
+          <td>{{ s.description }}</td>
+          <td>
+            @if( s.configName === 'compareWith' ) {
+              <select class="form-select form-select-sm"
+                      [attr.aria-label]="s.description"
+                      (change)="store.save( s, textOf( $event ) )">
+                <option value="">None</option>
+                @for( m of store.paidModels(); track m ) {
+                  <option [value]="m"
+                          [selected]="s.value === m">{{ m }}</option>
+                }
+              </select>
+            }
+            @else {
+              <input type="number"
+                     min="0"
+                     class="form-control form-control-sm"
+                     [attr.aria-label]="s.description"
+                     [value]="s.value"
+                     (change)="store.save( s, textOf( $event ) )">
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <h2>What people did</h2>
+  <div class="scroll">
+    <table class="table table-sm">
+      <tbody>
+        @for( e of store.events(); track e.id ) {
+          <tr>
+            <td>{{ whenText( e.at ) }}</td>
+            <td>{{ e.loginName }}</td>
+            <td>{{ words( e.action ) }}</td>
+            <td>{{ e.target }}</td>
+            <td>{{ e.detail }}</td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td>Nothing yet</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

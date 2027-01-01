@@ -89,6 +89,19 @@ class RouterTest {
     }
 
     @Test
+    void namesWhereAJobWantsToGo() {
+        assertThat( router().next() ).contains( "local" ) ;
+        failed( "local", TIMEOUT ) ;
+        assertThat( router().next() ).contains( "local" ) ;
+        failed( "local", TIMEOUT ) ;
+        // Although it is held back
+        holds.put( "free", RATE_LIMITED_RPD ) ;
+        assertThat( router().next() ).contains( "free" ) ;
+        failed( "free", TIMEOUT ) ;
+        assertThat( router().next() ).isEmpty() ;
+    }
+
+    @Test
     void circlesEnd() {
         failed( "local", OTHER ) ;
         failed( "local", OTHER ) ;

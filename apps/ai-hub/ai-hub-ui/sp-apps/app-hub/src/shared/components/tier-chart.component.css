@@ -1,0 +1,55 @@
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-bottom: 4px;
+}
+
+.plot {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    height: 70px;
+    padding-left: 40px;
+    border-bottom: 1px solid #e7e7e7;
+    border-top: 1px solid #e7e7e7;
+    background-color: white;
+}
+
+.top {
+    position: absolute;
+    left: 2px;
+    top: 0;
+    color: var(--quiet);
+    font-size: 11px;
+}
+
+/* As high as the plot, so that it is easy to point at */
+.column {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 2px;
+}
+
+.column:hover {
+    background-color: #f3f3f3;
+}
+
+.part {
+    width: 100%;
+    max-width: 24px;
+}
+
+.part:last-child {
+    border-radius: 3px 3px 0 0;
+}
+
+.axis {
+    display: flex;
+    justify-content: space-between;
+    padding-left: 40px;
+    color: var(--quiet);
+    font-size: 11px;
+}

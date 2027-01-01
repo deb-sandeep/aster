@@ -1,0 +1,58 @@
+.connection {
+    padding-bottom: 5px;
+    font-weight: bold;
+}
+
+.connection.lost {
+    color: var(--failed);
+}
+
+.app {
+    width: 200px;
+}
+
+.gateway > * {
+    background-color: #f3f3f3;
+}
+
+.model {
+    padding-left: 18px;
+}
+
+.state {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background-color: #bbb;
+}
+
+.state.ready,
+.state.working {
+    background-color: var(--good);
+}
+
+.state.held {
+    background-color: var(--warn);
+}
+
+.actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.actions .btn {
+    padding: 0 7px;
+    font-size: 12px;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: repeat( auto-fit, minmax( 380px, 1fr ) );
+    gap: 0 30px;
+}
+
+.failed {
+    color: var(--failed);
+    font-weight: bold;
+}

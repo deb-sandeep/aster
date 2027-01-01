@@ -1,0 +1,34 @@
+dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 2px 20px;
+}
+
+dt {
+    font-weight: normal;
+    color: var(--quiet);
+}
+
+dd {
+    margin: 0;
+}
+
+.new-key {
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border-left: 4px solid var(--good);
+    background-color: white;
+}
+
+.new-key code {
+    display: block;
+    margin: 6px 0;
+    user-select: all;
+    word-break: break-all;
+}
+
+pre {
+    padding: 10px;
+    border: 1px solid #ddd;
+    background-color: white;
+}
