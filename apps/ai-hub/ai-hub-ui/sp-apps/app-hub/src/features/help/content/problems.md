@@ -4,7 +4,9 @@ This part explains the alerts of the hub, and how to solve common problems.
 
 ## Alerts of the hub
 
-The hub reports problems to Aster. Aster displays the alerts under the bell symbol :bi-bell:. It sends errors by mail immediately, and warnings in a daily summary.
+The hub reports problems to Aster. This topic lists the alerts and the recommended actions.
+
+Aster displays the alerts under the bell symbol :bi-bell:. It sends errors by mail immediately, and warnings in a daily summary.
 
 | Alert | Severity | Action |
 |---|---|---|
@@ -22,7 +24,9 @@ Most alerts end automatically when the problem is solved. The alert about a key 
 
 ## Jobs do not start
 
-Jobs can remain in the list **Waiting** for a long time. Open the page [:bi-activity: Live](/live). The list shows the model that each job is waiting for, and the reason.
+Jobs can remain in the list **Waiting** for a long time. This topic explains the possible causes.
+
+Open the page [:bi-activity: Live](/live). The list shows the model that each job is waiting for, and the reason.
 
 | Reason shown | Cause | Solution |
 |---|---|---|
@@ -39,6 +43,8 @@ Also check the following:
 - **Is the application switched on?** Jobs of an application that is switched off are not processed.
 
 ## A job has failed
+
+The audit shows why a job has failed. This topic lists the most common reasons and their solutions.
 
 Open the job in the [:bi-list-check: audit](/audit). Read the column **Outcome** for each attempt, starting with the first.
 
@@ -70,7 +76,9 @@ If the problem continues, compare the request with the example on the page of th
 
 ## Answers are slow
 
-First determine whether the time is spent on waiting or on processing. Open the page [:bi-activity: Live](/live), and check whether the job is in the list **Waiting** or **In flight**.
+First determine whether the time is spent on waiting or on processing. The solution depends on the result.
+
+Open the page [:bi-activity: Live](/live), and check whether the job is in the list **Waiting** or **In flight**.
 
 If the jobs spend most of the time **waiting**, the model receives too many requests:
 

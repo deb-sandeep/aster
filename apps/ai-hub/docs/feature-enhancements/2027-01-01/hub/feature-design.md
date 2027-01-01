@@ -404,3 +404,4 @@ The audit comes first, so that no request is ever missing from it.
 | 1 | 2027-01-01 | Draft |
 | 2 | 2027-01-01 | Approved. Local and free models by default, a storage page with a forecast and pruning, and no backup of the traffic files |
 | 3 | 2027-01-01 | As built: whole states instead of events, versions instead of tables for the configuration, a pause before retries. Images aren't scaled down |
+| 4 | 2027-01-01 | Tables are as wide as their content instead of the page, and related ones are next to each other. ai-hub 1.1.0 |

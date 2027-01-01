@@ -37,6 +37,38 @@
     vertical-align: middle;
 }
 
+/* As wide as their content, so that the eye doesn't lose the row */
+.page-content .table,
+modal-dialog .table {
+    width: auto;
+    max-width: 100%;
+}
+
+.page-content .table th,
+.page-content .table td,
+modal-dialog .table td {
+    max-width: 420px;
+    padding-right: 20px;
+}
+
+.page-content .table th {
+    white-space: nowrap;
+}
+
+.page-content .table th:last-child,
+.page-content .table td:last-child {
+    padding-right: 6px;
+}
+
+/* Related tables, next to each other if there is room */
+.page-content .columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 18px 45px;
+    margin-top: 18px;
+}
+
 .page-content .amount {
     text-align: right;
     font-variant-numeric: tabular-nums;

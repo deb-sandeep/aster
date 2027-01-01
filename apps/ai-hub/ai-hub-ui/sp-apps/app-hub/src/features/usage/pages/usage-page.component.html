@@ -88,47 +88,51 @@
       </tbody>
     </table>
 
-    @for( t of [ { title: 'Applications', rows: store.byApp() }, { title: 'Purposes', rows: store.byPurpose() },
-                 { title: 'Models', rows: store.byModel() } ]; track t.title ) {
-      <h2>{{ t.title }}</h2>
-      <div class="scroll">
-        <table class="table table-sm">
-          <thead>
-            <tr>
-              <th></th>
-              <th class="amount">Requests</th>
-              <th class="amount">Paid ones</th>
-              <th class="amount">Failed</th>
-              <th class="amount">Tokens in</th>
-              <th class="amount">Tokens out</th>
-              <th class="amount">Cost</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for( x of t.rows; track x.name ) {
-              <tr>
-                <td>
-                  @if( x.tier ) {
-                    <span class="tier-dot {{ x.tier }}"></span>
-                  }
-                  {{ x.name }}
-                </td>
-                <td class="amount">{{ count( x.requests ) }}</td>
-                <td class="amount">{{ count( x.paid ) }}</td>
-                <td class="amount">{{ count( x.failures ) }}</td>
-                <td class="amount">{{ count( x.tokensIn ) }}</td>
-                <td class="amount">{{ count( x.tokensOut ) }}</td>
-                <td class="amount">{{ dollars( x.cost ) }}</td>
-              </tr>
-            }
-            @empty {
-              <tr>
-                <td colspan="7">Nothing in this period</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
+    <div class="columns">
+      @for( t of [ { title: 'Applications', rows: store.byApp() }, { title: 'Purposes', rows: store.byPurpose() },
+                   { title: 'Models', rows: store.byModel() } ]; track t.title ) {
+        <section>
+          <h2>{{ t.title }}</h2>
+          <div class="scroll">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th class="amount">Requests</th>
+                  <th class="amount">Paid ones</th>
+                  <th class="amount">Failed</th>
+                  <th class="amount">Tokens in</th>
+                  <th class="amount">Tokens out</th>
+                  <th class="amount">Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for( x of t.rows; track x.name ) {
+                  <tr>
+                    <td>
+                      @if( x.tier ) {
+                        <span class="tier-dot {{ x.tier }}"></span>
+                      }
+                      {{ x.name }}
+                    </td>
+                    <td class="amount">{{ count( x.requests ) }}</td>
+                    <td class="amount">{{ count( x.paid ) }}</td>
+                    <td class="amount">{{ count( x.failures ) }}</td>
+                    <td class="amount">{{ count( x.tokensIn ) }}</td>
+                    <td class="amount">{{ count( x.tokensOut ) }}</td>
+                    <td class="amount">{{ dollars( x.cost ) }}</td>
+                  </tr>
+                }
+                @empty {
+                  <tr>
+                    <td colspan="7">Nothing in this period</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+    </div>
   }
 </div>

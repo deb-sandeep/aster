@@ -9,7 +9,6 @@ import { StorageStore } from '../state/storage.store' ;
   selector: 'storage-page',
   imports: [ AlertsDisplayComponent, ConfirmDialogComponent, PageTitleComponent, PageToolbarComponent, ToolbarActionComponent ],
   templateUrl: './storage-page.component.html',
-  styleUrl: './storage-page.component.css'
 } )
 export class StoragePageComponent implements OnInit {
 

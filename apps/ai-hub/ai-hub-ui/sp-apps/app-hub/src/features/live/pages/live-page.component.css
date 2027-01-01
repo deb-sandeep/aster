@@ -46,10 +46,13 @@
     font-size: 12px;
 }
 
-.columns {
-    display: grid;
-    grid-template-columns: repeat( auto-fit, minmax( 380px, 1fr ) );
-    gap: 0 30px;
+.amount {
+    min-width: 65px;
+}
+
+/* So that the columns stay where they are when a state changes */
+.state-column {
+    min-width: 260px;
 }
 
 .failed {
