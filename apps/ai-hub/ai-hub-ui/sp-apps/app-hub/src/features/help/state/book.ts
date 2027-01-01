@@ -1,5 +1,5 @@
 import { Marked, MarkedExtension, Token, TokenizerAndRendererExtension, Tokens } from 'marked' ;
-import { escaped, highlighted } from './highlight' ;
+import { escaped, highlighted } from '../../../shared/highlight' ;
 
 /** One page of the manual. */
 export interface Topic {

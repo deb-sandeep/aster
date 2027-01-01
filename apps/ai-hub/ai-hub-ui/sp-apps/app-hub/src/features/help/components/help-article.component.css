@@ -57,14 +57,6 @@ help-article pre code {
     background: none;
 }
 
-/* Colours of code: the classes come from highlight.js */
-help-article .hljs-literal { color: #7ab8f0; }
-help-article .hljs-string { color: #e0a98f; }
-help-article .hljs-number { color: #b5cea8; }
-help-article .hljs-built_in { color: #62d2b6; }
-help-article .hljs-attr,
-help-article .hljs-variable { color: #a5d8f7; }
-
 help-article .figure {
     display: block;
     max-width: 100%;

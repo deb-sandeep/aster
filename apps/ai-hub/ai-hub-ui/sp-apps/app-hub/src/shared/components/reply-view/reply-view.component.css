@@ -1,0 +1,110 @@
+reply-view {
+    display: block;
+    margin-bottom: 10px;
+}
+
+reply-view .views {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+reply-view .btn-group .btn + .btn {
+    margin-left: -1px;
+}
+
+reply-view .markdown,
+reply-view .raw {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #ddd;
+    background-color: white;
+    overflow-wrap: anywhere;
+}
+
+reply-view .raw {
+    white-space: pre-wrap;
+}
+
+reply-view .markdown {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+reply-view .markdown > :last-child {
+    margin-bottom: 0;
+}
+
+reply-view .markdown :is(h1, h2, h3, h4, h5, h6) {
+    margin: 14px 0 6px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+reply-view .markdown h1 {
+    font-size: 19px;
+}
+
+reply-view .markdown h2 {
+    font-size: 17px;
+}
+
+reply-view .markdown > :first-child {
+    margin-top: 0;
+}
+
+reply-view .markdown table {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 10px 0;
+    overflow-x: auto;
+}
+
+reply-view .markdown :is(th, td) {
+    max-width: none;
+    padding: 4px 10px;
+    border: 1px solid #ccc;
+    overflow-wrap: normal;
+}
+
+reply-view .markdown th {
+    background-color: #eee;
+}
+
+reply-view .markdown blockquote {
+    padding-left: 12px;
+    border-left: 3px solid #ccc;
+}
+
+reply-view .markdown code {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background-color: #eee;
+    color: inherit;
+}
+
+reply-view .code,
+reply-view .markdown pre {
+    margin-bottom: 10px;
+    padding: 12px;
+    border-radius: 4px;
+    background-color: #2d2d2d;
+    color: #f1f1f1;
+    overflow-x: auto;
+}
+
+reply-view .code code,
+reply-view .markdown pre code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: 13px;
+}
+
+/* Long texts in JSON are common, and a line has nowhere else to go */
+reply-view .code code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

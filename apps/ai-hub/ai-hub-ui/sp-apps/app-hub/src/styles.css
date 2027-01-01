@@ -165,3 +165,11 @@ modal-dialog .table td:last-child {
 .page-content .btn + .btn {
     margin-left: 5px;
 }
+
+/* Colours of code on a dark background: the classes come from highlight.js */
+.hljs-literal, .hljs-keyword, .hljs-tag, .hljs-name { color: #7ab8f0; }
+.hljs-string { color: #e0a98f; }
+.hljs-number { color: #b5cea8; }
+.hljs-built_in, .hljs-type, .hljs-title { color: #62d2b6; }
+.hljs-attr, .hljs-variable { color: #a5d8f7; }
+.hljs-comment { color: #9aa79a; }

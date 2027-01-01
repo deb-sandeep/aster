@@ -375,7 +375,13 @@ The page Try it sends a test request. It shows the answer, and how the hub selec
 
 ![Try it, with an answer that took three attempts](screenshots/try.png)
 
-The page shows the answer, the model, the duration and the cost. It also contains a link to the job in the audit. The table **How it got there** lists each attempt. The topic
+The hub recognizes the format of the answer and displays it accordingly. You can select another format above the answer:
+
+- **Markdown** displays headings, lists, tables and code as formatted text. For security, pictures are not loaded, and HTML appears as text.
+- **JSON** displays the answer with indentation and colors. This option is available only if the answer is valid JSON.
+- **Raw** displays the answer exactly as the model sent it.
+
+Below the answer, the page shows the model, the duration and the cost. It also contains a link to the job in the audit. The table **How it got there** lists each attempt. The topic
 [Reasons for a selection](routing.md#reasons-for-a-selection) explains the column **Chosen**.
 
 Note the following:

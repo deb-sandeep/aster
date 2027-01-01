@@ -67,8 +67,16 @@
 
   @if( store.answer(); as a ) {
     @if( a.state === 'DONE' || a.state === 'FAILED' || a.state === 'CANCELLED' ) {
-      <h2>{{ a.state === 'DONE' ? 'Answer' : 'No answer' }}</h2>
-      <pre>{{ a.text ?? a.failure?.reason ?? a.state }}</pre>
+      @if( a.text; as text ) {
+        <h2>Answer</h2>
+        @defer {
+          <reply-view [text]="text"></reply-view>
+        }
+      }
+      @else {
+        <h2>{{ a.state === 'DONE' ? 'The answer is empty' : 'No answer' }}</h2>
+        <pre>{{ a.failure?.reason ?? a.state }}</pre>
+      }
       <p>
         {{ a.model }} · {{ seconds( a.elapsedMs ?? null ) }} · {{ dollars( a.cost ?? null ) }} ·
         <a [routerLink]="[ '/audit', a.id ]">Job {{ a.id }}</a>

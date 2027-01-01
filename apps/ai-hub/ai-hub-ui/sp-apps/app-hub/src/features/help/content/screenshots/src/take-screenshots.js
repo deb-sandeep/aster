@@ -312,6 +312,7 @@ async page => {
   await p.locator( 'textarea' ).nth( 1 ).fill( '{ "type": "object", "required": [ "questions" ] }' ) ;
   await button( 'Ask' ).click() ;
   await heading( 'How it got there' ).waitFor() ;
+  await p.locator( 'reply-view' ).waitFor() ;
   await whole( 'try', 1200 ) ;
 
   await open( 'audit' ) ;

@@ -1,0 +1,43 @@
+<div class="views">
+  <div class="btn-group"
+       role="group"
+       aria-label="Format of the answer">
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            [class.active]="view() === 'MARKDOWN'"
+            [attr.aria-pressed]="view() === 'MARKDOWN'"
+            (click)="view.set( 'MARKDOWN' )">
+      Markdown
+    </button>
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            [class.active]="view() === 'JSON'"
+            [attr.aria-pressed]="view() === 'JSON'"
+            [disabled]="json() === null"
+            [title]="json() === null ? 'The answer is not valid JSON' : ''"
+            (click)="view.set( 'JSON' )">
+      JSON
+    </button>
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            [class.active]="view() === 'RAW'"
+            [attr.aria-pressed]="view() === 'RAW'"
+            (click)="view.set( 'RAW' )">
+      Raw
+    </button>
+  </div>
+  <span class="hint">Recognized as {{ guess() === 'JSON' ? 'JSON' : 'Markdown' }}</span>
+</div>
+
+@switch( view() ) {
+  @case( 'MARKDOWN' ) {
+    <div class="markdown"
+         [innerHTML]="markdownHtml()"></div>
+  }
+  @case( 'JSON' ) {
+    <pre class="code"><code [innerHTML]="jsonHtml()"></code></pre>
+  }
+  @default {
+    <pre class="raw">{{ text() }}</pre>
+  }
+}
