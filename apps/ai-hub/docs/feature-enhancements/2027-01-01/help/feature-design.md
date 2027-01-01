@@ -61,3 +61,4 @@ look at the result. If it reports `unknown` requests, a page asks for something 
 | 3 | 2027-01-01 | Icons and screenshots. The titles of a job's and an application's page have a space before the name |
 | 4 | 2027-01-01 | Rewritten in simpler, professional language, with more explanations |
 | 5 | 2027-01-01 | Tables are at most 800 pixels wide. New screenshots, since the tables of the hub's pages are as wide as their content |
+| 6 | 2027-01-01 | "What the hub does" begins with routing, its main function |

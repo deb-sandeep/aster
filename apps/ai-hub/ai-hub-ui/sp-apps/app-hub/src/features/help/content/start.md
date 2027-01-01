@@ -4,21 +4,32 @@ This part explains the purpose of the AI hub, the terms that it uses, and how to
 
 ## What the hub does
 
-The AI hub is a central service that gives your applications access to AI models.
+The AI hub routes requests from your applications to AI models. It selects the model according to the routing that is configured for the calling application.
 
-An application does not contact an AI model directly. It sends its request to the hub, together with an access key. The hub then performs these steps:
+This is the most important function of the hub. An application does not contact an AI model directly, and it does not need to know which model answers. It sends its request to the hub,
+together with an access key. The key identifies the application. The hub then applies the routing of this application.
 
-1. It selects a suitable model.
-2. It waits if the model is occupied.
-3. It sends the request to the model.
-4. It tries again, or selects another model, if the request fails.
-5. It returns the answer to the application.
+Each application has its own routing. An operator configures it on the page [:bi-key: Applications](/applications). The routing answers three questions:
 
-The hub provides the following functions:
+| Question | Configured with |
+|---|---|
+| Which models can receive a request first? | [Roots](pages.md#roots). A root is a named entry point, such as "classify". The application sends the name of a root with each request |
+| How does the application use each model? | [Models of an application](pages.md#models-of-an-application). Examples are the time limit and the number of tries |
+| Which model is used if a model fails or is unavailable? | [Fallbacks](pages.md#fallbacks). You can define different fallbacks for different types of failure |
+
+Example: two applications send a request at the same time.
+
+- The application "Finance" processes private data. Its routing contains only a local model. If this model is unavailable, the request waits.
+- The application "Flashcards" has a local model as its first choice. Its fallback is a free cloud model. If the local model is unavailable, the free model answers.
+
+You can change the routing at any time. You do not need to change the application.
+
+The part [How a model is chosen](routing.md#how-a-model-is-chosen) explains the routing rules in detail.
+
+In addition to routing, the hub provides the following functions:
 
 | Function | Description |
 |---|---|
-| **Model selection** | An application requests a [root](pages.md#roots), such as "classify". It does not request a specific model. You configure which models serve each root |
 | **Cost control** | You can configure local and free models as the first choice. Paid models are used only if you permit them. Their use is limited by a [budget](routing.md#budgets) |
 | **Limits** | The hub limits the number of parallel requests, requests per minute and requests per day. You can set limits for each gateway, model and application |
 | **Audit** | The hub stores every request and every reply in the [audit](pages.md#audit). If the hub cannot store a request, it does not send it |
