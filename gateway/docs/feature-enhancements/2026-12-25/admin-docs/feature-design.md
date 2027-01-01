@@ -46,6 +46,8 @@ Each topic starts with a summary of one line, without links.
 - **`marked`** turns Markdown into HTML. It is one small package without dependencies.
 - **The HTML is trusted**, unlike anything a user enters, because it is built in from this repository.
 - **Loaded only when opened**, about 90 kB, so the other admin pages stay as light as before.
+- **Back** and **Forward** in the toolbar go through the pages that were visited, like those of the browser. **Previous** and **Next** at the end of each page go
+  through the tree, in reading order.
 - On a phone, the contents take the place of the text, and a button switches between them.
 
 ## Revision log
@@ -64,3 +66,4 @@ Each topic starts with a summary of one line, without links.
 | 10  | 2026-12-25 | Contract: running other programs, and answering with a file |
 | 11  | 2026-12-25 | Architecture: plain HTTP leads to HTTPS |
 | 12  | 2026-12-25 | Contract: adding a new application's schema to home-backup |
+| 13  | 2027-01-01 | Back and Forward in the toolbar, Previous and Next at the end of each page. Gateway 1.5.3 |

@@ -3,14 +3,14 @@
   <toolbar-action name="Contents"
                   icon="list-nested"
                   (action)="showsContents.set( !showsContents() )"></toolbar-action>
-  <toolbar-action name="Previous"
+  <toolbar-action name="Back"
                   icon="arrow-left"
-                  [disabled]="!store.previous()"
-                  (action)="go( store.previous() )"></toolbar-action>
-  <toolbar-action name="Next"
+                  [disabled]="!canGoBack()"
+                  (action)="location.back()"></toolbar-action>
+  <toolbar-action name="Forward"
                   icon="arrow-right"
-                  [disabled]="!store.next()"
-                  (action)="go( store.next() )"></toolbar-action>
+                  [disabled]="!canGoForward()"
+                  (action)="location.forward()"></toolbar-action>
 </page-toolbar>
 
 <div class="docs"
@@ -70,6 +70,26 @@
           </tbody>
         </table>
       }
+
+      <footer>
+        @if( store.previous(); as previous ) {
+          <a rel="prev"
+             [routerLink]="[ '/docs', previous.id ]">
+            <small>Previous</small>
+            <i class="bi bi-arrow-left"></i>
+            {{ previous.title }}
+          </a>
+        }
+        @if( store.next(); as next ) {
+          <a class="next"
+             rel="next"
+             [routerLink]="[ '/docs', next.id ]">
+            <small>Next</small>
+            {{ next.title }}
+            <i class="bi bi-arrow-right"></i>
+          </a>
+        }
+      </footer>
     }
     @else {
       <p>This page doesn't exist. Choose another one from the contents.</p>

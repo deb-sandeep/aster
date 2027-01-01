@@ -1,11 +1,11 @@
+import { Location } from '@angular/common' ;
 import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core' ;
 import { toSignal } from '@angular/core/rxjs-interop' ;
-import { ActivatedRoute, Router, RouterLink } from '@angular/router' ;
+import { ActivatedRoute, RouterLink } from '@angular/router' ;
 import { PageTitleComponent, PageToolbarComponent,
          ToolbarActionComponent } from '@aster/client-core' ;
 import { DocArticleComponent } from '../components/doc-article.component' ;
 import { DocTreeComponent } from '../components/doc-tree.component' ;
-import { Topic } from '../state/book' ;
 import { DocsStore } from '../state/docs.store' ;
 
 // As in the CSS
@@ -20,7 +20,7 @@ const WIDE = '(min-width: 701px)' ;
 } )
 export class DocsPageComponent {
 
-  private router = inject( Router ) ;
+  protected location = inject( Location ) ;
   protected store = inject( DocsStore ) ;
 
   private params = toSignal( inject( ActivatedRoute ).paramMap, { requireSync: true } ) ;
@@ -28,21 +28,23 @@ export class DocsPageComponent {
 
   protected showsContents = signal( matchMedia( WIDE ).matches ) ;
 
+  // Through what was visited, unlike the links at the end of a page
+  protected canGoBack = signal( false ) ;
+  protected canGoForward = signal( false ) ;
+
   constructor() {
     effect( () => {
       this.store.open( this.params().get( 'topic' ) ?? '' ) ;
+      // A browser that can't tell gets buttons that may do nothing
+      const history = window.navigation as Navigation | undefined ;
+      this.canGoBack.set( history?.canGoBack ?? true ) ;
+      this.canGoForward.set( history?.canGoForward ?? true ) ;
       this.article().nativeElement.scrollTop = 0 ;
       // On a phone, the contents are in place of the text
       if( !matchMedia( WIDE ).matches ) {
         this.showsContents.set( false ) ;
       }
     } ) ;
-  }
-
-  protected go( topic:Topic | null ) {
-    if( topic ) {
-      this.router.navigate( [ '/docs', topic.id ] ) ;
-    }
   }
 
   protected valueOf( event:Event ):string {
