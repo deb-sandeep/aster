@@ -31,7 +31,6 @@ export class FormDialogComponent implements OnInit {
   value = input.required<FormValue>() ;
   action = input( 'Save' ) ;
   width = input( 560 ) ;
-  height = input( 520 ) ;
   // Does the saving. What it throws is shown, and the dialog stays open
   save = input.required<( value:FormValue ) => Promise<void>>() ;
 
@@ -72,7 +71,7 @@ export class FormDialogComponent implements OnInit {
       this.closed.emit() ;
     }
     catch( e ) {
-      this.messages.set( [ `ERROR: ${e}` ] ) ;
+      this.messages.set( [ `ERROR: ${e instanceof Error ? e.message : e}` ] ) ;
     }
     finally {
       this.isSaving = false ;

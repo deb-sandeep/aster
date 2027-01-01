@@ -1,6 +1,5 @@
 <modal-dialog [title]="title()"
               [width]="width()"
-              [height]="height()"
               [show]="true"
               [(messages)]="messages"
               (hide)="closed.emit()"
@@ -46,7 +45,6 @@
           <label>
             {{ f.label }}
             <textarea class="form-control form-control-sm json"
-                      rows="18"
                       spellcheck="false"
                       [value]="current()[ f.name ]"
                       (input)="set( f.name, textOf( $event ) )"></textarea>

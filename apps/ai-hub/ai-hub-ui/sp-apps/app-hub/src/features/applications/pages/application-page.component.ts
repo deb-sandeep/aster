@@ -360,7 +360,7 @@ export class ApplicationPageComponent implements OnInit {
   protected editJson() {
     this.form.set( {
       title: 'Routing as JSON',
-      width: 760,
+      width: 1100,
       fields: [ {
         name: 'json',
         label: 'Roots and models',

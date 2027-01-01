@@ -35,7 +35,11 @@
     font-size: 12px;
 }
 
+/* As high as the window allows, next to the rest of the dialog */
 .fields .json {
+    height: max(200px, 100dvh - 175px);
+    resize: none;
+    white-space: pre;
     font-family: monospace;
     font-size: 12px;
 }

@@ -67,7 +67,8 @@
     opacity: 0.5;
 }
 
-.page-content td {
+.page-content td,
+modal-dialog td {
     vertical-align: middle;
 }
 
@@ -76,6 +77,10 @@
 modal-dialog .table {
     width: auto;
     max-width: 100%;
+}
+
+modal-dialog .table {
+    margin-bottom: 5px;
 }
 
 .page-content .table th,
@@ -90,7 +95,8 @@ modal-dialog .table td {
 }
 
 .page-content .table th:last-child,
-.page-content .table td:last-child {
+.page-content .table td:last-child,
+modal-dialog .table td:last-child {
     padding-right: 6px;
 }
 

@@ -400,7 +400,7 @@ export class ModelsPageComponent implements OnInit {
   protected editJson() {
     this.form.set( {
       title: 'Gateways and models as JSON',
-      width: 760,
+      width: 1100,
       fields: [ {
         name: 'json',
         label: 'Keys of gateways are not in it',

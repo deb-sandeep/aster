@@ -8,11 +8,10 @@ import { ModalDialogComponent } from '@aster/client-core' ;
   template: `
     <modal-dialog [title]="title()"
                   [width]="400"
-                  [height]="190"
                   [show]="true"
                   (hide)="closed.emit()"
                   (confirm)="confirmed.emit()">
-      <p>{{ text() }}</p>
+      <p class="my-1">{{ text() }}</p>
       <span confirm-btn-text>{{ action() }}</span>
     </modal-dialog>
   `

@@ -289,10 +289,8 @@ async page => {
   const heading = text => p.locator( 'h2', { hasText: new RegExp( `^\\s*${text}` ) } ).first() ;
   const button = ( text, within = p ) => within.locator( 'button', { hasText: new RegExp( `^\\s*${text}` ) } ).first() ;
   const dialog = async name => {
+    // High enough for all of a long form
     await p.setViewportSize( { width: 1180, height: 2400 } ) ;
-    // All of a long form, which scrolls on a real screen
-    await p.addStyleTag( { content: '.dialog-container { height: auto !important ; max-height: none !important ; }' +
-                                    '.dialog-body { flex: none !important ; height: auto !important ; max-height: none !important ; overflow: visible !important ; }' } ) ;
     await p.waitForTimeout( 400 ) ;
     await p.locator( '.dialog-container' ).first().screenshot( { path: `${FOLDER}${name}.png` } ) ;
     taken.push( name ) ;
