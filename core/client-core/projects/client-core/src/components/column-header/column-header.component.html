@@ -1,0 +1,84 @@
+<button type="button"
+        class="sort"
+        title="Sort"
+        (click)="table().toggleSort( column() )">
+  {{ label() }}
+  <i class="bi"
+     [class.bi-caret-up-fill]="direction() === 'ascending'"
+     [class.bi-caret-down-fill]="direction() === 'descending'"></i>
+</button>
+<button #opener
+        type="button"
+        class="opener"
+        title="Filter"
+        [class.active]="isFiltered()"
+        [attr.aria-label]="'Filter ' + label() + ( isFiltered() ? ', active' : '' )"
+        [attr.popovertarget]="id">
+  <i class="bi"
+     [class.bi-funnel]="!isFiltered()"
+     [class.bi-funnel-fill]="isFiltered()"></i>
+</button>
+
+<div #panel
+     popover="auto"
+     class="panel"
+     role="dialog"
+     [id]="id"
+     [attr.aria-label]="'Filter ' + label()"
+     (beforetoggle)="place( $event )"
+     (toggle)="focusFirst( $event )"
+     (keydown.enter)="closeFromInput( $event )"
+     (keydown.escape)="$event.stopPropagation()">
+  @switch( definition().kind ) {
+    @case( 'text' ) {
+      <label>
+        {{ label() }} contains
+        <input class="form-control form-control-sm"
+               [value]="filter().text ?? ''"
+               (input)="change( { text: textOf( $event ) } )">
+      </label>
+    }
+    @case( 'choice' ) {
+      <div class="choices">
+        @for( c of table().choicesOf( column() ); track c.id ) {
+          <label>
+            <input type="checkbox"
+                   [checked]="filter().choices?.includes( c.id ) ?? false"
+                   (change)="choose( c.id, isChecked( $event ) )">
+            {{ c.label }}
+          </label>
+        }
+        @empty {
+          No values
+        }
+      </div>
+    }
+    @default {
+      @let unit = definition().unit ? ', ' + definition().unit : '' ;
+
+      <label>
+        From{{ unit }}
+        <input class="form-control form-control-sm"
+               step="any"
+               [type]="definition().kind"
+               [value]="filter().from ?? ''"
+               (input)="change( { from: textOf( $event ) } )">
+      </label>
+      <label>
+        To{{ unit }}
+        <input class="form-control form-control-sm"
+               step="any"
+               [type]="definition().kind"
+               [value]="filter().to ?? ''"
+               (input)="change( { to: textOf( $event ) } )">
+      </label>
+    }
+  }
+
+  <button type="button"
+          class="btn btn-sm btn-outline-secondary"
+          [disabled]="!isFiltered()"
+          (click)="clear()">
+    Clear
+  </button>
+</div>

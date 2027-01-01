@@ -3,6 +3,7 @@ import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular
 import { ActivatedRoute, Route } from '@angular/router' ;
 import { Alert } from '../components/alerts-display/alert.service' ;
 import { AlertsDisplayComponent } from '../components/alerts-display/alerts-display.component' ;
+import { ColumnHeaderComponent } from '../components/column-header/column-header.component' ;
 import { ModalDialogComponent } from '../components/modal-dialog/modal-dialog.component' ;
 import { PageTitleComponent } from '../components/page-title/page-title.component' ;
 import { PageToolbarComponent } from '../components/page-toolbar/page-toolbar.component' ;
@@ -10,7 +11,7 @@ import { ToolbarActionComponent } from '../components/toolbar-action/toolbar-act
 import { DurationPipe } from '../pipes/duration.pipe' ;
 import { SessionService } from '../session/session.service' ;
 import { JobResult, JobRun } from './job-api.service' ;
-import { countRuns, isRunning, JobsStore } from './jobs.store' ;
+import { countRuns, durationOf, isRunning, JobsStore, scheduleOf, starterOf } from './jobs.store' ;
 
 type DeleteChoice = 'selected' | 'found' ;
 
@@ -40,8 +41,9 @@ export function jobsRoute( path = 'jobs', actionRole?:string ):Route {
 
 @Component( {
   selector: 'jobs-page',
-  imports: [ AlertsDisplayComponent, DatePipe, DurationPipe, ModalDialogComponent,
-             PageTitleComponent, PageToolbarComponent, ToolbarActionComponent ],
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, DatePipe, DurationPipe,
+             ModalDialogComponent, PageTitleComponent, PageToolbarComponent,
+             ToolbarActionComponent ],
   templateUrl: './jobs-page.component.html',
   styleUrl: './jobs-page.component.css'
 } )
@@ -50,6 +52,9 @@ export class JobsPageComponent implements OnInit, OnDestroy {
   protected store = inject( JobsStore ) ;
   protected isRunning = isRunning ;
   protected countRuns = countRuns ;
+  protected durationOf = durationOf ;
+  protected scheduleOf = scheduleOf ;
+  protected starterOf = starterOf ;
 
   private session = inject( SessionService ) ;
   private actionRole:string | undefined = inject( ActivatedRoute ).snapshot.data[ 'actionRole' ] ;
@@ -65,7 +70,7 @@ export class JobsPageComponent implements OnInit, OnDestroy {
       return `Delete the selected ${countRuns( this.store.selectedIds().size )}?` ;
     }
     const found = countRuns( this.store.runPage().totalRuns ) ;
-    return this.store.isFiltered() ? `Delete what was found, ${found}?`
+    return this.store.isFoundFiltered() ? `Delete what was found, ${found}?`
                                    : `Delete the whole history, ${found}?` ;
   } ) ;
 
@@ -81,16 +86,8 @@ export class JobsPageComponent implements OnInit, OnDestroy {
     return RESULT_ICONS[ result ] ;
   }
 
-  protected durationOf( run:JobRun ):number | null {
-    return run.endedAt ? Date.parse( run.endedAt ) - Date.parse( run.startedAt ) : null ;
-  }
-
   protected firstLine( text:string | null ):string {
     return text?.split( '\n', 1 )[ 0 ] ?? '' ;
-  }
-
-  protected valueOf( event:Event ):string {
-    return ( event.target as HTMLInputElement | HTMLSelectElement ).value ;
   }
 
   protected async confirmDelete() {

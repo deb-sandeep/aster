@@ -21,17 +21,29 @@
   <table class="table table-sm table-hover jobs">
     <thead>
       <tr>
-        <th></th>
-        <th>Job</th>
-        <th>Description</th>
-        <th>Schedule</th>
-        <th>Last run</th>
-        <th>Next run</th>
+        <th column="result"
+            label="Result"
+            [table]="store.jobTable"></th>
+        <th column="name"
+            label="Job"
+            [table]="store.jobTable"></th>
+        <th column="description"
+            label="Description"
+            [table]="store.jobTable"></th>
+        <th column="schedule"
+            label="Schedule"
+            [table]="store.jobTable"></th>
+        <th column="lastRun"
+            label="Last run"
+            [table]="store.jobTable"></th>
+        <th column="nextRun"
+            label="Next run"
+            [table]="store.jobTable"></th>
         <th></th>
       </tr>
     </thead>
     <tbody>
-      @for( job of store.jobs(); track job.name ) {
+      @for( job of store.jobTable.rows(); track job.name ) {
         <tr [class.inactive]="!job.active">
           <td class="icon">
             @if( job.lastRun; as run ) {
@@ -43,7 +55,7 @@
           </td>
           <td>{{ job.name }}</td>
           <td>{{ job.description }}</td>
-          <td>{{ !job.active ? 'Inactive' : job.schedule ?? 'On request' }}</td>
+          <td>{{ scheduleOf( job ) }}</td>
           <td>{{ job.lastRun?.startedAt | date:'d MMM, HH:mm:ss' }}</td>
           <td>{{ job.nextRun | date:'d MMM, HH:mm:ss' }}</td>
           <td class="actions">
@@ -58,53 +70,25 @@
       }
       @empty {
         <tr>
-          <td colspan="7">This application has no jobs.</td>
+          <td colspan="7">{{ store.jobs().length ? 'Nothing matches the filters' : 'This application has no jobs' }}</td>
         </tr>
       }
     </tbody>
   </table>
 
-  <div class="filter">
-    <select aria-label="Job"
-            [value]="store.filter().job ?? ''"
-            (change)="store.setFilter( { job: valueOf( $event ) } )">
-      <option value="">All jobs</option>
-      @for( job of store.jobs(); track job.name ) {
-        <option [value]="job.name">{{ job.name }}</option>
-      }
-    </select>
-    <select aria-label="Result"
-            [value]="store.filter().result ?? ''"
-            (change)="store.setFilter( { result: valueOf( $event ) } )">
-      <option value="">Any result</option>
-      <option value="SUCCESS">Success</option>
-      <option value="FAILURE">Failure</option>
-      <option value="RUNNING">Running</option>
-    </select>
-    <label>
-      From
-      <input type="date"
-             [value]="store.filter().from ?? ''"
-             (change)="store.setFilter( { from: valueOf( $event ) } )">
-    </label>
-    <label>
-      To
-      <input type="date"
-             [value]="store.filter().to ?? ''"
-             (change)="store.setFilter( { to: valueOf( $event ) } )">
-    </label>
+  <div class="found">
+    @let page = store.runPage() ;
+    {{ countRuns( page.totalRuns ) }}
 
-    @if( store.isFiltered() ) {
+    @if( store.runTable.isFiltered() ) {
       <button type="button"
               class="btn btn-sm btn-secondary"
-              (click)="store.clearFilter()">
-        Clear
+              (click)="store.runTable.clearFilters()">
+        Show all
       </button>
     }
 
-    @let page = store.runPage() ;
-    <span class="paging">
-      {{ countRuns( page.totalRuns ) }}
+    <span>
       @if( page.totalPages > 1 ) {
         <button type="button"
                 class="btn btn-sm btn-secondary bi-chevron-left"
@@ -131,12 +115,24 @@
                  [disabled]="store.deletableIds().length === 0"
                  (change)="store.toggleAll()">
         </th>
-        <th class="icon"></th>
-        <th>Started</th>
-        <th>Job</th>
-        <th>Duration</th>
-        <th>Started by</th>
-        <th>Remarks</th>
+        <th column="result"
+            label="Result"
+            [table]="store.runTable"></th>
+        <th column="started"
+            label="Started"
+            [table]="store.runTable"></th>
+        <th column="job"
+            label="Job"
+            [table]="store.runTable"></th>
+        <th column="duration"
+            label="Duration"
+            [table]="store.runTable"></th>
+        <th column="startedBy"
+            label="Started by"
+            [table]="store.runTable"></th>
+        <th column="remarks"
+            label="Remarks"
+            [table]="store.runTable"></th>
       </tr>
     </thead>
     <tbody>
@@ -162,7 +158,7 @@
               {{ millis | duration }}
             }
           </td>
-          <td>{{ run.trigger === 'MANUAL' ? run.triggeredBy : 'Schedule' }}</td>
+          <td>{{ starterOf( run ) }}</td>
           <td class="remarks">
             @if( run.result !== 'RUNNING' ) {
               <button type="button"

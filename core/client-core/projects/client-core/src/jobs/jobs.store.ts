@@ -1,6 +1,8 @@
 import { computed, inject, Injectable, signal } from '@angular/core' ;
 import { Alert } from '../components/alerts-display/alert.service' ;
-import { JobApiService, JobInfo, JobRun, JobRunFilter, JobRunPage } from './job-api.service' ;
+import { choiceColumn, dateColumn, numberColumn, numberOf, SearchHead, startOf, TableView,
+         textColumn } from '../components/column-header/table-view' ;
+import { JobApiService, JobInfo, JobRun, JobResult, JobRunFilter, JobRunPage } from './job-api.service' ;
 
 const PAGE_SIZE = 25 ;
 const REFRESH_MS = 2000 ;
@@ -11,6 +13,14 @@ const NO_RUNS:JobRunPage = {
   totalRuns: 0,
 } ;
 
+export const RESULT_LABELS:Record<JobResult, string> = {
+  RUNNING: 'Running',
+  SUCCESS: 'Success',
+  FAILURE: 'Failure',
+} ;
+
+const labelOf = ( result:string ) => RESULT_LABELS[ result as JobResult ] ;
+
 @Injectable()
 export class JobsStore {
 
@@ -18,12 +28,42 @@ export class JobsStore {
   private alerts = inject( Alert.AlertService ) ;
 
   readonly jobs = signal<JobInfo[]>( [] ) ;
-  readonly filter = signal<JobRunFilter>( {} ) ;
   readonly runPage = signal<JobRunPage>( NO_RUNS ) ;
   readonly selectedIds = signal<ReadonlySet<number>>( new Set() ) ;
 
   readonly runs = computed( () => this.runPage().runs ) ;
-  readonly isFiltered = computed( () => Object.values( this.filter() ).some( v => !!v ) ) ;
+
+  readonly jobTable = new TableView<JobInfo>( () => this.jobs(), {
+    result: choiceColumn( j => j.lastRun?.result, labelOf ),
+    name: textColumn( j => j.name ),
+    description: textColumn( j => j.description ),
+    schedule: textColumn( j => scheduleOf( j ) ),
+    lastRun: dateColumn( j => j.lastRun?.startedAt ),
+    nextRun: dateColumn( j => j.nextRun ),
+  } ) ;
+
+  readonly runTable = new SearchHead<JobRun>( {
+    result: choiceColumn( r => r.result ),
+    started: dateColumn( r => r.startedAt ),
+    job: choiceColumn( r => r.jobName ),
+    duration: numberColumn( durationOf, 'seconds', 1000 ),
+    startedBy: textColumn( starterOf ),
+    remarks: textColumn( r => r.remarks ),
+  }, {
+    result: () => Object.entries( RESULT_LABELS ).map( ( [ id, label ] ) => ( {
+      id,
+      label,
+    } ) ),
+    job: () => this.jobs().map( j => ( {
+      id: j.name,
+      label: j.name,
+    } ) ),
+  }, () => this.goToPage( 0 ) ) ;
+
+  // What the runs on the page were found with. A newer one may be on its way, but
+  // whoever deletes all that was found means these.
+  private foundWith = signal<JobRunFilter>( {} ) ;
+  readonly isFoundFiltered = computed( () => Object.keys( this.foundWith() ).length > 0 ) ;
 
   // A run in progress can't be deleted
   readonly deletableIds = computed(
@@ -44,17 +84,7 @@ export class JobsStore {
   close() {
     this.isOpen = false ;
     clearTimeout( this.timer ) ;
-  }
-
-  setFilter( change:JobRunFilter ):Promise<void> {
-    this.filter.update( f => ( { ...f, ...change } ) ) ;
-    this.selectedIds.set( new Set() ) ;
-    return this.load( 0 ) ;
-  }
-
-  clearFilter():Promise<void> {
-    this.filter.set( {} ) ;
-    return this.setFilter( {} ) ;
+    this.runTable.close() ;
   }
 
   goToPage( page:number ):Promise<void> {
@@ -66,10 +96,11 @@ export class JobsStore {
   async load( page = this.runPage().page ):Promise<void> {
     clearTimeout( this.timer ) ;
     const thisLoad = ++this.lastLoad ;
+    const filter = this.runFilter() ;
     try {
       const [ jobs, runPage ] = await Promise.all( [
         this.api.getJobs(),
-        this.api.searchRuns( this.filter(), page, PAGE_SIZE ),
+        this.api.searchRuns( filter, this.runTable.sort(), page, PAGE_SIZE ),
       ] ) ;
       // A later request has overtaken this one
       if( thisLoad !== this.lastLoad ) return ;
@@ -80,6 +111,7 @@ export class JobsStore {
       }
       this.jobs.set( jobs ) ;
       this.runPage.set( runPage ) ;
+      this.foundWith.set( filter ) ;
       if( this.isOpen && jobs.some( isRunning ) ) {
         this.timer = setTimeout( () => this.load(), REFRESH_MS ) ;
       }
@@ -120,7 +152,23 @@ export class JobsStore {
   }
 
   deleteAllFound():Promise<void> {
-    return this.delete( this.filter() ) ;
+    return this.delete( this.foundWith() ) ;
+  }
+
+  // Empty if nothing is filtered
+  private runFilter():JobRunFilter {
+    if( !this.runTable.isFiltered() ) return {} ;
+    const { result, started, job, duration, startedBy, remarks } = this.runTable.filters() ;
+    return {
+      results: result?.choices,
+      jobs: job?.choices,
+      startedBy: startedBy?.text,
+      remarks: remarks?.text,
+      from: startOf( started?.from ),
+      to: startOf( started?.to, 1 ),
+      minMillis: numberOf( duration?.from, 1000 ),
+      maxMillis: numberOf( duration?.to, 1000 ),
+    } ;
   }
 
   private async delete( filter:JobRunFilter ):Promise<void> {
@@ -142,4 +190,16 @@ export function countRuns( n:number ):string {
 
 export function isRunning( job:JobInfo ):boolean {
   return job.lastRun?.result === 'RUNNING' ;
+}
+
+export function scheduleOf( job:JobInfo ):string {
+  return !job.active ? 'Inactive' : job.schedule ?? 'On request' ;
+}
+
+export function starterOf( run:JobRun ):string | null {
+  return run.trigger === 'MANUAL' ? run.triggeredBy : 'Schedule' ;
+}
+
+export function durationOf( run:JobRun ):number | null {
+  return run.endedAt ? Date.parse( run.endedAt ) - Date.parse( run.startedAt ) : null ;
 }

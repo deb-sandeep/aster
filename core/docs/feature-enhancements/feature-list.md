@@ -19,6 +19,7 @@ Errors, logging, the current user, database setup, settings, client data, jobs a
 | 2026-12-25 | **Exported tiles** in the manifest, and orderly shutdown. | [api-changes](2026-12-25/admin-pages/api-changes.md) |
 | 2026-12-26 | **Alerts**, server core 1.3.0. An application reports a problem, and when it is over. | [api-changes](2026-12-26/alerts/api-changes.md) |
 | 2026-12-26 | **Mails**, server core 1.4.0. An application sends a mail without knowing the mail server. | [api-changes](2026-12-26/mail-service/api-changes.md) |
+| 2027-01-01 | **Lists that sort and filter**, server core 1.5.0. `ListConditions`, and the history of jobs. | [feature-design](2027-01-01/table-controls/feature-design.md), [api-changes](2027-01-01/table-controls/api-changes.md) |
 
 ## Client core
 
@@ -28,6 +29,7 @@ The application shell, components, API access, login state, client data, jobs pa
 |------|-------------|-------|
 | 2026-12-24 | **Foundation.** `lib-core` moved to the current Angular version, plus the shell. | [feature-design](2026-12-24/client-core-foundation/feature-design.md), [implementation-plan](2026-12-24/client-core-foundation/implementation-plan.md), [api-changes](2026-12-24/client-core-foundation/api-changes.md) |
 | 2026-12-26 | **A bell in the header**, client core 1.5.0, with the unread alerts. | [api-changes](2026-12-26/alerts/api-changes.md) |
+| 2027-01-01 | **Tables that sort and filter**, client core 1.6.0. Headers for every table, also on the jobs page. | [feature-design](2027-01-01/table-controls/feature-design.md), [api-changes](2027-01-01/table-controls/api-changes.md) |
 
 ## Deployment
 

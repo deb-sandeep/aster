@@ -6,6 +6,7 @@ import com.sandy.aster.core.job.JobManager;
 import com.sandy.aster.core.job.JobRunVO;
 import com.sandy.aster.core.job.internal.JobHistory.RunFilter;
 import com.sandy.aster.core.job.internal.JobHistory.RunPage;
+import com.sandy.aster.core.job.internal.JobHistory.RunSort;
 import com.sandy.aster.core.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,10 +55,12 @@ public class JobAPIs {
 
     @GetMapping( "/Run" )
     public ResponseEntity<AR<RunPage>> searchRuns( RunFilter filter,
+                                                   @RequestParam( required = false ) RunSort sort,
+                                                   @RequestParam( defaultValue = "false" ) boolean descending,
                                                    @RequestParam( defaultValue = "0" ) int page,
                                                    @RequestParam( defaultValue = "50" ) int size ) {
         currentUser.requireLogin() ;
-        return AR.success( history.search( filter, page, size ) ) ;
+        return AR.success( history.search( filter, sort, descending, page, size ) ) ;
     }
 
     /** Deletes every matching run that has finished, and returns how many. */

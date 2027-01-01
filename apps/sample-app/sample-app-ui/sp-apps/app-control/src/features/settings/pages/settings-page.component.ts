@@ -1,12 +1,13 @@
 import { Component, inject, OnInit } from '@angular/core' ;
-import { AlertsDisplayComponent, EditableInputComponent, PageTitleComponent,
-         PageToolbarComponent, SessionService, ToolbarActionComponent } from '@aster/client-core' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent, EditableInputComponent,
+         PageTitleComponent, PageToolbarComponent, SessionService,
+         ToolbarActionComponent } from '@aster/client-core' ;
 import { SettingsStore } from '../state/settings.store' ;
 
 @Component( {
   selector: 'settings-page',
-  imports: [ AlertsDisplayComponent, EditableInputComponent, PageTitleComponent,
-             PageToolbarComponent, ToolbarActionComponent ],
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, EditableInputComponent,
+             PageTitleComponent, PageToolbarComponent, ToolbarActionComponent ],
   templateUrl: './settings-page.component.html',
   styleUrl: './settings-page.component.css'
 } )

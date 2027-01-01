@@ -1,3 +1,13 @@
+/* As wide as its content, so that a row is easy to follow on a wide screen */
+.table {
+    width: auto;
+}
+
+.table th:not( .icon, :last-child ),
+.table td:not( .icon, :last-child ) {
+    padding-right: 25px;
+}
+
 .icon {
     width: 30px;
     text-align: center;
@@ -12,20 +22,16 @@
 }
 
 .jobs .btn,
-.filter .btn {
+.found .btn {
     padding: 1px 8px;
     font-size: 12px;
 }
 
-.filter {
+.found {
     display: flex;
     align-items: center;
     gap: 10px;
     margin: 20px 0 8px 0;
-}
-
-.paging {
-    margin-left: auto;
 }
 
 .remarks {

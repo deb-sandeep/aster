@@ -41,21 +41,29 @@
   <table class="table table-sm table-hover notes">
     <thead>
       <tr>
-        <th>Note</th>
-        <th>Author</th>
-        <th>Added</th>
-        <th></th>
+        <th column="text"
+            label="Note"
+            [table]="store.table"></th>
+        <th column="author"
+            label="Author"
+            [table]="store.table"></th>
+        <th column="added"
+            label="Added"
+            [table]="store.table"></th>
+        <th column="done"
+            label="Done"
+            [table]="store.table"></th>
       </tr>
     </thead>
     <tbody>
-      @for( note of store.shownNotes(); track note.id ) {
+      @for( note of store.table.rows(); track note.id ) {
         <tr [class.done]="note.done">
           <td class="text">{{ note.text }}</td>
           <td>{{ note.author }}</td>
           <td>{{ note.createdAt | date:'d MMM, HH:mm' }}</td>
-          <td class="action">
+          <td>
             @if( note.done ) {
-              Done {{ note.doneAt | date:'d MMM, HH:mm' }}
+              {{ note.doneAt | date:'d MMM, HH:mm' }}
             }
             @else {
               <button type="button"
@@ -69,7 +77,7 @@
       }
       @empty {
         <tr>
-          <td colspan="4">No notes.</td>
+          <td colspan="4">{{ store.table.isFiltered() ? 'Nothing matches the filters' : 'No notes' }}</td>
         </tr>
       }
     </tbody>

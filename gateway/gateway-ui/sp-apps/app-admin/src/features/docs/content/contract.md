@@ -414,7 +414,7 @@ One parent, one dependency, and three settings that matter.
 <parent>
     <groupId>com.sandy.aster</groupId>
     <artifactId>aster-parent</artifactId>
-    <version>1.3.0</version>
+    <version>1.5.0</version>
     <relativePath/>
 </parent>
 
@@ -422,7 +422,7 @@ One parent, one dependency, and three settings that matter.
 <version>1.0.0</version>
 
 <properties>
-    <server-core.version>1.3.0</server-core.version>
+    <server-core.version>1.5.0</server-core.version>
     <!-- The same code gives the same jar, so a UI-only release needs no restart -->
     <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
 </properties>
@@ -983,7 +983,7 @@ What `package.json` and `angular.json` need for Aster.
     "build": "ng build app-board && ng build app-control"
   },
   "dependencies": {
-    "@aster/client-core": "file:../../../core/client-core/releases/aster-client-core-1.5.0.tgz"
+    "@aster/client-core": "file:../../../core/client-core/releases/aster-client-core-1.6.0.tgz"
   }
 }
 ```
@@ -1071,8 +1071,15 @@ export class NotesStore {
   private notes = signal<Note[]>( [] ) ;
 
   readonly hideDone = signal( false ) ;
-  readonly shownNotes = computed(
+  private shownNotes = computed(
     () => this.hideDone() ? this.notes().filter( n => !n.done ) : this.notes() ) ;
+
+  readonly table = new TableView<Note>( () => this.shownNotes(), {
+    text: textColumn( n => n.text ),
+    author: choiceColumn( n => n.author ),
+    added: dateColumn( n => n.createdAt ),
+    done: dateColumn( n => n.doneAt ),
+  } ) ;
 
   async markDone( note:Note ):Promise<void> {
     try {
@@ -1106,6 +1113,68 @@ export class NotesStore {
 ```
 
 `page-title` shows the `title` of the route.
+
+### Tables
+
+Every table can be sorted and filtered in its column headers, which come from client core 1.6.0.
+
+Describe the columns in the store, as `table` in [the store above](#a-page-and-its-store). The template takes the headers and the rows from it:
+
+```xml
+<table class="table table-sm table-hover notes">
+  <thead>
+    <tr>
+      <th column="text"
+          label="Note"
+          [table]="store.table"></th>
+      <th column="author"
+          label="Author"
+          [table]="store.table"></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for( note of store.table.rows(); track note.id ) {
+      ...
+    }
+    @empty {
+      <tr>
+        <td colspan="4">{{ store.table.isFiltered() ? 'Nothing matches the filters' : 'No notes' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+```
+
+Import `ColumnHeaderComponent` in the page. A click on a name sorts up, then down, then not at all. The funnel opens the filter:
+
+| Function | For | Filter |
+|---|---|---|
+| `textColumn` | Texts | Any part of the text. A second function gives the text to search, if it isn't the value |
+| `choiceColumn` | A few different values | A list to choose from. A second function gives the label of a value |
+| `numberColumn` | Numbers | Lowest and highest. Takes a unit and what to multiply by, such as `'seconds', 1000` for milliseconds |
+| `dateColumn` | ISO times | First and last day, in the browser's time zone |
+
+- Return the value to sort by, and not a formatted text. Empty values come last in both directions.
+- Make the table as wide as its content, with `width: auto`. A row is hard to follow across a wide screen.
+- **If the rows come in pages,** the browser can't sort them. Use `SearchHead` instead of `TableView`. It calls a function shortly after each change, which reads `sort()` and `filters()` and
+  asks the server. History in Admin is an example.
+- On the server, `ListConditions` of server core 1.5.0 makes the conditions and the order for such a list:
+
+```java
+Specification<AuditEntry> matching = ( entry, query, cb ) -> {
+    ListConditions conditions = new ListConditions( cb )
+            .contains( entry.get( "target" ), f.target() )
+            .oneOf( entry.get( "result" ), f.result() )
+            .before( entry.<Instant>get( "at" ), f.to() ) ;
+    conditions.sort( query, sort == null ? null : switch( sort ) {
+        case TIME   -> entry.get( "at" ) ;
+        case TARGET -> entry.get( "target" ) ;
+    }, descending, entry.get( "id" ) ) ;
+    return conditions.toPredicate() ;
+} ;
+```
+
+- Let the request name one of an `enum`, as here, and never a column of the database.
 
 ### Calling the server
 
@@ -1442,6 +1511,7 @@ Taken when the application wants them.
 - Raise `aster-parent` and `server-core` together in `pom.xml`, or the file name of client core in `package.json`. Test, and deploy as usual.
 - A new middle number only adds. A new first number can need changes: they are in the `api-changes.md` files under `core/docs/feature-enhancements/`.
 - Nothing forces an update, except a serious security fix.
+- Client core 1.6.0 needs server core 1.5.0 if the application has the jobs page. With an older one, that page can't sort its history, and ignores some of the filters.
 
 ### A new version of the contract
 

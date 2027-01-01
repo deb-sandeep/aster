@@ -309,6 +309,7 @@ What Angular pages get from the package `@aster/client-core`.
 | Login handling | Who is logged in. When a session ends, it leads to the login and back to the same page, and warns first if a page reports unsaved work | `SessionService` |
 | Server calls | Addresses, unpacking answers, a wait dialog, and errors as messages fit for the user | `RemoteService`, `DownloadService` |
 | Page parts | Title, toolbar, messages, dialogs, text that can be edited in place | `page-title`, `page-toolbar`, `alerts-display`, `modal-dialog`, `editable-input` |
+| Tables | Headers that sort and filter, also for lists that the server searches | `TableView`, `ColumnHeaderComponent`, `SearchHead` |
 | Saved choices | Reading and writing what server core keeps, also as a tree of settings | `ClientDataStoreService`, `ClientDataTree` |
 | Jobs page | A complete page with jobs, history, and a button to run one | `jobsRoute` |
 

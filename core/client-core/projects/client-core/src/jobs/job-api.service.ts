@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core' ;
+import { ColumnSort } from '../components/column-header/table-view' ;
 import { RemoteService } from '../services/remote-service' ;
 
 export type JobResult = 'RUNNING' | 'SUCCESS' | 'FAILURE' ;
@@ -36,12 +37,26 @@ export interface JobRunPage {
 /** All parts are optional. Without any, it matches every run. */
 export interface JobRunFilter {
   ids?:number[] ;
-  job?:string ;
-  result?:string ;
-  // Dates as yyyy-mm-dd in the browser's time zone, both included
-  from?:string ;
-  to?:string ;
+  jobs?:string[] ;
+  results?:string[] ;
+  startedBy?:string ;
+  remarks?:string ;
+  // Started at or after the first, and before the second
+  from?:Date | null ;
+  to?:Date | null ;
+  minMillis?:number | null ;
+  maxMillis?:number | null ;
 }
+
+/** What the server can sort by. */
+export const RUN_SORTS:Record<string, string> = {
+  result: 'RESULT',
+  started: 'STARTED',
+  job: 'JOB',
+  duration: 'DURATION',
+  startedBy: 'STARTED_BY',
+  remarks: 'REMARKS',
+} ;
 
 /** The API that server-core adds to every server. */
 @Injectable( {
@@ -58,8 +73,13 @@ export class JobApiService extends RemoteService {
     return this.postPromise( `/Job/${encodeURIComponent( jobName )}/Run` ) ;
   }
 
-  searchRuns( filter:JobRunFilter, page:number, size:number ):Promise<JobRunPage> {
+  searchRuns( filter:JobRunFilter, sort:ColumnSort | null, page:number,
+              size:number ):Promise<JobRunPage> {
     const params = toParams( filter ) ;
+    if( sort ) {
+      params.set( 'sort', RUN_SORTS[ sort.column ] ) ;
+      params.set( 'descending', String( sort.descending ) ) ;
+    }
     params.set( 'page', String( page ) ) ;
     params.set( 'size', String( size ) ) ;
     return this.getPromise( `/Job/Run?${params}` ) ;
@@ -74,14 +94,16 @@ export class JobApiService extends RemoteService {
 function toParams( filter:JobRunFilter ):URLSearchParams {
   const params = new URLSearchParams() ;
   filter.ids?.forEach( id => params.append( 'id', String( id ) ) ) ;
-  if( filter.job ) params.set( 'job', filter.job ) ;
-  if( filter.result ) params.set( 'result', filter.result ) ;
-  if( filter.from ) params.set( 'from', startOfDay( filter.from, 0 ) ) ;
-  if( filter.to ) params.set( 'to', startOfDay( filter.to, 1 ) ) ;
+  filter.jobs?.forEach( job => params.append( 'job', job ) ) ;
+  filter.results?.forEach( result => params.append( 'result', result ) ) ;
+  for( const name of [ 'startedBy', 'remarks' ] as const ) {
+    if( filter[ name ]?.trim() ) params.set( name, filter[ name ].trim() ) ;
+  }
+  for( const name of [ 'from', 'to' ] as const ) {
+    if( filter[ name ] ) params.set( name, filter[ name ].toISOString() ) ;
+  }
+  for( const name of [ 'minMillis', 'maxMillis' ] as const ) {
+    if( filter[ name ] != null ) params.set( name, String( filter[ name ] ) ) ;
+  }
   return params ;
-}
-
-function startOfDay( date:string, daysLater:number ):string {
-  const [ year, month, day ] = date.split( '-' ).map( Number ) ;
-  return new Date( year, month - 1, day + daysLater ).toISOString() ;
 }

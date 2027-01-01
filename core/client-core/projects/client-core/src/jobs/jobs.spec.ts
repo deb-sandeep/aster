@@ -32,7 +32,7 @@ it( 'lets only the given role run jobs and delete history', async () => {
   await harness.fixture.whenStable() ;
 
   const buttons = harness.fixture.nativeElement
-                         .querySelectorAll( '.jobs button, page-toolbar .btn-danger' ) ;
+                         .querySelectorAll( '.jobs td button, page-toolbar .btn-danger' ) ;
   expect( buttons.length ).toBe( 3 ) ;
   expect( Array.from<HTMLButtonElement>( buttons ).every( b => b.disabled ) ).toBe( true ) ;
 } ) ;
@@ -115,19 +115,44 @@ describe( 'jobs page', () => {
     expect( el.querySelector( 'ngb-alert' )!.textContent ).toContain( 'already running' ) ;
   } ) ;
 
-  it( 'searches whole days in the browser\'s time zone', async () => {
+  it( 'sorts and searches the history on the server', async () => {
     await answer( [ run( 1 ) ] ) ;
-    const change = async ( selector:string, value:string ) => {
-      const field = el.querySelector<HTMLInputElement>( selector )! ;
-      field.value = value ;
-      field.dispatchEvent( new Event( 'change' ) ) ;
-      return answer( [ run( 1 ) ] ) ;
-    } ;
-    await change( '[aria-label=Result]', 'SUCCESS' ) ;
-    const params = await change( '.filter label:last-of-type input', '2026-12-31' ) ;
-    expect( params.get( 'result' ) ).toBe( 'SUCCESS' ) ;
-    expect( params.get( 'to' ) ).toBe( new Date( 2027, 0, 1 ).toISOString() ) ;
-    expect( params.has( 'from' ) ).toBe( false ) ;
+    vi.useFakeTimers( { toFake: [ 'setTimeout', 'clearTimeout' ], shouldAdvanceTime: true } ) ;
+    try {
+      const head = ( column:string ) => el.querySelector( `.runs th[column=${column}]` )! ;
+      head( 'duration' ).querySelector<HTMLElement>( '.sort' )!.click() ;
+      head( 'result' ).querySelector<HTMLElement>( '.panel input' )!.click() ;
+      const to = head( 'started' ).querySelectorAll( 'input' )[ 1 ] ;
+      to.value = '2026-12-31' ;
+      to.dispatchEvent( new Event( 'input' ) ) ;
+      http.expectNone( r => r.url.includes( '/Job/Run?' ) ) ;
+
+      await vi.advanceTimersByTimeAsync( 300 ) ;
+      const params = await answer( [ run( 1 ) ] ) ;
+      expect( params.get( 'sort' ) ).toBe( 'DURATION' ) ;
+      expect( params.get( 'result' ) ).toBe( 'RUNNING' ) ;
+      expect( params.get( 'to' ) ).toBe( new Date( 2027, 0, 1 ).toISOString() ) ;
+      expect( params.has( 'from' ) ).toBe( false ) ;
+    }
+    finally {
+      vi.useRealTimers() ;
+    }
+  } ) ;
+
+  it( 'deletes what the page shows, even if the filter has just changed', async () => {
+    await answer( [ run( 1 ) ] ) ;
+    const remarks = el.querySelector<HTMLInputElement>( '.runs th[column=remarks] input' )! ;
+    remarks.value = 'x' ;
+    remarks.dispatchEvent( new Event( 'input' ) ) ;
+    Array.from( el.querySelectorAll( 'button' ) )
+         .find( b => b.textContent!.includes( 'Delete all found' ) )!.click() ;
+    await harness.fixture.whenStable() ;
+    expect( el.querySelector( '.question' )!.textContent ).toContain( 'the whole history, 1 run' ) ;
+
+    button( 'Delete' ).click() ;
+    http.expectOne( { method: 'DELETE', url: '/api/test-app/Job/Run?' } ).flush( ok( 1 ) ) ;
+    await settle() ;
+    expect( ( await answer( [] ) ).get( 'remarks' ) ).toBe( 'x' ) ;
   } ) ;
 
   it( 'deletes only the selected runs, after a question', async () => {

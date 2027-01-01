@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core' ;
-import { Alert, ClientDataStoreService } from '@aster/client-core' ;
+import { Alert, choiceColumn, ClientDataStoreService, dateColumn, TableView, textColumn } from '@aster/client-core' ;
 import { Note, NoteApiService } from '../api/note-api.service' ;
 
 // The heading is shared by everybody who opens the board
@@ -18,8 +18,15 @@ export class NotesStore {
 
   readonly heading = signal( DEFAULT_HEADING ) ;
   readonly hideDone = signal( false ) ;
-  readonly shownNotes = computed(
+  private shownNotes = computed(
     () => this.hideDone() ? this.notes().filter( n => !n.done ) : this.notes() ) ;
+
+  readonly table = new TableView<Note>( () => this.shownNotes(), {
+    text: textColumn( n => n.text ),
+    author: choiceColumn( n => n.author ),
+    added: dateColumn( n => n.createdAt ),
+    done: dateColumn( n => n.doneAt ),
+  } ) ;
 
   async load():Promise<void> {
     try {

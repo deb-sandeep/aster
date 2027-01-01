@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 
 import java.time.Instant;
 
@@ -43,6 +44,10 @@ public class JobRun {
     private String stackTrace ;
 
     private String requestId ;
+
+    // To sort and filter by. Null while it is running
+    @Formula( "( unix_timestamp( ended_at ) - unix_timestamp( started_at ) ) * 1000" )
+    private Double tookMillis ;
 
     JobRunVO toVO() {
         return new JobRunVO( id, jobName, triggerType, triggeredBy, startedAt, endedAt,

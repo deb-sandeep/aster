@@ -1,5 +1,6 @@
-import { computed, inject, Injectable, signal } from '@angular/core' ;
-import { Alert, ClientDataStoreService, ClientDataTree, defineClusters } from '@aster/client-core' ;
+import { inject, Injectable, signal } from '@angular/core' ;
+import { Alert, ClientDataStoreService, ClientDataTree, defineClusters, TableView,
+         textColumn } from '@aster/client-core' ;
 import { Setting, SettingsApiService } from '../api/settings-api.service' ;
 
 const CLUSTERS = defineClusters( 'control', 'personal', {
@@ -8,7 +9,25 @@ const CLUSTERS = defineClusters( 'control', 'personal', {
     settings: { name: 'Settings page' },
   },
 } ) ;
+const COLUMN_KEY = 'sortColumn' ;
 const DESCENDING_KEY = 'sortDescending' ;
+
+/** Keeps each user's own order on the server. */
+class SettingsTable extends TableView<Setting> {
+
+  constructor( settings:() => Setting[], private saveSort:() => void ) {
+    super( settings, {
+      name: textColumn( s => s.configName ),
+      description: textColumn( s => s.description ),
+      value: textColumn( s => s.value ),
+    } ) ;
+  }
+
+  override toggleSort( column:string ) {
+    super.toggleSort( column ) ;
+    this.saveSort() ;
+  }
+}
 
 @Injectable()
 export class SettingsStore {
@@ -17,15 +36,8 @@ export class SettingsStore {
   private alerts = inject( Alert.AlertService ) ;
   private clientData = new ClientDataTree( inject( ClientDataStoreService ), CLUSTERS ) ;
 
-  private unsorted = signal<Setting[]>( [] ) ;
-
-  /** Each user's own choice, kept on the server. */
-  readonly isDescending = signal( false ) ;
-  readonly settings = computed( () => {
-    const sign = this.isDescending() ? -1 : 1 ;
-    return [ ...this.unsorted() ].sort(
-      ( a, b ) => sign * a.configName.localeCompare( b.configName ) ) ;
-  } ) ;
+  private settings = signal<Setting[]>( [] ) ;
+  readonly table = new SettingsTable( () => this.settings(), () => this.saveSort() ) ;
 
   async load():Promise<void> {
     try {
@@ -33,8 +45,14 @@ export class SettingsStore {
         this.api.getSettings(),
         this.clientData.load(),
       ] ) ;
-      this.unsorted.set( settings ) ;
-      this.isDescending.set( choices[ CLUSTERS.settings.path ]?.[ DESCENDING_KEY ] === true ) ;
+      this.settings.set( settings ) ;
+      const { [ COLUMN_KEY ]: column, [ DESCENDING_KEY ]: descending } = choices[ CLUSTERS.settings.path ] ?? {} ;
+      if( typeof column === 'string' && column in this.table.columns ) {
+        this.table.sort.set( {
+          column,
+          descending: descending === true,
+        } ) ;
+      }
     }
     catch( e ) {
       this.alerts.error( String( e ) ) ;
@@ -44,7 +62,7 @@ export class SettingsStore {
   async setValue( setting:Setting, value:string ):Promise<void> {
     try {
       const saved = await this.api.setValue( setting.configName, value ) ;
-      this.unsorted.update(
+      this.settings.update(
         list => list.map( s => s.configName === saved.configName ? saved : s ) ) ;
     }
     catch( e ) {
@@ -52,10 +70,11 @@ export class SettingsStore {
     }
   }
 
-  async toggleOrder():Promise<void> {
-    this.isDescending.update( d => !d ) ;
+  private async saveSort():Promise<void> {
+    const sort = this.table.sort() ;
     try {
-      await this.clientData.put( CLUSTERS.settings, DESCENDING_KEY, this.isDescending() ) ;
+      await this.clientData.put( CLUSTERS.settings, COLUMN_KEY, sort?.column ?? '' ) ;
+      await this.clientData.put( CLUSTERS.settings, DESCENDING_KEY, sort?.descending ?? false ) ;
     }
     catch( e ) {
       this.alerts.error( String( e ) ) ;

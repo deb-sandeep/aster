@@ -26,22 +26,19 @@
   <table class="table table-sm table-hover settings">
     <thead>
       <tr>
-        <th class="name"
-            [attr.aria-sort]="store.isDescending() ? 'descending' : 'ascending'">
-          <button type="button"
-                  class="btn btn-link"
-                  (click)="store.toggleOrder()">
-            Setting
-            <span class="bi {{ store.isDescending() ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"
-                  aria-hidden="true"></span>
-          </button>
-        </th>
-        <th>Description</th>
-        <th class="value">Value</th>
+        <th column="name"
+            label="Setting"
+            [table]="store.table"></th>
+        <th column="description"
+            label="Description"
+            [table]="store.table"></th>
+        <th column="value"
+            label="Value"
+            [table]="store.table"></th>
       </tr>
     </thead>
     <tbody>
-      @for( setting of store.settings(); track setting.configName ) {
+      @for( setting of store.table.rows(); track setting.configName ) {
         <tr>
           <td>{{ setting.configName }}</td>
           <td>{{ setting.description }}</td>
@@ -56,6 +53,11 @@
               {{ setting.value }}
             }
           </td>
+        </tr>
+      }
+      @empty {
+        <tr>
+          <td colspan="3">{{ store.table.isFiltered() ? 'Nothing matches the filters' : '' }}</td>
         </tr>
       }
     </tbody>

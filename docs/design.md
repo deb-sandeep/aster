@@ -481,7 +481,7 @@ Angular versions don't refresh the screen when plain fields change.
 The launchpad, login and admin pages must work on phones. Other applications are designed for the desktop
 first, with `AppShell` as the single place to improve that later.
 
-Widgets from SConsoleNxtUI's `perf-analysis` (card, slide-over, sort header, sparkline) move in
+Column headers that sort and filter came from the AI hub in 1.6.0. Widgets from SConsoleNxtUI's `perf-analysis` (card, slide-over, sparkline) move in
 when an Aster application needs them.
 
 ## 8. Application structure

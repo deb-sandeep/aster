@@ -13,6 +13,8 @@ export * from './alerts/alert-count.service' ;
 export * from './components/alerts-display/alert.service' ;
 export * from './components/alerts-display/alerts-display.component' ;
 export * from './components/closeable-badge/closeable-badge.component' ;
+export * from './components/column-header/column-header.component' ;
+export * from './components/column-header/table-view' ;
 export * from './components/editable-input/editable-input.component' ;
 export * from './components/modal-dialog/modal-dialog.component' ;
 export * from './components/modal-wait/modal-wait.service' ;

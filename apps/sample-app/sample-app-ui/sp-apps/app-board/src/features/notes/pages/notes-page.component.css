@@ -1,3 +1,13 @@
+/* As wide as its content, so that a row is easy to follow on a wide screen */
+.table {
+    width: auto;
+}
+
+.table th:not( :last-child ),
+.table td:not( :last-child ) {
+    padding-right: 30px;
+}
+
 .heading {
     font-size: 20px;
 }
@@ -10,11 +20,6 @@
 
 .text {
     overflow-wrap: anywhere;
-}
-
-.action {
-    width: 140px;
-    text-align: right;
 }
 
 .done td {

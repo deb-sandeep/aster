@@ -1,13 +1,15 @@
 import { DatePipe } from '@angular/common' ;
 import { Component, computed, inject, OnInit, signal } from '@angular/core' ;
-import { AlertsDisplayComponent, EditableInputComponent, PageTitleComponent,
-         PageToolbarComponent, SessionService, ToolbarActionComponent } from '@aster/client-core' ;
+import { AlertsDisplayComponent, ColumnHeaderComponent, EditableInputComponent,
+         PageTitleComponent, PageToolbarComponent, SessionService,
+         ToolbarActionComponent } from '@aster/client-core' ;
 import { NotesStore } from '../state/notes.store' ;
 
 @Component( {
   selector: 'notes-page',
-  imports: [ AlertsDisplayComponent, DatePipe, EditableInputComponent, PageTitleComponent,
-             PageToolbarComponent, ToolbarActionComponent ],
+  imports: [ AlertsDisplayComponent, ColumnHeaderComponent, DatePipe,
+             EditableInputComponent, PageTitleComponent, PageToolbarComponent,
+             ToolbarActionComponent ],
   templateUrl: './notes-page.component.html',
   styleUrl: './notes-page.component.css'
 } )

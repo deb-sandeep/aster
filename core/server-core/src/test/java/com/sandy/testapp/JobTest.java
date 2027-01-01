@@ -164,6 +164,16 @@ class JobTest extends DbWebTestBase {
         assertThat( search( "job=~old-&to=2020-01-01T00:00:00Z" ).at( "/totalRuns" ).asInt() ).isZero() ;
         assertThat( search( "job=~old-&from=2020-01-01T00:00:00Z" ).at( "/totalRuns" ).asInt() ).isEqualTo( 4 ) ;
 
+        for( String sort : List.of( "RESULT", "STARTED", "JOB", "DURATION", "STARTED_BY", "REMARKS" ) ) {
+            assertThat( search( "job=~old-&sort=" + sort ).at( "/runs" ).size() ).as( sort ).isEqualTo( 4 ) ;
+        }
+        assertThat( search( "job=~old-&sort=JOB" ).at( "/runs/0/jobName" ).asString() ).isEqualTo( "old-a" ) ;
+        assertThat( search( "job=~old-&sort=JOB&descending=true" ).at( "/runs/0/jobName" ).asString() ).isNotEqualTo( "old-a" ) ;
+        assertThat( search( "job=~old-&result=SUCCESS,FAILURE,RUNNING" ).at( "/totalRuns" ).asInt() ).isEqualTo( 4 ) ;
+        assertThat( search( "job=~old-&startedBy=nobody_" ).at( "/totalRuns" ).asInt() ).isZero() ;
+        assertThat( search( "job=~old-&remarks=%25" ).at( "/totalRuns" ).asInt() ).isZero() ;
+        assertThat( search( "job=~old-&minMillis=1e12" ).at( "/totalRuns" ).asInt() ).isZero() ;
+        assertThat( call( "1", "GET", "/Job/Run?sort=password", null ).status() ).isEqualTo( 400 ) ;
         assertThat( call( "1", "DELETE", "/Job/Run?job=old-a&result=FAILURE", null ).data().asInt() ).isEqualTo( 1 ) ;
         // A run in progress is never deleted
         assertThat( call( "1", "DELETE", "/Job/Run?job=~old-", null ).data().asInt() ).isEqualTo( 2 ) ;

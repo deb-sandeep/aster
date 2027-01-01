@@ -3,7 +3,7 @@
 > Format: see [Feature enhancements README](../../README.md)
 
 **Breaking:** no, first release
-**Status:** released (1.0.0). 1.1.0 adds `actionRole` to `jobsRoute`. 1.2.0 shows no menubar when `menu` is left out. 1.4.0 has light dialogs. 1.4.1 puts their footer at the bottom. 1.5.0 adds [alerts](../../2026-12-26/alerts/api-changes.md).
+**Status:** released (1.0.0). 1.1.0 adds `actionRole` to `jobsRoute`. 1.2.0 shows no menubar when `menu` is left out. 1.4.0 has light dialogs. 1.4.1 puts their footer at the bottom. 1.5.0 adds [alerts](../../2026-12-26/alerts/api-changes.md). 1.6.0 adds [tables](../../2027-01-01/table-controls/api-changes.md).
 
 ## Summary
 
