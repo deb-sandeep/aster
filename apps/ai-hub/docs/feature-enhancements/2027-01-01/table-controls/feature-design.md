@@ -26,8 +26,11 @@ manual are text, and are left out.
 - **`ColumnHeaderComponent`:** `<th column="name" label="Name" [table]="table"></th>`. The filter is a native popover, so neither a table that scrolls
   nor a dialog cuts it off.
 - **Live:** models are sorted within their gateway. A gateway without a match is hidden.
-- **Audit:** the browser has only the first 100 jobs, so the server sorts and filters. `TableHead` holds what was chosen, and `AuditStore` asks for it. This replaces the
-  filters above the list. Tier and reference became columns.
+- **Audit:** the browser has only one page, so the server searches, sorts and filters. `PagedList` holds what was chosen and what is selected, with client core's
+  `SearchHead` for the columns. This replaces the filters above the list. Tier and reference became columns.
+- **User actions** are the second list of the audit, for operators. They were on the page Settings before, without pages.
+- **Deleting** uses the pruner, with the rows, so the costs stay as totals of each day. Jobs that haven't ended stay. A call needs `ids` or `maxId`: a misspelt filter
+  can't delete everything, and nothing is deleted that came after the list was loaded. Each deletion is recorded as a user action, also that of user actions.
 
 - **Gateways and models:** the gateway and the aliases of a model are columns of their own.
 - **Adding an entry:** a plus next to the heading, in place of a button below the table. This also applies to the applications, and to the roots, models and keys of each.
@@ -45,6 +48,11 @@ It started in ai-hub, and is part of [client core 1.6.0](../../../../../../core/
 | `minId`, `maxId`, `minAttempts`, `maxAttempts`, `minTook`, `maxTook` | New. Both ends are included, and the last two are milliseconds |
 | `sort`, `descending` | New. One of the columns, such as `TOOK`. Without it, the newest come first |
 | `offset` | New, in place of `before`, which works only for the newest first |
+| `search` | New. Words, each of which has to be in any of the columns |
+| `ids` | New. Only these jobs |
+
+Since rev 3, it answers with `{ rows, total, lastId }`, as does `GET /Setup/Event`. New are `DELETE /Audit/Job`, `GET /Audit/App`, `DELETE /Setup/Event` and
+`GET /Setup/Event/Choices`. Both `DELETE` take the same filters as the list. In `GET /Audit/Storage`, `pruning.request` became the text `pruning.what`.
 
 ## Revision log
 
@@ -52,3 +60,4 @@ It started in ai-hub, and is part of [client core 1.6.0](../../../../../../core/
 |-----|------|--------|
 | 1 | 2027-01-01 | Initial version |
 | 2 | 2027-01-01 | Moved to client core, which also brings it to the page Jobs |
+| 3 | 2027-01-01 | The audit has pages, a search, deleting, and the list of user actions |

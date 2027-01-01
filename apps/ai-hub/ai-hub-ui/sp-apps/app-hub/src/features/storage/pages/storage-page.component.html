@@ -79,7 +79,7 @@
     @if( o.pruning; as p ) {
       <h2>{{ p.active ? 'Pruning now' : 'The last pruning' }}</h2>
       <p>
-        {{ p.request.from }} to {{ p.request.to }}, {{ p.request.app ?? 'all applications' }}:
+        {{ p.what }}:
         {{ count( p.done ) }} of {{ count( p.total ) }} jobs, {{ bytesText( p.freedBytes ) }} made free.
         @if( p.problem ) {
           <strong>{{ p.problem }}</strong>

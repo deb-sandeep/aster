@@ -1,7 +1,10 @@
 package com.sandy.aster.aihub.endpoints.rest.admin;
 
 import com.sandy.aster.aihub.dao.AppDao.KeyRow;
+import com.sandy.aster.aihub.dao.EventDao.EventChoices;
+import com.sandy.aster.aihub.dao.EventDao.EventFilter;
 import com.sandy.aster.aihub.dao.EventDao.EventRow;
+import com.sandy.aster.aihub.dao.Found;
 import com.sandy.aster.aihub.dao.SetupDao;
 import com.sandy.aster.aihub.dao.SetupDao.VersionRow;
 import com.sandy.aster.aihub.service.EventLog;
@@ -45,6 +48,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @RequestMapping( "/Setup" )
 public class SetupAPIs {
+
+    private static final int MAX_ROWS = 500 ;
 
     public record CentralVO( Long version, CentralSetup setup, List<String> gatewaysWithKey, Map<String, Tier> tiers ) {}
 
@@ -145,7 +150,17 @@ public class SetupAPIs {
     }
 
     @GetMapping( "/Event" )
-    public ResponseEntity<AR<List<EventRow>>> events() { return AR.success( events.latest() ) ; }
+    public ResponseEntity<AR<Found<EventRow>>> events( EventFilter filter, @RequestParam( defaultValue = "0" ) int offset,
+                                                       @RequestParam( defaultValue = "50" ) int count ) {
+        return AR.success( events.find( filter, Math.max( offset, 0 ), Math.clamp( count, 1, MAX_ROWS ) ) ) ;
+    }
+
+    @GetMapping( "/Event/Choices" )
+    public ResponseEntity<AR<EventChoices>> eventChoices() { return AR.success( events.choices() ) ; }
+
+    /** Needs ids or maxId, so that a call without a filter doesn't delete everything. */
+    @DeleteMapping( "/Event" )
+    public ResponseEntity<AR<Integer>> deleteEvents( EventFilter filter ) { return AR.success( events.delete( filter ) ) ; }
 
     private AppVO view( App a ) {
         return new AppVO( a.id(), a.name(), a.enabled(), a.bounds(), a.setupVersion(), a.setup(), setup.problemsOf( a ), usage.budget( a ) ) ;

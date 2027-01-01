@@ -216,9 +216,11 @@ async page => {
     [ 'GET /Setup/App/2/Key', () => [ ...( isKeyMade ? [ { id: 4, createdAt: ago( 0 ), lastUsedAt: null, revokedAt: null } ] : [] ),
                                       { id: 2, createdAt: ago( 41 * DAY ), lastUsedAt: ago( 40 ), revokedAt: null } ] ],
     [ 'POST /Setup/App/2/Key', () => { isKeyMade = true ; return 'aihub_EXAMPLE-ONLY-this-is-not-a-real-key' ; } ],
-    [ 'GET /Setup/Event', () => events ],
+    [ 'GET /Setup/Event', () => ( { rows: events, total: 137, lastId: 90 } ) ],
+    [ 'GET /Setup/Event/Choices', () => ( { people: [ 'auditor', 'operator' ], actions: [ 'KEY_CREATED', 'SETUP_CHANGED' ] } ) ],
     [ 'GET /NVPConfig/Hub', () => settings ],
-    [ 'GET /Audit/Job', () => jobs ],
+    [ 'GET /Audit/Job', () => ( { rows: jobs, total: 1612, lastId: 1845 } ) ],
+    [ 'GET /Audit/App', () => apps.map( ( { id, name } ) => ( { id, name } ) ) ],
     [ 'GET /Audit/Job/1842', () => ( { job: jobs[ 2 ], attempts: paidAttempts } ) ],
     [ 'GET /Audit/Content/1842', () => content ],
     [ 'GET /Audit/Storage', () => storage ],
@@ -318,6 +320,14 @@ async page => {
 
   await open( 'audit' ) ;
   await whole( 'audit' ) ;
+  await p.getByLabel( 'Select job 1839' ).check() ;
+  await p.getByLabel( 'Select job 1838' ).check() ;
+  await part( 'audit-delete', p.locator( 'list-tools' ), p.locator( '.page-content .scroll' ) ) ;
+  await button( 'User actions' ).click() ;
+  await p.getByText( 'pass through off' ).waitFor() ;
+  await whole( 'audit-actions' ) ;
+  await button( 'Jobs', p.locator( '.page-content' ) ).click() ;
+  await p.getByLabel( 'Filter State' ).first().waitFor() ;
   await p.setViewportSize( { width: 1180, height: 400 } ) ;
   await p.getByLabel( 'Filter State' ).first().click() ;
   await p.locator( '.panel:popover-open' ).getByLabel( 'failed' ).check() ;

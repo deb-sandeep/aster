@@ -18,7 +18,7 @@ public class StorageDao {
 
     public record Sample( LocalDate day, long used, long free ) {}
 
-    private static final String ENDED = " state NOT IN ( 'WAITING', 'RUNNING' ) " ;
+    static final String ENDED = " state NOT IN ( 'WAITING', 'RUNNING' ) " ;
 
     private final JdbcClient db ;
 

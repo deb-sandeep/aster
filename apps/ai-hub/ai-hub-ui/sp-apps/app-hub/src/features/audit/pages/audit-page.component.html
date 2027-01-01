@@ -2,94 +2,199 @@
 <page-toolbar>
   <toolbar-action name="Refresh"
                   icon="arrow-clockwise"
-                  (action)="store.load()"></toolbar-action>
+                  (action)="load()"></toolbar-action>
 </page-toolbar>
 <alerts-display></alerts-display>
 
 <div class="page-content">
-  <div class="scroll">
-    <table class="table table-sm">
-      <thead>
-        <tr>
-          <th column="id"
-              label="Job"
-              [table]="store.table"></th>
-          <th column="asked"
-              label="Asked"
-              [table]="store.table"></th>
-          <th column="app"
-              label="Application"
-              [table]="store.table"></th>
-          <th column="root"
-              label="Root"
-              [table]="store.table"></th>
-          <th column="purpose"
-              label="Purpose"
-              [table]="store.table"></th>
-          <th column="ref"
-              label="Reference"
-              [table]="store.table"></th>
-          <th column="model"
-              label="Model"
-              [table]="store.table"></th>
-          <th column="tier"
-              label="Tier"
-              [table]="store.table"></th>
-          <th column="state"
-              label="State"
-              [table]="store.table"></th>
-          <th column="attempts"
-              class="amount"
-              label="Attempts"
-              [table]="store.table"></th>
-          <th column="took"
-              class="amount"
-              label="Took"
-              [table]="store.table"></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for( j of store.jobs(); track j.id ) {
+  @if( store.isOperator ) {
+    <div class="btn-group mb-2"
+         role="group"
+         aria-label="What to show">
+      <button type="button"
+              class="btn btn-sm btn-outline-secondary"
+              [class.active]="view() === 'JOBS'"
+              [attr.aria-pressed]="view() === 'JOBS'"
+              (click)="show( 'JOBS' )">
+        Jobs
+      </button>
+      <button type="button"
+              class="btn btn-sm btn-outline-secondary"
+              [class.active]="view() === 'ACTIONS'"
+              [attr.aria-pressed]="view() === 'ACTIONS'"
+              (click)="show( 'ACTIONS' )">
+        User actions
+      </button>
+    </div>
+  }
+  @if( view() === 'JOBS' ) {
+    <list-tools [list]="store.jobs"
+                [nouns]="[ 'job', 'jobs' ]"
+                [canDelete]="store.isOperator"
+                warning="Their prompts and replies go too. Costs stay in the reports, and jobs that haven't ended are kept."
+                (deleting)="store.deleteJobs( $event )"></list-tools>
+    <div class="scroll">
+      <table class="table table-sm dense">
+        <thead>
           <tr>
-            <td>
-              <a [routerLink]="[ '/audit', j.id ]">{{ j.id }}</a>
-            </td>
-            <td>{{ whenText( j.createdAt ) }}</td>
-            <td>{{ j.appName }}</td>
-            <td>{{ j.root }}</td>
-            <td>{{ j.purpose }}</td>
-            <td>{{ j.ref }}</td>
-            <td>{{ j.model }}</td>
-            <td>
-              @if( j.tier; as tier ) {
-                <tier-badge [tier]="tier"></tier-badge>
-              }
-            </td>
-            <td>
-              {{ j.fromCache ? 'from the cache' : j.state.toLowerCase() }}
-              @if( j.failure ) {
-                <div class="hint">{{ j.failure }}</div>
-              }
-            </td>
-            <td class="amount">{{ j.attempts }}</td>
-            <td class="amount">{{ took( j ) }}</td>
-          </tr>
-        }
-        @empty {
-          <tr>
-            <td colspan="11">{{ store.isLoading() ? 'Loading…' : store.table.isFiltered() ? 'Nothing matches the filters' : 'No jobs' }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
 
-  @if( store.hasMore() ) {
-    <button type="button"
-            class="btn btn-sm btn-outline-secondary"
-            [disabled]="store.isLoading()"
-            (click)="store.load( true )">
-      Show more
-    </button>
+            @if( store.isOperator ) {
+              <th>
+                <input type="checkbox"
+                       aria-label="Select all on this page"
+                       [checked]="store.jobs.allSelected()"
+                       [disabled]="!store.jobs.canSelect()"
+                       (change)="store.jobs.toggleAll()">
+              </th>
+            }
+            <th column="id"
+                label="Job"
+                [table]="store.jobs.table"></th>
+            <th column="asked"
+                label="Asked"
+                [table]="store.jobs.table"></th>
+            <th column="app"
+                label="Application"
+                [table]="store.jobs.table"></th>
+            <th column="root"
+                label="Root"
+                [table]="store.jobs.table"></th>
+            <th column="purpose"
+                label="Purpose"
+                [table]="store.jobs.table"></th>
+            <th column="ref"
+                label="Reference"
+                [table]="store.jobs.table"></th>
+            <th column="model"
+                label="Model"
+                [table]="store.jobs.table"></th>
+            <th column="tier"
+                label="Tier"
+                [table]="store.jobs.table"></th>
+            <th column="state"
+                label="State"
+                [table]="store.jobs.table"></th>
+            <th column="attempts"
+                class="amount"
+                label="Attempts"
+                [table]="store.jobs.table"></th>
+            <th column="took"
+                class="amount"
+                label="Took"
+                [table]="store.jobs.table"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for( j of store.jobs.rows(); track j.id ) {
+            <tr>
+
+              @if( store.isOperator ) {
+                <td>
+                  <input type="checkbox"
+                         [attr.aria-label]="'Select job ' + j.id"
+                         [checked]="store.jobs.selected().has( j.id )"
+                         [disabled]="!store.jobs.canDelete( j )"
+                         (change)="store.jobs.toggle( j.id )">
+                </td>
+              }
+              <td>
+                <a [routerLink]="[ '/audit', j.id ]">{{ j.id }}</a>
+              </td>
+              <td>{{ whenText( j.createdAt ) }}</td>
+              <td>{{ j.appName }}</td>
+              <td>{{ j.root }}</td>
+              <td>{{ j.purpose }}</td>
+              <td>{{ j.ref }}</td>
+              <td>{{ j.model }}</td>
+              <td>
+                @if( j.tier; as tier ) {
+                  <tier-badge [tier]="tier"></tier-badge>
+                }
+              </td>
+              <td>
+                {{ j.fromCache ? 'from the cache' : j.state.toLowerCase() }}
+                @if( j.failure ) {
+                  <div class="hint">{{ j.failure }}</div>
+                }
+              </td>
+              <td class="amount">{{ j.attempts }}</td>
+              <td class="amount">{{ took( j ) }}</td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="12">{{ store.jobs.isLoading() ? 'Loading…' : store.jobs.isFiltered() ? 'Nothing matches the filters' : 'No jobs' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <list-pager [list]="store.jobs"></list-pager>
+  }
+  @else {
+    <list-tools [list]="store.events"
+                [nouns]="[ 'user action', 'user actions' ]"
+                [canDelete]="store.isOperator"
+                warning="The deletion is recorded as a new entry."
+                (deleting)="store.deleteEvents( $event )"></list-tools>
+    <div class="scroll">
+      <table class="table table-sm dense">
+        <thead>
+          <tr>
+
+            @if( store.isOperator ) {
+              <th>
+                <input type="checkbox"
+                       aria-label="Select all on this page"
+                       [checked]="store.events.allSelected()"
+                       [disabled]="!store.events.canSelect()"
+                       (change)="store.events.toggleAll()">
+              </th>
+            }
+            <th column="at"
+                label="When"
+                [table]="store.events.table"></th>
+            <th column="by"
+                label="Person"
+                [table]="store.events.table"></th>
+            <th column="action"
+                label="Action"
+                [table]="store.events.table"></th>
+            <th column="target"
+                label="Target"
+                [table]="store.events.table"></th>
+            <th column="detail"
+                label="Details"
+                [table]="store.events.table"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for( e of store.events.rows(); track e.id ) {
+            <tr>
+
+              @if( store.isOperator ) {
+                <td>
+                  <input type="checkbox"
+                         [attr.aria-label]="'Select entry ' + e.id"
+                         [checked]="store.events.selected().has( e.id )"
+                         (change)="store.events.toggle( e.id )">
+                </td>
+              }
+              <td>{{ whenText( e.at ) }}</td>
+              <td>{{ e.loginName }}</td>
+              <td>{{ actionText( e.action ) }}</td>
+              <td>{{ e.target }}</td>
+              <td>{{ e.detail }}</td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="6">{{ store.events.isLoading() ? 'Loading…' : store.events.isFiltered() ? 'Nothing matches the filters' : 'Nothing yet' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <list-pager [list]="store.events"></list-pager>
   }
 </div>

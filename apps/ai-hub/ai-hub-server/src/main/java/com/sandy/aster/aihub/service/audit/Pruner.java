@@ -1,5 +1,7 @@
 package com.sandy.aster.aihub.service.audit;
 
+import com.sandy.aster.aihub.dao.JobDao;
+import com.sandy.aster.aihub.dao.JobDao.Filter;
 import com.sandy.aster.aihub.dao.JobDao.JobRow;
 import com.sandy.aster.aihub.dao.StorageDao;
 import com.sandy.aster.aihub.dao.StorageDao.Size;
@@ -13,9 +15,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 
 /** Deletes old traffic. Only when somebody asks for it. */
 @Slf4j
@@ -24,6 +29,8 @@ import java.util.List;
 public class Pruner {
 
     private static final int BATCH = 200 ;
+    // More than a page of jobs takes
+    private static final Duration ANSWER_AFTER = Duration.ofSeconds( 10 ) ;
 
     /**
      * @param to   The last day
@@ -32,10 +39,17 @@ public class Pruner {
      */
     public record Request( LocalDate from, LocalDate to, String app, boolean rows ) {}
 
-    /** @param problem Null if there was none */
-    public record Progress( boolean active, Request request, long total, long done, long freedBytes, Instant startedAt, String problem ) {}
+    /**
+     * @param what    What is deleted, for people
+     * @param problem Null if there was none
+     */
+    public record Progress( boolean active, String what, long total, long done, long freedBytes, Instant startedAt, String problem ) {}
+
+    /** @param next The next jobs after an id, at most as many as the second parameter says */
+    private record Work( String what, boolean rows, Size size, BiFunction<Long, Integer, List<JobRow>> next ) {}
 
     private final StorageDao dao ;
+    private final JobDao jobs ;
     private final TrafficFiles files ;
     private final ImageLock images ;
     private final EventLog events ;
@@ -55,33 +69,62 @@ public class Pruner {
 
     public synchronized void start( Request r, boolean wait ) {
         Size size = preview( r ) ;
-        if( progress != null && progress.active() ) throw new ConflictException( "A pruning is running already" ) ;
-        events.record( r.rows() ? "PRUNED_WITH_ROWS" : "PRUNED_FILES", r.app() == null ? "All applications" : r.app(),
-                       r.from() + " to " + r.to() + ", " + size.count() + " jobs, " + size.bytes() + " bytes" ) ;
+        String app = r.app() == null ? "All applications" : r.app() ;
+        String days = r.from() + " to " + r.to() ;
+        Thread thread = start( r.rows() ? "PRUNED_WITH_ROWS" : "PRUNED_FILES", app, days + ", ",
+                               new Work( app + ", " + days, r.rows(), size,
+                                         ( after, count ) -> dao.nextToPrune( start( r ), end( r ), r.app(), r.rows(), after, count ) ) ) ;
+        if( wait ) await( thread, null ) ;
+    }
+
+    /**
+     * Deletes the jobs of a list with their rows, and waits a short time for the end.
+     *
+     * @param f Has ids, or the last id that was seen, so that nothing newer is deleted. Jobs that haven't ended stay
+     */
+    public synchronized Progress delete( Filter f ) {
+        boolean isSelected = f.ids() != null && !f.ids().isEmpty() ;
+        if( !isSelected && f.maxId() == null ) throw new InvalidRequestException( "Choose what to delete" ) ;
+        Size size = jobs.endedSize( f ) ;
+        if( size.count() == 0 ) throw new InvalidRequestException( "None of these jobs can be deleted" ) ;
+        String what = isSelected ? "Jobs selected in the audit" : "Jobs found in the audit" ;
+        String ids = isSelected ? f.ids().stream().map( String::valueOf ).collect( Collectors.joining( ", " ) ) + ": " : "" ;
+        await( start( "JOBS_DELETED", what, ids, new Work( what, true, size, ( after, count ) -> jobs.nextEnded( f, after, count ) ) ), ANSWER_AFTER ) ;
+        return progress ;
+    }
+
+    private Thread start( String action, String target, String detail, Work work ) {
+        if( progress != null && progress.active() ) throw new ConflictException( "Jobs are being deleted already. Try again when that is done" ) ;
+        events.record( action, target, detail + work.size().count() + " jobs, " + work.size().bytes() + " bytes" ) ;
         cancelled = false ;
-        progress = new Progress( true, r, size.count(), 0, 0, clock.instant(), null ) ;
-        Thread thread = Thread.ofVirtual().name( "pruner" ).start( () -> run( r ) ) ;
-        if( !wait ) return ;
-        try { thread.join() ; }
+        progress = new Progress( true, work.what(), work.size().count(), 0, 0, clock.instant(), null ) ;
+        return Thread.ofVirtual().name( "pruner" ).start( () -> run( work ) ) ;
+    }
+
+    private static void await( Thread thread, Duration atMost ) {
+        try {
+            if( atMost == null ) thread.join() ;
+            else thread.join( atMost ) ;
+        }
         catch( InterruptedException e ) { Thread.currentThread().interrupt() ; }
     }
 
     public void cancel() { cancelled = true ; }
 
-    private void run( Request r ) {
+    private void run( Work w ) {
         String problem = null ;
         try {
             long after = 0 ;
             while( !cancelled ) {
-                List<JobRow> batch = dao.nextToPrune( start( r ), end( r ), r.app(), r.rows(), after, BATCH ) ;
+                List<JobRow> batch = w.next().apply( after, BATCH ) ;
                 if( batch.isEmpty() ) break ;
                 for( JobRow job : batch ) {
-                    prune( job, r.rows() ) ;
+                    prune( job, w.rows() ) ;
                     after = job.id() ;
                     if( cancelled ) break ;
                 }
             }
-            if( r.rows() ) tx.executeWithoutResult( s -> dao.compactTotals() ) ;
+            if( w.rows() ) tx.executeWithoutResult( s -> dao.compactTotals() ) ;
             removeImages() ;
             if( cancelled ) problem = "Cancelled" ;
         }
@@ -90,7 +133,7 @@ public class Pruner {
             problem = "It failed: " + e.getMessage() ;
         }
         Progress p = progress ;
-        progress = new Progress( false, r, p.total(), p.done(), p.freedBytes(), p.startedAt(), problem ) ;
+        progress = new Progress( false, w.what(), p.total(), p.done(), p.freedBytes(), p.startedAt(), problem ) ;
     }
 
     private void prune( JobRow job, boolean rows ) throws IOException {
@@ -123,7 +166,7 @@ public class Pruner {
 
     private void add( int jobs, long bytes ) {
         Progress p = progress ;
-        progress = new Progress( true, p.request(), p.total(), p.done() + jobs, p.freedBytes() + bytes, p.startedAt(), null ) ;
+        progress = new Progress( true, p.what(), p.total(), p.done() + jobs, p.freedBytes() + bytes, p.startedAt(), null ) ;
     }
 
     private static void check( Request r ) {

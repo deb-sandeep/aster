@@ -77,6 +77,11 @@ export function whenText( at:string | null ):string {
   return ( day === daysAgo( 0 ) ? '' : `${day} ` ) + timeText( at ).slice( 0, 5 ) ;
 }
 
+// SETUP_CHANGED becomes 'setup changed'
+export function actionText( action:string ):string {
+  return action.toLowerCase().replaceAll( '_', ' ' ) ;
+}
+
 export function textOf( event:Event ):string {
   return ( event.target as HTMLInputElement ).value ;
 }

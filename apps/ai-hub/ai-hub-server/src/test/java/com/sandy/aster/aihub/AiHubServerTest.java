@@ -360,11 +360,62 @@ class AiHubServerTest {
         assertThat( purposes( "&state=CACHED" ) ).isEmpty() ;
         assertThat( purposes( "&minTook=600000" ) ).isEmpty() ;
         assertThat( call( "auditor", "GET", "/Audit/Job?sort=password", null, null ).status() ).isEqualTo( 400 ) ;
+        // Each word in any column
+        assertThat( purposes( "&search=page%20_100%25" ) ).containsExactly( "b_100%" ) ;
+        assertThat( purposes( "&search=done" ) ).hasSize( 3 ) ;
+        assertThat( purposes( "&search=done%20nowhere" ) ).isEmpty() ;
+        JsonNode second = ok( "GET", "/Audit/Job?app=" + app + "&offset=1&count=1", null ) ;
+        assertThat( second.at( "/total" ).asInt() ).isEqualTo( 3 ) ;
+        long last = second.at( "/lastId" ).asLong() ;
+        assertThat( last ).isGreaterThan( second.at( "/rows/0/id" ).asLong() ) ;
+        assertThat( purposes( "&search=" + last ) ).containsExactly( "c" ) ;
+        assertThat( ok( "GET", "/Audit/App", null ).findValuesAsString( "id" ) ).contains( String.valueOf( app ) ) ;
+    }
+
+    @Test
+    void deletesSelectedJobsAndThoseThatWereFound() throws Exception {
+        for( String purpose : List.of( "a", "b", "c", "d" ) ) ask( Map.of( "root", "default", "prompt", "Hi " + purpose, "purpose", purpose ) ) ;
+        String name = ok( "GET", "/Setup/App/" + app, null ).at( "/name" ).asString() ;
+        JsonNode found = ok( "GET", "/Audit/Job?app=" + app, null ) ;
+        long d = found.at( "/rows/0/id" ).asLong() ;
+        long c = found.at( "/rows/1/id" ).asLong() ;
+        // Nothing without a choice, whatever is misspelt
+        assertThat( call( "operator", "DELETE", "/Audit/Job", null, null ).status() ).isEqualTo( 400 ) ;
+        assertThat( call( "operator", "DELETE", "/Audit/Job?id=" + d, null, null ).status() ).isEqualTo( 400 ) ;
+        JsonNode done = ok( "DELETE", "/Audit/Job?ids=" + c, null ) ;
+        assertThat( done.at( "/active" ).asBoolean() ).isFalse() ;
+        assertThat( done.at( "/done" ).asInt() ).isEqualTo( 1 ) ;
+        assertThat( purposes( "" ) ).containsExactly( "d", "b", "a" ) ;
+        // The newest came after the list was shown
+        assertThat( ok( "DELETE", "/Audit/Job?app=" + app + "&maxId=" + c, null ).at( "/done" ).asInt() ).isEqualTo( 2 ) ;
+        assertThat( purposes( "" ) ).containsExactly( "d" ) ;
+        assertThat( requestsOf( name ) ).isEqualTo( 4 ) ;
+        assertThat( ok( "GET", "/Setup/Event?action=JOBS_DELETED&detail=" + c, null ).at( "/total" ).asInt() ).isEqualTo( 1 ) ;
+        assertThat( storage.difference() ).isZero() ;
+    }
+
+    @Test
+    void searchesAndDeletesWhatPeopleDid() throws Exception {
+        String name = ok( "GET", "/Setup/App/" + app, null ).at( "/name" ).asString() ;
+        ok( "POST", "/Setup/App/" + app + "/Key", null ) ;
+        String mine = "/Setup/Event?search=" + name.replace( " ", "%20" ) ;
+        JsonNode found = ok( "GET", mine + "%20KEY%20created&by=tester", null ) ;
+        assertThat( found.at( "/total" ).asInt() ).isPositive() ;
+        assertThat( found.at( "/rows/0/action" ).asString() ).isEqualTo( "KEY_CREATED" ) ;
+        for( String sort : List.of( "AT", "BY", "ACTION", "TARGET", "DETAIL" ) ) {
+            assertThat( ok( "GET", "/Setup/Event?count=1&sort=" + sort, null ).at( "/rows" ).size() ).as( sort ).isEqualTo( 1 ) ;
+        }
+        assertThat( ok( "GET", "/Setup/Event/Choices", null ).at( "/actions" ).toString() ).contains( "KEY_CREATED" ) ;
+        assertThat( call( "operator", "DELETE", "/Setup/Event", null, null ).status() ).isEqualTo( 400 ) ;
+        long id = found.at( "/rows/0/id" ).asLong() ;
+        assertThat( ok( "DELETE", "/Setup/Event?ids=" + id, null ).asInt() ).isEqualTo( 1 ) ;
+        assertThat( ok( "GET", "/Setup/Event?ids=" + id, null ).at( "/total" ).asInt() ).isZero() ;
+        assertThat( ok( "GET", "/Setup/Event", null ).at( "/rows/0/action" ).asString() ).isEqualTo( "USER_ACTIONS_DELETED" ) ;
     }
 
     private List<String> purposes( String query ) throws Exception {
         List<String> found = new ArrayList<>() ;
-        ok( "GET", "/Audit/Job?app=" + app + query, null ).forEach( j -> found.add( j.at( "/purpose" ).asString() ) ) ;
+        ok( "GET", "/Audit/Job?app=" + app + query, null ).at( "/rows" ).forEach( j -> found.add( j.at( "/purpose" ).asString() ) ) ;
         return found ;
     }
 
@@ -376,14 +427,14 @@ class AiHubServerTest {
         Map<String, Object> files = Map.of( "from", today, "to", today, "app", name, "rows", false ) ;
         assertThat( ok( "POST", "/Prune/Preview", files ).at( "/count" ).asInt() ).isEqualTo( 1 ) ;
         prune( files ) ;
-        JsonNode job = ok( "GET", "/Audit/Job?app=" + app, null ).get( 0 ) ;
+        JsonNode job = ok( "GET", "/Audit/Job?app=" + app, null ).at( "/rows/0" ) ;
         assertThat( job.at( "/prunedAt" ).isNull() ).isFalse() ;
         assertThat( call( "auditor", "GET", "/Audit/Content/" + job.at( "/id" ).asLong(), null, null ).status() ).isEqualTo( 404 ) ;
         assertThat( call( null, "GET", "/v1/Job/" + job.at( "/id" ).asLong(), null, key ).data().at( "/note" ).asString() ).contains( "pruned" ) ;
 
         long before = requestsOf( name ) ;
         prune( Map.of( "from", today, "to", today, "app", name, "rows", true ) ) ;
-        assertThat( ok( "GET", "/Audit/Job?app=" + app, null ).size() ).isZero() ;
+        assertThat( ok( "GET", "/Audit/Job?app=" + app, null ).at( "/total" ).asInt() ).isZero() ;
         assertThat( requestsOf( name ) ).isEqualTo( before ).isEqualTo( 1 ) ;
 
         // All of it, and then nothing is left on the disk

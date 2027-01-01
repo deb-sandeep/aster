@@ -1,5 +1,6 @@
 package com.sandy.aster.aihub.dao;
 
+import com.sandy.aster.aihub.dao.StorageDao.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -42,6 +43,9 @@ public class JobDao {
     // An answer from the cache is a state of its own in the list
     private static final String SHOWN_STATE = "CASE WHEN from_cache THEN 'CACHED' ELSE state END" ;
 
+    private static final List<String> SEARCHED = List.of( "CAST( id AS CHAR )", "app_name", "root", "purpose", "ref", "model", "tier",
+                                                          SHOWN_STATE, "failure", "caller_id" ) ;
+
     /** What the list can be sorted by. */
     @RequiredArgsConstructor
     public enum Sort {
@@ -54,12 +58,13 @@ public class JobDao {
     /**
      * What is null isn't filtered by. Texts only have to be contained, and both ends of a range belong to it, except "to".
      *
-     * @param state As in the table, or CACHED
-     * @param sort  The newest first if it is null
+     * @param search Words, each of them in any column with text
+     * @param state  As in the table, or CACHED
+     * @param sort   The newest first if it is null
      */
-    public record Filter( List<Long> app, String root, String purpose, String ref, String model, List<String> state, List<String> tier,
+    public record Filter( List<Long> ids, String search, List<Long> app, String root, String purpose, String ref, String model, List<String> state, List<String> tier,
                           Instant from, Instant to, Long minId, Long maxId, Integer minAttempts, Integer maxAttempts, Long minTook,
-                          Long maxTook, Sort sort, Boolean descending, Integer offset, Integer count ) {}
+                          Long maxTook, Sort sort, Boolean descending ) {}
 
     public record Sent( String key, int count ) {}
 
@@ -103,32 +108,32 @@ public class JobDao {
         return db.sql( "SELECT * FROM ai_job WHERE state IN ( 'WAITING', 'RUNNING' ) ORDER BY id" ).query( JobDao::job ).list() ;
     }
 
-    public List<JobRow> find( Filter f ) {
-        StringBuilder sql = new StringBuilder( "SELECT * FROM ai_job WHERE 1 = 1" ) ;
-        List<Object> params = new ArrayList<>() ;
-        addAny( sql, params, "app_id", f.app() ) ;
-        addText( sql, params, "root", f.root() ) ;
-        addText( sql, params, "purpose", f.purpose() ) ;
-        addText( sql, params, "ref", f.ref() ) ;
-        addText( sql, params, "model", f.model() ) ;
-        addAny( sql, params, SHOWN_STATE, f.state() ) ;
-        addAny( sql, params, "tier", f.tier() ) ;
-        add( sql, params, " AND created_at >= ?", Times.utc( f.from() ) ) ;
-        add( sql, params, " AND created_at < ?", Times.utc( f.to() ) ) ;
-        add( sql, params, " AND id >= ?", f.minId() ) ;
-        add( sql, params, " AND id <= ?", f.maxId() ) ;
-        add( sql, params, " AND attempts >= ?", f.minAttempts() ) ;
-        add( sql, params, " AND attempts <= ?", f.maxAttempts() ) ;
-        add( sql, params, " AND " + TOOK_MS + " >= ?", f.minTook() ) ;
-        add( sql, params, " AND " + TOOK_MS + " <= ?", f.maxTook() ) ;
-        sql.append( " ORDER BY " ) ;
-        if( f.sort() != null ) {
-            // Empty ones come last in both directions
-            sql.append( f.sort().sql ).append( " IS NULL, " ).append( f.sort().sql ).append( Boolean.TRUE.equals( f.descending() ) ? " DESC, " : ", " ) ;
-        }
-        params.add( f.count() ) ;
-        params.add( f.offset() ) ;
-        return db.sql( sql + "id DESC LIMIT ? OFFSET ?" ).params( params ).query( JobDao::job ).list() ;
+    public Found<JobRow> find( Filter f, int offset, int count ) {
+        return where( f ).page( db, "ai_job", Where.order( f.sort() == null ? null : f.sort().sql, f.descending() ), offset, count, JobDao::job ) ;
+    }
+
+    /** Those of them that ended, with the space they take. */
+    public Size endedSize( Filter f ) {
+        Where w = where( f ).always( StorageDao.ENDED ) ;
+        return db.sql( "SELECT COALESCE( SUM( CASE WHEN pruned_at IS NULL THEN request_bytes + reply_bytes ELSE 0 END ), 0 ), COUNT(*) FROM ai_job" + w.sql() )
+                 .params( w.params() ).query( ( rs, n ) -> new Size( "", rs.getLong( 1 ), rs.getLong( 2 ) ) ).single() ;
+    }
+
+    public List<JobRow> nextEnded( Filter f, long afterId, int count ) {
+        Where w = where( f ).always( StorageDao.ENDED ).add( "id > ?", afterId ) ;
+        List<Object> params = new ArrayList<>( w.params() ) ;
+        params.add( count ) ;
+        return db.sql( "SELECT * FROM ai_job" + w.sql() + " ORDER BY id LIMIT ?" ).params( params ).query( JobDao::job ).list() ;
+    }
+
+    private static Where where( Filter f ) {
+        return new Where().oneOf( "id", f.ids() ).search( f.search(), SEARCHED )
+                          .oneOf( "app_id", f.app() ).contains( "root", f.root() ).contains( "purpose", f.purpose() )
+                          .contains( "ref", f.ref() ).contains( "model", f.model() ).oneOf( SHOWN_STATE, f.state() ).oneOf( "tier", f.tier() )
+                          .add( "created_at >= ?", Times.utc( f.from() ) ).add( "created_at < ?", Times.utc( f.to() ) )
+                          .add( "id >= ?", f.minId() ).add( "id <= ?", f.maxId() )
+                          .add( "attempts >= ?", f.minAttempts() ).add( "attempts <= ?", f.maxAttempts() )
+                          .add( TOOK_MS + " >= ?", f.minTook() ).add( TOOK_MS + " <= ?", f.maxTook() ) ;
     }
 
     public void setState( long id, String state, Instant startedAt ) {
@@ -206,24 +211,6 @@ public class JobDao {
     public Optional<String> imageType( long jobId, String hash ) {
         return db.sql( "SELECT i.media_type FROM audit_image i JOIN ai_job_image j ON j.hash = i.hash WHERE j.job_id = ? AND i.hash = ?" )
                  .params( jobId, hash ).query( String.class ).optional() ;
-    }
-
-    private static void add( StringBuilder sql, List<Object> params, String condition, Object value ) {
-        if( value == null || value.toString().isBlank() ) return ;
-        sql.append( condition ) ;
-        params.add( value ) ;
-    }
-
-    private static void addAny( StringBuilder sql, List<Object> params, String column, List<?> values ) {
-        if( values == null || values.isEmpty() ) return ;
-        sql.append( " AND " ).append( column ).append( " IN ( ?" ).append( ", ?".repeat( values.size() - 1 ) ).append( " )" ) ;
-        params.addAll( values ) ;
-    }
-
-    private static void addText( StringBuilder sql, List<Object> params, String column, String text ) {
-        if( text == null || text.isBlank() ) return ;
-        sql.append( " AND " ).append( column ).append( " LIKE ? ESCAPE '!'" ) ;
-        params.add( "%" + text.strip().replaceAll( "[!%_]", "!$0" ) + "%" ) ;
     }
 
     // List.of() takes no nulls

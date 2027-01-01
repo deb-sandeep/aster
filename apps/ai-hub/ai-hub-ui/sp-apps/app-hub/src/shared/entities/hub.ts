@@ -304,7 +304,39 @@ export interface JobDetail {
 
 /** What is undefined isn't searched for. */
 /** Several values of app, state and tier are separated by commas. */
+/** One page of a list. */
+export interface Found<T> {
+  rows:T[] ;
+  total:number ;
+  // The newest of all pages
+  lastId:number ;
+}
+
+export interface AppName {
+  id:number ;
+  name:string ;
+}
+
+export interface EventChoices {
+  people:string[] ;
+  actions:string[] ;
+}
+
+export interface EventFilter {
+  ids?:string ;
+  search?:string ;
+  from?:string ;
+  to?:string ;
+  by?:string ;
+  action?:string ;
+  target?:string ;
+  detail?:string ;
+  maxId?:number ;
+}
+
 export interface JobFilter {
+  ids?:string ;
+  search?:string ;
   app?:string ;
   root?:string ;
   purpose?:string ;
@@ -320,10 +352,6 @@ export interface JobFilter {
   maxAttempts?:number ;
   minTook?:number ;
   maxTook?:number ;
-  sort?:string ;
-  descending?:boolean ;
-  offset?:number ;
-  count?:number ;
 }
 
 /** The answer, as the application gets it. */
@@ -359,7 +387,7 @@ export interface PruneRequest {
 
 export interface Pruning {
   active:boolean ;
-  request:PruneRequest ;
+  what:string ;
   total:number ;
   done:number ;
   freedBytes:number ;

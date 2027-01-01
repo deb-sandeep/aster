@@ -1,12 +1,11 @@
 import { computed, Injectable, signal } from '@angular/core' ;
-import { Central, HubEvent, Setting } from '../../../shared/entities/hub' ;
+import { Central, Setting } from '../../../shared/entities/hub' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
 
 @Injectable()
 export class SettingsStore extends BaseStore {
 
   readonly settings = signal<Setting[]>( [] ) ;
-  readonly events = signal<HubEvent[]>( [] ) ;
   private central = signal<Central | null>( null ) ;
 
   readonly paidModels = computed( () =>
@@ -14,11 +13,8 @@ export class SettingsStore extends BaseStore {
 
   load():Promise<boolean> {
     return this.attempt( async () => {
-      const [ settings, events, central ] = await Promise.all( [
-        this.api.getSettings(), this.api.getEvents(), this.api.getCentral(),
-      ] ) ;
+      const [ settings, central ] = await Promise.all( [ this.api.getSettings(), this.api.getCentral() ] ) ;
       this.settings.set( settings ) ;
-      this.events.set( events ) ;
       this.central.set( central ) ;
     } ) ;
   }

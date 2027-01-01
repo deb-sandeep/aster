@@ -1,5 +1,7 @@
 package com.sandy.aster.aihub.service.audit;
 
+import com.sandy.aster.aihub.dao.AppDao;
+import com.sandy.aster.aihub.dao.Found;
 import com.sandy.aster.aihub.dao.JobDao;
 import com.sandy.aster.aihub.dao.JobDao.AttemptRow;
 import com.sandy.aster.aihub.dao.JobDao.Filter;
@@ -30,13 +32,19 @@ public class AuditService {
 
     public record JobDetail( JobRow job, List<AttemptRow> attempts ) {}
 
+    public record AppName( long id, String name ) {}
+
     public record Picture( String type, byte[] bytes ) {}
 
     private final JobDao jobs ;
+    private final AppDao apps ;
     private final TrafficFiles files ;
     private final EventLog events ;
 
-    public List<JobRow> find( Filter filter ) { return jobs.find( filter ) ; }
+    public Found<JobRow> find( Filter filter, int offset, int count ) { return jobs.find( filter, offset, count ) ; }
+
+    /** Every application, for the filter of the list. */
+    public List<AppName> apps() { return apps.findAll().stream().map( a -> new AppName( a.id(), a.name() ) ).toList() ; }
 
     public JobDetail job( long id ) { return new JobDetail( row( id ), jobs.attemptsOf( id ) ) ; }
 

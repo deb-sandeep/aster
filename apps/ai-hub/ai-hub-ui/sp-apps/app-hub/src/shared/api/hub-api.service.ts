@@ -1,8 +1,20 @@
 import { Injectable } from '@angular/core' ;
 import { RemoteService } from '@aster/client-core' ;
-import { AppKey, Application, AppSetup, Bounds, Central, CentralSetup, GatewayTest, HubEvent, Job,
-         JobAnswer, JobDetail, JobFilter, PruneRequest, Saved, Setting, Size, StorageOverview,
-         UsageReport, Version } from '../entities/hub' ;
+import { AppKey, Application, AppName, AppSetup, Bounds, Central, CentralSetup, EventChoices, EventFilter,
+         Found, GatewayTest, HubEvent, Job, JobAnswer, JobDetail, JobFilter, PruneRequest, Pruning, Saved,
+         Setting, Size, StorageOverview, UsageReport, Version } from '../entities/hub' ;
+import { ListQuery } from '../state/paged-list' ;
+
+/** What is empty is left out. */
+function paramsOf( query:object ):URLSearchParams {
+  const params = new URLSearchParams() ;
+  for( const [ name, value ] of Object.entries( query ) ) {
+    if( value !== undefined && value !== '' ) {
+      params.set( name, String( value ) ) ;
+    }
+  }
+  return params ;
+}
 
 @Injectable( {
   providedIn: 'root'
@@ -36,8 +48,17 @@ export class HubApiService extends RemoteService {
     return this.getPromise( `/Setup/Version/${id}` ) ;
   }
 
-  getEvents():Promise<HubEvent[]> {
-    return this.getPromise( '/Setup/Event' ) ;
+  findEvents( query:EventFilter & ListQuery ):Promise<Found<HubEvent>> {
+    return this.getPromise( `/Setup/Event?${paramsOf( query )}` ) ;
+  }
+
+  getEventChoices():Promise<EventChoices> {
+    return this.getPromise( '/Setup/Event/Choices' ) ;
+  }
+
+  /** @return How many there were */
+  deleteEvents( filter:EventFilter ):Promise<number> {
+    return this.deletePromise( `/Setup/Event?${paramsOf( filter )}` ) ;
   }
 
   getSettings():Promise<Setting[]> {
@@ -111,14 +132,17 @@ export class HubApiService extends RemoteService {
 
   // ---------------- Audit ----------------
 
-  findJobs( filter:JobFilter ):Promise<Job[]> {
-    const params = new URLSearchParams() ;
-    for( const [ name, value ] of Object.entries( filter ) ) {
-      if( value !== undefined && value !== '' ) {
-        params.set( name, String( value ) ) ;
-      }
-    }
-    return this.getPromise( `/Audit/Job?${params}` ) ;
+  findJobs( query:JobFilter & ListQuery ):Promise<Found<Job>> {
+    return this.getPromise( `/Audit/Job?${paramsOf( query )}` ) ;
+  }
+
+  /** Returns after some seconds, also if it isn't done by then. */
+  deleteJobs( filter:JobFilter ):Promise<Pruning> {
+    return this.deletePromise( `/Audit/Job?${paramsOf( filter )}`, true ) ;
+  }
+
+  getAppNames():Promise<AppName[]> {
+    return this.getPromise( '/Audit/App' ) ;
   }
 
   getJob( id:number ):Promise<JobDetail> {

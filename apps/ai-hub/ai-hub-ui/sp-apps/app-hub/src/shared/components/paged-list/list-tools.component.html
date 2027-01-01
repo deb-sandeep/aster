@@ -1,0 +1,45 @@
+<div class="tools">
+  <input type="search"
+         class="form-control form-control-sm"
+         placeholder="Search all columns"
+         aria-label="Search all columns"
+         [value]="list().search()"
+         (input)="list().setSearch( textOf( $event ) )">
+
+  @if( list().isFiltered() ) {
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            (click)="list().showAll()">
+      Show all
+    </button>
+  }
+  <span role="status">
+    @if( list().rows().length > 0 ) {
+      {{ count( list().firstRow() ) }}–{{ count( list().lastRow() ) }} of {{ counted( list().total() ) }}
+    }
+  </span>
+  <list-pager [list]="list()"></list-pager>
+
+  @if( canDelete() ) {
+    <button type="button"
+            class="btn btn-sm btn-outline-danger"
+            [disabled]="list().selected().size === 0"
+            (click)="asked.set( 'selected' )">
+      Delete selected{{ list().selected().size > 0 ? ' (' + list().selected().size + ')' : '' }}
+    </button>
+    <button type="button"
+            class="btn btn-sm btn-outline-danger"
+            [disabled]="list().total() === 0 || list().isLoading()"
+            (click)="asked.set( 'found' )">
+      {{ list().isFiltered() ? 'Delete all found' : 'Delete all' }}
+    </button>
+  }
+</div>
+
+@if( asked() ) {
+  <confirm-dialog title="Delete from the audit"
+                  action="Delete"
+                  [text]="question()"
+                  (closed)="asked.set( null )"
+                  (confirmed)="confirm()"></confirm-dialog>
+}

@@ -18,6 +18,7 @@ Gateways, models, applications with keys, routing, audit, costs and the live das
 | 2027-01-01 | **Clear messages for edited JSON**, ai-hub 1.1.0. All wrong settings at once, with their place and a suggestion, and the line of a syntax error. | None. See `ShapeChecker` and `json-check.ts` |
 | 2027-01-01 | **Keys made easier**, ai-hub 1.1.0. The first key comes with the application, and **Replace** makes a second one. Each is still shown only once. | None |
 | 2027-01-01 | **Formatted answers** on Try it and in the audit, ai-hub 1.1.0. Markdown, JSON or raw, with the format recognized. Nothing in a reply is trusted: no HTML, no pictures. | None. See `reply-view` |
+| 2027-01-01 | **Audit: search, pages and deleting**, ai-hub 1.1.0. What people did moved there from the settings. Both lists have a search over all columns and pages of 50. Entries can be selected and deleted. | [feature-design](2027-01-01/table-controls/feature-design.md) |
 
 ## Help
 

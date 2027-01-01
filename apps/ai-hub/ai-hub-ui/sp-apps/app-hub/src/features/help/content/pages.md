@@ -39,7 +39,7 @@ Note the following:
 - The hub does not store the order or the filters. When you leave the page, they are reset.
 - On the page Live, the order and the filters remain active while new data arrives. Models always stay below their gateway.
 - On the page Usage and cost, the filters of a table do not change the chart or the key figures.
-- On the page [Jobs](#jobs), sorting and filtering include all past runs, not only the runs that are displayed.
+- On the pages [Audit](#audit) and [Jobs](#jobs), sorting and filtering include all entries, not only the entries that are displayed.
 
 ## :bi-activity: Live
 
@@ -399,7 +399,7 @@ To test a fallback, perform these steps:
 
 ## :bi-list-check: Audit
 
-The audit contains all jobs that the hub has received, with all their attempts.
+The audit contains all jobs that the hub has received, with all their attempts. It also contains a record of user actions.
 
 [:bi-list-check: Open the audit](/audit)
 
@@ -408,20 +408,26 @@ Use the audit to answer questions such as the following:
 - Which requests did an application send yesterday?
 - Why did a request fail?
 - Which model produced a specific answer?
+- Who changed the configuration?
+
+Operators see two buttons at the top of the page. **Jobs** displays the list of jobs. **User actions** displays the record of [user actions](#user-actions).
 
 ### Finding a job
 
-The audit lists the most recent jobs first. Use the column headers to sort the list and to find specific jobs.
+The audit lists the most recent jobs first. You can search the whole list, or filter it by column.
 
 ![The list of jobs, with sorting and filters in the column headers](screenshots/audit.png)
 
-The topic [Sorting and filtering tables](#sorting-and-filtering-tables) explains the controls. In this list, sorting and filtering always include all jobs of the audit, not only the jobs that are displayed.
+**To search the list**, enter one or more words in the field **Search all columns**. The hub searches the following columns: Job, Application, Root, Purpose, Reference, Model, Tier and State. It also searches the error messages.
+If you enter several words, the list shows only the jobs that contain all of them. For example, `flashcards failed` finds the failed jobs of the application Flashcards. The search does not include prompts and replies.
+
+**To filter by column**, use the controls in the column headers. The topic [Sorting and filtering tables](#sorting-and-filtering-tables) explains them. The following filters are available:
 
 | Column | Filter |
 |---|---|
 | **Job** | The number of the job |
 | **Asked** | The days on which the hub received the job |
-| **Application** | One or more applications. The filter offers only the applications of the jobs that were loaded so far. If an application is missing, select **Show more** |
+| **Application** | One or more applications |
 | **Root** | A part of the name of the root |
 | **Purpose** | A part of the field `purpose` of the request |
 | **Reference** | A part of the field `ref` of the request |
@@ -431,7 +437,9 @@ The topic [Sorting and filtering tables](#sorting-and-filtering-tables) explains
 | **Attempts** | The number of attempts |
 | **Took** | The total duration in seconds |
 
-The page shows 100 jobs at a time. Select **Show more** to load more.
+Searching, sorting and filtering always include all jobs of the audit, not only the jobs on the current page. Select **Show all** to remove the search and all filters.
+
+Each page shows 50 jobs. The number of jobs that were found appears above the list. Use the arrows to go to the next, the previous, the first or the last page.
 
 The column **Attempts** shows 0 if the answer came from the cache. The column **Took** shows the total duration, including the waiting time.
 
@@ -453,6 +461,49 @@ Select **Download all as ZIP** to save the content and the images as files.
 - The hub records each access to the content, with the name of the user.
 - The audit never contains access keys.
 - If the content was [pruned](#pruning), the page shows a message instead.
+
+### User actions
+
+The hub records the actions of its users. This list requires the role operator.
+
+![The record of user actions](screenshots/audit-actions.png)
+
+To open the list, select **User actions** at the top of the page Audit. The list includes the following actions:
+
+- Changes to the configuration and to keys
+- Pruning of the audit, and the deletion of entries
+- Use of the buttons on the page Live
+- Access to the content of a job
+
+You can search, sort and filter this list in the same way as the list of jobs. It also has pages of 50 entries.
+
+### Deleting entries of the audit
+
+You can delete jobs and user actions from their lists. This requires the role operator. You cannot undo this action.
+
+![Two selected jobs](screenshots/audit-delete.png)
+
+To delete specific entries, perform these steps:
+
+1. Select the check box of each entry. To select all entries on the current page, select the check box in the header of the table.
+2. Select **Delete selected**, and confirm the action.
+
+To delete many entries, perform these steps:
+
+1. Search or filter the list until it shows only the entries that you want to delete.
+2. Select **Delete all found**, and confirm the action. This deletes the entries on all pages. If there is no search and no filter, the button is named **Delete all**, and it deletes the whole list.
+
+Note the following:
+
+- **Deleting a job also deletes its prompts, replies and attempts.** An image is deleted when no remaining job uses it.
+- Requests, tokens and costs remain in [Usage and cost](#usage-and-cost) as daily totals. The table "Why did we pay?" no longer includes the deleted jobs.
+- The hub does not delete jobs that are waiting or running.
+- Entries that arrive after the list was loaded are not deleted.
+- The selection applies only to the current page. It is removed when you go to another page.
+- If there are many jobs, the hub continues in the background. The page [Storage](#storage) shows the progress.
+- The hub records each deletion as a new user action.
+
+To delete only the prompts and replies, and to keep the jobs in the list, use [Pruning](#pruning).
 
 ## :bi-bar-chart: Usage and cost
 
@@ -566,11 +617,11 @@ Select a remark in the list to see its details.
 
 ## :bi-sliders: Settings
 
-This page contains the settings that apply to the whole hub. It also shows a record of user actions. It requires the role operator.
+This page contains the settings that apply to the whole hub. It requires the role operator.
 
 [:bi-sliders: Open Settings](/settings)
 
-![The settings, and what people did](screenshots/settings.png)
+![The settings of the hub](screenshots/settings.png)
 
 The hub saves a setting when you leave the field. The change takes effect immediately.
 
@@ -583,10 +634,3 @@ The hub saves a setting when you leave the field. The change takes effect immedi
 | **Hours before midnight UTC from which a job for 'today' may use paid models** | 2 | See [Urgency of a request](routing.md#urgency-of-a-request) |
 | **Warn when a job for 'now' has waited for this many minutes** | 10 | The hub creates a warning if an urgent job waits longer |
 | **Paid model whose price is used to estimate what was saved** | None | The hub uses this price to calculate the key figure **Saved** on the page [Usage and cost](#usage-and-cost) |
-
-The section **What people did** lists the last 300 user actions. It includes the following actions:
-
-- Changes to the configuration and to keys
-- Pruning of the audit
-- Use of the buttons on the page Live
-- Access to the content of a job

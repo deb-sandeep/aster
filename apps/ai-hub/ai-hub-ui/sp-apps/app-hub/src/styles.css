@@ -94,6 +94,12 @@ modal-dialog .table td {
     white-space: nowrap;
 }
 
+/* Many columns */
+.page-content .dense th,
+.page-content .dense td {
+    padding-right: 12px;
+}
+
 .page-content .table th:last-child,
 .page-content .table td:last-child,
 modal-dialog .table td:last-child {

@@ -1,0 +1,22 @@
+@if( list().pages() > 1 ) {
+  <div role="group"
+       aria-label="Pages">
+    @for( s of steps().back; track s.label ) {
+      <button type="button"
+              class="btn btn-sm btn-outline-secondary {{ s.icon }}"
+              [attr.aria-label]="s.label"
+              [title]="s.label"
+              [disabled]="steps().isFirst"
+              (click)="list().load( s.to )"></button>
+    }
+    <span>Page {{ count( list().page() + 1 ) }} of {{ count( list().pages() ) }}</span>
+    @for( s of steps().on; track s.label ) {
+      <button type="button"
+              class="btn btn-sm btn-outline-secondary {{ s.icon }}"
+              [attr.aria-label]="s.label"
+              [title]="s.label"
+              [disabled]="steps().isLast"
+              (click)="list().load( s.to )"></button>
+    }
+  </div>
+}

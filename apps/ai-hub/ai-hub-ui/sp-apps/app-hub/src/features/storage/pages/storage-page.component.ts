@@ -38,7 +38,7 @@ export class StoragePageComponent implements OnInit {
   protected question = computed( () => {
     const r = this.store.request() ;
     const jobs = `${count( this.store.preview()?.count ?? 0 )} jobs from ${r.from} to ${r.to}` ;
-    return r.rows ? `Everything about ${jobs} will be deleted. Reports lose them too.`
+    return r.rows ? `Everything about ${jobs} will be deleted. Reports keep the requests, tokens and costs of each day.`
                   : `Prompts, replies and images of ${jobs} will be deleted. Times, tokens and costs stay.` ;
   } ) ;
 

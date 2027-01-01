@@ -1,12 +1,15 @@
 package com.sandy.aster.aihub.endpoints.rest.admin;
 
+import com.sandy.aster.aihub.dao.Found;
 import com.sandy.aster.aihub.dao.JobDao.Filter;
 import com.sandy.aster.aihub.dao.JobDao.JobRow;
 import com.sandy.aster.aihub.dao.StorageDao.Size;
 import com.sandy.aster.aihub.service.audit.AuditService;
+import com.sandy.aster.aihub.service.audit.AuditService.AppName;
 import com.sandy.aster.aihub.service.audit.AuditService.JobDetail;
 import com.sandy.aster.aihub.service.audit.AuditService.Picture;
 import com.sandy.aster.aihub.service.audit.Pruner;
+import com.sandy.aster.aihub.service.audit.Pruner.Progress;
 import com.sandy.aster.aihub.service.audit.StorageService;
 import com.sandy.aster.aihub.service.audit.StorageService.Overview;
 import com.sandy.aster.aihub.service.usage.UsageService;
@@ -37,7 +40,6 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AuditAPIs {
 
-    private static final int DEFAULT_ROWS = 100 ;
     private static final int MAX_ROWS = 500 ;
 
     private final AuditService audit ;
@@ -46,13 +48,17 @@ public class AuditAPIs {
     private final UsageService usage ;
 
     @GetMapping( "/Audit/Job" )
-    public ResponseEntity<AR<List<JobRow>>> find( Filter f ) {
-        int count = f.count() == null ? DEFAULT_ROWS : Math.clamp( f.count(), 1, MAX_ROWS ) ;
-        int offset = f.offset() == null ? 0 : Math.max( f.offset(), 0 ) ;
-        return AR.success( audit.find( new Filter( f.app(), f.root(), f.purpose(), f.ref(), f.model(), f.state(), f.tier(), f.from(), f.to(),
-                                                   f.minId(), f.maxId(), f.minAttempts(), f.maxAttempts(), f.minTook(), f.maxTook(), f.sort(),
-                                                   f.descending(), offset, count ) ) ) ;
+    public ResponseEntity<AR<Found<JobRow>>> find( Filter filter, @RequestParam( defaultValue = "0" ) int offset,
+                                                   @RequestParam( defaultValue = "50" ) int count ) {
+        return AR.success( audit.find( filter, Math.max( offset, 0 ), Math.clamp( count, 1, MAX_ROWS ) ) ) ;
     }
+
+    /** Needs ids or maxId, so that a call without a filter doesn't delete everything. */
+    @DeleteMapping( "/Audit/Job" )
+    public ResponseEntity<AR<Progress>> delete( Filter filter ) { return AR.success( pruner.delete( filter ) ) ; }
+
+    @GetMapping( "/Audit/App" )
+    public ResponseEntity<AR<List<AppName>>> apps() { return AR.success( audit.apps() ) ; }
 
     @GetMapping( "/Audit/Job/{id}" )
     public ResponseEntity<AR<JobDetail>> job( @PathVariable long id ) { return AR.success( audit.job( id ) ) ; }
