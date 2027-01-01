@@ -26,10 +26,10 @@ bootstrapAsterApp( {
   menu: [
     { routePath: '/live', iconName: 'activity', label: 'Live' },
     { routePath: '/models', iconName: 'cpu', label: 'Gateways and models', role: 'operator' },
+    { routePath: '/applications', iconName: 'key', label: 'Applications', role: 'operator' },
     { routePath: '/try', iconName: 'chat-dots', label: 'Try it', role: 'operator' },
     { routePath: '/audit', iconName: 'list-check', label: 'Audit' },
     { routePath: '/usage', iconName: 'bar-chart', label: 'Usage and cost' },
-    { routePath: '/applications', iconName: 'key', label: 'Applications', role: 'operator' },
     { routePath: '/storage', iconName: 'hdd', label: 'Storage' },
     { routePath: '/jobs', iconName: 'clock-history', label: 'Jobs', role: 'operator' },
     { routePath: '/settings', iconName: 'sliders', label: 'Settings', role: 'operator' },

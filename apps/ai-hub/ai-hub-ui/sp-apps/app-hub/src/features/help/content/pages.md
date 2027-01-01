@@ -215,132 +215,6 @@ Versions and exports do not contain keys. For an application, they contain only 
 
 The message "Somebody has changed this in the meantime" means that another user saved a change after you opened the page. Reload the page, and then repeat your change.
 
-## :bi-chat-dots: Try it
-
-The page Try it sends a test request. It shows the answer, and how the hub selected the model. It requires the role operator.
-
-[:bi-chat-dots: Open Try it](/try)
-
-1. Select an **application** and a **root**. The hub uses the routing, the permissions and the budget of this application.
-2. Optional: select **images**. The formats PNG, JPEG, WebP and GIF are supported.
-3. Enter the **prompt**.
-4. Optional: enter a **JSON schema**. The reply must then follow this schema.
-5. Select **Ask**.
-
-![Try it, with an answer that took three attempts](screenshots/try.png)
-
-The page shows the answer, the model, the duration and the cost. It also contains a link to the job in the audit. The table **How it got there** lists each attempt. The topic
-[Reasons for a selection](routing.md#reasons-for-a-selection) explains the column **Chosen**.
-
-Note the following:
-
-- **A test is a real request.** It counts towards the limits and the budget of the application. A paid model causes costs.
-- The hub records each test with the purpose `try-it`. You can therefore identify tests in the reports.
-- A test does not use the [cache](routing.md#answers-from-the-cache).
-- You cannot test an application that is switched off.
-
-To test a fallback, perform these steps:
-
-1. On the page Live, select **Pass through** for the first model.
-2. Send a test request on this page.
-3. On the page Live, select **Use again**.
-
-## :bi-list-check: Audit
-
-The audit contains all jobs that the hub has received, with all their attempts.
-
-[:bi-list-check: Open the audit](/audit)
-
-Use the audit to answer questions such as the following:
-
-- Which requests did an application send yesterday?
-- Why did a request fail?
-- Which model produced a specific answer?
-
-### Finding a job
-
-The audit lists the most recent jobs first. Use the column headers to sort the list and to find specific jobs.
-
-![The list of jobs, with sorting and filters in the column headers](screenshots/audit.png)
-
-The topic [Sorting and filtering tables](#sorting-and-filtering-tables) explains the controls. In this list, sorting and filtering always include all jobs of the audit, not only the jobs that are displayed.
-
-| Column | Filter |
-|---|---|
-| **Job** | The number of the job |
-| **Asked** | The days on which the hub received the job |
-| **Application** | One or more applications. The filter offers only the applications of the jobs that were loaded so far. If an application is missing, select **Show more** |
-| **Root** | A part of the name of the root |
-| **Purpose** | A part of the field `purpose` of the request |
-| **Reference** | A part of the field `ref` of the request |
-| **Model** | A part of the name of the last model |
-| **Tier** | The tier of the last model: local, free or paid |
-| **State** | Waiting, running, done, from the cache, failed or cancelled |
-| **Attempts** | The number of attempts |
-| **Took** | The total duration in seconds |
-
-The page shows 100 jobs at a time. Select **Show more** to load more.
-
-The column **Attempts** shows 0 if the answer came from the cache. The column **Took** shows the total duration, including the waiting time.
-
-### Reading a job
-
-Select the number of a job to open its page. The page has three sections.
-
-![The page of a job that two attempts on a local model couldn't answer, and a paid one could](screenshots/audit-job.png)
-
-- **Summary.** This section shows the application, the root, the purpose, the times and the result. If the job is a follow-up request, **Follows** contains a link to the earlier job.
-- **Attempts.** This table lists each attempt, with its model, the reason for the selection, the outcome, the duration, the tokens and the cost. The word "estimated" means that the
-  gateway did not report the cost. The hub then calculates it from the price of the model.
-- **Content.** This section is visible only to auditors. It shows the request of the application, the data that was sent to each model, the data that was received, and the final result.
-
-Select **Download all as ZIP** to save the content and the images as files.
-
-- The hub records each access to the content, with the name of the user.
-- The audit never contains access keys.
-- If the content was [pruned](#pruning), the page shows a message instead.
-
-## :bi-bar-chart: Usage and cost
-
-This page shows how much the hub was used, the cost, and the reasons for the cost.
-
-[:bi-bar-chart: Open Usage and cost](/usage)
-
-Select a period. You can also select one application. The page initially shows all applications for the last 30 days.
-
-![Usage and cost for 30 days](screenshots/usage.png)
-
-| Key figure | Meaning |
-|---|---|
-| **Paid** | The total cost of paid models |
-| **Requests to models** | The number of attempts. If a job required two attempts, both are counted |
-| **Tokens** | The total number of tokens that were sent and received |
-| **Answers from the cache** | The number of jobs that were answered from the cache, without a model |
-| **Saved** | An estimate of the amount that you saved. It is the cost of all local, free and cached answers, calculated with the price of one paid model. You select this model on the page [Settings](#settings) |
-
-The last two key figures are displayed only if all applications are selected.
-
-The tables below the chart show the totals for each application, purpose and model. The column **Failed** shows the number of failed attempts. It also includes failed attempts of jobs that were
-successful in the end.
-
-A day on this page begins at midnight in the time zone of the server.
-
-### Why did we pay
-
-This table lists each use of paid models with its reason. Use it to find ways to reduce costs.
-
-![Two reasons for paying: bad replies, and a daily limit](screenshots/usage-why.png)
-
-| Reason | Possible action |
-|---|---|
-| in its root | The root starts on a paid model. Select a local or free model for the root, and use the paid model as a fallback |
-| after … failed: bad reply | The less expensive model did not return a valid reply. Improve the prompt or simplify the schema. If this does not help, the task may require the paid model |
-| after … failed: timeout | The less expensive model needed too much time. Increase its time limit, or divide the task into smaller requests |
-| after … failed: reply cut off | The reply was longer than permitted. Increase the value **Tokens of a reply, at most** |
-| instead of …, held back: not reachable | The local server was not available. Check the server |
-| instead of …, held back: daily limit | The free model reached its daily limit. Send less urgent requests with a lower [urgency](routing.md#urgency-of-a-request) |
-| asked for by the caller | The application requested the paid model by name |
-
 ## :bi-key: Applications
 
 On this page, operators define the applications that may use the hub, and configure their routing.
@@ -472,6 +346,132 @@ Replace a key in the following cases:
 - It was published, for example in a public code repository.
 
 A key gives only limited access. It can be used to send requests for its own application, and to read the jobs and the usage of this application.
+
+## :bi-chat-dots: Try it
+
+The page Try it sends a test request. It shows the answer, and how the hub selected the model. It requires the role operator.
+
+[:bi-chat-dots: Open Try it](/try)
+
+1. Select an **application** and a **root**. The hub uses the routing, the permissions and the budget of this application.
+2. Optional: select **images**. The formats PNG, JPEG, WebP and GIF are supported.
+3. Enter the **prompt**.
+4. Optional: enter a **JSON schema**. The reply must then follow this schema.
+5. Select **Ask**.
+
+![Try it, with an answer that took three attempts](screenshots/try.png)
+
+The page shows the answer, the model, the duration and the cost. It also contains a link to the job in the audit. The table **How it got there** lists each attempt. The topic
+[Reasons for a selection](routing.md#reasons-for-a-selection) explains the column **Chosen**.
+
+Note the following:
+
+- **A test is a real request.** It counts towards the limits and the budget of the application. A paid model causes costs.
+- The hub records each test with the purpose `try-it`. You can therefore identify tests in the reports.
+- A test does not use the [cache](routing.md#answers-from-the-cache).
+- You cannot test an application that is switched off.
+
+To test a fallback, perform these steps:
+
+1. On the page Live, select **Pass through** for the first model.
+2. Send a test request on this page.
+3. On the page Live, select **Use again**.
+
+## :bi-list-check: Audit
+
+The audit contains all jobs that the hub has received, with all their attempts.
+
+[:bi-list-check: Open the audit](/audit)
+
+Use the audit to answer questions such as the following:
+
+- Which requests did an application send yesterday?
+- Why did a request fail?
+- Which model produced a specific answer?
+
+### Finding a job
+
+The audit lists the most recent jobs first. Use the column headers to sort the list and to find specific jobs.
+
+![The list of jobs, with sorting and filters in the column headers](screenshots/audit.png)
+
+The topic [Sorting and filtering tables](#sorting-and-filtering-tables) explains the controls. In this list, sorting and filtering always include all jobs of the audit, not only the jobs that are displayed.
+
+| Column | Filter |
+|---|---|
+| **Job** | The number of the job |
+| **Asked** | The days on which the hub received the job |
+| **Application** | One or more applications. The filter offers only the applications of the jobs that were loaded so far. If an application is missing, select **Show more** |
+| **Root** | A part of the name of the root |
+| **Purpose** | A part of the field `purpose` of the request |
+| **Reference** | A part of the field `ref` of the request |
+| **Model** | A part of the name of the last model |
+| **Tier** | The tier of the last model: local, free or paid |
+| **State** | Waiting, running, done, from the cache, failed or cancelled |
+| **Attempts** | The number of attempts |
+| **Took** | The total duration in seconds |
+
+The page shows 100 jobs at a time. Select **Show more** to load more.
+
+The column **Attempts** shows 0 if the answer came from the cache. The column **Took** shows the total duration, including the waiting time.
+
+### Reading a job
+
+Select the number of a job to open its page. The page has three sections.
+
+![The page of a job that two attempts on a local model couldn't answer, and a paid one could](screenshots/audit-job.png)
+
+- **Summary.** This section shows the application, the root, the purpose, the times and the result. If the job is a follow-up request, **Follows** contains a link to the earlier job.
+- **Attempts.** This table lists each attempt, with its model, the reason for the selection, the outcome, the duration, the tokens and the cost. The word "estimated" means that the
+  gateway did not report the cost. The hub then calculates it from the price of the model.
+- **Content.** This section is visible only to auditors. It shows the request of the application, the data that was sent to each model, the data that was received, and the final result.
+
+Select **Download all as ZIP** to save the content and the images as files.
+
+- The hub records each access to the content, with the name of the user.
+- The audit never contains access keys.
+- If the content was [pruned](#pruning), the page shows a message instead.
+
+## :bi-bar-chart: Usage and cost
+
+This page shows how much the hub was used, the cost, and the reasons for the cost.
+
+[:bi-bar-chart: Open Usage and cost](/usage)
+
+Select a period. You can also select one application. The page initially shows all applications for the last 30 days.
+
+![Usage and cost for 30 days](screenshots/usage.png)
+
+| Key figure | Meaning |
+|---|---|
+| **Paid** | The total cost of paid models |
+| **Requests to models** | The number of attempts. If a job required two attempts, both are counted |
+| **Tokens** | The total number of tokens that were sent and received |
+| **Answers from the cache** | The number of jobs that were answered from the cache, without a model |
+| **Saved** | An estimate of the amount that you saved. It is the cost of all local, free and cached answers, calculated with the price of one paid model. You select this model on the page [Settings](#settings) |
+
+The last two key figures are displayed only if all applications are selected.
+
+The tables below the chart show the totals for each application, purpose and model. The column **Failed** shows the number of failed attempts. It also includes failed attempts of jobs that were
+successful in the end.
+
+A day on this page begins at midnight in the time zone of the server.
+
+### Why did we pay
+
+This table lists each use of paid models with its reason. Use it to find ways to reduce costs.
+
+![Two reasons for paying: bad replies, and a daily limit](screenshots/usage-why.png)
+
+| Reason | Possible action |
+|---|---|
+| in its root | The root starts on a paid model. Select a local or free model for the root, and use the paid model as a fallback |
+| after … failed: bad reply | The less expensive model did not return a valid reply. Improve the prompt or simplify the schema. If this does not help, the task may require the paid model |
+| after … failed: timeout | The less expensive model needed too much time. Increase its time limit, or divide the task into smaller requests |
+| after … failed: reply cut off | The reply was longer than permitted. Increase the value **Tokens of a reply, at most** |
+| instead of …, held back: not reachable | The local server was not available. Check the server |
+| instead of …, held back: daily limit | The free model reached its daily limit. Send less urgent requests with a lower [urgency](routing.md#urgency-of-a-request) |
+| asked for by the caller | The application requested the paid model by name |
 
 ## :bi-hdd: Storage
 
