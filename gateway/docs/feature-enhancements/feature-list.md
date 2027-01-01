@@ -21,6 +21,7 @@ Finds applications, checks access, forwards requests, serves SPAs and shows them
 | 2026-12-25 | **Groups of links, and a denser page.** Links can form groups. Sections in two columns, with smaller tiles. | [feature-design](2026-12-25/link-groups/feature-design.md), [api-changes](2026-12-25/link-groups/api-changes.md) |
 | 2026-12-25 | **Tiles for the pages of Aster itself**, instead of one Admin tile. | [feature-design](2026-12-25/platform-tiles/feature-design.md) |
 | 2026-12-26 | **Closed sections stay closed**, gateway 1.3.3. Remembered for each user, on every device. | [feature-design](2026-12-24/routing-and-launchpad/feature-design.md) |
+| 2027-01-01 | **How a request came**, gateway 1.5.1. Applications get the address and scheme from Caddy. | [feature-design](2027-01-01/forwarded-headers/feature-design.md) |
 
 ## Login and users
 

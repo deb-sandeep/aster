@@ -214,6 +214,23 @@ A copy of every schema and the configuration, each night.
 
 **Not covered yet:** files in `data/<id>/` aren't in any backup, and without deployments no new copies leave the server.
 
+#### AI
+
+One place through which every program at home uses AI models, whether it runs on Aster or not.
+
+- **Two addresses, one API.** `http://<server>/ai/v1/` needs nothing but a key, so that the simplest script can use it. `https://<server>/ai/v1/` is for
+  programs with sensitive data, which must trust Aster's certificate.
+- **A key for each program.** An admin adds it as an application on the hub's pages, with the models it may use and its budget. The key is shown once, and can be
+  revoked. It opens nothing but the hub.
+- **Local first.** The hub sends a request to the models of the application's choice, and goes on to others when one fails or is held back. Paid models need a
+  budget, and are never used only because others are busy.
+- **Everything is recorded:** each request and reply, as it was sent, with tokens, cost and the reason for choosing the model. If that can't be stored, nothing is
+  sent. Nothing is deleted by itself: the hub's Storage page shows how long there is space, and prunes.
+- **Live view.** A page shows what is running and waiting at this moment, and lets an operator step in.
+
+The audit files are in `data/ai-hub/traffic/`, and **not in any backup**. The key that encrypts the providers' keys is `config/ai-hub/gateway.key`.
+How a program calls the hub is in [Using AI models](contract.md#using-ai-models).
+
 ### Core libraries
 
 Ready-made services that applications build on, instead of each writing its own.
@@ -329,7 +346,7 @@ The few constraints, all part of one small contract.
 
 1. **Describe itself** in a manifest, `app.json`: its ID, port, pages, roles and access rules.
 2. **Listen only on its own port** on `127.0.0.1`, and say there whether it is healthy.
-3. **Take the user from the gateway's headers**, instead of having a login of its own.
+3. **Take the user from the gateway's headers**, instead of having a login of its own. Only the [AI hub](#ai) also takes keys, from programs.
 4. **Keep to its own schema and folders**, and use other applications only through their APIs.
 
 Everything else is up to the application: its subject, data model, pages, jobs, and when it is released. Using server core and client core is the easy way to
@@ -368,7 +385,7 @@ What each part is, and what it is responsible for.
 
 | Part | Responsible for |
 |---|---|
-| Caddy | HTTPS, with a certificate from its own local authority. Forwards everything to the gateway. Plain HTTP only leads there, and serves the certificate that devices have to trust, at `/aster-ca.crt` |
+| Caddy | HTTPS, with a certificate from its own local authority. Forwards everything to the gateway. Plain HTTP leads there. It also serves the certificate that devices have to trust, at `/aster-ca.crt`, and the [AI hub's](#ai) API for programs, at `/ai/v1/` |
 | Gateway | Login, access checks, routing, launchpad, admin pages |
 | Application | Its own pages, API, data and jobs |
 | Server core | What every server shares: errors, current user, jobs, settings, logs, database setup |

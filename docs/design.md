@@ -65,7 +65,7 @@ machine paths never appear in it; this document uses placeholders such as
  browser
     │  https://<server>/
     ▼
-  Caddy                       HTTPS only; forwards everything
+  Caddy                       HTTPS, and plain HTTP for /ai/v1 only; forwards everything
     │  127.0.0.1:9000
     ▼
   gateway-server  ──────────  aster_gateway schema
@@ -688,8 +688,15 @@ Old releases are removed after the last five.
 Caddy serves `https://<server>/` with a certificate from its own local authority. It never sends
 HSTS: browsers would then use HTTPS for every port of the server, and break its plain HTTP services.
 Each device must trust that authority once. Plain HTTP on port 80 leads to the same address with
-HTTPS. Only the authority's certificate is served there, at `/aster-ca.crt`, since a device needs it
-before HTTPS works.
+HTTPS. Two things are served there without it:
+
+- The authority's certificate, at `/aster-ca.crt`, since a device needs it before HTTPS works.
+- The AI hub's API for programs, at `/ai/v1/`. Old runtimes and small scripts shouldn't need the certificate. So keys, prompts
+  and replies cross the home network unencrypted. A key opens nothing but the hub, within the limits of its application,
+  and the hub can refuse it over plain HTTP. Caddy turns the address into `/api/ai-hub/v1/` at the gateway, on both ports.
+
+The AI hub is also the only application that checks who is calling by itself. Its callers are programs, which have no
+login. Its manifest opens `/v1/**`, and the hub wants a key there.
 
 ## 12. Local development and testing
 

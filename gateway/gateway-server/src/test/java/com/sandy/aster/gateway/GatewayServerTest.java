@@ -109,6 +109,12 @@ class GatewayServerTest {
     }
 
     @Test
+    void applicationsLearnHowCaddyWasAsked() throws Exception {
+        HttpResponse<String> r = get( null, "/api/demo/Open/x", "X-Forwarded-For", "192.0.2.7", "X-Forwarded-Proto", "https" ) ;
+        assertThat( r.body() ).contains( "x-forwarded-for=192.0.2.7\n", "x-forwarded-proto=https\n" ) ;
+    }
+
+    @Test
     void headersCanNotBeForged() throws Exception {
         String[] forged = { "X-Aster-User", "root", "x-aster-roles", "operator", "X-ASTER-USER-ID", "1",
                             "X-Aster-Request-Id", "mine", "X-Aster-Other", "x", "Cookie", "a=b" } ;

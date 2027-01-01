@@ -148,7 +148,7 @@ aster-env node core/scripts/local/dev-gateway.mjs <app.json> [port]
 ```
 
 Plays the gateway for one application: a login that only asks who to be, the access rules of `app.json`, and forwarding to the application's server
-on this machine. It lets everybody in, so it listens on `127.0.0.1` only and must never be deployed. Runs until Ctrl+C.
+on this machine, also of WebSockets. It lets everybody in, so it listens on `127.0.0.1` only and must never be deployed. Runs until Ctrl+C.
 
 | Parameter | Meaning |
 |---|---|

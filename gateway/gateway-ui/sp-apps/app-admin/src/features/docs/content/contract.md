@@ -36,7 +36,7 @@ The rules, and who notices when one is broken.
 | Describe itself in `app.json`, completely and without unknown fields | `aster-build`, and the gateway |
 | Listen on the port in `app.json`, only on `127.0.0.1` | Health check for the port. **Nobody** for the address, but server core sets it |
 | Answer the health check with 200 | `aster-activate`, and the gateway every 5 seconds |
-| Know the user only from the `X-Aster-*` headers. No login or password of its own | Nobody |
+| Know the user only from the `X-Aster-*` headers. No login or password of its own, except keys for programs as in the AI hub | Nobody |
 | Give every API an access rule, and check in code what depends on data | The gateway applies the rules. Nobody checks that they are right |
 | Use only its own schema, `aster_<id>` | The database login, which can't use others |
 | Write only to its own folders in `data/`, `logs/`, `status/`, `alerts/` and `mail/` | Nobody |
@@ -191,6 +191,8 @@ What the gateway tells the application about each request.
 | `X-Aster-User-Id` | The user's permanent ID, a number. Missing for a guest |
 | `X-Aster-User` | The login name. Missing for a guest |
 | `X-Aster-Roles` | The user's roles **in this application**, separated by commas. Can be empty |
+| `X-Forwarded-Proto` | `https`, or `http` for a program that uses the [AI hub](#using-ai-models) without it. Missing if the request didn't come through Caddy |
+| `X-Forwarded-For` | The address of the device |
 
 With server core, use [`CurrentUser`](#who-is-asking) instead of the headers. They can be trusted only because nobody outside the machine reaches the server. That is why
 it must listen on `127.0.0.1`.
@@ -822,6 +824,40 @@ public class ReportFiles {
 - **Never write into the release.** The next deployment replaces it.
 - **Other machines on the network:** macOS can block a background program from reaching them until somebody allows it, once, at the server's own screen. The sample's
   `reach` job tests this.
+
+### Using AI models
+
+Ask the AI hub, never a provider directly. Programs outside Aster use it in the same way.
+
+An admin adds the application on the hub's page "Applications", which gives it a key. There is also its routing: a request names a **root**, and the hub decides which
+model answers. So a better or cheaper model needs no new release.
+
+```bash
+curl http://<server>/ai/v1/Ask \
+  -H "Authorization: Bearer $AI_HUB_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "root": "default", "prompt": "Explain osmosis in two lines", "purpose": "explain" }'
+```
+
+The answer is in `data.text` or, if the request had a JSON schema in `schema`, in `data.json`. Errors look as in [Answers and errors](#answers-and-errors).
+
+| Call | For |
+|---|---|
+| `POST /ai/v1/Ask` | Asks, and waits for the answer. Allow 5 minutes |
+| `POST /ai/v1/Job` | Asks, and returns an ID at once. `"when": "today"` or `"whenever"` waits for free models instead of paying |
+| `GET /ai/v1/Job/{id}?wait=30` | A job, with its answer when it has ended |
+| `DELETE /ai/v1/Job/{id}` | Cancels it |
+| `GET /ai/v1/Usage` | Own use, and what is left of the budget |
+| `POST /ai/v1/chat/completions` | The same in OpenAI's format, for libraries that know only that. `model` is the root |
+
+- **An application on Aster's server** uses `http://localhost/ai/v1/`, so that nothing crosses the network.
+- **Keep the key in the external configuration**, like a password.
+- **Set `purpose`** to a short word. Reports then show what the money was spent on.
+- **Set `id`** to an ID of your own if you may ask twice, such as after a restart. The same one again returns the first job.
+- **Images** go into `images`, as `{ "type": "image/png", "data": "<base64>" }`. A request can have 20 MB.
+- **Everything that is sent is stored**, and can go to a provider on the internet, unless the root is only for local models.
+
+All fields are described in the repository, in `api-changes.md` of the hub's feature records.
 
 ### Running other programs
 
