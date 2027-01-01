@@ -178,7 +178,8 @@ So `/api/sample-app/Board/Note` arrives at the server as `/Board/Note`. `/api/<i
   query: `/files?name=list.txt`.
 - Files with a hash in the name, as Angular's build makes them, are kept by browsers for a year. They ask about all others each time.
 
-**For the API:** uploads, long answers and WebSockets pass through, without a limit in the gateway. The sample has no WebSocket yet.
+**For the API:** uploads, long answers and WebSockets pass through, without a limit in the gateway, except that a message of a WebSocket can have 64 KB. The gateway checks who connects, and from
+which page, but only at the start: logging out doesn't end a WebSocket, so end it yourself every few minutes, and let the page connect again. The AI hub has an example.
 
 ### Request headers
 
@@ -1262,7 +1263,8 @@ Run `npm ci` in the UI's folder once before, also through `aster-env`. Then open
 
 - `proxy.<spa>.json` sends everything but the SPA's own files to port 9100.
 - [`dev-gateway.mjs`](scripts.md#dev-gatewaymjs) applies the API rules of `app.json`. You start as an operator, who has every role. To be somebody else, open `/login`.
-- It isn't the gateway: it has no launchpad, doesn't check the access of an SPA, and doesn't pass on WebSockets.
+- It isn't the gateway: it has no launchpad, and doesn't check the access of an SPA.
+- It passes on WebSockets. `ng serve` does so only with `"ws": true` in the proxy's configuration.
 
 In IntelliJ, `.run/` has a configuration for each of these. Add them for a new application.
 

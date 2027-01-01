@@ -45,3 +45,4 @@ Copies of the server's data, for development.
 | Date | Enhancement | Files |
 |------|-------------|-------|
 | 2026-12-25 | **Data refresh.** `aster-datarefresh` replaces the local schemas with the server's. | [feature-design](2026-12-25/data-refresh/feature-design.md) |
+| 2027-01-01 | **WebSockets.** The stand-in for the gateway passes them on. | [feature-design](2027-01-01/dev-websockets/feature-design.md) |

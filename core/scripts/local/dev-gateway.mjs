@@ -1,7 +1,7 @@
 /*
  * Plays the gateway for one application in development: the session, a login
  * that only asks who to be, the access rules in app.json, and routing to the
- * application's server on this machine. It lets everybody in, so it listens
+ * application's server on this machine, WebSockets included. It lets everybody in, so it listens
  * on 127.0.0.1 and must never be deployed.
  *
  *   aster-env node dev-gateway.mjs <app.json>
@@ -10,6 +10,7 @@
  */
 import fs from 'node:fs' ;
 import http from 'node:http' ;
+import net from 'node:net' ;
 
 const PORT = Number( process.argv[ 3 ] ?? 9099 ) ;
 const LOGIN_NAMES = [ 'guest', 'user', 'operator' ] ;
@@ -64,7 +65,8 @@ function reply( res, status, data, message = '' ) {
   } ) ) ;
 }
 
-function forward( req, res ) {
+// Those of the browser, with the user in place of any that it made up
+function headersFor( req ) {
   const headers = Object.fromEntries(
     Object.entries( req.headers ).filter( ( [ name ] ) => !name.startsWith( 'x-aster-' ) ) ) ;
   if( user ) {
@@ -72,19 +74,50 @@ function forward( req, res ) {
     headers[ 'x-aster-user' ] = user.loginName ;
     headers[ 'x-aster-roles' ] = user.roles.join( ',' ) ;
   }
+  return headers ;
+}
 
+function forward( req, res ) {
   const call = http.request( {
     host: '127.0.0.1',
     port: app.server.port,
     path: req.url.slice( apiRoot.length ),
     method: req.method,
-    headers,
+    headers: headersFor( req ),
   }, answer => {
     res.writeHead( answer.statusCode, answer.headers ) ;
     answer.pipe( res ) ;
   } ) ;
   call.on( 'error', () => reply( res, 503, null, 'The application is down.' ) ) ;
   req.pipe( call ) ;
+}
+
+// A page of any other site could open a WebSocket to this machine
+function isOwnPage( req ) {
+  try {
+    return [ 'localhost', '127.0.0.1' ].includes( new URL( req.headers.origin ).hostname ) ;
+  }
+  catch {
+    return false ;
+  }
+}
+
+function forwardWebSocket( req, socket, head ) {
+  const path = new URL( req.url, 'http://localhost' ).pathname ;
+  const status = !path.startsWith( apiRoot + '/' ) ? 404 : !isOwnPage( req ) ? 403
+    : refusal( 'GET', path.slice( apiRoot.length ) ) ;
+  if( status !== null ) {
+    socket.end( `HTTP/1.1 ${status} ${http.STATUS_CODES[ status ]}\r\nConnection: close\r\n\r\n` ) ;
+    return ;
+  }
+  const server = net.connect( app.server.port, '127.0.0.1', () => {
+    const lines = Object.entries( headersFor( req ) ).map( ( [ name, value ] ) => `${name}: ${value}` ) ;
+    server.write( `GET ${req.url.slice( apiRoot.length )} HTTP/1.1\r\n${lines.join( '\r\n' )}\r\n\r\n` ) ;
+    server.write( head ) ;
+    server.pipe( socket ).pipe( server ) ;
+  } ) ;
+  server.on( 'error', () => socket.destroy() ) ;
+  socket.on( 'error', () => server.destroy() ) ;
 }
 
 function login( url, res ) {
@@ -139,5 +172,5 @@ http.createServer( ( req, res ) => {
   else {
     reply( res, 404, null, 'Not found' ) ;
   }
-} ).listen( PORT, '127.0.0.1',
+} ).on( 'upgrade', forwardWebSocket ).listen( PORT, '127.0.0.1',
             () => console.log( `Gateway stand-in for ${app.id} on port ${PORT}` ) ) ;

@@ -1,0 +1,26 @@
+{
+  "contract": 1,
+  "id": "ai-hub",
+  "name": "AI Hub",
+  "version": "1.0.0",
+  "section": "Services",
+  "server": { "port": 9104, "maxHeapMb": 512 },
+  "spas": [
+    { "id": "hub", "name": "AI Hub", "icon": "cpu", "color": "#d9e2ff", "access": "role:viewer" }
+  ],
+  "tiles": [
+    { "spa": "hub", "path": "/live", "name": "AI Hub Live", "icon": "activity", "color": "#d5f5e3" }
+  ],
+  "roles": [ "viewer", "auditor", "operator" ],
+  "api": {
+    "access": "role:operator",
+    "rules": [
+      { "path": "/v1/**", "access": "open" },
+      { "path": "/ClientDataStore/Personal/**", "access": "login" },
+      { "path": "/Live/**", "access": "role:viewer" },
+      { "methods": [ "GET" ], "path": "/Usage/**", "access": "role:viewer" },
+      { "methods": [ "GET" ], "path": "/Audit/Content/**", "access": "role:auditor" },
+      { "methods": [ "GET" ], "path": "/Audit/**", "access": "role:viewer" }
+    ]
+  }
+}

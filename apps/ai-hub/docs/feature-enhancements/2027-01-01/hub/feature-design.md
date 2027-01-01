@@ -2,7 +2,7 @@
 
 > Format: see [Feature enhancements README](../../README.md)
 
-**Status:** approved, not built yet. The API is in [api-changes.md](api-changes.md)
+**Status:** approved. The server is built, the pages aren't yet. The API is in [api-changes.md](api-changes.md)
 
 Every application at home that needs an AI model asks the hub. The hub picks the model, keeps to limits and budgets, and records everything. This gives one place
 to control AI use, and to spend fewer paid tokens.
@@ -131,7 +131,7 @@ The key goes into the header `Authorization: Bearer <key>`.
 The answer has the text, or the parsed JSON if there was a schema, the model, tier, tokens, cost, whether it came from the cache, and the job's ID.
 
 - **If an application doesn't like a reply**, it sends a new job with `follows`. The hub never waits for a verdict.
-- **A caller that gives up waiting** loses nothing: a job that runs is finished and recorded. One that hasn't started is cancelled.
+- **A caller that gives up waiting** loses nothing: the job goes on and is recorded. `DELETE` cancels one that nobody needs any more.
 
 ## Routing
 
@@ -149,6 +149,8 @@ itself. Among jobs, `now` comes before `today`, and `today` before `whenever`. A
 | `serverError`, `timeout` | | Yes |
 | `badReply`, `truncated` | Empty, refused, doesn't match the schema, or cut off | Yes |
 | `other` | The request was refused. Without retries if it can't succeed | Yes |
+
+A retry after a `serverError` waits a little, and longer each time.
 
 After its retries, a job goes to the models of the fallback for that kind, or else of `default`. Each model is used up once for a job, so circles end.
 
@@ -175,7 +177,7 @@ answer, which is better than losing it.
 | Pay only for failures | Cheap models try first, and the schema decides whether the reply will do |
 | Wait instead of pay | `today` may wait until midnight UTC, and `whenever` without limit, for a local or free model. Only `now` moves on to a paid one at once |
 | Cache | The same request to the same root gets the stored answer, for as long as the root says. Off by default |
-| Limits | On output and reasoning, for each model of an application. Images are scaled down to what the model uses |
+| Limits | On output and reasoning, for each model of an application |
 | The provider's prompt cache | Fixed parts of a prompt first, marked where the model supports it |
 | Budgets | A spent one holds back paid models. Local and free ones go on |
 
@@ -281,12 +283,14 @@ AI Hub · Live        ● connected            [All applications v]  [Pause]
 
 ### The WebSocket
 
-The page listens on `/Live`. The server sends a full snapshot, and then numbered events: queued, started, moved on, finished, held, released, configuration changed.
+The page listens on `/Live`. Each message is the whole state that the page shows: a few KB, sent when something has changed. That replaced numbered events, since a page
+that gets everything can't drift from the truth.
 
 | Point | Rule |
 |---|---|
-| A number is missing, or the connection breaks | The page connects again and gets a new snapshot. So it never shows something wrong for long |
-| Many events | Bundled, four times a second |
+| The connection breaks | The page connects again and has everything at once |
+| Many changes | Four messages a second at most |
+| Nothing happens | A message every 10 seconds, as a sign of life |
 | Running times | Counted in the browser |
 | A slow browser | Is disconnected. It never holds up the hub |
 | Content | **No prompts or replies**, only names, states and numbers |
@@ -342,15 +346,17 @@ Each ends by itself when its cause does.
 
 | Table | Main columns |
 |---|---|
-| `ai_gateway`, `ai_model`, `ai_alias` | The central configuration of now |
 | `client_app` | `id`, `name` (unique), `enabled`, bounds |
 | `client_key` | `id`, `app_id`, `key_hash` (unique), `created_at`, `last_used_at`, `revoked_at`. Two at a time, so that a key can be replaced without a break |
-| `config_version` | `id`, `scope`, `app_id`, `content` (JSON in `LONGTEXT`), `created_by`, `created_at`, `note` |
-| `ai_job` | `id`, `app_id`, `caller_id` (unique with `app_id`), `root`, `purpose`, `ref`, `due`, `state`, `follows_id`, `from_cache`, `request_hash`, `central_version_id`, `app_version_id`, `created_at`, `started_at`, `ended_at`, `failure_kind`, `traffic_path`, `traffic_bytes`, `pruned_at` |
+| `setup_version` | `id`, `app_id` (0 for the central one), `content` (JSON in `LONGTEXT`), `created_by`, `created_at`, `note`. The latest of each is in force |
+| `gateway_secret` | Encrypted keys of gateways. Not in the versions, so that restoring one never brings back an old key |
+| `ai_job` | `id`, `app_id`, `caller_id` (unique with `app_id`), `root`, `purpose`, `ref`, `due`, `state`, `follows_id`, `from_cache`, `request_hash`, `central_version_id`, `app_version_id`, `created_at`, `started_at`, `ended_at`, `failure_kind`, `traffic_path`, `request_bytes`, `reply_bytes`, `pruned_at` |
 | `ai_attempt` | `id`, `job_id`, `number`, `model`, `model_id`, `gateway`, `tier`, `reason`, `outcome`, `failure_kind`, `failure`, `started_at`, `elapsed_ms`, tokens (in, cached, out, reasoning), `cost`, `cost_source` |
 | `usage_day` | Totals by day, application, root, purpose and model |
 | `model_hold` | What is held back, why and until when. Survives a restart |
-| `audit_image` | `hash`, `bytes`, `media_type`, `first_used_at` |
+| `audit_image`, `ai_job_image` | `hash`, `bytes`, `media_type`, `first_used_at`, and which jobs use it |
+| `storage_sample` | Used and free space of each day, for the forecast |
+| `hub_event` | What people did: settings, keys, pruning, opening content |
 
 - **Names are copied into jobs and attempts**, so that later changes don't rewrite the past.
 - **Content isn't in the database**: every nightly backup would grow by it.
@@ -360,13 +366,14 @@ Each ends by itself when its cause does.
 
 | Part | Content |
 |---|---|
-| `service/config` | Both levels, checks, versions. Gives the scheduler one unchangeable set at a time |
+| `service/setup` | Both levels, keys, checks, versions. Gives the scheduler one unchangeable set at a time |
 | `service/routing` | Which model may take which job. Plain Java without database or clock, for thorough tests |
-| `service/schedule` | Starts attempts, on virtual threads instead of fixed ones for each model |
-| `service/limit` | Limits, holds and budgets |
+| `service/schedule` | Starts attempts, on virtual threads instead of fixed ones for each model. Holds, budgets, and the state for the live page |
+| `service/limit` | Limits per minute and day |
 | `service/provider` | Ollama and OpenRouter |
 | `service/audit` | Files, rows, sizes and forecast, pruning |
-| `service/live` | Events and snapshots |
+| `service/ask` | Checks requests and replies, the cache, answers |
+| `endpoints/live` | The WebSocket |
 | `endpoints/rest/v1` | The API for callers, and the check of keys |
 
 **Nothing slow happens while the scheduler decides:** no files, no database, no network. The library wrote files under its only lock, which a service can't afford.
@@ -396,3 +403,4 @@ The audit comes first, so that no request is ever missing from it.
 |-----|------|--------|
 | 1 | 2027-01-01 | Draft |
 | 2 | 2027-01-01 | Approved. Local and free models by default, a storage page with a forecast and pruning, and no backup of the traffic files |
+| 3 | 2027-01-01 | As built: whole states instead of events, versions instead of tables for the configuration, a pause before retries. Images aren't scaled down |

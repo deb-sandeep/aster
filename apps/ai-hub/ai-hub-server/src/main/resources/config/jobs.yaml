@@ -1,0 +1,6 @@
+aster:
+  jobs:
+    storage:
+      type: StorageJob
+      description: Notes how much space the audit takes, and compares files with the database
+      schedule: 0 15 3 * * ?
