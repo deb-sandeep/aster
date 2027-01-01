@@ -4,17 +4,17 @@ Alerts, common problems, and what to do about them.
 
 ## Alerts of the hub
 
-What the hub reports to Aster, and how to react. Aster shows alerts behind the bell, and mails errors at once and warnings in the daily summary.
+What the hub reports to Aster, and how to react. Aster shows alerts behind the bell :bi-bell:, and mails errors at once and warnings in the daily summary.
 
 | Alert | Severity | What to do |
 |---|---|---|
 | The AI hub sends nothing, because its audit can't be stored | Critical | Make space on the disk, or [prune](pages.md#pruning). Sending goes on by itself |
-| … can't be used | Error | Read the reason. A gateway: is it running, is its key right, is there credit left? A model: is it still installed? Then press **Release** on [Live](/live) |
+| … can't be used | Error | Read the reason. A gateway: is it running, is its key right, is there credit left? A model: is it still installed? Then press **Release** on [:bi-activity: Live](/live) |
 | The AI budget of … is spent | Error | Raise the budget, or wait for the next day or month |
 | The AI key of … was sent over HTTP | Error | Correct the program's address, and replace its [key](pages.md#keys) |
 | Space for the audit of the AI hub runs out | Warning, or error in the last days | [Prune](pages.md#pruning) old content |
 | The AI budget of … is nearly spent | Warning | At 80%. Look at ["Why did we pay?"](pages.md#why-did-we-pay) |
-| Most requests to … fail | Warning | At least half of 10 or more in an hour. Open one in the [audit](/audit) |
+| Most requests to … fail | Warning | At least half of 10 or more in an hour. Open one in the [:bi-list-check: audit](/audit) |
 | Jobs for 'now' have been waiting for more than 10 minutes | Warning | See [Jobs are waiting and nothing happens](#jobs-are-waiting-and-nothing-happens) |
 | The daily limit of … is reached | Info | Usually nothing. It ends at midnight UTC |
 
@@ -22,7 +22,7 @@ An alert ends by itself when its cause does. Only the one about a key sent over 
 
 ## Jobs are waiting and nothing happens
 
-Look at the list Waiting on [Live](/live). Each job says which model it waits for, and why.
+Look at the list Waiting on [:bi-activity: Live](/live). Each job says which model it waits for, and why.
 
 | It says | Cause | What to do |
 |---|---|---|
@@ -38,7 +38,7 @@ Look at the list Waiting on [Live](/live). Each job says which model it waits fo
 
 ## A job has failed
 
-Open it in the [audit](/audit), and read the column Outcome from top to bottom.
+Open it in the [:bi-list-check: audit](/audit), and read the column Outcome from top to bottom.
 
 | Outcome | Usual remedy |
 |---|---|
@@ -63,13 +63,13 @@ What to check, in this order.
 5. **An error about a certificate:** with HTTPS, the program must trust Aster's certificate authority. Java programs have a list of their own. Or use the HTTP address, if the data allows it.
 6. **429 after many wrong keys:** wait a minute.
 
-Then compare the program's request with the example on the page of its [application](/applications).
+Then compare the program's request with the example on the page of its [:bi-key: application](/applications).
 
 ## Answers are slow
 
 Where the time goes, and how to save some.
 
-- **Waiting or working?** On [Live](/live), a job is either under Waiting or under In flight.
+- **Waiting or working?** On [:bi-activity: Live](/live), a job is either under Waiting or under In flight.
 - **Much waiting:** too much work for the model. Let the root start on a second model, or send less urgent work with `when` as `today`.
 - **Much working:** switch reasoning off, limit the length of replies, send smaller images, or choose a smaller model.
 - **The first answer after a pause is slow:** Ollama loads the model into memory first.

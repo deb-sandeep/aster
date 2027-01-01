@@ -47,7 +47,12 @@
           <span> / </span>
         }
       </div>
-      <h1>{{ topic.title }}</h1>
+      <h1>
+        @if( topic.icon ) {
+          <i class="bi {{ topic.icon }}"></i>
+        }
+        {{ topic.title }}
+      </h1>
       <help-article [topic]="topic"></help-article>
 
       @if( topic.children.length > 0 ) {
@@ -62,6 +67,9 @@
             @for( child of topic.children; track child.id ) {
               <tr>
                 <td>
+                  @if( child.icon ) {
+                    <i class="bi {{ child.icon }}"></i>
+                  }
                   <a [routerLink]="[ '/help', child.id ]">{{ child.title }}</a>
                 </td>
                 <td [innerHTML]="child.summary"></td>

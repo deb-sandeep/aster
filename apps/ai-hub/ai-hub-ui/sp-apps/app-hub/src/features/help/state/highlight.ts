@@ -16,6 +16,6 @@ export function highlighted( code:string, language = '' ):string {
   return language ? hljs.highlight( code, { language } ).value : escaped( code ) ;
 }
 
-function escaped( text:string ):string {
-  return text.replaceAll( '&', '&amp;' ).replaceAll( '<', '&lt;' ) ;
+export function escaped( text:string ):string {
+  return text.replaceAll( '&', '&amp;' ).replaceAll( '<', '&lt;' ).replaceAll( '"', '&quot;' ) ;
 }

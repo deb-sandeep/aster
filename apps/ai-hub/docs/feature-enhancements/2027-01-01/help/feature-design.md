@@ -26,10 +26,20 @@ Markdown files in `content/` of the feature, one for each book:
 - **Headings `##` to `####` are pages**, and must differ from each other, across all books. Each starts with a summary of one line.
 - **Links:** `#roots` and `pages.md#roots` lead to a topic, and `/live` to a page of the hub. A link that leads nowhere becomes plain text.
 - Code blocks are `bash`, `json` or without a language. Another one has to be registered in `state/highlight.ts`.
+- **Icons:** `:bi-activity:` is an icon of Bootstrap, and `:tier-local:` the dot of a tier. An icon at the start of a heading is also shown in the contents.
+  A page of the hub has its icon from the menu, and so do the links to it.
+
+## Screenshots
+
+They are in `content/screenshots/`, and embedded as `![what it shows](screenshots/live.png)`. A click enlarges them.
+
+**`src/take-screenshots.js` takes all of them**, in about half a minute. It opens the real pages, but answers their requests itself with made-up data, so nothing of a
+real hub gets into this public repository, and the pictures fit together: the same job is on Live, in the audit and on Try it. Run it again after a page has changed, and
+look at the result. If it reports `unknown` requests, a page asks for something that the script doesn't have yet.
 
 ## Choices
 
-- **The viewer is a copy of that of Docs**, without figures. Moving it to client core would also need a release of the gateway. That is worth doing when either
+- **The viewer is a copy of that of Docs**, with icons added. Moving it to client core would also need a release of the gateway. That is worth doing when either
   of them changes, or a third application wants a manual.
 - **Loaded only when opened**, about 50 kB, so that the other pages stay as light as before.
 
@@ -39,3 +49,4 @@ Markdown files in `content/` of the feature, one for each book:
 |-----|------|--------|
 | 1 | 2027-01-01 | Initial version |
 | 2 | 2027-01-01 | Back and Forward in the toolbar, Previous and Next at the end of each page |
+| 3 | 2027-01-01 | Icons and screenshots. The titles of a job's and an application's page have a space before the name |

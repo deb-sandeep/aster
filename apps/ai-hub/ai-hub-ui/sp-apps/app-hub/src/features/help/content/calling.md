@@ -52,7 +52,7 @@ curl http://aster.example.com/ai/v1/Ask \
 }
 ```
 
-The answer is in `data.text`. The page of each [application](/applications) has this example with the real address, also for PHP and Java.
+The answer is in `data.text`. The page of each [:bi-key: application](/applications) has this example with the real address, also for PHP and Java.
 
 `Ask` waits for 5 minutes at most. **Let the program wait a little longer than that**, so that it gets the hub's answer and not a timeout of its own.
 

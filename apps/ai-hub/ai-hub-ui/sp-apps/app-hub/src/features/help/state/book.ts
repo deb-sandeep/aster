@@ -1,11 +1,13 @@
-import { Marked, Token, Tokens } from 'marked' ;
-import { highlighted } from './highlight' ;
+import { Marked, MarkedExtension, Token, TokenizerAndRendererExtension, Tokens } from 'marked' ;
+import { escaped, highlighted } from './highlight' ;
 
 /** One page of the manual. */
 export interface Topic {
   // From the heading, as GitHub makes it for links: 'try-it'
   id:string ;
   title:string ;
+  // Of the page that it describes, such as 'bi-activity'. Or empty
+  icon:string ;
   // Its first paragraph, as HTML without the <p>. For the page above it
   summary:string ;
   html:string ;
@@ -16,12 +18,39 @@ export interface Topic {
   children:Topic[] ;
 }
 
+// ':bi-activity:' is an icon, and ':tier-local:' the dot of a tier
+const ICON = /^:(bi|tier)-([a-z0-9-]+):/ ;
+const LEADING_ICON = /^:(bi-[a-z0-9-]+): / ;
+
+const ICONS:TokenizerAndRendererExtension = {
+  name: 'icon',
+  level: 'inline',
+  start: source => source.search( /:(bi|tier)-/ ),
+  tokenizer: source => {
+    const found = ICON.exec( source ) ;
+    return found ? {
+      type: 'icon',
+      raw: found[ 0 ],
+      set: found[ 1 ],
+      name: found[ 2 ],
+    } : undefined ;
+  },
+  renderer: ( { set, name } ) => set === 'bi'
+    ? `<i class="bi bi-${name}" aria-hidden="true"></i>`
+    : `<span class="tier-dot ${name.toUpperCase()}"></span>`,
+} ;
+
+// For splitting the text as well as for showing it
+const ICONS_TOO:MarkedExtension = {
+  extensions: [ ICONS ],
+} ;
+
 // Deeper headings stay inside the page
 const DEEPEST_TOPIC = 4 ;
 
 /** One book for each Markdown file. All at once, since they link to each other. */
 export function booksOf( files:string[] ):Topic[] {
-  const lexed = files.map( markdown => new Marked().lexer( markdown ) ) ;
+  const lexed = files.map( markdown => new Marked( ICONS_TOO ).lexer( markdown ) ) ;
   const ids = new Set( lexed.flat().filter( isTopic ).map( t => idOf( t.text ) ) ) ;
   const marked = markedFor( ids ) ;
   return lexed.map( tokens => bookOf( tokens, marked ) ) ;
@@ -45,7 +74,7 @@ function bookOf( tokens:Token[], marked:Marked ):Topic {
     if( topic ) {
       topic.summary = summaryOf( body, marked ) ;
       topic.html = marked.parser( body ) ;
-      topic.text = `${topic.title} ${body.map( t => t.raw ).join( ' ' )}`.toLowerCase() ;
+      topic.text = `${topic.title} ${body.map( t => t.raw ).join( ' ' )}`.replace( /:(bi|tier)-[a-z0-9-]+:/g, '' ).toLowerCase() ;
     }
     body = [] ;
   } ;
@@ -59,7 +88,8 @@ function bookOf( tokens:Token[], marked:Marked ):Topic {
     open.length = Math.min( open.length, token.depth - 1 ) ;
     const topic:Topic = {
       id: idOf( token.text ),
-      title: token.text.replaceAll( '`', '' ),
+      title: token.text.replace( LEADING_ICON, '' ).replaceAll( '`', '' ),
+      icon: LEADING_ICON.exec( token.text )?.[ 1 ] ?? '',
       summary: '',
       html: '',
       text: '',
@@ -83,7 +113,7 @@ function summaryOf( body:Token[], marked:Marked ):string {
 }
 
 function idOf( heading:string ):string {
-  return heading.toLowerCase().replace( /[^a-z0-9 _-]/g, '' ).replaceAll( ' ', '-' ) ;
+  return heading.replace( LEADING_ICON, '' ).toLowerCase().replace( /[^a-z0-9 _-]/g, '' ).replaceAll( ' ', '-' ) ;
 }
 
 /**
@@ -92,7 +122,7 @@ function idOf( heading:string ):string {
  * plain text.
  */
 function markedFor( ids:Set<string> ):Marked {
-  return new Marked( {
+  return new Marked( ICONS_TOO, {
     renderer: {
       link( { href, tokens } ) {
         const text = this.parser.parseInline( tokens ) ;
@@ -110,6 +140,11 @@ function markedFor( ids:Set<string> ):Marked {
       },
       code( { text, lang } ) {
         return `<pre><code>${highlighted( text, lang )}</code></pre>` ;
+      },
+      // A button, so that the keyboard can enlarge it too
+      image( { href, text } ) {
+        return `<button type="button" class="figure" title="Enlarge">` +
+               `<img src="${escaped( href )}" alt="${escaped( text )}"></button>` ;
       }
     }
   } ) ;

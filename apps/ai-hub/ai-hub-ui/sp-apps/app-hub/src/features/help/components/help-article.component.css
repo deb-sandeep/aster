@@ -64,6 +64,62 @@ help-article .hljs-built_in { color: #62d2b6; }
 help-article .hljs-attr,
 help-article .hljs-variable { color: #a5d8f7; }
 
+help-article .figure {
+    display: block;
+    max-width: 100%;
+    margin: 20px 0;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: zoom-in;
+}
+
+/* Screenshots have twice the pixels, for sharp screens */
+help-article .figure img {
+    display: block;
+    zoom: 0.5;
+    max-width: 100%;
+    height: auto;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+}
+
+help-article dialog {
+    width: 96vw;
+    max-width: none;
+    height: 94vh;
+    max-height: none;
+    padding: 15px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--body-background);
+    cursor: zoom-out;
+}
+
+help-article dialog::backdrop {
+    background-color: rgba( 0, 0, 0, 0.6 );
+}
+
+help-article dialog img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+help-article dialog .btn-close {
+    position: fixed;
+    top: calc( 3vh + 12px );
+    right: calc( 2vw + 12px );
+}
+
+/* As large as the screen would be no larger than before: scroll instead */
+@media ( max-width: 700px ) {
+    help-article dialog img {
+        width: 850px;
+        height: auto;
+    }
+}
+
 help-article li {
     margin-bottom: 4px;
 }

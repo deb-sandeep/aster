@@ -37,7 +37,7 @@ export class ApplicationStore extends BaseStore {
         this.api.getApp( id ), this.api.getKeys( id ), this.api.getCentral(),
       ] ) ;
       this.app.set( app ) ;
-      this.title.setTitle( app.name ) ;
+      this.title.setTitle( ` ${app.name}` ) ;
       this.keys.set( keys ) ;
       this.central.set( central ) ;
     } ) ;

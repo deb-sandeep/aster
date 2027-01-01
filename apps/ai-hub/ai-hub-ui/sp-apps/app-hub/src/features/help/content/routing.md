@@ -32,9 +32,9 @@ Every model is local, free or paid. The hub works that out from its settings.
 
 | Tier | Which models | Leaves the house | Costs money |
 |---|---|---|---|
-| **Local** | Neither the model nor its gateway is marked as cloud | No | No |
-| **Free** | In the cloud, with both prices 0 | Yes | No |
-| **Paid** | In the cloud, with a price or without any | Yes | Yes |
+| :tier-local: **Local** | Neither the model nor its gateway is marked as cloud | No | No |
+| :tier-free: **Free** | In the cloud, with both prices 0 | Yes | No |
+| :tier-paid: **Paid** | In the cloud, with a price or without any | Yes | Yes |
 
 A cloud model without a price counts as paid, to be on the safe side.
 

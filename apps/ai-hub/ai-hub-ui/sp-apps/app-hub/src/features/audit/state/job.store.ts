@@ -61,7 +61,7 @@ export class JobStore extends BaseStore {
     return this.attempt( async () => {
       this.content.set( {} ) ;
       this.detail.set( await this.api.getJob( id ) ) ;
-      this.title.setTitle( String( id ) ) ;
+      this.title.setTitle( ` ${id}` ) ;
       if( this.isAuditor && this.detail()!.job.prunedAt === null ) {
         this.content.set( await this.api.getContent( id ) ) ;
       }

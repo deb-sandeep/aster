@@ -2,11 +2,13 @@
 
 What each page shows, what its options mean, and how to use it.
 
-## Live
+## :bi-activity: Live
 
 What the hub is doing at this moment. The page updates by itself, several times a second if needed.
 
-[Open Live](/live)
+[:bi-activity: Open Live](/live)
+
+![The page Live, with requests in flight, waiting and ended](screenshots/live.png)
 
 | Part | Shows |
 |---|---|
@@ -19,13 +21,15 @@ What the hub is doing at this moment. The page updates by itself, several times 
 | **Traffic** | The last 40 jobs that ended. Under the model is the way a job took, if it needed more than one attempt |
 
 - **Choose an application** at the top to see only its jobs. The numbers, the chart and the models still count all.
-- **Pause** stops the display, not the hub. Use it to read something before it moves away. **Go on** returns to the present.
+- :bi-pause-fill: **Pause** stops the display, not the hub. Use it to read something before it moves away. :bi-play-fill: **Go on** returns to the present.
 - **Click an application's name** in a list to open that job in the audit.
 - Prompts and replies are never on this page.
 
 ### States of a model
 
 What the column State says, and what it means for waiting jobs.
+
+![The table Gateways and models on Live: one is busy, and one is held back](screenshots/live-models.png)
 
 | State | Meaning |
 |---|---|
@@ -46,6 +50,8 @@ The gateway's own line has a state too. If it is held, so are all its models.
 
 The buttons for operators on Live, and when to use each.
 
+![The lists In flight and Waiting, with their buttons](screenshots/live-jobs.png)
+
 | Button | Does | Use it when |
 |---|---|---|
 | **Pass through** | Sends the model's jobs to its fallbacks until you press **Use again**, also after a restart. What it works on is finished | You need the Studio for something else, or a model gives poor answers today |
@@ -59,17 +65,19 @@ The buttons for operators on Live, and when to use each.
 
 Every use of these buttons is recorded under [Settings](#settings).
 
-## Try it
+## :bi-chat-dots: Try it
 
 Asks a question as if an application had asked it, and shows the way to the answer. For operators.
 
-[Open Try it](/try)
+[:bi-chat-dots: Open Try it](/try)
 
 1. Choose the **application** and the **root**. Its routing, permissions and budget apply.
 2. Add **images** if you like: PNG, JPEG, WebP or GIF.
 3. Write the **prompt**.
 4. To test a structured reply, paste a **JSON schema**.
 5. Press **Ask**.
+
+![Try it, with an answer that took three attempts](screenshots/try.png)
 
 Below the answer are the model, the time, the cost, and a link to the job in the audit. **How it got there** lists every attempt, with the reason that its model was
 chosen. The [reasons](routing.md#reasons-for-a-choice) are explained in their own topic.
@@ -81,17 +89,19 @@ chosen. The [reasons](routing.md#reasons-for-a-choice) are explained in their ow
 
 To test a fallback, press **Pass through** for the first model on Live, ask here, and press **Use again** afterwards.
 
-## Audit
+## :bi-list-check: Audit
 
 Every job that the hub was ever given, with all its attempts.
 
-[Open the audit](/audit)
+[:bi-list-check: Open the audit](/audit)
 
 It answers questions such as: what did JoveNotes ask yesterday, why did this request fail, which model gave that answer?
 
 ### Finding a job
 
 The filters of the audit, which can be combined.
+
+![The list of jobs, with the filters above it](screenshots/audit.png)
 
 | Filter | Finds |
 |---|---|
@@ -110,6 +120,8 @@ A text filter works when you leave the field or press Enter. The newest jobs com
 
 What the page of one job shows. Click a job's number to open it.
 
+![The page of a job that two attempts on a local model couldn't answer, and a paid one could](screenshots/audit-job.png)
+
 - **At the top:** who asked, for what, when, and with which result. **Follows** leads to the earlier job that this one continues.
 - **Attempts:** each model that was asked, why it was chosen, and its outcome, time, tokens and cost. "Estimated" means that the gateway didn't report the cost,
   so it was calculated from the price.
@@ -121,13 +133,15 @@ What the page of one job shows. Click a job's number to open it.
 - Keys are never stored, so they can't be seen here.
 - After [pruning](#pruning), a job says so instead of showing its content.
 
-## Usage and cost
+## :bi-bar-chart: Usage and cost
 
 How much was used, what it cost, and why.
 
-[Open Usage and cost](/usage)
+[:bi-bar-chart: Open Usage and cost](/usage)
 
 Choose a period and, if you like, one application. It starts with the last 30 days.
+
+![Usage and cost for 30 days](screenshots/usage.png)
 
 | Number | Meaning |
 |---|---|
@@ -146,6 +160,8 @@ Days on this page are those of the server's time zone.
 
 The table that shows where money can be saved: every use of a paid model, by its reason.
 
+![Two reasons for paying: bad replies, and a daily limit](screenshots/usage-why.png)
+
 | Reason | What you can do |
 |---|---|
 | in its root | The root starts on a paid model. Put a local or free one first |
@@ -156,17 +172,21 @@ The table that shows where money can be saved: every use of a paid model, by its
 | instead of …, held back: daily limit | The free models were used up. Programs that can wait should ask with [when](routing.md#now-today-or-whenever) |
 | asked for by the caller | The program named the model itself |
 
-## Gateways and models
+## :bi-cpu: Gateways and models
 
 What can be used at all, for every application. For operators.
 
-[Open Gateways and models](/models)
+[:bi-cpu: Open Gateways and models](/models)
+
+![Gateways, models and aliases](screenshots/models.png)
 
 Changes count at once, without a restart. Requests in flight finish as they began.
 
 ### Gateways
 
 Where models are hosted. Each has a name, which can't be changed later.
+
+![The form of a gateway](screenshots/models-gateway.png)
 
 | Option | Meaning |
 |---|---|
@@ -188,6 +208,8 @@ Where models are hosted. Each has a name, which can't be changed later.
 ### Models
 
 The models that applications can be given.
+
+![The form of a model](screenshots/models-model.png)
 
 | Option | Meaning |
 |---|---|
@@ -218,30 +240,40 @@ What happens when you remove or switch off something that is in use.
 
 The hub checks every change before it saves it. If a root of an application would have no usable model left, or would name one that no longer exists, a dialog lists the problems.
 
-- **Close** it, and repair the routing of those applications first. That is the safe way.
+![The question before a change that breaks an application](screenshots/models-breaks.png)
+
+- **Cancel**, and repair the routing of those applications first. That is the safe way.
 - **Save all the same** makes the change anyway. Jobs that no model is left for then fail, and the application shows "Its routing has problems".
 
 ### Versions, JSON and export
 
 Three tools at the top of the page, which the page of an application has too.
 
-- **Versions** lists every change, with its time and author. **Restore** makes an old one the newest. It is checked like any other change, so
+![The versions, each with its author and what was changed](screenshots/models-versions.png)
+
+- :bi-clock-history: **Versions** lists every change, with its time and author. **Restore** makes an old one the newest. It is checked like any other change, so
   it can be refused if something it needs is gone.
-- **Edit as JSON** shows the whole configuration as text, for large changes. A misspelt option is refused, and the message names its place.
-- **Export** saves it as a file, to keep a copy. To import one, paste it into **Edit as JSON**.
+- :bi-braces: **Edit as JSON** shows the whole configuration as text, for large changes. A misspelt option is refused, and the message names its place.
+- :bi-download: **Export** saves it as a file, to keep a copy. To import one, paste it into **Edit as JSON**.
 
 Keys aren't part of versions or exports. What an application may do isn't either: only its roots and models are.
 
 "Somebody has changed this in the meantime" means that your page is older than the last change. Load it again and repeat yours.
 
-## Applications
+## :bi-key: Applications
 
 Who may use the hub, and how their requests are routed. For operators.
 
-[Open Applications](/applications)
+[:bi-key: Open Applications](/applications)
+
+![The list of applications, with their budgets](screenshots/applications.png)
 
 The list shows each application, its tiers and roots, and what it has spent. "Its routing has problems" means that some requests will fail. Open the application to
 see why.
+
+The page of an application has all that belongs to it: its limits, roots, models and keys, and examples for calling it.
+
+![The page of an application](screenshots/application.png)
 
 **Switch off** refuses its new requests at once. Its waiting jobs stay until you switch it on again. An application can't be deleted or renamed, so that the history stays clear.
 
@@ -249,11 +281,13 @@ see why.
 
 The limits that an operator sets. Its routing can't go beyond them.
 
+![The form with the limits of an application](screenshots/application-bounds.png)
+
 | Option | Meaning | At first |
 |---|---|---|
-| **Local models** | Nothing leaves the house | Yes |
-| **Free cloud models** | They cost nothing, but the provider may keep what it is sent | Yes |
-| **Paid cloud models** | They also need a budget, and a place in the routing | No |
+| :tier-local: **Local models** | Nothing leaves the house | Yes |
+| :tier-free: **Free cloud models** | They cost nothing, but the provider may keep what it is sent | Yes |
+| :tier-paid: **Paid cloud models** | They also need a budget, and a place in the routing | No |
 | **Dollars a day**, **Dollars a month** | The [budget](routing.md#budgets). Both must be above 0 before a paid model is used | 0 |
 | **Refuse its key on the address without encryption** | The program must use HTTPS. If it ever sends the key over HTTP, the request is refused, and an alert asks you to replace the key | No |
 | **It may name a model itself, instead of a root** | The program can send `model`. Only for programs that compare models | No |
@@ -264,6 +298,8 @@ A new application needs a local or free model to begin with. For one that should
 ### Roots
 
 The names that the application asks for. Each says on which models a job starts.
+
+![The form of a root](screenshots/application-root.png)
 
 | Option | Meaning |
 |---|---|
@@ -279,6 +315,8 @@ The names that the application asks for. Each says on which models a job starts.
 ### Models of an application
 
 Which models the application uses, and how. A model must be here before a root or a fallback can name it.
+
+![The form of a model that an application uses](screenshots/application-model.png)
 
 | Option | Meaning |
 |---|---|
@@ -300,6 +338,8 @@ Where a job goes when a model has failed for good or can't be used. They are at 
 
 Each kind of failure can have a list of its own. **Any failure without its own list** covers the rest, and is often the only one you need.
 
+![The lists of fallbacks in the form](screenshots/application-fallbacks.png)
+
 | Kind | When |
 |---|---|
 | **Rate limit per minute**, **Daily limit** | The provider refuses more requests, or a limit of the hub is reached |
@@ -320,6 +360,8 @@ An example: a job starts on a local model. For **Bad reply**, name a strong paid
 
 What a program shows to prove who it is.
 
+![A new key, shown this one time](screenshots/application-key.png)
+
 - **Make a key** shows it once. The hub stores only a fingerprint, so a lost key can't be recovered. Make a new one.
 - **Two keys** can be valid at the same time, so you can replace one without a break: make the second, put it into the program, check
   "Last used", and revoke the first.
@@ -328,11 +370,13 @@ What a program shows to prove who it is.
 
 Replace a key if it was sent over an open network, was in a file that others can read, or was in a public repository.
 
-## Storage
+## :bi-hdd: Storage
 
 How much space the audit takes, how long there is enough, and how to make some.
 
-[Open Storage](/storage)
+[:bi-hdd: Open Storage](/storage)
+
+![The page Storage](screenshots/storage.png)
 
 | Number | Meaning |
 |---|---|
@@ -348,6 +392,8 @@ Below are the sizes by kind, application and month. An image is stored once, how
 ### Pruning
 
 Deletes old jobs from the audit. For operators. It can't be undone.
+
+![What pruning a month would free](screenshots/storage-prune.png)
 
 1. Choose the **period** and the **application**. Both days are included.
 2. Decide on **Also what reports need**, as explained below.
@@ -368,11 +414,13 @@ It runs in the background, and you can leave the page. **Stop** ends it early. W
 - An image goes only when no remaining job uses it.
 - The traffic files aren't in any backup. Download what you want to keep.
 
-## Jobs
+## :bi-clock-history: Jobs
 
 The hub's own scheduled tasks. Not to be confused with the jobs of applications. For operators.
 
-[Open Jobs](/jobs)
+[:bi-clock-history: Open Jobs](/jobs)
+
+![The page Jobs, with its one task and its last runs](screenshots/jobs.png)
 
 There is one, `storage`. Every night it notes how much space the audit takes, for the forecast, and compares the files with the database. Its remark says
 whether they agree.
@@ -381,13 +429,15 @@ whether they agree.
 - The list below shows earlier runs. Click a remark for its details.
 - **Delete selected** and **Delete all found** clear the history of runs, nothing else.
 
-## Settings
+## :bi-sliders: Settings
 
 The values for the whole hub, and a record of what people did. For operators.
 
-[Open Settings](/settings)
+[:bi-sliders: Open Settings](/settings)
 
 A change is saved when you leave the field, and counts at once.
+
+![The settings, and what people did](screenshots/settings.png)
 
 | Setting | At first | Effect |
 |---|---|---|

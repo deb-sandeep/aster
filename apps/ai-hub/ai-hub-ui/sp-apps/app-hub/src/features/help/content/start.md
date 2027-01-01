@@ -56,13 +56,13 @@ Programs don't have roles. They use a [key](pages.md#keys), which works only for
 
 From an empty hub to the first answer, in five steps. It needs the role `operator`.
 
-1. **Add a gateway** on [Gateways and models](/models). For Ollama on the same server, the address is `http://localhost:11434`. Press **Test**: it lists the
+1. **Add a gateway** on [:bi-cpu: Gateways and models](/models). For Ollama on the same server, the address is `http://localhost:11434`. Press **Test**: it lists the
    models that the gateway offers.
 2. **Store the key** of a cloud gateway, with the button **Key**.
 3. **Add the models** you want to use. Copy each name exactly from the list of the test into "Its name at the gateway". Fill in
    the price of cloud models: without one, a model counts as paid.
 4. **Add an application**, as described in [Connecting an application](#connecting-an-application).
-5. **Ask something** on [Try it](/try).
+5. **Ask something** on [:bi-chat-dots: Try it](/try).
 
 The order matters: a new application gets its first routing from the models that exist at that moment.
 
@@ -70,13 +70,13 @@ The order matters: a new application gets its first routing from the models that
 
 How a program gets access, and what to decide for it.
 
-1. Open [Applications](/applications) and press **Add application**.
+1. Open [:bi-key: Applications](/applications) and press **Add application**.
 2. **Choose what it may use.** Free models are in the cloud, and their providers may keep what they are sent. For private data, such as finances
    or health, allow only local models.
 3. Press **Add**. The application opens, with a root called `default` that starts on the first local model and goes on to the others.
 4. Under **Keys**, press **Make a key**, and copy it at once. It is shown only this time.
 5. Put the key into the program's own configuration. Under **How to call it** are examples for `curl`, PHP and Java, with the address of this server.
-6. Try the routing on [Try it](/try), then watch the program's first real requests on [Live](/live).
+6. Try the routing on [:bi-chat-dots: Try it](/try), then watch the program's first real requests on [:bi-activity: Live](/live).
 
 Good habits:
 

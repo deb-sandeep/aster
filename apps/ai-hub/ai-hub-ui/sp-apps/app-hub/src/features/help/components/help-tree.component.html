@@ -19,6 +19,9 @@
         <a [routerLink]="[ '/help', topic.id ]"
            routerLinkActive="current"
            ariaCurrentWhenActive="page">
+          @if( topic.icon ) {
+            <i class="bi {{ topic.icon }}"></i>
+          }
           {{ topic.title }}
         </a>
       </div>
