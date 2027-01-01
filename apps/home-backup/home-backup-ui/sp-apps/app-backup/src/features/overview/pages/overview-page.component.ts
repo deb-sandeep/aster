@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common' ;
 import { Component, inject, OnInit } from '@angular/core' ;
 import { RouterLink } from '@angular/router' ;
-import { AlertsDisplayComponent, PageTitleComponent, PageToolbarComponent,
+import { AlertsDisplayComponent, ColumnHeaderComponent, dateColumn, numberColumn,
+         PageTitleComponent, PageToolbarComponent, TableView, textColumn,
          ToolbarActionComponent } from '@aster/client-core' ;
 import { BytesPipe } from '../../../shared/bytes.pipe' ;
-import { BackupState } from '../api/overview-api.service' ;
+import { BackupState, KindOverview } from '../api/overview-api.service' ;
 import { OverviewStore } from '../state/overview.store' ;
 
 const ICONS:Record<BackupState, string> = {
@@ -18,8 +19,9 @@ const ICONS:Record<BackupState, string> = {
 
 @Component( {
   selector: 'overview-page',
-  imports: [ AlertsDisplayComponent, BytesPipe, DatePipe, PageTitleComponent, PageToolbarComponent,
-             RouterLink, ToolbarActionComponent ],
+  imports: [ AlertsDisplayComponent, BytesPipe, ColumnHeaderComponent, DatePipe,
+             PageTitleComponent, PageToolbarComponent, RouterLink,
+             ToolbarActionComponent ],
   templateUrl: './overview-page.component.html',
   styleUrl: '../../../shared/summary.css'
 } )
@@ -27,6 +29,14 @@ export class OverviewPageComponent implements OnInit {
 
   protected store = inject( OverviewStore ) ;
   protected icons = ICONS ;
+
+  protected table = new TableView<KindOverview>( () => this.store.kinds(), {
+    name: textColumn( k => k.name ),
+    state: textColumn( k => k.status.headline ),
+    latest: dateColumn( k => k.status.lastSuccess ),
+    next: dateColumn( k => k.nextRun ),
+    size: numberColumn( k => k.status.bytes, 'MB', 1024 * 1024 ),
+  } ) ;
 
   ngOnInit() {
     this.store.load() ;

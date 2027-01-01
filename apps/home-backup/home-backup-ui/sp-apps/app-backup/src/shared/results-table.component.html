@@ -2,20 +2,34 @@
   <table class="table table-hover summary-table">
     <thead class="table-light">
       <tr>
-        <th>Started</th>
-        <th>Result</th>
-        <th>Took</th>
+        <th column="started"
+            label="Started"
+            [table]="table"></th>
+        <th column="result"
+            label="Result"
+            [table]="table"></th>
+        <th column="took"
+            label="Took"
+            [table]="table"></th>
         @if( showFiles() ) {
-          <th>Files</th>
+          <th column="files"
+              label="Files"
+              [table]="table"></th>
         }
-        <th class="size">Size</th>
+        <th class="size"
+            column="size"
+            label="Size"
+            [table]="table"></th>
         @if( hasMessages() ) {
-          <th class="text">Remarks</th>
+          <th class="text"
+              column="remarks"
+              label="Remarks"
+              [table]="table"></th>
         }
       </tr>
     </thead>
     <tbody>
-      @for( result of results(); track result.id ) {
+      @for( result of table.rows(); track result.id ) {
         <tr>
           <td class="date">{{ result.startedAt | date:'d MMM, HH:mm' }}</td>
           <td>
@@ -42,7 +56,7 @@
       }
       @empty {
         <tr>
-          <td colspan="6">No runs yet.</td>
+          <td colspan="6">{{ table.isFiltered() ? 'Nothing matches the filters' : 'No runs yet' }}</td>
         </tr>
       }
     </tbody>

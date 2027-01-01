@@ -14,16 +14,32 @@
           <table class="table table-hover summary-table">
             <thead class="table-light">
               <tr>
-                <th class="text">Database</th>
-                <th class="extra">Server</th>
-                <th>Latest</th>
-                <th class="extra">Oldest</th>
-                <th class="size">Size</th>
-                <th>Restore points</th>
+                <th class="text"
+                    column="name"
+                    label="Database"
+                    [table]="table"></th>
+                <th class="extra"
+                    column="server"
+                    label="Server"
+                    [table]="table"></th>
+                <th column="latest"
+                    label="Latest"
+                    [table]="table"></th>
+                <th class="extra"
+                    column="oldest"
+                    label="Oldest"
+                    [table]="table"></th>
+                <th class="size"
+                    column="size"
+                    label="Size"
+                    [table]="table"></th>
+                <th column="points"
+                    label="Restore points"
+                    [table]="table"></th>
               </tr>
             </thead>
             <tbody>
-              @for( db of info.databases; track db.name ) {
+              @for( db of table.rows(); track db.name ) {
                 <tr>
                   <td class="text">{{ db.name }}</td>
                   <td class="extra">{{ db.server }}</td>
@@ -55,6 +71,11 @@
                     </td>
                   </tr>
                 }
+              }
+              @empty {
+                <tr>
+                  <td colspan="6">{{ table.isFiltered() ? 'Nothing matches the filters' : 'No databases' }}</td>
+                </tr>
               }
             </tbody>
           </table>

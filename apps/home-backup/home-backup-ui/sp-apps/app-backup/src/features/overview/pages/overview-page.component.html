@@ -11,15 +11,28 @@
     <table class="table table-hover summary-table">
       <thead class="table-light">
         <tr>
-          <th class="text">Backup</th>
-          <th>State</th>
-          <th>Latest</th>
-          <th class="extra">Next run</th>
-          <th class="size">Size</th>
+          <th class="text"
+              column="name"
+              label="Backup"
+              [table]="table"></th>
+          <th column="state"
+              label="State"
+              [table]="table"></th>
+          <th column="latest"
+              label="Latest"
+              [table]="table"></th>
+          <th class="extra"
+              column="next"
+              label="Next run"
+              [table]="table"></th>
+          <th class="size"
+              column="size"
+              label="Size"
+              [table]="table"></th>
         </tr>
       </thead>
       <tbody>
-        @for( kind of store.kinds(); track kind.id ) {
+        @for( kind of table.rows(); track kind.id ) {
           <tr>
             <td class="text">
               <a [routerLink]="[ '/', kind.id ]">{{ kind.name }}</a>
@@ -39,6 +52,11 @@
               }
             </td>
             <td class="size">{{ kind.status.bytes | bytes }}</td>
+          </tr>
+        }
+        @empty {
+          <tr>
+            <td colspan="5">{{ table.isFiltered() ? 'Nothing matches the filters' : '' }}</td>
           </tr>
         }
       </tbody>

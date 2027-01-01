@@ -2,18 +2,34 @@
   <table class="table table-hover summary-table">
     <thead class="table-light">
       <tr>
-        <th class="text">Started</th>
-        <th>Result</th>
-        <th class="text">{{ itemsName() }}</th>
-        <th>Took</th>
-        <th class="size">Size</th>
+        <th class="text"
+            column="started"
+            label="Started"
+            [table]="table"></th>
+        <th column="result"
+            label="Result"
+            [table]="table"></th>
+        <th class="text"
+            column="items"
+            [label]="itemsName()"
+            [table]="table"></th>
+        <th column="took"
+            label="Took"
+            [table]="table"></th>
+        <th class="size"
+            column="size"
+            label="Size"
+            [table]="table"></th>
         @if( hasRemarks() ) {
-          <th class="text">Remarks</th>
+          <th class="text"
+              column="remarks"
+              label="Remarks"
+              [table]="table"></th>
         }
       </tr>
     </thead>
     <tbody>
-      @for( run of runs(); track run.startedAt ) {
+      @for( run of table.rows(); track run.startedAt ) {
         <tr class="run"
             (click)="toggled.emit( run.startedAt )">
           <td class="text date">
@@ -60,7 +76,7 @@
       }
       @empty {
         <tr>
-          <td colspan="6">No runs yet.</td>
+          <td colspan="6">{{ table.isFiltered() ? 'Nothing matches the filters' : 'No runs yet' }}</td>
         </tr>
       }
     </tbody>

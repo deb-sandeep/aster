@@ -38,19 +38,32 @@
           <table class="table table-hover summary-table">
             <thead class="table-light">
               <tr>
-                <th class="text">Month</th>
-                <th>Screenshots</th>
-                <th class="size">Size</th>
+                <th class="text"
+                    column="month"
+                    label="Month"
+                    [table]="months"></th>
+                <th column="count"
+                    label="Screenshots"
+                    [table]="months"></th>
+                <th class="size"
+                    column="size"
+                    label="Size"
+                    [table]="months"></th>
               </tr>
             </thead>
             <tbody>
-              @for( month of summary.months; track month.month ) {
+              @for( month of months.rows(); track month.month ) {
                 <tr>
                   <td class="text">
                     <a [routerLink]="[ '/screenshots', month.month ]">{{ month.month + '-01' | date:'MMMM y' }}</a>
                   </td>
                   <td>{{ month.count | number }}</td>
                   <td class="size">{{ month.bytes | bytes }}</td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="3">{{ months.isFiltered() ? 'Nothing matches the filters' : 'No months yet' }}</td>
                 </tr>
               }
             </tbody>

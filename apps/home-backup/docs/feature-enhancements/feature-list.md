@@ -33,3 +33,11 @@ Films of all days, one day or one topic, with hours, streaks and milestones.
 | 2026-12-25 | **Only sessions in the films of topics**, 1.2.2. The dashboards between them are left out. | [decisions](2026-12-25/screenshot-journey/decisions.md) |
 | 2026-12-25 | **Topics by subject**, 1.2.3. In three columns, with the hours of each subject. | [decisions](2026-12-25/screenshot-journey/decisions.md) |
 | 2026-12-26 | **A calmer player**, 1.2.4. Its text no longer moves the page, and a paused film stays paused. | [decisions](2026-12-25/screenshot-journey/decisions.md) |
+
+## Tables
+
+Sorting and filtering in the column headers.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2027-01-01 | **First version**, 1.4.0, with client core 1.6.0. Also on the jobs page. A filter for remarks also searches those of the single results of a run. | [feature-design](../../../../core/docs/feature-enhancements/2027-01-01/table-controls/feature-design.md) of core |
