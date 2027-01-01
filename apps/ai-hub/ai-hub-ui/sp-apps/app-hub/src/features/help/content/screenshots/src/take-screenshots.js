@@ -358,7 +358,7 @@ async page => {
   await button( 'Edit', row( 'explain' ) ).click() ;
   await dialog( 'application-root' ) ;
   await open( 'applications/2' ) ;
-  await button( 'Edit', p.locator( 'h2:has-text("Models") ~ * tr, h2:has-text("Models") ~ table tr' ).filter( { hasText: QWEN } ).first() ).click() ;
+  await button( 'Edit', p.locator( '.heading:has-text("Models") + .scroll tr' ).filter( { hasText: QWEN } ).first() ).click() ;
   await dialog( 'application-model' ) ;
   // Too long for one picture: again, in two parts
   await p.setViewportSize( { width: 1180, height: 3600 } ) ;
@@ -370,9 +370,9 @@ async page => {
   await p.screenshot( { path: `${FOLDER}application-fallbacks.png`, clip: { ...form, y: middle, height: end - middle } } ) ;
   taken.push( 'application-fallbacks' ) ;
   await open( 'applications/2' ) ;
-  await button( 'Make a key' ).click() ;
+  await p.getByRole( 'button', { name: 'Make a key' } ).click() ;
   await button( 'I have it' ).waitFor() ;
-  await part( 'application-key', heading( 'Keys' ), button( 'Make a key' ) ) ;
+  await part( 'application-key', heading( 'Keys' ), p.locator( '.new-key + table' ) ) ;
 
   await open( 'storage' ) ;
   await p.locator( 'input[type=date]' ).nth( 0 ).fill( '2027-01-01' ) ;

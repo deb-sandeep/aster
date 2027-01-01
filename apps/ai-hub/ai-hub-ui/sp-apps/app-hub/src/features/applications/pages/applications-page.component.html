@@ -2,6 +2,16 @@
 <alerts-display></alerts-display>
 
 <div class="page-content">
+  <div class="heading">
+    <h2>Applications</h2>
+    <button type="button"
+            class="add"
+            title="Add application"
+            aria-label="Add application"
+            (click)="isAdding.set( true )">
+      <i class="bi bi-plus-circle"></i>
+    </button>
+  </div>
   <div class="scroll">
     <table class="table table-sm">
       <thead>
@@ -57,11 +67,6 @@
       </tbody>
     </table>
   </div>
-  <button type="button"
-          class="btn btn-sm btn-primary"
-          (click)="isAdding.set( true )">
-    Add application
-  </button>
 </div>
 
 @if( isAdding() ) {

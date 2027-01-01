@@ -112,6 +112,108 @@ Operators can control models and jobs on the page Live. This topic describes the
 
 The hub records each use of these buttons. The record is displayed on the page [Settings](#settings).
 
+## :bi-cpu: Gateways and models
+
+On this page, operators define the gateways and models that are available to all applications.
+
+[:bi-cpu: Open Gateways and models](/models)
+
+![Gateways, models and aliases](screenshots/models.png)
+
+To add a gateway, a model or an alias, select :bi-plus-circle: next to the heading of the table. You need a gateway before you can add a model, and a model before you can
+add an alias.
+
+The table **Models** shows the gateway and the aliases of each model. To see all models of one gateway together, sort or filter the column **Gateway**.
+
+Changes take effect immediately. A restart is not necessary. Requests that are in progress are completed with the previous settings.
+
+### Gateways
+
+A gateway is a service that hosts models. This topic describes its settings and the available actions.
+
+![The form of a gateway](screenshots/models-gateway.png)
+
+| Setting | Description |
+|---|---|
+| **Name** | The name of the gateway in the hub. You cannot change it later |
+| **Type** | The type of the service: Ollama or OpenRouter |
+| **Address** | The address of the service. For Ollama on the same server, enter `http://localhost:11434`. For OpenRouter, enter `https://openrouter.ai/api/v1` |
+| **In use** | If this option is off, the hub does not use any model of this gateway |
+| **In the cloud** | Select this option if the service runs outside your home network. The hub then treats its models as free or paid models, and never as local models. **This option protects private data. Make sure that it is correct** |
+| **Requests at the same time** | The maximum number of parallel requests to all models of this gateway. If other programs also use the server, select a lower value |
+| **Requests per minute** | The maximum number of requests per minute. The hub distributes them evenly |
+| **Requests per day, in UTC** | The maximum number of requests per day. When it is reached, the models of the gateway are held back until midnight UTC |
+| **Seconds to wait for a connection** | If the gateway does not accept the connection within this time, the hub treats it as not reachable |
+| **Seconds to hold it back after that** | The time for which the hub does not use a gateway that is not reachable |
+
+For the limits, the value 0 means that there is no limit.
+
+The following actions are available:
+
+- **Test** requests the list of models from the gateway. It does not send a request to a model. Open the list to copy the name of a model.
+- **Key** stores the access key for the gateway. The hub encrypts the key and does not display it again. To remove the key, save an empty field.
+- **Edit** opens the settings.
+- **Remove** deletes the gateway. This is possible only if no model uses the gateway.
+
+A successful test does not prove that the key is correct. Some gateways provide their list of models without a key. To check the key, send a request on the page [Try it](#try-it).
+
+### Models
+
+This topic describes the settings of a model. Only the models on this page can be assigned to applications.
+
+![The form of a model](screenshots/models-model.png)
+
+| Setting | Description |
+|---|---|
+| **Name** | The name of the model in the hub. You cannot change it later |
+| **Gateway** | The gateway that hosts the model |
+| **Its name at the gateway** | The exact name that the gateway uses, such as `qwen:latest`. Leave this field empty if both names are the same |
+| **Short name for these pages** | A shorter name for display on the page Live |
+| **In use** | If this option is off, no application can use the model |
+| **Runs in the cloud, although its gateway is local** | Select this option if the local server forwards requests for this model to a cloud service. Ollama does this for some models |
+| **Can read images** | Select this option if the model supports images. The hub sends requests with images only to these models |
+| **Can be held to a JSON schema** | Select this option if the gateway can force the model to follow a schema. Otherwise, the hub only checks the reply afterwards |
+| **Context, in tokens** | The maximum amount of text that the model can process in one request. This setting applies only to Ollama. If the field is empty, the setting of the Ollama server applies. **Ollama shortens longer prompts without an error message.** Therefore, enter a sufficiently large value |
+| **Price** | The price in dollars for one million tokens, for sent and for received tokens. The price determines the [tier](routing.md#tiers). The hub also uses it to calculate costs that the gateway does not report |
+| **Limits** | The same limits as for a gateway, but only for this model. If both have a limit, the lower one applies |
+
+If you may need a model again, switch it off instead of removing it. In both cases, its past jobs remain in the audit.
+
+### Aliases
+
+An alias is an alternative name for a model. It makes it easier to replace a model.
+
+Example: you create the alias `local-large` for a model, and use the alias in the routing of all applications. Later, you install a better model. You change only the alias, and all applications
+use the new model.
+
+An application can use an alias wherever it can use the name of a model. An alias must refer to a model. It cannot refer to another alias.
+
+### Changes that affect applications
+
+If you remove or switch off a model, the routing of an application can become invalid. The hub checks each change before it saves it.
+
+![The question before a change that breaks an application](screenshots/models-breaks.png)
+
+A dialog opens if a root would have no usable model, or would refer to a model that does not exist. It lists the affected applications. You have two options:
+
+- **Cancel** does not save the change. Correct the routing of the applications first, and then repeat the change. We recommend this option.
+- **Save all the same** saves the change. Jobs that have no usable model then fail. The affected applications show the message "Its routing has problems".
+
+### Versions, JSON and export
+
+The hub stores each change of the configuration as a new version. The toolbar contains three functions for this purpose. The page of an application has the same functions.
+
+![The versions, each with its author and what was changed](screenshots/models-versions.png)
+
+- :bi-clock-history: **Versions** lists all changes, with the time and the user. Select **Restore** to use an earlier version again. The hub checks the restored version in the same way as any other
+  change. It rejects the version if a required item no longer exists.
+- :bi-braces: **Edit as JSON** displays the complete configuration as text. This is useful for extensive changes. If an option is misspelt, the hub rejects the text and shows the position of the error.
+- :bi-download: **Export** saves the configuration as a file. To import a file, copy its content into **Edit as JSON**.
+
+Versions and exports do not contain keys. For an application, they contain only the roots and the models. They do not contain its permissions and limits.
+
+The message "Somebody has changed this in the meantime" means that another user saved a change after you opened the page. Reload the page, and then repeat your change.
+
 ## :bi-chat-dots: Try it
 
 The page Try it sends a test request. It shows the answer, and how the hub selected the model. It requires the role operator.
@@ -238,108 +340,6 @@ This table lists each use of paid models with its reason. Use it to find ways to
 | instead of …, held back: daily limit | The free model reached its daily limit. Send less urgent requests with a lower [urgency](routing.md#urgency-of-a-request) |
 | asked for by the caller | The application requested the paid model by name |
 
-## :bi-cpu: Gateways and models
-
-On this page, operators define the gateways and models that are available to all applications.
-
-[:bi-cpu: Open Gateways and models](/models)
-
-![Gateways, models and aliases](screenshots/models.png)
-
-To add a gateway, a model or an alias, select :bi-plus-circle: next to the heading of the table. You need a gateway before you can add a model, and a model before you can
-add an alias.
-
-The table **Models** shows the gateway and the aliases of each model. To see all models of one gateway together, sort or filter the column **Gateway**.
-
-Changes take effect immediately. A restart is not necessary. Requests that are in progress are completed with the previous settings.
-
-### Gateways
-
-A gateway is a service that hosts models. This topic describes its settings and the available actions.
-
-![The form of a gateway](screenshots/models-gateway.png)
-
-| Setting | Description |
-|---|---|
-| **Name** | The name of the gateway in the hub. You cannot change it later |
-| **Type** | The type of the service: Ollama or OpenRouter |
-| **Address** | The address of the service. For Ollama on the same server, enter `http://localhost:11434`. For OpenRouter, enter `https://openrouter.ai/api/v1` |
-| **In use** | If this option is off, the hub does not use any model of this gateway |
-| **In the cloud** | Select this option if the service runs outside your home network. The hub then treats its models as free or paid models, and never as local models. **This option protects private data. Make sure that it is correct** |
-| **Requests at the same time** | The maximum number of parallel requests to all models of this gateway. If other programs also use the server, select a lower value |
-| **Requests per minute** | The maximum number of requests per minute. The hub distributes them evenly |
-| **Requests per day, in UTC** | The maximum number of requests per day. When it is reached, the models of the gateway are held back until midnight UTC |
-| **Seconds to wait for a connection** | If the gateway does not accept the connection within this time, the hub treats it as not reachable |
-| **Seconds to hold it back after that** | The time for which the hub does not use a gateway that is not reachable |
-
-For the limits, the value 0 means that there is no limit.
-
-The following actions are available:
-
-- **Test** requests the list of models from the gateway. It does not send a request to a model. Open the list to copy the name of a model.
-- **Key** stores the access key for the gateway. The hub encrypts the key and does not display it again. To remove the key, save an empty field.
-- **Edit** opens the settings.
-- **Remove** deletes the gateway. This is possible only if no model uses the gateway.
-
-A successful test does not prove that the key is correct. Some gateways provide their list of models without a key. To check the key, send a request on the page [Try it](#try-it).
-
-### Models
-
-This topic describes the settings of a model. Only the models on this page can be assigned to applications.
-
-![The form of a model](screenshots/models-model.png)
-
-| Setting | Description |
-|---|---|
-| **Name** | The name of the model in the hub. You cannot change it later |
-| **Gateway** | The gateway that hosts the model |
-| **Its name at the gateway** | The exact name that the gateway uses, such as `qwen:latest`. Leave this field empty if both names are the same |
-| **Short name for these pages** | A shorter name for display on the page Live |
-| **In use** | If this option is off, no application can use the model |
-| **Runs in the cloud, although its gateway is local** | Select this option if the local server forwards requests for this model to a cloud service. Ollama does this for some models |
-| **Can read images** | Select this option if the model supports images. The hub sends requests with images only to these models |
-| **Can be held to a JSON schema** | Select this option if the gateway can force the model to follow a schema. Otherwise, the hub only checks the reply afterwards |
-| **Context, in tokens** | The maximum amount of text that the model can process in one request. This setting applies only to Ollama. If the field is empty, the setting of the Ollama server applies. **Ollama shortens longer prompts without an error message.** Therefore, enter a sufficiently large value |
-| **Price** | The price in dollars for one million tokens, for sent and for received tokens. The price determines the [tier](routing.md#tiers). The hub also uses it to calculate costs that the gateway does not report |
-| **Limits** | The same limits as for a gateway, but only for this model. If both have a limit, the lower one applies |
-
-If you may need a model again, switch it off instead of removing it. In both cases, its past jobs remain in the audit.
-
-### Aliases
-
-An alias is an alternative name for a model. It makes it easier to replace a model.
-
-Example: you create the alias `local-large` for a model, and use the alias in the routing of all applications. Later, you install a better model. You change only the alias, and all applications
-use the new model.
-
-An application can use an alias wherever it can use the name of a model. An alias must refer to a model. It cannot refer to another alias.
-
-### Changes that affect applications
-
-If you remove or switch off a model, the routing of an application can become invalid. The hub checks each change before it saves it.
-
-![The question before a change that breaks an application](screenshots/models-breaks.png)
-
-A dialog opens if a root would have no usable model, or would refer to a model that does not exist. It lists the affected applications. You have two options:
-
-- **Cancel** does not save the change. Correct the routing of the applications first, and then repeat the change. We recommend this option.
-- **Save all the same** saves the change. Jobs that have no usable model then fail. The affected applications show the message "Its routing has problems".
-
-### Versions, JSON and export
-
-The hub stores each change of the configuration as a new version. The toolbar contains three functions for this purpose. The page of an application has the same functions.
-
-![The versions, each with its author and what was changed](screenshots/models-versions.png)
-
-- :bi-clock-history: **Versions** lists all changes, with the time and the user. Select **Restore** to use an earlier version again. The hub checks the restored version in the same way as any other
-  change. It rejects the version if a required item no longer exists.
-- :bi-braces: **Edit as JSON** displays the complete configuration as text. This is useful for extensive changes. If an option is misspelt, the hub rejects the text and shows the position of the error.
-- :bi-download: **Export** saves the configuration as a file. To import a file, copy its content into **Edit as JSON**.
-
-Versions and exports do not contain keys. For an application, they contain only the roots and the models. They do not contain its permissions and limits.
-
-The message "Somebody has changed this in the meantime" means that another user saved a change after you opened the page. Reload the page, and then repeat your change.
-
 ## :bi-key: Applications
 
 On this page, operators define the applications that may use the hub, and configure their routing.
@@ -350,7 +350,10 @@ On this page, operators define the applications that may use the hub, and config
 
 The list shows the permitted tiers, the roots and the costs of each application. The message "Its routing has problems" means that some requests will fail. Open the application to see the details.
 
-Select the name of an application to open its page. The page contains its permissions and limits, roots, models and keys. It also contains examples for developers.
+To add an application, select :bi-plus-circle: next to the heading **Applications**.
+
+Select the name of an application to open its page. The page contains its permissions and limits, roots, models and keys. It also contains examples for developers. To add a root, a model or a key, select :bi-plus-circle:
+next to the heading.
 
 ![The page of an application](screenshots/application.png)
 
@@ -451,7 +454,7 @@ A key identifies an application to the hub. The application must send it with ea
 
 ![A new key, shown this one time](screenshots/application-key.png)
 
-- **To create a key**, select **Make a key**. Copy the key immediately, because the hub displays it only once. The hub does not store the key itself, and cannot show it again. If a key is lost, create a new one.
+- **To create a key**, select :bi-plus-circle: next to the heading **Keys**. Copy the key immediately, because the hub displays it only once. The hub does not store the key itself, and cannot show it again. If a key is lost, create a new one.
 - **To revoke a key**, select **Revoke**. The key becomes invalid immediately. You cannot undo this action.
 
 An application can have two valid keys at the same time. You can therefore replace a key without an interruption:

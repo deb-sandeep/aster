@@ -47,7 +47,16 @@
       {{ a.enabled ? 'Switch off' : 'Switch on' }}
     </button>
 
-    <h2>Roots</h2>
+    <div class="heading">
+      <h2>Roots</h2>
+      <button type="button"
+              class="add"
+              title="Add root"
+              aria-label="Add root"
+              (click)="editRoot( null )">
+        <i class="bi bi-plus-circle"></i>
+      </button>
+    </div>
     <p class="hint">A request names a root. It decides on which models the job starts.</p>
     <table class="table table-sm">
       <thead>
@@ -100,13 +109,17 @@
         }
       </tbody>
     </table>
-    <button type="button"
-            class="btn btn-sm btn-primary"
-            (click)="editRoot( null )">
-      Add root
-    </button>
 
-    <h2>Models</h2>
+    <div class="heading">
+      <h2>Models</h2>
+      <button type="button"
+              class="add"
+              title="Add model"
+              aria-label="Add model"
+              (click)="editModel( null )">
+        <i class="bi bi-plus-circle"></i>
+      </button>
+    </div>
     <div class="scroll">
       <table class="table table-sm">
         <thead>
@@ -171,13 +184,17 @@
         </tbody>
       </table>
     </div>
-    <button type="button"
-            class="btn btn-sm btn-primary"
-            (click)="editModel( null )">
-      Add model
-    </button>
 
-    <h2>Keys</h2>
+    <div class="heading">
+      <h2>Keys</h2>
+      <button type="button"
+              class="add"
+              title="Make a key"
+              aria-label="Make a key"
+              (click)="store.addKey()">
+        <i class="bi bi-plus-circle"></i>
+      </button>
+    </div>
 
     @if( store.newKey(); as key ) {
       <div class="new-key">
@@ -230,11 +247,6 @@
         }
       </tbody>
     </table>
-    <button type="button"
-            class="btn btn-sm btn-primary"
-            (click)="store.addKey()">
-      Make a key
-    </button>
 
     <h2>How to call it</h2>
     <p class="hint">
