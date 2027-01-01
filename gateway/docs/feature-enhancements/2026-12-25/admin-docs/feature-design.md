@@ -67,3 +67,4 @@ Each topic starts with a summary of one line, without links.
 | 11  | 2026-12-25 | Architecture: plain HTTP leads to HTTPS |
 | 12  | 2026-12-25 | Contract: adding a new application's schema to home-backup |
 | 13  | 2027-01-01 | Back and Forward in the toolbar, Previous and Next at the end of each page. Gateway 1.5.3 |
+| 14  | 2027-01-01 | Tables are at most 800 pixels wide. Gateway 1.5.3 |
