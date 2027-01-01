@@ -1,31 +1,33 @@
 # Calling the hub
 
-What a program sends, and what it gets back. For whoever writes the program.
+This part describes the programming interface of the hub. It is intended for developers of applications.
 
 ## Address and key
 
-Where to send requests, and how to show the key.
+This topic lists the addresses of the hub, the authentication method, and the available calls.
 
-| Address | For |
+| Address | Use |
 |---|---|
-| `http://<server>/ai/v1/…` | The simplest: needs only the key. Key and content cross the home network unencrypted |
-| `https://<server>/ai/v1/…` | Sensitive data. The program must trust Aster's certificate authority |
-| `http://localhost/ai/v1/…` | Programs on the server itself |
+| `http://<server>/ai/v1/…` | The simplest option. The program needs only the key. The key and the content are not encrypted on the network |
+| `https://<server>/ai/v1/…` | For sensitive data. The connection is encrypted. The program must trust the certificate authority of Aster |
+| `http://localhost/ai/v1/…` | For programs that run on the server itself |
 
-The key goes into a header: `Authorization: Bearer <key>`. Keep it in the program's configuration, never in its code.
+Each request must contain the key in a header: `Authorization: Bearer <key>`. Store the key in the configuration of the program. Do not store it in the source code.
 
-| Call | Does |
+| Call | Description |
 |---|---|
-| `POST /Ask` | Asks, and waits for the answer |
-| `POST /Job` | Asks, and returns at once with the job's ID |
-| `GET /Job/{id}?wait=30` | A job, with its result if it has ended. Waits up to that many seconds, 60 at most |
+| `POST /Ask` | Sends a request and waits for the answer |
+| `POST /Job` | Submits a background job and returns its ID immediately |
+| `GET /Job/{id}?wait=30` | Returns the state of a job, and its result if it has ended. The call waits up to the given number of seconds for the job to end. The maximum is 60 |
 | `DELETE /Job/{id}` | Cancels a job |
-| `GET /Usage` | The application's own use, and what is left of its budget |
-| `POST /chat/completions` | As `Ask`, in [OpenAI's format](#openais-format) |
+| `GET /Usage` | Returns the usage of the application and its remaining budget |
+| `POST /chat/completions` | Same function as `Ask`, in the [OpenAI format](#openai-format) |
 
-## Asking a question
+## Sending a request
 
-The simplest way: one request, and the answer comes back in it.
+The call `Ask` is the simplest way to use the hub. The program sends one request and receives the answer in the response.
+
+Request:
 
 ```bash
 curl http://aster.example.com/ai/v1/Ask \
@@ -33,6 +35,8 @@ curl http://aster.example.com/ai/v1/Ask \
      -H "Content-Type: application/json" \
      -d '{ "root": "default", "prompt": "Explain osmosis in two lines" }'
 ```
+
+Response:
 
 ```json
 {
@@ -52,36 +56,38 @@ curl http://aster.example.com/ai/v1/Ask \
 }
 ```
 
-The answer is in `data.text`. The page of each [:bi-key: application](/applications) has this example with the real address, also for PHP and Java.
+The field `data.text` contains the answer.
 
-`Ask` waits for 5 minutes at most. **Let the program wait a little longer than that**, so that it gets the hub's answer and not a timeout of its own.
+The page of each [:bi-key: application](/applications) contains this example with the address of your server. It also contains examples for PHP and Java.
+
+`Ask` waits for a maximum of 5 minutes. **Set the timeout of your program to more than 5 minutes.** Otherwise the program can stop waiting before the hub responds.
 
 ## Fields of a request
 
-Everything a request can have. Only `root` and either `prompt` or `messages` are needed.
+This topic describes all fields of a request. The field `root` is required. Either `prompt` or `messages` is also required.
 
-| Field | Meaning |
+| Field | Description |
 |---|---|
-| `root` | The name of a [root](pages.md#roots) of this application |
-| `prompt` | The question, as one text |
-| `images` | A list of `{ "type": "image/png", "data": "<Base64>" }`. Also JPEG, WebP and GIF |
-| `messages` | Instead of `prompt`: a conversation. Each has a `role`, a `text`, and maybe `images`. The last one is from the `user` |
+| `root` | The name of a [root](pages.md#roots) of the application |
+| `prompt` | The text of the request |
+| `images` | A list of images. Each has the form `{ "type": "image/png", "data": "<Base64>" }`. The formats PNG, JPEG, WebP and GIF are supported |
+| `messages` | A conversation, as an alternative to `prompt`. Each message has a `role` and a `text`, and can have `images`. The last message must have the role `user` |
 | `schema` | A JSON schema that the reply must follow |
-| `when` | `now`, `today` or `whenever`. See [Now, today or whenever](routing.md#now-today-or-whenever) |
-| `purpose` | A short word for reports, up to 50 characters |
-| `ref` | The program's own reference, up to 100 characters, to find the job in the audit |
-| `id` | The program's own ID for the job. Sending the same one again returns the first job, so nothing is paid twice |
-| `follows`, `notModel` | See [Asking again](#asking-again) |
-| `model` | A certain model or alias. Only if the application may do that |
-| `fresh` | `true` to avoid the cache |
+| `when` | The urgency: `now`, `today` or `whenever`. See [Urgency of a request](routing.md#urgency-of-a-request) |
+| `purpose` | A short description of the task, for reports. The maximum length is 50 characters |
+| `ref` | A reference that the program defines. You can use it to find the job in the audit. The maximum length is 100 characters |
+| `id` | An ID that the program assigns to the job. If the program sends the same ID again, the hub returns the existing job. This prevents duplicate costs |
+| `follows`, `notModel` | See [Follow-up requests](#follow-up-requests) |
+| `model` | The name of a specific model or alias. The application needs permission to use this field |
+| `fresh` | If the value is `true`, the hub does not use the cache |
 
-- An unknown field is refused, so that a misspelt one is noticed.
-- A whole request may have 20 MB. Base64 makes images a third larger.
-- Images aren't scaled down. Smaller ones are faster and cheaper, so scale them in the program.
+- The hub rejects requests that contain unknown fields. This helps you to detect spelling errors.
+- The maximum size of a request is 20 MB. The Base64 encoding increases the size of an image by one third.
+- The hub does not reduce the size of images. Smaller images are processed faster and cost less. Reduce large images in your program before you send them.
 
 ## Replies as JSON
 
-How to get data that a program can use, instead of text.
+A program often needs structured data instead of text. In this case, send a JSON schema with the request.
 
 ```json
 {
@@ -96,65 +102,70 @@ How to get data that a program can use, instead of text.
 }
 ```
 
-The parsed result is in `data.json`. The hub checks it, so a program never gets a reply that doesn't follow the schema: such a reply counts as failed, and is tried again.
+The field `data.json` of the response contains the structured result.
 
-- Keep schemas small. Name every field that is needed in `required`.
-- Describe in the prompt what the fields mean. The schema only says what they look like.
+The hub checks every reply against the schema. If a reply does not follow the schema, the attempt fails and the hub tries again. Therefore, a program never receives a result that
+does not follow the schema.
+
+- Keep the schema small.
+- List all necessary fields in `required`.
+- Explain the meaning of the fields in the prompt. The schema defines only their structure.
 
 ## Background jobs
 
-For long work, for batches, and for pages that somebody looks at.
+A background job is suitable for long tasks and for large numbers of requests. The program does not need to keep a connection open.
 
-1. `POST /Job` with the same fields as for `Ask`. The answer has the status 202 and the job's `id`.
-2. `GET /Job/{id}?wait=30` until `state` is `DONE`, `FAILED` or `CANCELLED`.
+1. Send `POST /Job` with the same fields as for `Ask`. The hub responds with the status 202 and the `id` of the job.
+2. Send `GET /Job/{id}?wait=30`. Repeat this call until the `state` is `DONE`, `FAILED` or `CANCELLED`.
 
 | State | Meaning |
 |---|---|
-| `WAITING` | For a model, also between attempts |
-| `RUNNING` | A model is working on it |
-| `DONE` | It has a result |
-| `FAILED` | No model gave a usable reply. `failure` says why |
-| `CANCELLED` | By the program or an operator |
+| `WAITING` | The job is waiting for a model. This state also occurs between two attempts |
+| `RUNNING` | A model is processing the job |
+| `DONE` | The job has a result |
+| `FAILED` | No model returned a valid reply. The field `failure` contains the reason |
+| `CANCELLED` | The application or an operator cancelled the job |
 
-- Jobs survive a restart of the hub.
-- Results stay until somebody prunes them.
-- With an `id` of its own, a program can send a job again after a crash, without knowing whether the first one arrived.
+- Background jobs are kept when the hub is restarted.
+- Results remain available until an operator prunes them.
+- We recommend that the program assigns its own `id` to each job. After a program failure, it can then send the same job again safely. The hub does not process the job twice.
 
-## Asking again
+## Follow-up requests
 
-When the answer follows the schema, but the program doesn't like it.
+An answer can be formally valid, but unsuitable for the application. The application can then send a follow-up request.
 
-Send a new job with the ID of the first in `follows`. With `"notModel": true`, another model answers: the next of the root, or the fallback for bad replies.
+Send a new job, and enter the ID of the first job in the field `follows`. To receive the answer from a different model, also send `"notModel": true`. The hub then uses the next
+model of the root, or the fallback for bad replies.
 
-`follows` is only a link, which the audit shows. The hub adds nothing from the first job, so send everything that the model needs.
+The field `follows` only links the two jobs in the audit. The hub does not add any content from the first job. The new request must contain all information that the model needs.
 
-## OpenAI's format
+## OpenAI format
 
-For libraries and tools that already speak it: only the address, the key and the model have to be changed.
+Many libraries and tools support the interface of OpenAI. They can use the hub without changes to their code. Change only the following settings.
 
 | Setting of the library | Value |
 |---|---|
 | Base URL | `http://<server>/ai/v1` |
-| API key | The application's key |
+| API key | The key of the application |
 | Model | The name of a **root** |
 
-- `response_format` with a JSON schema works as `schema` does.
-- Images must be data URLs. The hub loads nothing from the web.
-- `stream`, `tools` and `n` above 1 are refused.
-- `temperature`, `max_tokens` and the like are ignored, because they belong to the application's configuration in the hub.
+- The field `response_format` with a JSON schema has the same function as `schema`.
+- Images must be included in the request as data URLs. The hub does not download images from the internet.
+- The hub rejects requests with `stream`, with `tools`, or with a value of `n` above 1.
+- The hub ignores `temperature`, `max_tokens` and similar fields. You configure these values for the application in the hub.
 
-## Errors
+## Error codes
 
-What each status means, and whether to try again. The message is in `executionResult.message`.
+This topic lists the status codes of the hub. The field `executionResult.message` contains a detailed message.
 
-| Status | Meaning | Try again |
+| Status | Meaning | Repeat the request |
 |---|---|---|
-| 400 | Something in the request is wrong. The message names the field | No |
-| 401 | No key, or a wrong or revoked one | No |
-| 403 | Not allowed: the application is switched off, must use HTTPS, or may not name a model | No |
-| 404 | No such root, or no such job of this application | No |
-| 413 | More than 20 MB | No |
-| 429 | Too many jobs waiting, or too many wrong keys | After the seconds in `Retry-After` |
-| 502 | No model gave a usable answer, or the job was cancelled | The hub already did |
-| 503 | The hub can't work now: it is restarting, or can't store its audit | After a while |
-| 504 | No answer in 5 minutes. The job goes on | No. Ask for the job by its `id` |
+| 400 | The request is not valid. The message names the field | No |
+| 401 | The key is missing, incorrect or revoked | No |
+| 403 | The request is not permitted. The application is switched off, must use HTTPS, or must not name a model | No |
+| 404 | The root does not exist, or the job does not belong to this application | No |
+| 413 | The request is larger than 20 MB | No |
+| 429 | Too many jobs are waiting, or too many incorrect keys were sent | Yes, after the number of seconds in the header `Retry-After` |
+| 502 | No model returned a valid answer, or the job was cancelled | No. The hub has already made all permitted attempts |
+| 503 | The hub is temporarily unavailable. It is restarting, or cannot store audit data | Yes, after a short time |
+| 504 | There was no answer within 5 minutes. The job continues | No. Request the result with the `id` of the job |

@@ -1,452 +1,514 @@
-# The pages
+# Pages of the hub
 
-What each page shows, what its options mean, and how to use it.
+This part describes each page of the hub: its purpose, its options, and how to use it.
 
 ## :bi-activity: Live
 
-What the hub is doing at this moment. The page updates by itself, several times a second if needed.
+The page Live shows the current activity of the hub. It is updated automatically.
 
 [:bi-activity: Open Live](/live)
 
 ![The page Live, with requests in flight, waiting and ended](screenshots/live.png)
 
-| Part | Shows |
+| Section | Content |
 |---|---|
-| **The line at the top** | "Live" while connected. "Connecting…" means that what you see may be old. The page connects again by itself |
-| **The numbers** | Jobs in flight and waiting, jobs that ended in the last minute, and what paid models cost today |
-| **The chart** | Requests to models in each minute of the last hour, by tier. Point at a column for its numbers, with the failed ones |
-| **Gateways and models** | What each one is doing. See [States of a model](#states-of-a-model) |
-| **In flight** | Jobs that a model is working on, and for how long |
-| **Waiting** | Jobs without a model yet: which one they wait for, and why it can't take them. The first 50 |
-| **Traffic** | The last 40 jobs that ended. Under the model is the way a job took, if it needed more than one attempt |
+| **Connection** | The text "Live" means that the page is connected to the hub. The text "Connecting…" means that the connection was lost. The information can then be out of date. The page reconnects automatically |
+| **Key figures** | The number of jobs in flight, the number of waiting jobs, the number of jobs that ended in the last minute, and the cost of paid models today |
+| **Chart** | The number of requests per minute during the last hour, by tier. Move the pointer over a column to see the exact numbers and the number of failed requests |
+| **Gateways and models** | The state of each gateway and model. See [States of a model](#states-of-a-model) |
+| **In flight** | The jobs that a model is processing, and the elapsed time |
+| **Waiting** | The jobs that are waiting for a model. The list shows the model and the reason. It contains a maximum of 50 jobs |
+| **Traffic** | The last 40 jobs that ended. If a job required several attempts, the line below the model shows all of them |
 
-- **Choose an application** at the top to see only its jobs. The numbers, the chart and the models still count all.
-- :bi-pause-fill: **Pause** stops the display, not the hub. Use it to read something before it moves away. :bi-play-fill: **Go on** returns to the present.
-- **Click an application's name** in a list to open that job in the audit.
-- Prompts and replies are never on this page.
+You can use the page as follows:
+
+- **Filter by application.** Select an application at the top of the page. The lists then show only the jobs of this application. The key figures, the chart and the models still include all applications.
+- **Pause the display.** Select :bi-pause-fill: **Pause** to stop the updates of the page. The hub continues to work. Select :bi-play-fill: **Go on** to resume the updates.
+- **Open a job.** Select the name of the application in a list. The page of the job opens in the audit.
+
+For privacy reasons, this page does not show prompts or replies.
 
 ### States of a model
 
-What the column State says, and what it means for waiting jobs.
+The column State shows whether a model is available, and how the hub treats the jobs that need it.
 
 ![The table Gateways and models on Live: one is busy, and one is held back](screenshots/live-models.png)
 
 | State | Meaning |
 |---|---|
-| **Ready** | Free, and nothing to do |
-| **Working** | It answers, and could take more |
-| **Busy** | It has as many requests as it may have at the same time. Jobs wait for it. They don't go to a fallback |
-| **Held until 14:32** | It can't be used until then, for the reason given. Jobs go to its fallbacks |
-| **Passed through to its fallback** | An operator sends its jobs elsewhere |
-| **Off** | Switched off on Gateways and models |
+| **Ready** | The model is available and has no requests |
+| **Working** | The model is processing requests, and can accept more |
+| **Busy** | The model has reached its maximum number of parallel requests. Further jobs wait for it. They do not go to a fallback |
+| **Held until …** | The hub does not use the model until the time shown. The text also gives the reason. Jobs go to the fallbacks of the model |
+| **Passed through to its fallback** | An operator has redirected the jobs of this model to its fallbacks |
+| **Off** | The model is switched off on the page Gateways and models |
 
-- **In flight** "1 / 3" means one request now, and three at most.
-- **Today** counts requests since midnight UTC, because providers count that way.
-- **Average** is the time of its successful answers since the hub was started. Recent ones count more.
+The topic [Busy and held-back models](routing.md#busy-and-held-back-models) explains the difference between these two states.
 
-The gateway's own line has a state too. If it is held, so are all its models.
+The other columns have the following meaning:
 
-### Intervening
+- **In flight** shows the number of current requests. If there is a limit, the maximum follows. For example, "1 / 3" means one current request and a maximum of three.
+- **Waiting** shows the number of jobs that are waiting for the model.
+- **Average** shows the average duration of successful requests since the hub was started. Recent requests have more weight.
+- **Today** shows the number of requests since midnight UTC.
 
-The buttons for operators on Live, and when to use each.
+A gateway also has a state. If a gateway is held back, none of its models can be used.
+
+### Operator actions
+
+Operators can control models and jobs on the page Live. This topic describes the buttons.
 
 ![The lists In flight and Waiting, with their buttons](screenshots/live-jobs.png)
 
-| Button | Does | Use it when |
+| Button | Effect | Typical use |
 |---|---|---|
-| **Pass through** | Sends the model's jobs to its fallbacks until you press **Use again**, also after a restart. What it works on is finished | You need the Studio for something else, or a model gives poor answers today |
-| **Release** | Ends a hold at once | You have repaired the cause: the server runs again, or the credit is topped up |
-| **Terminate** | Breaks off one attempt. The job goes on as after a timeout: another try, or a fallback | A request hangs |
-| **Cancel** | Ends a waiting job for good. Its application is told that it was cancelled | Nobody needs the answer any more |
+| **Pass through** | The hub sends the jobs of this model to its fallbacks. Requests that are in progress are completed. The setting remains active after a restart, until you select **Use again** | You need the capacity of the server for another purpose |
+| **Release** | The hub stops holding the model back, and uses it again immediately | You have solved the problem. For example, you have started the server or added credit |
+| **Terminate** | The hub stops the current attempt. The job continues as after a timeout, with another try or a fallback | A request does not finish |
+| **Cancel** | The hub ends a waiting job permanently. The application receives the information that the job was cancelled | The answer is no longer needed |
 
-- **Pass through and Off are different.** With pass through, a job whose model has no fallback waits. If you switch a model off, such a job fails.
-- **Release can't lift a daily limit** that you have set in the hub. Raise the limit instead.
-- To stop a job in flight for good, terminate the attempt, and cancel the job while it waits for its next one.
+- **Pass through is different from switching a model off.** With **Pass through**, a job waits if the model has no fallback. If you switch the model off, such a job fails.
+- **Release does not remove a daily limit** that is configured in the hub. To continue, increase the limit.
+- **To stop a job in flight permanently**, first select **Terminate**. Then select **Cancel** while the job is waiting for its next attempt.
 
-Every use of these buttons is recorded under [Settings](#settings).
+The hub records each use of these buttons. The record is displayed on the page [Settings](#settings).
 
 ## :bi-chat-dots: Try it
 
-Asks a question as if an application had asked it, and shows the way to the answer. For operators.
+The page Try it sends a test request. It shows the answer, and how the hub selected the model. It requires the role operator.
 
 [:bi-chat-dots: Open Try it](/try)
 
-1. Choose the **application** and the **root**. Its routing, permissions and budget apply.
-2. Add **images** if you like: PNG, JPEG, WebP or GIF.
-3. Write the **prompt**.
-4. To test a structured reply, paste a **JSON schema**.
-5. Press **Ask**.
+1. Select an **application** and a **root**. The hub uses the routing, the permissions and the budget of this application.
+2. Optional: select **images**. The formats PNG, JPEG, WebP and GIF are supported.
+3. Enter the **prompt**.
+4. Optional: enter a **JSON schema**. The reply must then follow this schema.
+5. Select **Ask**.
 
 ![Try it, with an answer that took three attempts](screenshots/try.png)
 
-Below the answer are the model, the time, the cost, and a link to the job in the audit. **How it got there** lists every attempt, with the reason that its model was
-chosen. The [reasons](routing.md#reasons-for-a-choice) are explained in their own topic.
+The page shows the answer, the model, the duration and the cost. It also contains a link to the job in the audit. The table **How it got there** lists each attempt. The topic
+[Reasons for a selection](routing.md#reasons-for-a-selection) explains the column **Chosen**.
 
-- **It is a real request.** It counts in the application's limits and budget, and a paid model costs money.
-- It is recorded with the purpose `try-it`, so you can tell it apart in reports.
-- It never uses an answer from the [cache](routing.md#answers-from-the-cache).
-- An application that is switched off can't be tried.
+Note the following:
 
-To test a fallback, press **Pass through** for the first model on Live, ask here, and press **Use again** afterwards.
+- **A test is a real request.** It counts towards the limits and the budget of the application. A paid model causes costs.
+- The hub records each test with the purpose `try-it`. You can therefore identify tests in the reports.
+- A test does not use the [cache](routing.md#answers-from-the-cache).
+- You cannot test an application that is switched off.
+
+To test a fallback, perform these steps:
+
+1. On the page Live, select **Pass through** for the first model.
+2. Send a test request on this page.
+3. On the page Live, select **Use again**.
 
 ## :bi-list-check: Audit
 
-Every job that the hub was ever given, with all its attempts.
+The audit contains all jobs that the hub has received, with all their attempts.
 
 [:bi-list-check: Open the audit](/audit)
 
-It answers questions such as: what did JoveNotes ask yesterday, why did this request fail, which model gave that answer?
+Use the audit to answer questions such as the following:
+
+- Which requests did an application send yesterday?
+- Why did a request fail?
+- Which model produced a specific answer?
 
 ### Finding a job
 
-The filters of the audit, which can be combined.
+The audit lists the most recent jobs first. You can use one or more filters to find specific jobs.
 
 ![The list of jobs, with the filters above it](screenshots/audit.png)
 
-| Filter | Finds |
+| Filter | Result |
 |---|---|
-| **Application** | Jobs of one application. The list has those seen on this page so far. Press **Earlier ones** if one is missing |
-| **State** | Waiting, running, done, failed or cancelled |
+| **Application** | Jobs of one application. The list contains only the applications of the jobs that were loaded so far. If an application is missing, select **Earlier ones** |
+| **State** | Jobs that are waiting, running, done, failed or cancelled |
 | **Tier** | Jobs whose last model was local, free or paid |
-| **Purpose**, **Reference** | What the program sent as `purpose` and `ref`. Both must match exactly |
-| **Model** | The last model of a job, by its full name on Gateways and models |
-| **From**, **To** | Days on which the jobs were asked. The last day counts in full |
+| **Purpose** | Jobs with this value in the field `purpose`. The value must match exactly |
+| **Reference** | Jobs with this value in the field `ref`. The value must match exactly |
+| **Model** | Jobs whose last model has this name. Enter the full name, as shown on the page Gateways and models |
+| **From**, **To** | Jobs that were received in this period. Both days are included |
 
-A text filter works when you leave the field or press Enter. The newest jobs come first, 100 at a time.
+To apply a text filter, press Enter or leave the field.
 
-**Attempts** is 0 for an answer from the cache. **Took** is the whole time, with waiting.
+The page shows 100 jobs at a time. Select **Earlier ones** to load more.
+
+The column **Attempts** shows 0 if the answer came from the cache. The column **Took** shows the total duration, including the waiting time.
 
 ### Reading a job
 
-What the page of one job shows. Click a job's number to open it.
+Select the number of a job to open its page. The page has three sections.
 
 ![The page of a job that two attempts on a local model couldn't answer, and a paid one could](screenshots/audit-job.png)
 
-- **At the top:** who asked, for what, when, and with which result. **Follows** leads to the earlier job that this one continues.
-- **Attempts:** each model that was asked, why it was chosen, and its outcome, time, tokens and cost. "Estimated" means that the gateway didn't report the cost,
-  so it was calculated from the price.
-- **Content**, for auditors: the exact request, what was sent to each model, what came back, and what the application got.
+- **Summary.** This section shows the application, the root, the purpose, the times and the result. If the job is a follow-up request, **Follows** contains a link to the earlier job.
+- **Attempts.** This table lists each attempt, with its model, the reason for the selection, the outcome, the duration, the tokens and the cost. The word "estimated" means that the
+  gateway did not report the cost. The hub then calculates it from the price of the model.
+- **Content.** This section is visible only to auditors. It shows the request of the application, the data that was sent to each model, the data that was received, and the final result.
 
-**Download all as ZIP** saves the same files with the images, for analysis elsewhere.
+Select **Download all as ZIP** to save the content and the images as files.
 
-- Opening the content is recorded, with your name.
-- Keys are never stored, so they can't be seen here.
-- After [pruning](#pruning), a job says so instead of showing its content.
+- The hub records each access to the content, with the name of the user.
+- The audit never contains access keys.
+- If the content was [pruned](#pruning), the page shows a message instead.
 
 ## :bi-bar-chart: Usage and cost
 
-How much was used, what it cost, and why.
+This page shows how much the hub was used, the cost, and the reasons for the cost.
 
 [:bi-bar-chart: Open Usage and cost](/usage)
 
-Choose a period and, if you like, one application. It starts with the last 30 days.
+Select a period. You can also select one application. The page initially shows all applications for the last 30 days.
 
 ![Usage and cost for 30 days](screenshots/usage.png)
 
-| Number | Meaning |
+| Key figure | Meaning |
 |---|---|
-| **Paid** | Cost of the paid models |
-| **Requests to models** | Attempts, not jobs. A job with a retry counts twice |
-| **Tokens** | Sent and received together |
-| **Answers from the cache** | Jobs that no model had to answer |
-| **Saved** | What local, free and cached answers would have cost with the paid model that is chosen in [Settings](#settings). An estimate |
+| **Paid** | The total cost of paid models |
+| **Requests to models** | The number of attempts. If a job required two attempts, both are counted |
+| **Tokens** | The total number of tokens that were sent and received |
+| **Answers from the cache** | The number of jobs that were answered from the cache, without a model |
+| **Saved** | An estimate of the amount that you saved. It is the cost of all local, free and cached answers, calculated with the price of one paid model. You select this model on the page [Settings](#settings) |
 
-The last two are shown only for all applications together. Below the chart are totals by application, by purpose and by model. **Failed** counts failed attempts, also
-if the job had an answer in the end.
+The last two key figures are displayed only if all applications are selected.
 
-Days on this page are those of the server's time zone.
+The tables below the chart show the totals for each application, purpose and model. The column **Failed** shows the number of failed attempts. It also includes failed attempts of jobs that were
+successful in the end.
+
+A day on this page begins at midnight in the time zone of the server.
 
 ### Why did we pay
 
-The table that shows where money can be saved: every use of a paid model, by its reason.
+This table lists each use of paid models with its reason. Use it to find ways to reduce costs.
 
 ![Two reasons for paying: bad replies, and a daily limit](screenshots/usage-why.png)
 
-| Reason | What you can do |
+| Reason | Possible action |
 |---|---|
-| in its root | The root starts on a paid model. Put a local or free one first |
-| after … failed: bad reply | The cheaper model isn't good enough for this task. Improve the prompt, simplify the schema, or accept the cost |
-| after … failed: timeout | Give the model more seconds, or a smaller task |
-| after … failed: reply cut off | Raise "Tokens of a reply, at most" for the model |
-| instead of …, held back: not reachable | The local server was down |
-| instead of …, held back: daily limit | The free models were used up. Programs that can wait should ask with [when](routing.md#now-today-or-whenever) |
-| asked for by the caller | The program named the model itself |
+| in its root | The root starts on a paid model. Select a local or free model for the root, and use the paid model as a fallback |
+| after … failed: bad reply | The less expensive model did not return a valid reply. Improve the prompt or simplify the schema. If this does not help, the task may require the paid model |
+| after … failed: timeout | The less expensive model needed too much time. Increase its time limit, or divide the task into smaller requests |
+| after … failed: reply cut off | The reply was longer than permitted. Increase the value **Tokens of a reply, at most** |
+| instead of …, held back: not reachable | The local server was not available. Check the server |
+| instead of …, held back: daily limit | The free model reached its daily limit. Send less urgent requests with a lower [urgency](routing.md#urgency-of-a-request) |
+| asked for by the caller | The application requested the paid model by name |
 
 ## :bi-cpu: Gateways and models
 
-What can be used at all, for every application. For operators.
+On this page, operators define the gateways and models that are available to all applications.
 
 [:bi-cpu: Open Gateways and models](/models)
 
 ![Gateways, models and aliases](screenshots/models.png)
 
-Changes count at once, without a restart. Requests in flight finish as they began.
+Changes take effect immediately. A restart is not necessary. Requests that are in progress are completed with the previous settings.
 
 ### Gateways
 
-Where models are hosted. Each has a name, which can't be changed later.
+A gateway is a service that hosts models. This topic describes its settings and the available actions.
 
 ![The form of a gateway](screenshots/models-gateway.png)
 
-| Option | Meaning |
+| Setting | Description |
 |---|---|
-| **Type** | Ollama or OpenRouter. They are spoken to differently |
-| **Address** | `http://localhost:11434` for Ollama on this server. For OpenRouter, `https://openrouter.ai/api/v1` |
-| **In use** | Off: none of its models is used |
-| **In the cloud** | Tick it if requests leave the house. All its models then count as free or paid, never as local. **It protects private data**, so check it twice |
-| **Requests at the same time** | For all its models together. On the Studio, leave room for programs that don't use the hub |
-| **Requests per minute** | Spread evenly over the minute |
-| **Requests per day, in UTC** | After that, its models are held back until midnight UTC |
-| **Seconds to wait for a connection** | After that, the gateway counts as not reachable |
-| **Seconds to hold it back after that** | How long its jobs go elsewhere before it is tried again |
+| **Name** | The name of the gateway in the hub. You cannot change it later |
+| **Type** | The type of the service: Ollama or OpenRouter |
+| **Address** | The address of the service. For Ollama on the same server, enter `http://localhost:11434`. For OpenRouter, enter `https://openrouter.ai/api/v1` |
+| **In use** | If this option is off, the hub does not use any model of this gateway |
+| **In the cloud** | Select this option if the service runs outside your home network. The hub then treats its models as free or paid models, and never as local models. **This option protects private data. Make sure that it is correct** |
+| **Requests at the same time** | The maximum number of parallel requests to all models of this gateway. If other programs also use the server, select a lower value |
+| **Requests per minute** | The maximum number of requests per minute. The hub distributes them evenly |
+| **Requests per day, in UTC** | The maximum number of requests per day. When it is reached, the models of the gateway are held back until midnight UTC |
+| **Seconds to wait for a connection** | If the gateway does not accept the connection within this time, the hub treats it as not reachable |
+| **Seconds to hold it back after that** | The time for which the hub does not use a gateway that is not reachable |
 
-- **Test** asks the gateway for its list of models, without using one. Open the list to copy a name.
-- **Key** stores the gateway's own key, encrypted. It is never shown again. Saving an empty field removes it.
-- A test can succeed although a key is wrong, because a gateway may show its list to everybody. Use [Try it](#try-it) to be sure.
-- **Remove** works only when no model uses the gateway.
+For the limits, the value 0 means that there is no limit.
+
+The following actions are available:
+
+- **Test** requests the list of models from the gateway. It does not send a request to a model. Open the list to copy the name of a model.
+- **Key** stores the access key for the gateway. The hub encrypts the key and does not display it again. To remove the key, save an empty field.
+- **Edit** opens the settings.
+- **Remove** deletes the gateway. This is possible only if no model uses the gateway.
+
+A successful test does not prove that the key is correct. Some gateways provide their list of models without a key. To check the key, send a request on the page [Try it](#try-it).
 
 ### Models
 
-The models that applications can be given.
+This topic describes the settings of a model. Only the models on this page can be assigned to applications.
 
 ![The form of a model](screenshots/models-model.png)
 
-| Option | Meaning |
+| Setting | Description |
 |---|---|
-| **Name** | What applications and these pages call it. It can't be changed later |
-| **Gateway** | Where it runs |
-| **Its name at the gateway** | Exactly as in the gateway's test, such as `qwen:latest`. Empty if it is the same as the name |
-| **Short name for these pages** | Shown on Live |
-| **In use** | Off: no application can use it |
-| **Runs in the cloud, although its gateway is local** | For models that Ollama passes on to its maker's servers |
-| **Can read images** | A request with images goes only to models that have this |
-| **Can be held to a JSON schema** | The gateway forces the reply into the schema. Without it, the hub only checks the reply |
-| **Context, in tokens** | How much the model can take in at once. For Ollama only: if it is empty, the server's own limit counts, and **longer prompts are cut without a word** |
-| **Price** | Dollars for a million tokens in and out. It decides the [tier](routing.md#tiers), and is used if the gateway doesn't report the cost |
-| **Limits** | As for a gateway, for this model alone. The stricter one counts |
+| **Name** | The name of the model in the hub. You cannot change it later |
+| **Gateway** | The gateway that hosts the model |
+| **Its name at the gateway** | The exact name that the gateway uses, such as `qwen:latest`. Leave this field empty if both names are the same |
+| **Short name for these pages** | A shorter name for display on the page Live |
+| **In use** | If this option is off, no application can use the model |
+| **Runs in the cloud, although its gateway is local** | Select this option if the local server forwards requests for this model to a cloud service. Ollama does this for some models |
+| **Can read images** | Select this option if the model supports images. The hub sends requests with images only to these models |
+| **Can be held to a JSON schema** | Select this option if the gateway can force the model to follow a schema. Otherwise, the hub only checks the reply afterwards |
+| **Context, in tokens** | The maximum amount of text that the model can process in one request. This setting applies only to Ollama. If the field is empty, the setting of the Ollama server applies. **Ollama shortens longer prompts without an error message.** Therefore, enter a sufficiently large value |
+| **Price** | The price in dollars for one million tokens, for sent and for received tokens. The price determines the [tier](routing.md#tiers). The hub also uses it to calculate costs that the gateway does not report |
+| **Limits** | The same limits as for a gateway, but only for this model. If both have a limit, the lower one applies |
 
-**Switch a model off rather than remove it** if you may need it again. Either way, its history stays in the audit.
+If you may need a model again, switch it off instead of removing it. In both cases, its past jobs remain in the audit.
 
 ### Aliases
 
-A name that stays when the model behind it is replaced.
+An alias is an alternative name for a model. It makes it easier to replace a model.
 
-With an alias `local-large`, you change one line here to move every application to a new model. Applications can use an alias wherever they name a model. It always
-stands for a model, never for another alias.
+Example: you create the alias `local-large` for a model, and use the alias in the routing of all applications. Later, you install a better model. You change only the alias, and all applications
+use the new model.
 
-### Changes that break applications
+An application can use an alias wherever it can use the name of a model. An alias must refer to a model. It cannot refer to another alias.
 
-What happens when you remove or switch off something that is in use.
+### Changes that affect applications
 
-The hub checks every change before it saves it. If a root of an application would have no usable model left, or would name one that no longer exists, a dialog lists the problems.
+If you remove or switch off a model, the routing of an application can become invalid. The hub checks each change before it saves it.
 
 ![The question before a change that breaks an application](screenshots/models-breaks.png)
 
-- **Cancel**, and repair the routing of those applications first. That is the safe way.
-- **Save all the same** makes the change anyway. Jobs that no model is left for then fail, and the application shows "Its routing has problems".
+A dialog opens if a root would have no usable model, or would refer to a model that does not exist. It lists the affected applications. You have two options:
+
+- **Cancel** does not save the change. Correct the routing of the applications first, and then repeat the change. We recommend this option.
+- **Save all the same** saves the change. Jobs that have no usable model then fail. The affected applications show the message "Its routing has problems".
 
 ### Versions, JSON and export
 
-Three tools at the top of the page, which the page of an application has too.
+The hub stores each change of the configuration as a new version. The toolbar contains three functions for this purpose. The page of an application has the same functions.
 
 ![The versions, each with its author and what was changed](screenshots/models-versions.png)
 
-- :bi-clock-history: **Versions** lists every change, with its time and author. **Restore** makes an old one the newest. It is checked like any other change, so
-  it can be refused if something it needs is gone.
-- :bi-braces: **Edit as JSON** shows the whole configuration as text, for large changes. A misspelt option is refused, and the message names its place.
-- :bi-download: **Export** saves it as a file, to keep a copy. To import one, paste it into **Edit as JSON**.
+- :bi-clock-history: **Versions** lists all changes, with the time and the user. Select **Restore** to use an earlier version again. The hub checks the restored version in the same way as any other
+  change. It rejects the version if a required item no longer exists.
+- :bi-braces: **Edit as JSON** displays the complete configuration as text. This is useful for extensive changes. If an option is misspelt, the hub rejects the text and shows the position of the error.
+- :bi-download: **Export** saves the configuration as a file. To import a file, copy its content into **Edit as JSON**.
 
-Keys aren't part of versions or exports. What an application may do isn't either: only its roots and models are.
+Versions and exports do not contain keys. For an application, they contain only the roots and the models. They do not contain its permissions and limits.
 
-"Somebody has changed this in the meantime" means that your page is older than the last change. Load it again and repeat yours.
+The message "Somebody has changed this in the meantime" means that another user saved a change after you opened the page. Reload the page, and then repeat your change.
 
 ## :bi-key: Applications
 
-Who may use the hub, and how their requests are routed. For operators.
+On this page, operators define the applications that may use the hub, and configure their routing.
 
 [:bi-key: Open Applications](/applications)
 
 ![The list of applications, with their budgets](screenshots/applications.png)
 
-The list shows each application, its tiers and roots, and what it has spent. "Its routing has problems" means that some requests will fail. Open the application to
-see why.
+The list shows the permitted tiers, the roots and the costs of each application. The message "Its routing has problems" means that some requests will fail. Open the application to see the details.
 
-The page of an application has all that belongs to it: its limits, roots, models and keys, and examples for calling it.
+Select the name of an application to open its page. The page contains its permissions and limits, roots, models and keys. It also contains examples for developers.
 
 ![The page of an application](screenshots/application.png)
 
-**Switch off** refuses its new requests at once. Its waiting jobs stay until you switch it on again. An application can't be deleted or renamed, so that the history stays clear.
+**Switch off** blocks an application. The hub rejects its new requests immediately. Jobs that are already waiting remain in the queue. They continue when you switch the application on again.
 
-### What an application may do
+You cannot delete or rename an application. This keeps the history in the audit consistent.
 
-The limits that an operator sets. Its routing can't go beyond them.
+### Permissions and limits of an application
+
+An operator defines what an application may use. The routing of the application cannot exceed these permissions.
 
 ![The form with the limits of an application](screenshots/application-bounds.png)
 
-| Option | Meaning | At first |
+| Setting | Description | Initial value |
 |---|---|---|
-| :tier-local: **Local models** | Nothing leaves the house | Yes |
-| :tier-free: **Free cloud models** | They cost nothing, but the provider may keep what it is sent | Yes |
-| :tier-paid: **Paid cloud models** | They also need a budget, and a place in the routing | No |
-| **Dollars a day**, **Dollars a month** | The [budget](routing.md#budgets). Both must be above 0 before a paid model is used | 0 |
-| **Refuse its key on the address without encryption** | The program must use HTTPS. If it ever sends the key over HTTP, the request is refused, and an alert asks you to replace the key | No |
-| **It may name a model itself, instead of a root** | The program can send `model`. Only for programs that compare models | No |
-| **Jobs that may wait at the same time** | Further ones are refused with status 429. It stops a program that runs wild | 100 |
+| :tier-local: **Local models** | The application may use local models. Its data remains on your home network | On |
+| :tier-free: **Free cloud models** | The application may use free models. Its data is sent to the provider, and the provider may store it | On |
+| :tier-paid: **Paid cloud models** | The application may use paid models. This also requires a budget, and a paid model in the routing | Off |
+| **Dollars a day**, **Dollars a month** | The [budget](routing.md#budgets) for paid models. Both values must be greater than 0 to use paid models | 0 |
+| **Refuse its key on the address without encryption** | The application must use HTTPS. If the key is sent over HTTP, the hub rejects the request and creates an alert. You must then replace the key | Off |
+| **It may name a model itself, instead of a root** | The application may use the field `model` to request a specific model. This is useful for programs that compare models | Off |
+| **Jobs that may wait at the same time** | The maximum number of waiting jobs. The hub rejects further jobs with the status 429. This protects the hub from a faulty program | 100 |
 
-A new application needs a local or free model to begin with. For one that should use only paid models, add it with local ones first, then change its models and roots.
+A new application requires at least one local or free model. To create an application that uses only paid models, first create it with a local model. Then change its models and roots.
 
 ### Roots
 
-The names that the application asks for. Each says on which models a job starts.
+A root is a named entry point for requests. It determines the models that can receive a request first.
+
+An application sends the name of a root with each request. It does not need to know which models are behind this name. For example, an application can have the roots `explain` and `quiz`. You can change
+the model of `quiz` at any time, and you do not need to change the application.
 
 ![The form of a root](screenshots/application-root.png)
 
-| Option | Meaning |
+| Setting | Description |
 |---|---|
-| **Name** | What the program sends as `root`. It can't be changed later |
-| **Models it starts on** | They share the work: whichever is free takes the next job. It isn't an order of preference |
-| **Never use a cloud model, not even as a fallback** | A safeguard for a single task, if the application may otherwise use the cloud |
-| **Hours to answer the same request from the cache** | See [Answers from the cache](routing.md#answers-from-the-cache). 0 for never |
+| **Name** | The name that the application sends in the field `root`. You cannot change it later |
+| **Models it starts on** | The models that can receive a new job. If there are several models, the first available model receives the job. The order of the models does not express a preference |
+| **Never use a cloud model, not even as a fallback** | Requests to this root are processed only by local models. Use this option for tasks with private data |
+| **Hours to answer the same request from the cache** | The time for which a stored answer is used again. The value 0 disables the cache. See [Answers from the cache](routing.md#answers-from-the-cache) |
 
-- **For "first this one, then that one"**, start on one model, and name the other as its [fallback](#fallbacks).
-- A request with images needs a root that starts on a model that can read them. Otherwise it is refused, also if a fallback could.
-- Remove a root only when no program uses it: its requests are refused, and its waiting jobs fail.
+- **To define a preferred model and an alternative**, select only the preferred model here. Then add the alternative as a [fallback](#fallbacks) of this model.
+- **Requests with images** require at least one model in this list that can read images. Otherwise, the hub rejects the request, even if a fallback can read images.
+- **Before you remove a root**, make sure that no program uses it. The hub rejects requests to a root that does not exist. Waiting jobs of this root fail.
 
 ### Models of an application
 
-Which models the application uses, and how. A model must be here before a root or a fallback can name it.
+This section of the application page lists the models that the application uses, with their settings. You must add a model here before you can use it in a root or as a fallback.
 
 ![The form of a model that an application uses](screenshots/application-model.png)
 
-| Option | Meaning |
+| Setting | Description |
 |---|---|
-| **In use** | Off: this application doesn't use it, others still can |
-| **Requests at the same time** | This application's share of the model |
-| **Seconds to wait for a reply** | For the complete reply, up to 3600. Long answers and reasoning need more |
-| **Further tries on this model** | After a failure, before its fallbacks. 1 means two tries in all |
-| **Tokens of a reply, at most** | It limits the cost. A reply that reaches it counts as cut off, and fails |
-| **Let it reason first** | Better for hard questions. Slower, and the reasoning is paid for too |
-| **How much** | Low, medium or high. Only OpenRouter regards it, and only if reasoning is on |
-| **Hold it to the schema** | Only if the model can. Without it, the model never sees the schema, so **the prompt must describe the format** |
-| **Ask the provider to cache the beginning of the prompt** | Cheaper if many requests begin with the same long message. Only for OpenRouter, and only if the model supports it |
-| **Temperature** and the other sampling options | Lower is more predictable, higher more varied. Leave them empty unless you have a reason |
-| **Limits for this application** | Requests per minute and per day, besides those of the model |
+| **In use** | If this option is off, this application does not use the model. Other applications are not affected |
+| **Requests at the same time** | The maximum number of parallel requests from this application to the model |
+| **Seconds to wait for a reply** | The time limit for the complete reply. The maximum is 3600 seconds. Long answers and reasoning require more time |
+| **Further tries on this model** | The number of additional tries after a failure, before the hub uses a fallback. For example, the value 1 means a maximum of two tries |
+| **Tokens of a reply, at most** | The maximum length of a reply. This setting limits the cost. If a reply reaches this length, it is incomplete, and the attempt fails |
+| **Let it reason first** | The model analyses the problem before it answers. This can improve the answers to difficult questions. It takes more time, and the provider also charges for the tokens that are used for reasoning |
+| **How much** | The amount of reasoning: low, medium or high. This setting applies only to OpenRouter, and only if reasoning is switched on |
+| **Hold it to the schema** | The gateway forces the model to follow the schema of the request. The model must support this. If this option is off, the model does not receive the schema. **The prompt must then describe the required format** |
+| **Ask the provider to cache the beginning of the prompt** | The provider stores the beginning of the prompt and charges less when it is repeated. This is useful if many requests start with the same long text. It applies only to OpenRouter, and only to models that support it |
+| **Sampling** | These settings control how much the answers vary. A low **temperature** produces more predictable answers. A high temperature produces more varied answers. Leave these fields empty unless you have a specific reason |
+| **Limits for this application** | The maximum number of requests per minute and per day from this application. They apply in addition to the limits of the model |
 
 ### Fallbacks
 
-Where a job goes when a model has failed for good or can't be used. They are at the bottom of the same dialog.
+A fallback is an alternative model. The hub uses it if a model is held back, or if all tries on a model fail. You define the fallbacks at the end of the form of a model.
 
-Each kind of failure can have a list of its own. **Any failure without its own list** covers the rest, and is often the only one you need.
+You can define a separate list of fallbacks for each type of failure. The list **Any failure without its own list** applies to all types that have no list. In many cases, this list is sufficient.
 
 ![The lists of fallbacks in the form](screenshots/application-fallbacks.png)
 
-| Kind | When |
+| Type of failure | Description |
 |---|---|
-| **Rate limit per minute**, **Daily limit** | The provider refuses more requests, or a limit of the hub is reached |
-| **Not reachable** | The gateway doesn't answer |
-| **Server error**, **Timeout** | The model fails, or takes too long |
-| **Bad reply** | It is empty or refused, or doesn't follow the schema |
-| **Reply cut off** | It reached its longest length. Without a list, that for bad replies counts |
-| **Budget spent** | For paid models: where jobs go when the money is gone |
-| **Passed through by an operator** | After **Pass through** on Live |
+| **Rate limit per minute** | The provider rejects requests because there were too many in a short time |
+| **Daily limit** | A daily limit of the provider or of the hub has been reached |
+| **Not reachable** | The gateway does not respond |
+| **Server error** | The gateway reports an internal error |
+| **Timeout** | The model did not complete its reply within the time limit |
+| **Bad reply** | The reply is empty, is a refusal, or does not follow the schema |
+| **Reply cut off** | The reply reached the maximum length. If this list is empty, the list for **Bad reply** applies |
+| **Budget spent** | The budget of the application is spent. This applies only to paid models |
+| **Passed through by an operator** | An operator selected **Pass through** on the page Live |
 
-- **The order counts.** The second model gets a job only if the first can't be used. Use the arrow to move one forward.
-- **Put local and free models before paid ones.**
-- Without any list, a job fails when its tries are used up, and waits while the model is held back.
+- **The order of the models in a list is important.** The second model is used only if the first one is not available. Use the arrow to move a model forward.
+- **Place local and free models before paid models.**
+- **If a model has no fallback**, a job fails when all tries on this model have failed. If the model is held back, the job waits.
 
-An example: a job starts on a local model. For **Bad reply**, name a strong paid model, because another small one would fail too. For all else, name a free one.
+Example: a job starts on a local model.
+
+- For **Bad reply**, select a more capable paid model. Another small model would probably also fail.
+- For **Any failure without its own list**, select a free model. In these cases, the local model is only unavailable, and a similar model is sufficient.
 
 ### Keys
 
-What a program shows to prove who it is.
+A key identifies an application to the hub. The application must send it with each request.
 
 ![A new key, shown this one time](screenshots/application-key.png)
 
-- **Make a key** shows it once. The hub stores only a fingerprint, so a lost key can't be recovered. Make a new one.
-- **Two keys** can be valid at the same time, so you can replace one without a break: make the second, put it into the program, check
-  "Last used", and revoke the first.
-- **Revoke** works at once, and can't be undone.
-- A key can only ask questions as its application, and see that application's own jobs and use.
+- **To create a key**, select **Make a key**. Copy the key immediately, because the hub displays it only once. The hub does not store the key itself, and cannot show it again. If a key is lost, create a new one.
+- **To revoke a key**, select **Revoke**. The key becomes invalid immediately. You cannot undo this action.
 
-Replace a key if it was sent over an open network, was in a file that others can read, or was in a public repository.
+An application can have two valid keys at the same time. You can therefore replace a key without an interruption:
+
+1. Create a second key.
+2. Enter the new key in the configuration of the program.
+3. Check the information "Last used" of the new key, to make sure that the program uses it.
+4. Revoke the old key.
+
+Replace a key in the following cases:
+
+- It was sent over a network that is not secure.
+- It was stored in a file that other people can read.
+- It was published, for example in a public code repository.
+
+A key gives only limited access. It can be used to send requests for its own application, and to read the jobs and the usage of this application.
 
 ## :bi-hdd: Storage
 
-How much space the audit takes, how long there is enough, and how to make some.
+This page shows the disk space that the audit uses, and how long the available space will last. Operators can also delete old data here.
 
 [:bi-hdd: Open Storage](/storage)
 
 ![The page Storage](screenshots/storage.png)
 
-| Number | Meaning |
+| Key figure | Meaning |
 |---|---|
-| **Used by the audit** | Requests, replies and images |
-| **Free on the disk** | Other programs use the same disk |
-| **Growth per day** | On average over the last 30 days. Known after 3 days |
-| **Until sending stops** | If it goes on like this, including what other programs take |
+| **Used by the audit** | The size of all stored requests, replies and images |
+| **Free on the disk** | The available space on the disk. Other programs use the same disk |
+| **Growth per day** | The average daily growth during the last 30 days. It is available after 3 days |
+| **Until sending stops** | The estimated number of days until the hub must stop. The estimate assumes that disk usage continues to grow at the same rate. It includes the growth of other programs |
 
-Below are the sizes by kind, application and month. An image is stored once, however often it is sent, so images are only in the first table.
+The tables show the size by type of data, application and month. The hub stores an image only once, even if it is sent several times. Therefore, images are included only in the first table.
 
-**Nothing is deleted by itself.** When the space falls below the limit in [Settings](#settings), the hub stops sending, and jobs wait. Alerts come long before.
+**The hub does not delete data automatically.** If the free space falls below the limit on the page [Settings](#settings), the hub stops sending requests. Jobs then
+wait. The hub sends alerts well before this happens.
 
 ### Pruning
 
-Deletes old jobs from the audit. For operators. It can't be undone.
+Pruning deletes old data from the audit. It requires the role operator. You cannot undo this action.
+
+1. Select the **period** and the **application**. Both days are included.
+2. Decide whether to select the option **Also what reports need**. The table below explains its effect.
+3. Select **Show what it frees**. The hub displays the number of jobs and the disk space. It does not delete anything in this step.
+4. Select **Prune…**, and confirm the action.
 
 ![What pruning a month would free](screenshots/storage-prune.png)
 
-1. Choose the **period** and the **application**. Both days are included.
-2. Decide on **Also what reports need**, as explained below.
-3. Press **Show what it frees**. Nothing is deleted yet.
-4. Press **Prune…**, and confirm.
+Pruning runs in the background. You can leave the page. Select **Stop** to end it early. Data that has already been deleted cannot be restored.
 
-It runs in the background, and you can leave the page. **Stop** ends it early. What is gone by then stays gone.
-
-| | Without "Also what reports need" | With it |
+| Data | Option not selected | Option selected |
 |---|---|---|
 | Prompts, replies and images | Deleted | Deleted |
-| The job in the audit list, with its attempts | Stays | Deleted |
-| Requests, tokens and costs in Usage | Stay | Stay, as totals for each day |
-| "Why did we pay?" and the number of cached answers | Stay | Lost for this period |
+| The job and its attempts in the audit | Kept | Deleted |
+| Requests, tokens and costs on the page Usage and cost | Kept | Kept, as daily totals |
+| The table "Why did we pay?", and the number of answers from the cache | Kept | Deleted for this period |
 
-- **The first way is nearly always enough**, because the content takes most of the space.
-- Jobs that haven't ended are never deleted.
-- An image goes only when no remaining job uses it.
-- The traffic files aren't in any backup. Download what you want to keep.
+- **In most cases, do not select the option.** The prompts, replies and images use most of the space.
+- The hub does not delete jobs that have not ended.
+- The hub deletes an image only when no remaining job uses it.
+- There is no backup of the prompts, replies and images. Download the content that you want to keep before you prune it.
 
 ## :bi-clock-history: Jobs
 
-The hub's own scheduled tasks. Not to be confused with the jobs of applications. For operators.
+This page shows the scheduled tasks of the hub. These tasks are different from the jobs of applications. The page requires the role operator.
 
 [:bi-clock-history: Open Jobs](/jobs)
 
 ![The page Jobs, with its one task and its last runs](screenshots/jobs.png)
 
-There is one, `storage`. Every night it notes how much space the audit takes, for the forecast, and compares the files with the database. Its remark says
-whether they agree.
+The hub has one scheduled task, with the name `storage`. It runs every night and performs two functions:
 
-- **Run now** starts it at once.
-- The list below shows earlier runs. Click a remark for its details.
-- **Delete selected** and **Delete all found** clear the history of runs, nothing else.
+- It records the disk space that the audit uses. The hub needs this information to estimate how long the space will last.
+- It compares the stored files with the database. The column **Remarks** shows whether they agree.
+
+The following actions are available:
+
+- **Run now** starts the task immediately.
+- **Delete selected** and **Delete all found** delete entries from the list of past runs. They do not delete any other data.
+
+Select a remark in the list to see its details.
 
 ## :bi-sliders: Settings
 
-The values for the whole hub, and a record of what people did. For operators.
+This page contains the settings that apply to the whole hub. It also shows a record of user actions. It requires the role operator.
 
 [:bi-sliders: Open Settings](/settings)
 
-A change is saved when you leave the field, and counts at once.
-
 ![The settings, and what people did](screenshots/settings.png)
 
-| Setting | At first | Effect |
-|---|---|---|
-| **Sending stops when less than this is free** | 10 GB | Protects the disk. Jobs wait until there is space |
-| **Warn when less than this is free** | 50 GB | An alert |
-| **Warn when space lasts for fewer days than this** | 30 | An alert |
-| **Report an error when space lasts for fewer days than this** | 7 | The same alert, mailed at once |
-| **Hours before midnight UTC from which a job for 'today' may use paid models** | 2 | See [Now, today or whenever](routing.md#now-today-or-whenever) |
-| **Warn when a job for 'now' has waited for this many minutes** | 10 | An alert |
-| **Paid model whose price is used to estimate what was saved** | None | The number "Saved" in [Usage and cost](#usage-and-cost) |
+The hub saves a setting when you leave the field. The change takes effect immediately.
 
-**What people did** lists the last 300 changes: configuration, keys, pruning, buttons on Live, and who opened the content of a job.
+| Setting | Initial value | Description |
+|---|---|---|
+| **Sending stops when less than this is free** | 10 GB | If less space is available, the hub stops sending requests. Jobs wait until space is available again |
+| **Warn when less than this is free** | 50 GB | The hub creates a warning if less space is available |
+| **Warn when space lasts for fewer days than this** | 30 | The hub creates a warning if the available space will last for fewer days |
+| **Report an error when space lasts for fewer days than this** | 7 | The severity of this alert changes to error. Aster then sends a mail immediately |
+| **Hours before midnight UTC from which a job for 'today' may use paid models** | 2 | See [Urgency of a request](routing.md#urgency-of-a-request) |
+| **Warn when a job for 'now' has waited for this many minutes** | 10 | The hub creates a warning if an urgent job waits longer |
+| **Paid model whose price is used to estimate what was saved** | None | The hub uses this price to calculate the key figure **Saved** on the page [Usage and cost](#usage-and-cost) |
+
+The section **What people did** lists the last 300 user actions. It includes the following actions:
+
+- Changes to the configuration and to keys
+- Pruning of the audit
+- Use of the buttons on the page Live
+- Access to the content of a job

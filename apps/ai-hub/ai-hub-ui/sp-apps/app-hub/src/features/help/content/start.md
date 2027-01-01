@@ -1,85 +1,102 @@
 # Getting started
 
-What the AI hub is for, the words on its pages, and the first steps.
+This part explains the purpose of the AI hub, the terms that it uses, and how to set it up.
 
 ## What the hub does
 
-Every program at home that needs an AI model asks the hub, and the hub decides which model answers.
+The AI hub is a central service that gives your applications access to AI models.
 
-A program sends a question with its key. The hub picks a model, waits if none is free, tries another one if the first fails, and returns the answer.
-That gives one place for five things:
+An application does not contact an AI model directly. It sends its request to the hub, together with an access key. The hub then performs these steps:
 
-| Task | How the hub does it |
+1. It selects a suitable model.
+2. It waits if the model is occupied.
+3. It sends the request to the model.
+4. It tries again, or selects another model, if the request fails.
+5. It returns the answer to the application.
+
+The hub provides the following functions:
+
+| Function | Description |
 |---|---|
-| **Choosing a model** | Programs name a [root](pages.md#roots), such as "classify", not a model. You decide behind it which models answer |
-| **Saving money** | Local and free models come first. Paid ones answer only if you allow it, and within a [budget](routing.md#budgets) |
-| **Keeping to limits** | Parallel requests, requests per minute and per day, for each gateway, model and application |
-| **Recording everything** | Every request and every reply is stored in the [audit](pages.md#audit). If it can't be stored, nothing is sent |
-| **Showing what happens** | [Live](pages.md#live), and afterwards in [Usage and cost](pages.md#usage-and-cost) |
+| **Model selection** | An application requests a [root](pages.md#roots), such as "classify". It does not request a specific model. You configure which models serve each root |
+| **Cost control** | You can configure local and free models as the first choice. Paid models are used only if you permit them. Their use is limited by a [budget](routing.md#budgets) |
+| **Limits** | The hub limits the number of parallel requests, requests per minute and requests per day. You can set limits for each gateway, model and application |
+| **Audit** | The hub stores every request and every reply in the [audit](pages.md#audit). If the hub cannot store a request, it does not send it |
+| **Monitoring** | The page [Live](pages.md#live) shows current activity. The page [Usage and cost](pages.md#usage-and-cost) shows past activity |
 
-The hub doesn't run agents or tools, and keeps no conversations. A program that wants to continue one sends the earlier messages again.
+The hub has two limitations:
 
-## Words used here
+- It does not run agents or tools.
+- It does not remember conversations. To continue a conversation, the application must send the earlier messages again.
 
-The words that appear on all pages, and what they mean.
+## Terminology
 
-| Word | Meaning |
+This topic defines the terms that are used in the hub and in this manual.
+
+| Term | Definition |
 |---|---|
-| **Gateway** | Where models are hosted: an Ollama server at home, or OpenRouter. Not Aster's own gateway |
-| **Model** | One model on one gateway, under a name that you choose |
-| **Alias** | A second name for a model, which stays when you replace the model behind it |
-| **Tier** | Local, free or paid. See [Tiers](routing.md#tiers) |
-| **Application** | A program that uses the hub, with its own key, permissions and routing |
-| **Root** | A name that an application asks for. It says on which models a request starts |
-| **Job** | One request of an application, from the question until it has a result |
-| **Attempt** | One try of a job on one model. A job can need several |
-| **Fallback** | The models that a job goes to when a model fails or can't be used |
-| **Held back** | A model that can't be used for a while, such as after reaching its daily limit |
+| **Gateway** | A service that hosts AI models. Examples are an Ollama server on your network, and OpenRouter. This term does not refer to the gateway of Aster |
+| **Model** | An AI model that is available through a gateway |
+| **Alias** | An alternative name for a model. You can assign the alias to a different model later. Applications that use the alias then use the new model |
+| **Tier** | The cost category of a model: local, free or paid. See [Tiers](routing.md#tiers) |
+| **Application** | A program that uses the hub. Each application has its own keys, permissions and routing |
+| **Routing** | The configuration that determines which models serve an application. It consists of roots, models and fallbacks |
+| **Root** | A named entry point in the routing of an application. The application sends the name of a root with each request. The root determines which models can receive the request first |
+| **Job** | One request from an application. A job exists from the time the hub receives the request until it has a final result |
+| **Attempt** | One transmission of a job to one model. A job can require several attempts |
+| **Fallback** | An alternative model. The hub uses it if the previous model fails or is unavailable |
+| **Held back** | The state of a model that the hub temporarily does not use. For example, a model is held back when it has reached its daily limit |
+| **Token** | The unit in which AI models measure text. A token is a short piece of text, often part of a word. Providers charge by the number of tokens |
+| **Schema** | A formal description of the structure of a JSON reply. An application can require that a reply follows a schema |
 
-## Who may do what
+## Roles and permissions
 
-Three roles, which an admin of Aster grants under Admin > Users. Admins have all of them.
+The hub has three roles. An administrator of Aster assigns them on the page Admin > Users.
 
-| Role | Allows |
+| Role | Permissions |
 |---|---|
-| `viewer` | Opening the hub: Live, the list of jobs, Usage and cost, the sizes in Storage, and this help |
-| `auditor` | Also reading prompts, replies and images in the audit. Each time is recorded |
-| `operator` | Also every change: gateways, models, applications, keys, settings, pruning, Try it, and the buttons on Live |
+| `viewer` | Open the hub. View Live, the list of jobs, Usage and cost, Storage, and this manual |
+| `auditor` | Read the prompts, replies and images in the audit. The hub records each access |
+| `operator` | Change gateways, models, applications, keys and settings. Delete audit data. Use Try it, and the buttons on Live |
 
-- **Give `viewer` with the others.** Without it, the hub's pages don't open.
-- `operator` doesn't include reading content. That needs `auditor`.
-- Pages that somebody may not use aren't in their menu.
+- **Every user needs the role `viewer`.** A user without this role cannot open the hub, even if the user has another role.
+- The role `operator` does not permit a user to read prompts and replies. This requires the role `auditor`.
+- Administrators of Aster have all three roles.
+- The menu shows only the pages that the user is permitted to open.
 
-Programs don't have roles. They use a [key](pages.md#keys), which works only for asking, and never for these pages.
+Applications do not have roles. An application identifies itself with a [key](pages.md#keys). A key does not give access to the pages of the hub.
 
 ## Setting up the hub
 
-From an empty hub to the first answer, in five steps. It needs the role `operator`.
+This procedure describes how to configure a new hub. You need the role `operator`.
 
-1. **Add a gateway** on [:bi-cpu: Gateways and models](/models). For Ollama on the same server, the address is `http://localhost:11434`. Press **Test**: it lists the
-   models that the gateway offers.
-2. **Store the key** of a cloud gateway, with the button **Key**.
-3. **Add the models** you want to use. Copy each name exactly from the list of the test into "Its name at the gateway". Fill in
-   the price of cloud models: without one, a model counts as paid.
-4. **Add an application**, as described in [Connecting an application](#connecting-an-application).
-5. **Ask something** on [:bi-chat-dots: Try it](/try).
+Perform the steps in the order shown. A new application receives its initial routing from the models that exist at that time. Therefore, add the models before you add an application.
 
-The order matters: a new application gets its first routing from the models that exist at that moment.
+1. **Add a gateway.** Open [:bi-cpu: Gateways and models](/models) and select **Add gateway**. For an Ollama server on the same computer, enter the address
+   `http://localhost:11434`.
+2. **Store the key of the gateway.** This step is necessary only for a cloud gateway. Select **Key** and enter the key that the provider gave you.
+3. **Test the gateway.** Select **Test**. The hub displays the models that the gateway offers.
+4. **Add the models.** Select **Add model** for each model that you want to use. Copy the exact name from the test result into the field **Its name at the gateway**. For a
+   cloud model, also enter its price. The hub treats a cloud model without a price as a paid model.
+5. **Add an application.** Follow the procedure in [Connecting an application](#connecting-an-application).
+6. **Send a test request.** Open [:bi-chat-dots: Try it](/try) and send a request.
 
 ## Connecting an application
 
-How a program gets access, and what to decide for it.
+This procedure describes how to give an application access to the hub.
 
-1. Open [:bi-key: Applications](/applications) and press **Add application**.
-2. **Choose what it may use.** Free models are in the cloud, and their providers may keep what they are sent. For private data, such as finances
-   or health, allow only local models.
-3. Press **Add**. The application opens, with a root called `default` that starts on the first local model and goes on to the others.
-4. Under **Keys**, press **Make a key**, and copy it at once. It is shown only this time.
-5. Put the key into the program's own configuration. Under **How to call it** are examples for `curl`, PHP and Java, with the address of this server.
-6. Try the routing on [:bi-chat-dots: Try it](/try), then watch the program's first real requests on [:bi-activity: Live](/live).
+1. Open [:bi-key: Applications](/applications) and select **Add application**.
+2. Enter a name, and select the types of models that the application may use. For private data, such as financial or medical data, select only local models. Free models
+   run in the cloud, and their providers may store the data that they receive.
+3. Select **Add**. The hub creates the application and opens its page. The application has one root with the name `default`. This root starts on the first local model. The
+   other permitted local and free models are its fallbacks. The hub does not add paid models automatically. You must add them yourself.
+4. In the section **Keys**, select **Make a key**. Copy the key immediately. The hub displays it only once.
+5. Store the key in the configuration of your program. The section **How to call it** contains examples for `curl`, PHP and Java.
+6. Test the routing on the page [:bi-chat-dots: Try it](/try).
+7. Start your program. Observe its first requests on the page [:bi-activity: Live](/live).
 
-Good habits:
+Recommendations:
 
-- **One application for each program**, so that each has its own costs, limits and key.
-- **One root for each kind of task**, so that you can later move one task to a better or cheaper model without touching the program.
-- **Let the program send a `purpose`**, such as "explain-term". Reports are grouped by it.
+- **Create a separate application for each program.** Each program then has its own costs, limits and keys.
+- **Create a separate root for each type of task.** You can then assign a different model to one task. This does not require a change to the program.
+- **Send a `purpose` with each request.** An example is "explain-term". The reports group the requests by purpose.
