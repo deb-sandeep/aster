@@ -20,9 +20,12 @@ final class OriginCheck {
     static boolean passes( HttpServletRequest request ) {
         boolean isWebSocket = "websocket".equalsIgnoreCase( request.getHeader( "Upgrade" ) ) ;
         if( READS.contains( request.getMethod() ) && !isWebSocket ) return true ;
-        // Without a session there is nothing to misuse. A login makes one.
-        if( !hasSession( request ) && !request.getRequestURI().equals( LOGIN ) ) return true ;
-        return ownAddress( request ).equalsIgnoreCase( request.getHeader( "Origin" ) ) ;
+        String origin = request.getHeader( "Origin" ) ;
+        if( !hasSession( request ) && !request.getRequestURI().equals( LOGIN ) ) {
+            // Nothing to misuse. But a browser lets any site read a WebSocket, other than an answer
+            if( !isWebSocket || origin == null ) return true ;
+        }
+        return ownAddress( request ).equalsIgnoreCase( origin ) ;
     }
 
     private static boolean hasSession( HttpServletRequest request ) {

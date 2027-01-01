@@ -62,6 +62,9 @@ to list and end sessions per user. Spring Session would add its own tables, seri
 **Different from the platform design:** the `Origin` check replaces CSRF tokens. All current browsers send the header, it works for WebSockets as well, and an
 application that calls its API without Angular needs nothing special.
 
+This check alone decides about WebSockets. The gateway's library has one of its own, which compares `Origin` with the address that Caddy calls, and so refused
+every page on HTTPS. It is switched off. For a WebSocket, `Origin` is therefore also checked without a session.
+
 The device's address comes from Caddy's `X-Forwarded-For`, which Caddy sets itself and the gateway believes only on its loopback connection.
 
 ## Pages
@@ -193,3 +196,4 @@ Caddy makes its own authority. Until a device trusts it, the browser shows a war
 |-----|------------|-----------------|
 | 1   | 2026-12-24 | Initial version |
 | 2   | 2026-12-24 | Approved |
+| 3   | 2027-01-02 | WebSockets: only this check, also without a session. Gateway 1.5.4 |

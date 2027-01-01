@@ -193,6 +193,21 @@ class GatewayServerTest {
                 .isInstanceOf( CompletionException.class ) ;
     }
 
+    /** As in production, where Caddy takes the HTTPS connections and calls the gateway with HTTP. */
+    @Test
+    void webSocketsPassThroughBehindHttps() throws Exception {
+        BlockingQueue<String> messages = new LinkedBlockingQueue<>() ;
+        WebSocket ws = connect( "/api/live/Open/Feed", "https://127.0.0.1:" + port, messages,
+                                "X-Forwarded-Proto", "https", "Cookie", "ASTER_SESSION=operator" ) ;
+        assertThat( messages.poll( 5, TimeUnit.SECONDS ) ).isEqualTo( "GET /Open/Feed user=operator" ) ;
+        ws.abort() ;
+
+        for( String origin : new String[]{ "https://evil.example", "http://127.0.0.1:" + port } ) {
+            assertThatThrownBy( () -> connect( "/api/live/Open/Feed", origin, messages, "X-Forwarded-Proto", "https" ) )
+                    .as( origin ).isInstanceOf( CompletionException.class ) ;
+        }
+    }
+
     // ---------------- SPA files ----------------------------------------------
 
     @Test
@@ -341,8 +356,10 @@ class GatewayServerTest {
         }
     }
 
-    private WebSocket connect( String path, String origin, BlockingQueue<String> messages ) {
-        return client.newWebSocketBuilder().header( "Origin", origin ).header( "X-Aster-User", "root" )
+    private WebSocket connect( String path, String origin, BlockingQueue<String> messages, String... headers ) {
+        WebSocket.Builder builder = client.newWebSocketBuilder() ;
+        for( int i = 0 ; i < headers.length ; i += 2 ) builder.header( headers[ i ], headers[ i + 1 ] ) ;
+        return builder.header( "Origin", origin ).header( "X-Aster-User", "root" )
                 .buildAsync( URI.create( "ws://127.0.0.1:" + port + path ), new WebSocket.Listener() {
                     @Override
                     public CompletionStage<?> onText( WebSocket ws, CharSequence data, boolean last ) {
