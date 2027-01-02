@@ -1,7 +1,10 @@
-import { computed, Injectable, signal } from '@angular/core' ;
-import { RemoteError } from '@aster/client-core' ;
+import { computed, inject, Injectable, signal } from '@angular/core' ;
+import { ClientDataStoreService, RemoteError } from '@aster/client-core' ;
 import { Central, CentralSetup, GatewayTest, Version } from '../../../shared/entities/hub' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
+
+const CLUSTER = 'models' ;
+const HIDES_UNUSED_KEY = 'hidesUnused' ;
 
 interface Change {
   setup:CentralSetup ;
@@ -14,12 +17,17 @@ interface Change {
 @Injectable()
 export class ModelsStore extends BaseStore {
 
+  private clientData = inject( ClientDataStoreService ) ;
+
   readonly central = signal<Central | null>( null ) ;
   readonly versions = signal<Version[] | null>( null ) ;
   readonly tests = signal<Record<string, GatewayTest>>( {} ) ;
   readonly testing = signal<string | null>( null ) ;
   // Waits for the user to agree that it breaks applications
   readonly doubtful = signal<Change | null>( null ) ;
+
+  // Remembered for the user. Null until that is known
+  readonly hidesUnused = signal<boolean | null>( null ) ;
 
   readonly setup = computed( () => this.central()?.setup ?? {
     gateways: {},
@@ -29,6 +37,22 @@ export class ModelsStore extends BaseStore {
 
   load():Promise<boolean> {
     return this.attempt( async () => this.central.set( await this.api.getCentral() ) ) ;
+  }
+
+  loadChoice():Promise<boolean> {
+    return this.attempt( async () => {
+      const hides = await this.clientData.getValue( 'personal', CLUSTER, HIDES_UNUSED_KEY, false ) ;
+      // A click in the meantime counts more
+      this.hidesUnused.update( h => h ?? hides ) ;
+    } ) ;
+  }
+
+  toggleUnused():Promise<boolean> {
+    const hides = !this.hidesUnused() ;
+    this.hidesUnused.set( hides ) ;
+    return this.attempt( async () => {
+      await this.clientData.put( 'personal', CLUSTER, HIDES_UNUSED_KEY, hides ) ;
+    } ) ;
   }
 
   /** Rejects if the server refuses it, for the dialog to show. */

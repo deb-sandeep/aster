@@ -148,30 +148,55 @@ export class ModelsPageComponent implements OnInit {
   protected models = computed( () => named( this.store.setup().models ) ) ;
   protected aliases = computed( () => named( this.store.setup().aliases ) ) ;
 
-  protected gatewayTable = new TableView( () => this.gateways(), {
+  protected gatewayTable = new TableView( () => this.shown( this.gateways(), g => g.value.enabled ), {
     name: textColumn( g => g.name ),
     address: textColumn( g => `${g.value.url} ${this.kindOf( g.value )}` ),
     state: choiceColumn( g => g.value.enabled ? 'In use' : 'Off' ),
     key: choiceColumn( g => this.hasKey( g.name ) ? 'Stored' : 'None' ),
     limits: textColumn( g => this.limits( g.value ) ),
   } ) ;
-  protected modelTable = new TableView( () => this.models(), {
+  protected modelTable = new TableView( () => this.shown( this.models(), m => this.isUsed( m.value ) ), {
     name: textColumn( m => `${m.name} ${m.value.displayName ?? ''}` ),
     gateway: choiceColumn( m => m.value.gateway ),
     aliases: textColumn( m => this.aliasesOf( m.name ).join( ' ' ) ),
     tier: choiceColumn( m => this.tierOf( m.name ) ),
-    state: choiceColumn( m => m.value.enabled ? 'In use' : 'Off' ),
+    state: choiceColumn( m => this.stateOf( m.value ) ),
     abilities: textColumn( m => this.abilitiesOf( m.value ) ),
     price: numberColumn( m => m.value.price?.input, 'dollars in' ),
     limits: textColumn( m => this.limits( m.value ) ),
   } ) ;
-  protected aliasTable = new TableView( () => this.aliases(), {
+  protected aliasTable = new TableView( () => this.shown( this.aliases(), a => this.standsForUsed( a.value ) ), {
     name: textColumn( a => a.name ),
     model: textColumn( a => a.value ),
   } ) ;
 
   ngOnInit() {
     this.store.load() ;
+    this.store.loadChoice() ;
+  }
+
+  private shown<T>( entries:T[], isUsed:( entry:T ) => boolean ):T[] {
+    return this.store.hidesUnused() ? entries.filter( isUsed ) : entries ;
+  }
+
+  protected isUsed( m:Model ):boolean {
+    return this.stateOf( m ) === 'In use' ;
+  }
+
+  // A model can't be used without its gateway
+  protected stateOf( m:Model ):string {
+    if( !m.enabled ) return 'Off' ;
+    return this.store.setup().gateways[ m.gateway ]?.enabled ? 'In use' : 'Gateway off' ;
+  }
+
+  protected standsForUsed( model:string ):boolean {
+    const m = this.store.setup().models[ model ] ;
+    return m !== undefined && this.isUsed( m ) ;
+  }
+
+  protected whyEmpty( table:{ isFiltered():boolean }, all:unknown[] ):string {
+    if( table.isFiltered() ) return 'Nothing matches the filters' ;
+    return all.length > 0 ? 'Those that are not in use are hidden' : 'None yet' ;
   }
 
   protected hasKey( gateway:string ):boolean {

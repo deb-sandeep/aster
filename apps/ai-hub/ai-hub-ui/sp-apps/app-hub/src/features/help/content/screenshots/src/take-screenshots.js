@@ -33,11 +33,12 @@ async page => {
         [ GEMMA ]: model( { gateway: 'Studio', displayName: 'Gemma small', contextTokens: 16384 } ),
         [ FREE ]: model( { gateway: 'OpenRouter', displayName: 'Nemotron free', rpm: 20, rpd: 1000, price: { input: 0, output: 0 } } ),
         [ PAID ]: model( { gateway: 'OpenRouter', displayName: 'DeepSeek', price: { input: 0.3, output: 1.2 }, images: false } ),
+        'mistral-nano:latest': model( { gateway: 'Studio', displayName: 'Mistral nano', enabled: false } ),
       },
       aliases: { 'local-large': QWEN, 'free-vision': FREE },
     },
     gatewaysWithKey: [ 'OpenRouter' ],
-    tiers: { [ QWEN ]: 'LOCAL', [ GEMMA ]: 'LOCAL', [ FREE ]: 'FREE', [ PAID ]: 'PAID' },
+    tiers: { [ QWEN ]: 'LOCAL', [ GEMMA ]: 'LOCAL', [ FREE ]: 'FREE', [ PAID ]: 'PAID', 'mistral-nano:latest': 'LOCAL' },
   } ;
   const use = values => ( { enabled: true, maxParallel: 2, timeoutSeconds: 180, retries: 1, reasoning: false, reasoningEffort: null,
                             maxOutputTokens: null, sampler: null, schema: true, promptCaching: false, rpm: 0, rpd: 0, fallback: {}, ...values } ) ;
@@ -209,6 +210,7 @@ async page => {
   const answers = [
     [ 'GET /Setup/Central', () => central ],
     [ 'PUT /Setup/Central', null ],
+    [ 'GET /ClientDataStore/Personal/models/hidesUnused', () => null ],
     [ 'GET /Setup/Central/Versions', () => versions ],
     [ 'POST /Setup/GatewayTest', () => ( { problem: null, models: [ GEMMA, 'mistral-nano:latest', QWEN ] } ) ],
     [ 'GET /Setup/App', () => apps ],

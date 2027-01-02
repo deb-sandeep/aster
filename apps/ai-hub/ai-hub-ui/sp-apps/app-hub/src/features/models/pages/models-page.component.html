@@ -9,6 +9,10 @@
   <toolbar-action name="Export"
                   icon="download"
                   (action)="exportJson()"></toolbar-action>
+  <toolbar-action type="spacer"></toolbar-action>
+  <toolbar-action [name]="store.hidesUnused() ? 'Show not in use' : 'Hide not in use'"
+                  [icon]="store.hidesUnused() ? 'eye' : 'eye-slash'"
+                  (action)="store.toggleUnused()"></toolbar-action>
 </page-toolbar>
 <alerts-display></alerts-display>
 
@@ -50,7 +54,7 @@
           @let name = entry.name ;
           @let g = entry.value ;
 
-          <tr>
+          <tr [class.off]="!g.enabled">
             <td>{{ name }}</td>
             <td>
               {{ g.url }}
@@ -104,7 +108,7 @@
         }
         @empty {
           <tr>
-            <td colspan="6">{{ gatewayTable.isFiltered() ? 'Nothing matches the filters' : 'None yet' }}</td>
+            <td colspan="6">{{ whyEmpty( gatewayTable, gateways() ) }}</td>
           </tr>
         }
       </tbody>
@@ -159,7 +163,7 @@
           @let name = entry.name ;
           @let m = entry.value ;
 
-          <tr>
+          <tr [class.off]="!isUsed( m )">
             <td>
               {{ name }}
               <div class="hint">{{ m.displayName }}</div>
@@ -175,7 +179,7 @@
                 <tier-badge [tier]="tier"></tier-badge>
               }
             </td>
-            <td>{{ m.enabled ? 'In use' : 'Off' }}</td>
+            <td>{{ stateOf( m ) }}</td>
             <td>{{ abilitiesOf( m ) }}</td>
             <td>{{ priceOf( m ) }}</td>
             <td>{{ limits( m ) }}</td>
@@ -195,7 +199,7 @@
         }
         @empty {
           <tr>
-            <td colspan="9">{{ modelTable.isFiltered() ? 'Nothing matches the filters' : 'None yet' }}</td>
+            <td colspan="9">{{ whyEmpty( modelTable, models() ) }}</td>
           </tr>
         }
       </tbody>
@@ -231,7 +235,7 @@
         @let name = entry.name ;
         @let model = entry.value ;
 
-        <tr>
+        <tr [class.off]="!standsForUsed( model )">
           <td>{{ name }}</td>
           <td>{{ model }}</td>
           <td class="amount">
@@ -250,7 +254,7 @@
       }
       @empty {
         <tr>
-          <td colspan="3">{{ aliasTable.isFiltered() ? 'Nothing matches the filters' : 'None yet' }}</td>
+          <td colspan="3">{{ whyEmpty( aliasTable, aliases() ) }}</td>
         </tr>
       }
     </tbody>

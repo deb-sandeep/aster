@@ -2,7 +2,7 @@
   "contract": 1,
   "id": "ai-hub",
   "name": "AI Hub",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "section": "Aster Services",
   "server": { "port": 9104, "maxHeapMb": 1024 },
   "spas": [

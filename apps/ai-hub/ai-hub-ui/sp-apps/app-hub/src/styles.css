@@ -93,6 +93,11 @@ modal-dialog .table td {
     white-space: nowrap;
 }
 
+/* Not in use */
+.page-content .table .off > td {
+    background-color: #e9e9e9;
+}
+
 /* Many columns */
 .page-content .dense th,
 .page-content .dense td {

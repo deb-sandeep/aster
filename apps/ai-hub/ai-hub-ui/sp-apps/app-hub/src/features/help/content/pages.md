@@ -125,6 +125,14 @@ add an alias.
 
 The table **Models** shows the gateway and the aliases of each model. To see all models of one gateway together, sort or filter the column **Gateway**.
 
+Rows with a grey background are not in use:
+
+- A gateway or a model with the state **Off**.
+- A model with the state **Gateway off**. The model is switched on, but its gateway is switched off.
+- An alias that refers to such a model.
+
+To hide these rows, select :bi-eye-slash: **Hide not in use** in the toolbar. To display them again, select :bi-eye: **Show not in use**. The hub remembers your choice.
+
 Changes take effect immediately. A restart is not necessary. Requests that are in progress are completed with the previous settings.
 
 ### Gateways
