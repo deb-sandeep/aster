@@ -167,7 +167,7 @@ public class Scheduler implements SmartLifecycle, SmartInitializingSingleton {
             budgets = new Budgets( today ) ;
             budgets.load( spentSince( today ), spentSince( today.withDayOfMonth( 1 ) ) ) ;
             for( JobDao.JobRow row : jobDao.findOpen() ) {
-                LiveJob job = new LiveJob( row, worker.hasImages( row ) ) ;
+                LiveJob job = new LiveJob( row, worker.needsOf( row ) ) ;
                 for( JobDao.AttemptRow a : jobDao.attemptsOf( row.id() ) ) {
                     job.tried( a.model(), a.failureKind() == null ? null : FailureKind.valueOf( a.failureKind() ), a.failure() ) ;
                 }
@@ -368,7 +368,7 @@ public class Scheduler implements SmartLifecycle, SmartInitializingSingleton {
     /** Ends jobs that no model is left for. */
     private void endHopeless( SetupSet set, Instant now, List<Runnable> todo ) {
         for( LiveJob job : List.copyOf( waiting.values() ) ) {
-            Optional<Route> route = set.routeOf( job.appId, job.root, job.images ) ;
+            Optional<Route> route = set.routeOf( job.appId, job.root, job.needs ) ;
             if( !job.cancelled && route.isPresent() && new Router( route.get(), progress( job, now ), m -> null ).hasFuture() ) continue ;
             waiting.remove( job.id ) ;
             ending.put( job.id, job ) ;
@@ -407,7 +407,7 @@ public class Scheduler implements SmartLifecycle, SmartInitializingSingleton {
             if( job.isPaused( now ) || best != null && order.compare( job, best ) >= 0 ) continue ;
             App app = set.getApps().get( job.appId ) ;
             if( !app.enabled() || !hasShare( set, app, name, now ) ) continue ;
-            Optional<Route> route = set.routeOf( job.appId, job.root, job.images ) ;
+            Optional<Route> route = set.routeOf( job.appId, job.root, job.needs ) ;
             if( route.isEmpty() ) continue ;
             Optional<String> reason = new Router( route.get(), progress( job, now ), m -> holdOf( set, app, m, now ) ).reasonFor( name ) ;
             if( reason.isEmpty() ) continue ;
@@ -607,7 +607,7 @@ public class Scheduler implements SmartLifecycle, SmartInitializingSingleton {
 
     /** The model that a waiting job hopes for. Null if there is none. */
     private String targetOf( SetupSet set, LiveJob job, Instant now ) {
-        return set.routeOf( job.appId, job.root, job.images )
+        return set.routeOf( job.appId, job.root, job.needs )
                   .flatMap( route -> new Router( route, progress( job, now ), m -> null ).next() ).orElse( null ) ;
     }
 

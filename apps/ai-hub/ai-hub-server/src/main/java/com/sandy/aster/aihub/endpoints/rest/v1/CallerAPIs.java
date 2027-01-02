@@ -6,6 +6,9 @@ import com.sandy.aster.aihub.service.ask.AskService;
 import com.sandy.aster.aihub.service.ask.Due;
 import com.sandy.aster.aihub.service.ask.HubException;
 import com.sandy.aster.aihub.service.ask.JobView;
+import com.sandy.aster.aihub.service.ask.Speech;
+import com.sandy.aster.aihub.service.dictation.Dictations;
+import com.sandy.aster.aihub.service.dictation.Dictations.Ticket;
 import com.sandy.aster.aihub.service.setup.SetupService;
 import com.sandy.aster.aihub.service.usage.UsageService;
 import com.sandy.aster.aihub.service.usage.UsageService.OwnUse;
@@ -17,6 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,10 +30,14 @@ import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 
 /** The API for applications. The key has been checked. */
 @Slf4j
@@ -47,6 +55,8 @@ public class CallerAPIs {
     private final UsageService usage ;
     private final SetupService setup ;
     private final OpenAiFormat openAi ;
+    private final Dictations dictations ;
+    private final ObjectMapper mapper ;
 
     @PostMapping( "/Ask" )
     public ResponseEntity<AR<JobView>> ask( @RequestAttribute( KeyInterceptor.APP_ID ) long appId, HttpServletRequest request,
@@ -88,6 +98,46 @@ public class CallerAPIs {
             JsonNode body = reader.body( request.getInputStream() ) ;
             JobView job = answer( appId, reader.read( openAi.toAsk( body ) ), response ) ;
             return ResponseEntity.ok( openAi.fromJob( job, body.path( "model" ).asString( "" ), System.currentTimeMillis() / 1000 ) ) ;
+        }
+        catch( AsterException e ) {
+            return ResponseEntity.status( e.getStatus() ).body( openAi.error( e.getStatus(), e.getMessage() ) ) ;
+        }
+    }
+
+    /** Writes down a recording. Its fields are those of a form. */
+    @PostMapping( "/Transcribe" )
+    public ResponseEntity<AR<JobView>> transcribe( @RequestAttribute( KeyInterceptor.APP_ID ) long appId, @RequestParam Map<String, String> fields,
+                                                   @RequestParam( required = false ) MultipartFile audio, HttpServletResponse response ) throws IOException {
+        Map<String, String> said = new HashMap<>( fields ) ;
+        boolean fresh = "true".equals( said.remove( "fresh" ) ) ;
+        return AR.success( transcribe( appId, said, audio, fresh, response ) ) ;
+    }
+
+    private JobView transcribe( long appId, Map<String, String> fields, MultipartFile audio, boolean fresh, HttpServletResponse response ) throws IOException {
+        Speech speech = reader.speech( mapper.valueToTree( fields ) ) ;
+        return answer( appId, reader.readRecording( speech, audio == null ? new byte[ 0 ] : audio.getBytes(), fresh ), response ) ;
+    }
+
+    /** Lets a browser speak to the hub, without the key. */
+    @PostMapping( "/Dictation" )
+    public ResponseEntity<AR<Ticket>> dictation( @RequestAttribute( KeyInterceptor.APP_ID ) long appId, HttpServletRequest request ) throws IOException {
+        return AR.success( dictations.ticket( appId, reader.speech( reader.body( request.getInputStream() ) ) ) ) ;
+    }
+
+    /** Transcribe in OpenAI's format. Fields that the hub has no use for are ignored. */
+    @PostMapping( "/audio/transcriptions" )
+    public ResponseEntity<Object> openAiTranscribe( @RequestAttribute( KeyInterceptor.APP_ID ) long appId, @RequestParam Map<String, String> fields,
+                                                    @RequestParam( required = false ) MultipartFile file, HttpServletResponse response ) throws IOException {
+        try {
+            String format = fields.getOrDefault( "response_format", "json" ) ;
+            if( !format.equals( "json" ) && !format.equals( "text" ) ) throw new InvalidRequestException( "'response_format' can only be json or text" ) ;
+            Map<String, String> said = new HashMap<>() ;
+            said.put( "root", fields.get( "model" ) ) ;
+            if( !fields.getOrDefault( "prompt", "" ).isBlank() ) said.put( "hint", fields.get( "prompt" ) ) ;
+            if( !fields.getOrDefault( "language", "" ).isBlank() ) said.put( "language", fields.get( "language" ) ) ;
+            String text = transcribe( appId, said, file, false, response ).text() ;
+            if( format.equals( "text" ) ) return ResponseEntity.ok().contentType( MediaType.TEXT_PLAIN ).body( text ) ;
+            return ResponseEntity.ok( Map.of( "text", text ) ) ;
         }
         catch( AsterException e ) {
             return ResponseEntity.status( e.getStatus() ).body( openAi.error( e.getStatus(), e.getMessage() ) ) ;

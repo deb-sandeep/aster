@@ -4,10 +4,14 @@ import com.sandy.aster.aihub.service.EventLog;
 import com.sandy.aster.aihub.service.ask.AskReader;
 import com.sandy.aster.aihub.service.ask.AskService;
 import com.sandy.aster.aihub.service.ask.JobView;
+import com.sandy.aster.aihub.service.ask.Speech;
+import com.sandy.aster.aihub.service.dictation.Dictations;
+import com.sandy.aster.aihub.service.dictation.Dictations.Ticket;
 import com.sandy.aster.aihub.service.schedule.Scheduler;
 import com.sandy.aster.aihub.service.setup.SetupService;
 import com.sandy.aster.core.api.AR;
 import com.sandy.aster.core.api.ConflictException;
+import com.sandy.aster.core.api.InvalidRequestException;
 import com.sandy.aster.core.api.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +45,7 @@ public class ControlAPIs {
     private final AskReader reader ;
     private final AskService asks ;
     private final EventLog events ;
+    private final Dictations dictations ;
 
     @PostMapping( "/Terminate/{job}" )
     public ResponseEntity<AR<String>> terminate( @PathVariable long job ) {
@@ -76,6 +81,14 @@ public class ControlAPIs {
     @PostMapping( "/Try/{app}" )
     public ResponseEntity<AR<Long>> tryIt( @PathVariable long app, HttpServletRequest request ) throws IOException {
         return AR.success( asks.submit( app, reader.read( reader.body( request.getInputStream() ) ) ) ) ;
+    }
+
+    /** Lets the page dictate as the application would. */
+    @PostMapping( "/Dictation/{app}" )
+    public ResponseEntity<AR<Ticket>> dictate( @PathVariable long app ) {
+        String root = dictations.firstRoot( app ).orElseThrow( () -> new InvalidRequestException(
+                "This application has no root for speech. Add one that starts on a model of a Whisper gateway" ) ) ;
+        return AR.success( dictations.ticket( app, new Speech( root, null, null, "try-it", null, null ) ) ) ;
     }
 
     @GetMapping( "/Try/{app}/{job}" )

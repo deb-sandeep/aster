@@ -17,6 +17,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 /** Checks the key before anything of the request is read. */
 @Component
@@ -26,7 +27,7 @@ public class KeyInterceptor implements HandlerInterceptor {
     static final String APP_ID = "ai-hub.app-id" ;
 
     private static final String BEARER = "Bearer " ;
-    private static final String OPENAI = "/v1/chat/completions" ;
+    private static final Set<String> OPENAI = Set.of( "/v1/chat/completions", "/v1/audio/transcriptions" ) ;
 
     private final KeyService keys ;
     private final Alerts alerts ;
@@ -39,7 +40,7 @@ public class KeyInterceptor implements HandlerInterceptor {
             return true ;
         }
         catch( AsterException e ) {
-            if( !request.getRequestURI().equals( OPENAI ) ) throw e ;
+            if( !OPENAI.contains( request.getRequestURI() ) ) throw e ;
             openAi.writeError( response, e.getStatus(), e.getMessage() ) ;
             return false ;
         }

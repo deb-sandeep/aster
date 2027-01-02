@@ -1,5 +1,7 @@
 package com.sandy.aster.aihub.service.schedule;
 
+import com.sandy.aster.aihub.service.provider.Recording;
+import com.sandy.aster.aihub.service.setup.Needs;
 import com.sandy.aster.aihub.dao.JobDao;
 import com.sandy.aster.aihub.dao.JobDao.AttemptEnd;
 import com.sandy.aster.aihub.dao.JobDao.AttemptRow;
@@ -77,12 +79,13 @@ class Worker {
 
     void stop() { threads.shutdownNow() ; }
 
-    boolean hasImages( JobRow row ) {
+    Needs needsOf( JobRow row ) {
         try {
-            return files.read( row.trafficPath(), "request" ).contains( "\"sha256:" ) ;
+            String request = files.read( row.trafficPath(), "request" ) ;
+            return reader.hasRecording( mapper.readTree( request ) ) ? Needs.SPEECH : request.contains( "\"sha256:" ) ? Needs.IMAGES : Needs.TEXT ;
         }
         catch( Exception e ) {
-            return false ;
+            return Needs.TEXT ;
         }
     }
 
@@ -118,7 +121,9 @@ class Worker {
     private ModelCall prepare( Assignment a ) throws Exception {
         JsonNode request = mapper.readTree( files.read( a.job.path, "request" ) ) ;
         JsonNode schema = request.hasNonNull( "schema" ) ? request.get( "schema" ) : null ;
-        ModelCall call = new ModelCall( a.gateway, a.apiKey, a.definition, a.modelId(), a.use, reader.readStored( request ), schema ) ;
+        Recording recording = reader.hasRecording( request ) ? reader.readStoredRecording( request ) : null ;
+        ModelCall call = new ModelCall( a.gateway, a.apiKey, a.definition, a.modelId(), a.use,
+                                        recording == null ? reader.readStored( request ) : List.of(), schema, recording ) ;
         long bytes = files.write( a.job.path, "a" + a.number + ".sent", client.describe( call ) ) ;
         tx.executeWithoutResult( s -> {
             jobs.insertAttempt( new NewAttempt( a.job.id, a.job.appId, a.number, a.model, a.modelId(), a.definition.gateway(), a.tier.name(),
@@ -190,7 +195,7 @@ class Worker {
             tx.executeWithoutResult( s -> {
                 jobs.endAttempt( a.job.id, a.number, new AttemptEnd( outcome, good ? null : o.failure().getKind().name(),
                         good ? null : o.failure().getMessage(), o.elapsedMs(), u == null ? null : u.in(), u == null ? null : u.cached(),
-                        u == null ? null : u.out(), u == null ? null : u.reasoning(), o.cost(), o.costSource() ) ) ;
+                        u == null ? null : u.out(), u == null ? null : u.reasoning(), o.cost(), o.costSource(), u == null ? null : u.audioMs() ) ) ;
                 jobs.addBytes( a.job.id, 0, bytes ) ;
                 if( !good ) jobs.setState( a.job.id, "WAITING", null ) ;
             } ) ;

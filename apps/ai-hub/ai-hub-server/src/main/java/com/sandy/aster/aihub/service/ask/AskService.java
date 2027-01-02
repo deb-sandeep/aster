@@ -1,5 +1,6 @@
 package com.sandy.aster.aihub.service.ask;
 
+import com.sandy.aster.aihub.service.setup.Needs;
 import com.sandy.aster.aihub.dao.JobDao;
 import com.sandy.aster.aihub.dao.JobDao.AttemptRow;
 import com.sandy.aster.aihub.dao.JobDao.JobRow;
@@ -61,9 +62,7 @@ public class AskService {
     /** @return The ID of the job, which can be an earlier one with the same ID of the caller */
     public long submit( long appId, Ask ask ) {
         SetupSet set = setup.current() ;
-        App app = set.getApps().get( appId ) ;
-        if( app == null || !app.enabled() ) throw new HubException( HttpStatus.FORBIDDEN, "This application is turned off", null ) ;
-        if( guard.problem() != null ) throw HubException.cantWork( "Nothing can be sent now, because the audit can't be stored" ) ;
+        App app = openApp( set, appId ) ;
         if( ask.callerId() != null ) {
             Long known = jobs.findByCallerId( appId, ask.callerId() ).map( JobRow::id ).orElse( null ) ;
             if( known != null ) return known ;
@@ -85,10 +84,24 @@ public class AskService {
             // The same request twice at the same moment
             return jobs.findByCallerId( appId, ask.callerId() ).map( JobRow::id ).orElseThrow( () -> e ) ;
         }
-        LiveJob job = new LiveJob( jobs.find( id ).orElseThrow(), !ask.images().isEmpty() ) ;
+        LiveJob job = new LiveJob( jobs.find( id ).orElseThrow(), ask.needs() ) ;
         int cacheHours = app.setup().roots().get( ask.root() ).cacheHours() ;
         if( cacheHours == 0 || ask.fresh() || !answerFromCache( job, appId, hash, now.minus( Duration.ofHours( cacheHours ) ) ) ) scheduler.add( job ) ;
         return id ;
+    }
+
+    /** Fails if this application can't send anything now. */
+    private App openApp( SetupSet set, long appId ) {
+        App app = set.getApps().get( appId ) ;
+        if( app == null || !app.enabled() ) throw new HubException( HttpStatus.FORBIDDEN, "This application is turned off", null ) ;
+        if( guard.problem() != null ) throw HubException.cantWork( "Nothing can be sent now, because the audit can't be stored" ) ;
+        return app ;
+    }
+
+    /** Fails if speech couldn't be written down now, so that nobody speaks in vain. */
+    public void checkSpeech( long appId, String root ) {
+        SetupSet set = setup.current() ;
+        checkEntry( set, openApp( set, appId ), root, Needs.SPEECH ) ;
     }
 
     /** Waits until the job has ended, or the time is over. */
@@ -151,19 +164,34 @@ public class AskService {
     }
 
     private static void checkRoot( SetupSet set, App app, Ask ask, String excluded, String pinned ) {
-        if( !app.setup().roots().containsKey( ask.root() ) ) throw new NotFoundException( "There is no root '" + ask.root() + "'" ) ;
-        Route route = set.routeOf( app.id(), ask.root(), !ask.images().isEmpty() ).orElseThrow() ;
         if( pinned != null ) {
+            Route route = routeOf( set, app, ask.root(), ask.needs() ) ;
             if( !route.models().containsKey( pinned ) ) {
                 String why = Routes.whyUnusable( pinned, app.setup(), set.getCentral(), app.bounds(), app.setup().roots().get( ask.root() ) ) ;
-                throw new InvalidRequestException( "'model' can't be used: " + ( why == null ? "it can't read images" : why ) ) ;
+                throw new InvalidRequestException( "'model' can't be used: " + ( why == null ? "it can't do " + workOf( ask.needs() ) : why ) ) ;
             }
             if( pinned.equals( excluded ) ) throw new InvalidRequestException( "'model' is the one that 'notModel' excludes" ) ;
             return ;
         }
-        if( route.entry().isEmpty() ) {
-            throw new InvalidRequestException( "No model of the root '" + ask.root() + "' can be used" + ( ask.images().isEmpty() ? "" : " with images" ) ) ;
+        checkEntry( set, app, ask.root(), ask.needs() ) ;
+    }
+
+    private static Route routeOf( SetupSet set, App app, String root, Needs needs ) {
+        return set.routeOf( app.id(), root, needs ).orElseThrow( () -> new NotFoundException( "There is no root '" + root + "'" ) ) ;
+    }
+
+    private static void checkEntry( SetupSet set, App app, String root, Needs needs ) {
+        if( routeOf( set, app, root, needs ).entry().isEmpty() ) {
+            throw new InvalidRequestException( "No model of the root '" + root + "' can be used for " + workOf( needs ) ) ;
         }
+    }
+
+    private static String workOf( Needs needs ) {
+        return switch( needs ) {
+            case TEXT -> "text" ;
+            case IMAGES -> "images" ;
+            case SPEECH -> "speech" ;
+        } ;
     }
 
     private long store( NewJob row, Ask ask, Instant now ) {
@@ -216,6 +244,11 @@ public class AskService {
         key.put( "not", excluded ) ;
         JsonNode schema = ask.schema() ;
         if( schema != null ) key.set( "schema", schema ) ;
+        if( ask.recording() != null ) {
+            key.put( "audio", ask.recording().hash() ) ;
+            key.put( "hint", ask.recording().hint() ) ;
+            key.put( "language", ask.recording().language() ) ;
+        }
         var list = key.putArray( "messages" ) ;
         for( Message m : ask.messages() ) {
             ObjectNode n = list.addObject() ;

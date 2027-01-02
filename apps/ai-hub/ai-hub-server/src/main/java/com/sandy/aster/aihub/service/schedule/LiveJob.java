@@ -1,5 +1,6 @@
 package com.sandy.aster.aihub.service.schedule;
 
+import com.sandy.aster.aihub.service.setup.Needs;
 import com.sandy.aster.aihub.dao.JobDao.JobRow;
 import com.sandy.aster.aihub.service.ask.Due;
 import com.sandy.aster.aihub.service.routing.FailureKind;
@@ -32,7 +33,7 @@ public final class LiveJob {
     final Due due ;
     @Getter final Instant createdAt ;
     @Getter final String path ;
-    final boolean images ;
+    final Needs needs ;
     final String pinned ;
     final String excluded ;
 
@@ -50,7 +51,7 @@ public final class LiveJob {
     // Also read by the worker
     volatile boolean cancelled ;
 
-    public LiveJob( JobRow row, boolean images ) {
+    public LiveJob( JobRow row, Needs needs ) {
         this.id = row.id() ;
         this.appId = row.appId() ;
         this.appName = row.appName() ;
@@ -60,7 +61,7 @@ public final class LiveJob {
         this.createdAt = row.createdAt() ;
         this.waitingSince = row.createdAt() ;
         this.path = row.trafficPath() ;
-        this.images = images ;
+        this.needs = needs ;
         this.pinned = row.pinnedModel() ;
         this.excluded = row.notModel() ;
         this.attempts = row.attempts() ;

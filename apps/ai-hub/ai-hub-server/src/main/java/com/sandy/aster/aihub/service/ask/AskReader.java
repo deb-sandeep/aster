@@ -1,5 +1,6 @@
 package com.sandy.aster.aihub.service.ask;
 
+import com.sandy.aster.aihub.service.provider.Recording;
 import com.sandy.aster.aihub.service.ask.Ask.ImageData;
 import com.sandy.aster.aihub.service.audit.TrafficFiles;
 import com.sandy.aster.aihub.service.provider.Message;
@@ -34,6 +35,10 @@ public class AskReader {
     private static final String STORED = "sha256:" ;
     private static final Set<String> FIELDS = Set.of( "root", "prompt", "images", "messages", "schema", "when", "purpose", "ref", "id",
                                                       "follows", "notModel", "model", "fresh" ) ;
+    private static final String AUDIO = "audio" ;
+    // Whisper reads only the last 224 tokens of it
+    private static final int MAX_HINT = 1000 ;
+    private static final Set<String> SPEECH_FIELDS = Set.of( "root", "hint", "language", "purpose", "ref", "id" ) ;
     private static final Set<String> MESSAGE_FIELDS = Set.of( "role", "text", "images" ) ;
     private static final Set<String> IMAGE_FIELDS = Set.of( "type", "data" ) ;
     // Nothing that a browser would run when the audit shows it
@@ -79,7 +84,47 @@ public class AskReader {
         String root = text( body, "root", 64 ) ;
         if( root == null ) throw bad( "root", "is missing" ) ;
         return new Ask( root, messages, schema, due( body ), text( body, "purpose", 50 ), text( body, "ref", 100 ), text( body, "id", 100 ),
-                        follows, notModel, text( body, "model", 128 ), flag( body, "fresh" ), stored, images ) ;
+                        follows, notModel, text( body, "model", 128 ), flag( body, "fresh" ), stored, images, null ) ;
+    }
+
+    /** Checks what goes with a recording, whether it is there already or will be spoken. */
+    public Speech speech( JsonNode body ) {
+        onlyKnown( body, SPEECH_FIELDS, "" ) ;
+        String root = text( body, "root", 64 ) ;
+        if( root == null ) throw bad( "root", "is missing" ) ;
+        String language = text( body, "language", 10 ) ;
+        if( language != null && !language.matches( "auto|[a-z]{2,3}" ) ) throw bad( "language", "must be a code such as en, or auto" ) ;
+        return new Speech( root, text( body, "hint", MAX_HINT ), language, text( body, "purpose", 50 ), text( body, "ref", 100 ), text( body, "id", 100 ) ) ;
+    }
+
+    public Ask readRecording( Speech s, byte[] sound, boolean fresh ) {
+        if( sound.length == 0 ) throw bad( "audio", "is missing" ) ;
+        if( sound.length > MAX_BYTES ) throw HubException.tooLarge() ;
+        // Callers often don't know it, and browsers open what the audit has by its type
+        String type = SoundType.of( sound ).orElseThrow( () -> bad( "audio", "must be a WAV, MP3, MP4, Ogg, FLAC or WebM file" ) ) ;
+        String hash = TrafficFiles.hash( sound ) ;
+        ObjectNode stored = mapper.createObjectNode() ;
+        stored.put( "root", s.root() ) ;
+        put( stored, "hint", s.hint() ) ;
+        put( stored, "language", s.language() ) ;
+        put( stored, "purpose", s.purpose() ) ;
+        put( stored, "ref", s.ref() ) ;
+        put( stored, "id", s.id() ) ;
+        if( fresh ) stored.put( "fresh", true ) ;
+        stored.putObject( AUDIO ).put( "type", type ).put( "data", STORED + hash ) ;
+        return new Ask( s.root(), List.of(), null, Due.NOW, s.purpose(), s.ref(), s.id(), null, false, null, fresh, stored,
+                        Map.of( hash, new ImageData( type, sound ) ), new Recording( type, hash, sound, s.hint(), s.language() ) ) ;
+    }
+
+    private static void put( ObjectNode node, String field, String value ) { if( value != null ) node.put( field, value ) ; }
+
+    /** Whether a stored request is for a recording. */
+    public boolean hasRecording( JsonNode stored ) { return stored.hasNonNull( AUDIO ) ; }
+
+    public Recording readStoredRecording( JsonNode stored ) throws IOException {
+        String hash = stored.get( AUDIO ).get( "data" ).stringValue().substring( STORED.length() ) ;
+        return new Recording( stored.get( AUDIO ).get( "type" ).stringValue(), hash, files.readImage( hash ), text( stored, "hint", MAX_HINT ),
+                              text( stored, "language", 10 ) ) ;
     }
 
     /** The messages of a stored request, with the images from their files. */

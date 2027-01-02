@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -83,6 +84,23 @@ class SetupCheckerTest {
                 "models.dear.fallback.sometimes names the model itself",
                 "roots.r has no model that can be used. dear: the application isn't allowed to use it",
                 "roots.s.models names 'nobody', which isn't among the models of the application" ) ;
+    }
+
+    @Test
+    void keepsSpeechAndTextApart() {
+        Map<String, Gateway> gateways = new HashMap<>( CENTRAL.gateways() ) ;
+        gateways.put( "ears", new Gateway( GatewayType.WHISPER, "http://studio:8178", true, false, 5, 60, 1, 0, 0 ) ) ;
+        Map<String, Model> models = new HashMap<>( CENTRAL.models() ) ;
+        models.put( "whisper", model( "ears", null, null ) ) ;
+        CentralSetup central = new CentralSetup( gateways, models, CENTRAL.aliases() ) ;
+        AppSetup mixed = new AppSetup( Map.of( "r", new Root( List.of( "big", "whisper" ), false, 0 ) ),
+                Map.of( "big", use( Map.of() ), "whisper", use( Map.of( "default", List.of( "big" ) ) ) ) ) ;
+        assertThat( SetupChecker.check( mixed, central, DEFAULT ) ).containsExactlyInAnyOrder(
+                "roots.r.models mixes models for speech with models for text", "models.whisper.fallback.default mixes models for speech with models for text" ) ;
+        AppSetup first = FirstSetup.of( central, DEFAULT ) ;
+        assertThat( SetupChecker.check( first, central, DEFAULT ) ).isEmpty() ;
+        assertThat( first.roots().get( "dictation" ).models() ).containsExactly( "whisper" ) ;
+        assertThat( first.roots().get( "default" ).models() ).doesNotContain( "whisper" ) ;
     }
 
     @Test

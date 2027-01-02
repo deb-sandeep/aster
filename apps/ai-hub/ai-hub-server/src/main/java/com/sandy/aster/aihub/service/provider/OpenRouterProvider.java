@@ -74,6 +74,8 @@ class OpenRouterProvider implements Provider {
         if( s.repeatPenalty() != null ) body.put( "repetition_penalty", s.repeatPenalty() ) ;
     }
 
+    @Override public Payload payload( ModelCall call ) { return Json.payload( mapper, body( call, Image::data ) ) ; }
+
     @Override
     public Map<String, String> headers( ModelCall call ) {
         return call.apiKey() == null ? Map.of( "X-Title", APP_NAME )

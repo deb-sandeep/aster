@@ -77,7 +77,7 @@ public class AuditService {
             // Only those of this job, whatever a prompt says
             String type = jobs.imageType( id, hash ).orElse( null ) ;
             if( type == null ) continue ;
-            zip.putNextEntry( new ZipEntry( "job-" + id + "/images/" + hash + "." + type.substring( type.indexOf( '/' ) + 1 ) ) ) ;
+            zip.putNextEntry( new ZipEntry( "job-" + id + ( type.startsWith( "audio/" ) ? "/recordings/" : "/images/" ) + hash + "." + type.substring( type.indexOf( '/' ) + 1 ) ) ) ;
             zip.write( files.readImage( hash ) ) ;
             zip.closeEntry() ;
         }

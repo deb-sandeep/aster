@@ -31,13 +31,13 @@ public final class SetupSet {
 
     public boolean hasKey( String gateway ) { return gatewayKeys.containsKey( gateway ) ; }
 
-    /** @param images Only models that can read images */
-    public Optional<Route> routeOf( long appId, String root, boolean images ) {
+    /** Only with models that can do what the request needs. */
+    public Optional<Route> routeOf( long appId, String root, Needs needs ) {
         App app = apps.get( appId ) ;
         if( app == null || !app.setup().roots().containsKey( root ) ) return Optional.empty() ;
-        return Optional.of( routes.computeIfAbsent( appId + "/" + images + "/" + root, k -> {
+        return Optional.of( routes.computeIfAbsent( appId + "/" + needs + "/" + root, k -> {
             Route route = Routes.of( app.setup().roots().get( root ), app.setup(), central, app.bounds() ) ;
-            return images ? route.only( m -> central.models().get( m ).images() ) : route ;
+            return route.only( m -> central.can( m, needs ) ) ;
         } ) ) ;
     }
 }

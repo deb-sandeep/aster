@@ -58,6 +58,8 @@ class OllamaProvider implements Provider {
         return o ;
     }
 
+    @Override public Payload payload( ModelCall call ) { return Json.payload( mapper, body( call, Image::data ) ) ; }
+
     @Override public Map<String, String> headers( ModelCall call ) { return Map.of() ; }
 
     @Override

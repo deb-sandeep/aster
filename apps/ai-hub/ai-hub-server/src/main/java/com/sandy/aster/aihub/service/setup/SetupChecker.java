@@ -14,7 +14,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Finds every mistake in a configuration, each with its exact place. Nothing with a mistake comes into force. */
 public final class SetupChecker {
@@ -108,6 +110,9 @@ public final class SetupChecker {
             if( list != null && list.stream().anyMatch( m -> central.resolve( m ).equals( model ) ) ) {
                 add( place, "names the model itself" ) ;
             }
+            if( list != null && central.models().containsKey( model ) && mixes( Stream.concat( Stream.of( name ), list.stream() ), central ) ) {
+                add( place, "mixes models for speech with models for text" ) ;
+            }
         } ) ;
     }
 
@@ -125,6 +130,7 @@ public final class SetupChecker {
         if( !name.matches( NAME ) ) add( at, "can only have letters, digits, spaces, '.', '_' and '-'" ) ;
         range( at + ".cacheHours", root.cacheHours(), 0, 87_600 ) ;
         if( root.models().isEmpty() ) add( at + ".models", "needs at least one model" ) ;
+        if( mixes( root.models().stream(), central ) ) add( at + ".models", "mixes models for speech with models for text" ) ;
         int before = problems.size() ;
         models( at + ".models", root.models(), app, central ) ;
         if( root.models().isEmpty() || problems.size() > before ) return ;
@@ -146,6 +152,13 @@ public final class SetupChecker {
             }
             else if( !seen.add( central.resolve( name ) ) ) add( at, "names '" + name + "' twice" ) ;
         }
+    }
+
+    /** One can't do the work of the other. */
+    private static boolean mixes( Stream<String> names, CentralSetup central ) {
+        return names.filter( Objects::nonNull ).map( central::resolve )
+                    .filter( m -> central.models().containsKey( m ) && central.gateways().containsKey( central.models().get( m ).gateway() ) )
+                    .map( m -> central.can( m, Needs.SPEECH ) ).distinct().count() > 1 ;
     }
 
     private void limits( String at, int parallel, int rpm, int rpd ) {

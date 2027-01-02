@@ -39,7 +39,8 @@ public class ModelClient {
     public ModelClient( ObjectMapper mapper ) {
         this.mapper = mapper ;
         this.providers = Map.of( GatewayType.OLLAMA, new OllamaProvider( mapper ),
-                                 GatewayType.OPENROUTER, new OpenRouterProvider( mapper ) ) ;
+                                 GatewayType.OPENROUTER, new OpenRouterProvider( mapper ),
+                                 GatewayType.WHISPER, new WhisperProvider( mapper ) ) ;
     }
 
     /** What will be sent, with hashes for images and without the key. */
@@ -50,9 +51,10 @@ public class ModelClient {
     /** Begins to send. Cancelling what it returns breaks off the connection. */
     public CompletableFuture<HttpResponse<String>> start( ModelCall call ) {
         Provider provider = providers.get( call.gateway().type() ) ;
+        Payload payload = provider.payload( call ) ;
         HttpRequest.Builder request = HttpRequest.newBuilder( URI.create( root( call.gateway() ) + provider.path() ) )
-                .header( "Content-Type", "application/json" )
-                .POST( HttpRequest.BodyPublishers.ofString( mapper.writeValueAsString( provider.body( call, Image::data ) ) ) ) ;
+                .header( "Content-Type", payload.contentType() )
+                .POST( HttpRequest.BodyPublishers.ofByteArray( payload.bytes() ) ) ;
         provider.headers( call ).forEach( request::header ) ;
         return clientFor( call.gateway() ).sendAsync( request.build(), HttpResponse.BodyHandlers.ofString() ) ;
     }
@@ -95,15 +97,17 @@ public class ModelClient {
     /**
      * Asks a gateway what it has, which also tells whether it is there.
      *
-     * @return IDs of its models
+     * @return IDs of its models. None for Whisper, which has one without a name
      */
     public List<String> models( Gateway gateway, String apiKey ) throws IOException, InterruptedException {
         boolean ollama = gateway.type() == GatewayType.OLLAMA ;
-        HttpRequest.Builder request = HttpRequest.newBuilder( URI.create( root( gateway ) + ( ollama ? "/api/tags" : "/models" ) ) )
+        boolean whisper = gateway.type() == GatewayType.WHISPER ;
+        HttpRequest.Builder request = HttpRequest.newBuilder( URI.create( root( gateway ) + ( whisper ? "/health" : ollama ? "/api/tags" : "/models" ) ) )
                 .timeout( Duration.ofSeconds( 20 ) ) ;
         if( apiKey != null ) request.header( "Authorization", "Bearer " + apiKey ) ;
         HttpResponse<String> reply = clientFor( gateway ).send( request.build(), HttpResponse.BodyHandlers.ofString() ) ;
         if( reply.statusCode() != 200 ) throw new IOException( "HTTP " + reply.statusCode() ) ;
+        if( whisper ) return List.of() ;
         JsonNode body = Json.read( mapper, reply.body() ) ;
         return body.at( ollama ? "/models" : "/data" ).valueStream().map( m -> Json.text( m, ollama ? "/name" : "/id" ) )
                    .filter( id -> !id.isBlank() ).sorted().toList() ;

@@ -15,7 +15,7 @@ import java.util.List;
 public class UsageDao {
 
     public record Line( LocalDate day, String app, String root, String purpose, String model, String tier, long requests, long failures,
-                        long tokensIn, long tokensOut, BigDecimal cost ) {}
+                        long tokensIn, long tokensOut, BigDecimal cost, long audioMs ) {}
 
     public record Reason( String app, String model, String reason, long requests, BigDecimal cost ) {}
 
@@ -28,21 +28,24 @@ public class UsageDao {
     public List<Line> lines( Instant from, Instant to, LocalDate fromDay, LocalDate toDay, int offset ) {
         return db.sql( """
                 SELECT day, app_name, root, purpose, model, tier, SUM( requests ) AS requests, SUM( failures ) AS failures,
-                       SUM( tokens_in ) AS tokens_in, SUM( tokens_out ) AS tokens_out, SUM( cost ) AS cost
+                       SUM( tokens_in ) AS tokens_in, SUM( tokens_out ) AS tokens_out, SUM( cost ) AS cost,
+                       SUM( audio_ms ) AS audio_ms
                 FROM (
                     SELECT DATE( DATE_ADD( a.started_at, INTERVAL ? SECOND ) ) AS day, j.app_name, j.root, COALESCE( j.purpose, '' ) AS purpose,
                            a.model, a.tier, 1 AS requests, CASE WHEN a.outcome IN ( 'OK', 'RUNNING' ) THEN 0 ELSE 1 END AS failures,
-                           COALESCE( a.tokens_in, 0 ) AS tokens_in, COALESCE( a.tokens_out, 0 ) AS tokens_out, COALESCE( a.cost, 0 ) AS cost
+                           COALESCE( a.tokens_in, 0 ) AS tokens_in, COALESCE( a.tokens_out, 0 ) AS tokens_out, COALESCE( a.cost, 0 ) AS cost,
+                           COALESCE( a.audio_ms, 0 ) AS audio_ms
                     FROM ai_attempt a JOIN ai_job j ON j.id = a.job_id WHERE a.started_at >= ? AND a.started_at < ?
                     UNION ALL
-                    SELECT day, app_name, root, purpose, model, tier, requests, failures, tokens_in, tokens_out, cost
+                    SELECT day, app_name, root, purpose, model, tier, requests, failures, tokens_in, tokens_out, cost, audio_ms
                     FROM usage_day WHERE day >= ? AND day < ?
                 ) t
                 GROUP BY day, app_name, root, purpose, model, tier ORDER BY day""" )
                  .params( offset, Times.utc( from ), Times.utc( to ), fromDay, toDay )
                  .query( ( rs, n ) -> new Line( rs.getObject( "day", LocalDate.class ), rs.getString( "app_name" ), rs.getString( "root" ),
                          rs.getString( "purpose" ), rs.getString( "model" ), rs.getString( "tier" ), rs.getLong( "requests" ),
-                         rs.getLong( "failures" ), rs.getLong( "tokens_in" ), rs.getLong( "tokens_out" ), rs.getBigDecimal( "cost" ) ) ).list() ;
+                         rs.getLong( "failures" ), rs.getLong( "tokens_in" ), rs.getLong( "tokens_out" ), rs.getBigDecimal( "cost" ),
+                         rs.getLong( "audio_ms" ) ) ).list() ;
     }
 
     /** Why paid models were used. */
@@ -73,6 +76,6 @@ public class UsageDao {
     public List<Line> prunedCosts( LocalDate fromDay ) {
         return db.sql( "SELECT day, app_name, SUM( cost ) AS cost FROM usage_day WHERE day >= ? GROUP BY day, app_name" ).param( fromDay )
                  .query( ( rs, n ) -> new Line( rs.getObject( "day", LocalDate.class ), rs.getString( "app_name" ), null, null, null, null,
-                                                0, 0, 0, 0, rs.getBigDecimal( "cost" ) ) ).list() ;
+                                                0, 0, 0, 0, rs.getBigDecimal( "cost" ), 0 ) ).list() ;
     }
 }

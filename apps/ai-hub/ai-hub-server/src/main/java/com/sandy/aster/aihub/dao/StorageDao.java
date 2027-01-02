@@ -26,7 +26,7 @@ public class StorageDao {
 
     public Size replies() { return size( "SELECT 'Replies', COALESCE( SUM( reply_bytes ), 0 ), COUNT(*) FROM ai_job WHERE pruned_at IS NULL" ) ; }
 
-    public Size images() { return size( "SELECT 'Images', COALESCE( SUM( bytes ), 0 ), COUNT(*) FROM audit_image" ) ; }
+    public Size images() { return size( "SELECT 'Images and recordings', COALESCE( SUM( bytes ), 0 ), COUNT(*) FROM audit_image" ) ; }
 
     public List<Size> byApp() {
         return sizes( """
@@ -77,10 +77,10 @@ public class StorageDao {
     /** Replaces the rows of a job by a line in the totals of its day. */
     public void removeRows( long jobId, int zoneOffsetSeconds ) {
         db.sql( """
-                INSERT INTO usage_day ( day, app_name, root, purpose, model, tier, requests, failures, tokens_in, tokens_out, cost )
+                INSERT INTO usage_day ( day, app_name, root, purpose, model, tier, requests, failures, tokens_in, tokens_out, cost, audio_ms )
                 SELECT DATE( DATE_ADD( a.started_at, INTERVAL ? SECOND ) ), j.app_name, j.root, COALESCE( j.purpose, '' ), a.model, a.tier,
                        COUNT(*), SUM( CASE WHEN a.outcome = 'OK' THEN 0 ELSE 1 END ), COALESCE( SUM( a.tokens_in ), 0 ),
-                       COALESCE( SUM( a.tokens_out ), 0 ), COALESCE( SUM( a.cost ), 0 )
+                       COALESCE( SUM( a.tokens_out ), 0 ), COALESCE( SUM( a.cost ), 0 ), COALESCE( SUM( a.audio_ms ), 0 )
                 FROM ai_attempt a JOIN ai_job j ON j.id = a.job_id WHERE j.id = ?
                 GROUP BY DATE( DATE_ADD( a.started_at, INTERVAL ? SECOND ) ), j.app_name, j.root, COALESCE( j.purpose, '' ), a.model, a.tier""" )
           .params( zoneOffsetSeconds, jobId, zoneOffsetSeconds ).update() ;
@@ -92,10 +92,11 @@ public class StorageDao {
     /** Makes one line of all with the same day, application, root, purpose and model. */
     public void compactTotals() {
         List<Object[]> lines = db.sql( """
-                SELECT day, app_name, root, purpose, model, tier, SUM( requests ), SUM( failures ), SUM( tokens_in ), SUM( tokens_out ), SUM( cost )
+                SELECT day, app_name, root, purpose, model, tier, SUM( requests ), SUM( failures ), SUM( tokens_in ), SUM( tokens_out ), SUM( cost ),
+                       SUM( audio_ms )
                 FROM usage_day GROUP BY day, app_name, root, purpose, model, tier HAVING COUNT(*) > 1""" )
                 .query( ( rs, n ) -> {
-                    Object[] line = new Object[ 11 ] ;
+                    Object[] line = new Object[ 12 ] ;
                     line[ 0 ] = rs.getObject( 1, LocalDate.class ) ;
                     for( int i = 1 ; i < line.length ; i++ ) line[ i ] = rs.getObject( i + 1 ) ;
                     return line ;
@@ -104,8 +105,8 @@ public class StorageDao {
             db.sql( "DELETE FROM usage_day WHERE day = ? AND app_name = ? AND root = ? AND purpose = ? AND model = ? AND tier = ?" )
               .params( l[ 0 ], l[ 1 ], l[ 2 ], l[ 3 ], l[ 4 ], l[ 5 ] ).update() ;
             db.sql( """
-                    INSERT INTO usage_day ( day, app_name, root, purpose, model, tier, requests, failures, tokens_in, tokens_out, cost )
-                    VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )""" ).params( l ).update() ;
+                    INSERT INTO usage_day ( day, app_name, root, purpose, model, tier, requests, failures, tokens_in, tokens_out, cost, audio_ms )
+                    VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )""" ).params( l ).update() ;
         }
     }
 

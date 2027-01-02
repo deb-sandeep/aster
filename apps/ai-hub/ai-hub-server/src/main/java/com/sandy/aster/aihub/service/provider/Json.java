@@ -21,6 +21,8 @@ final class Json {
         }
     }
 
+    static Payload payload( ObjectMapper mapper, JsonNode body ) { return new Payload( "application/json", mapper.writeValueAsBytes( body ) ) ; }
+
     static String text( JsonNode node, String path ) {
         JsonNode value = node.at( path ) ;
         return value.isString() ? value.stringValue() : "" ;

@@ -12,10 +12,11 @@ import java.util.List;
  *
  * @param modelId What the gateway calls the model
  * @param apiKey  Null if the gateway needs none
+ * @param recording Null unless speech is to be written down. There are no messages then
  * @param schema  Null if the reply is free text
  */
 public record ModelCall( Gateway gateway, String apiKey, Model model, String modelId, ModelUse use, List<Message> messages,
-                         JsonNode schema ) {
+                         JsonNode schema, Recording recording ) {
 
     /** Never the key, wherever this is logged. */
     @Override public String toString() { return "call to " + modelId ; }

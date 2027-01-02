@@ -33,11 +33,11 @@ public class JobDao {
                               String reason, Instant startedAt ) {}
 
     public record AttemptEnd( String outcome, String failureKind, String failure, long elapsedMs, Integer in, Integer cached,
-                              Integer out, Integer reasoning, BigDecimal cost, String costSource ) {}
+                              Integer out, Integer reasoning, BigDecimal cost, String costSource, Long audioMs ) {}
 
     public record AttemptRow( long jobId, int number, String model, String modelId, String gateway, String tier, String reason,
                               String outcome, String failureKind, String failure, Instant startedAt, Long elapsedMs, Integer tokensIn,
-                              Integer tokensCached, Integer tokensOut, Integer tokensReasoning, BigDecimal cost, String costSource ) {}
+                              Integer tokensCached, Integer tokensOut, Integer tokensReasoning, BigDecimal cost, String costSource, Long audioMs ) {}
 
     private static final String TOOK_MS = "TIMESTAMPDIFF( MICROSECOND, created_at, ended_at ) / 1000" ;
     // An answer from the cache is a state of its own in the list
@@ -172,9 +172,9 @@ public class JobDao {
     public void endAttempt( long jobId, int number, AttemptEnd e ) {
         db.sql( """
                 UPDATE ai_attempt SET outcome = ?, failure_kind = ?, failure = ?, elapsed_ms = ?, tokens_in = ?, tokens_cached = ?,
-                       tokens_out = ?, tokens_reasoning = ?, cost = ?, cost_source = ? WHERE job_id = ? AND number = ?""" )
+                       tokens_out = ?, tokens_reasoning = ?, cost = ?, cost_source = ?, audio_ms = ? WHERE job_id = ? AND number = ?""" )
           .params( list( e.outcome(), e.failureKind(), cut( e.failure() ), e.elapsedMs(), e.in(), e.cached(), e.out(), e.reasoning(),
-                         e.cost(), e.costSource(), jobId, number ) ).update() ;
+                         e.cost(), e.costSource(), e.audioMs(), jobId, number ) ).update() ;
     }
 
     public List<AttemptRow> attemptsOf( long jobId ) {
@@ -236,6 +236,6 @@ public class JobDao {
                 rs.getString( "gateway" ), rs.getString( "tier" ), rs.getString( "reason" ), rs.getString( "outcome" ),
                 rs.getString( "failure_kind" ), rs.getString( "failure" ), Times.get( rs, "started_at" ), Times.longOf( rs, "elapsed_ms" ),
                 Times.intOf( rs, "tokens_in" ), Times.intOf( rs, "tokens_cached" ), Times.intOf( rs, "tokens_out" ),
-                Times.intOf( rs, "tokens_reasoning" ), rs.getBigDecimal( "cost" ), rs.getString( "cost_source" ) ) ;
+                Times.intOf( rs, "tokens_reasoning" ), rs.getBigDecimal( "cost" ), rs.getString( "cost_source" ), Times.longOf( rs, "audio_ms" ) ) ;
     }
 }

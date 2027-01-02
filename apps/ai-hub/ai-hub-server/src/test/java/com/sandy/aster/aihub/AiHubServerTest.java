@@ -17,11 +17,15 @@ import org.springframework.util.FileSystemUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -31,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -88,15 +93,16 @@ class AiHubServerTest {
         JsonNode now = ok( "GET", "/Setup/Central", null ) ;
         Map<String, Object> price = Map.of( "input", 1, "output", 10 ) ;
         Map<String, Object> central = Map.of(
-                "gateways", Map.of( "studio", gateway( "OLLAMA", false ), "router", gateway( "OPENROUTER", true ) ),
+                "gateways", Map.of( "studio", gateway( "OLLAMA", false ), "router", gateway( "OPENROUTER", true ),
+                                    "speech", gateway( "WHISPER", false ) ),
                 "models", Map.of( "local", model( "studio", null, true ), "blind", model( "studio", null, false ),
-                                  "free", model( "router", Map.of( "input", 0, "output", 0 ), true ), "paid", model( "router", price, true ) ),
+                                  "free", model( "router", Map.of( "input", 0, "output", 0 ), true ), "paid", model( "router", price, true ), "whisper", model( "speech", null, false ) ),
                 "aliases", Map.of( "best", "local" ) ) ;
         Map<String, Object> save = new HashMap<>( Map.of( "setup", central, "force", true ) ) ;
         save.put( "base", now.at( "/version" ).isNull() ? null : now.at( "/version" ).asLong() ) ;
         ok( "PUT", "/Setup/Central", save ) ;
         ok( "PUT", "/Setup/GatewayKey", Map.of( "gateway", "router", "key", "router-secret" ) ) ;
-        for( String m : List.of( "local", "blind", "free", "paid" ) ) {
+        for( String m : List.of( "local", "blind", "free", "paid", "whisper" ) ) {
             ok( "POST", "/Control/Release", Map.of( "model", m ) ) ;
             ok( "PUT", "/Control/PassThrough", Map.of( "model", m, "on", false ) ) ;
         }
@@ -231,6 +237,195 @@ class AiHubServerTest {
         assertThat( r.raw().headers().firstValue( "X-AI-Hub-Job" ) ).isPresent() ;
         assertThat( call( null, "POST", "/v1/chat/completions", Map.of( "model", "default", "stream", true ), key ).body().at( "/error/message" ).asString() ).contains( "stream" ) ;
         assertThat( call( null, "POST", "/v1/chat/completions", body, "wrong" ).body().at( "/error/code" ).asInt() ).isEqualTo( 401 ) ;
+    }
+
+    // ---- Speech ----
+
+    /** A new application gets a root for speech, if there is a model for it. */
+    private void speechApp() throws Exception {
+        app = ok( "POST", "/Setup/App", Map.of( "name", "App " + ++names, "bounds", bounds( 10, List.of( "LOCAL", "FREE", "PAID" ) ) ) ).asLong() ;
+        key = ok( "POST", "/Setup/App/" + app + "/Key", null ).asString() ;
+    }
+
+    /** A tone that stops for a moment each second, as speech does. */
+    static byte[] speech( int seconds ) {
+        ByteBuffer b = ByteBuffer.allocate( seconds * 32000 ).order( ByteOrder.LITTLE_ENDIAN ) ;
+        for( int i = 0 ; i < seconds * 16000 ; i++ ) b.putShort( (short)( i % 16000 < 12000 ? 8000 * Math.sin( i * 0.1 ) : i % 3 ) ) ;
+        return b.array() ;
+    }
+
+    private static byte[] wav( byte[] samples ) {
+        return ByteBuffer.allocate( 44 + samples.length ).put( "RIFF0000WAVE".getBytes( StandardCharsets.US_ASCII ) ).position( 44 ).put( samples ).array() ;
+    }
+
+    private Reply upload( String path, String bearer, String file, byte[] content, String... fields ) throws Exception {
+        ByteArrayOutputStream body = new ByteArrayOutputStream() ;
+        for( int i = 0 ; i < fields.length ; i += 2 ) {
+            body.writeBytes( ( "--XX\r\nContent-Disposition: form-data; name=\"" + fields[ i ] + "\"\r\n\r\n" + fields[ i + 1 ] + "\r\n" ).getBytes( StandardCharsets.UTF_8 ) ) ;
+        }
+        if( content != null ) {
+            body.writeBytes( ( "--XX\r\nContent-Disposition: form-data; name=\"" + file + "\"; filename=\"a\"\r\n\r\n" ).getBytes( StandardCharsets.UTF_8 ) ) ;
+            body.writeBytes( content ) ;
+            body.writeBytes( "\r\n".getBytes( StandardCharsets.UTF_8 ) ) ;
+        }
+        body.writeBytes( "--XX--\r\n".getBytes( StandardCharsets.UTF_8 ) ) ;
+        HttpResponse<String> r = client.send( HttpRequest.newBuilder( URI.create( url( path ) ) ).header( "Authorization", "Bearer " + bearer )
+                .header( "Content-Type", "multipart/form-data; boundary=XX" ).POST( HttpRequest.BodyPublishers.ofByteArray( body.toByteArray() ) ).build(),
+                HttpResponse.BodyHandlers.ofString() ) ;
+        JsonNode json = mapper.createObjectNode() ;
+        try { json = mapper.readTree( r.body() ) ; } catch( RuntimeException e ) { /* Only text */ }
+        return new Reply( r.statusCode(), r, json ) ;
+    }
+
+    @Test
+    void writesDownARecording() throws Exception {
+        speechApp() ;
+        byte[] sound = wav( speech( 3 ) ) ;
+        Reply r = upload( "/v1/Transcribe", key, "audio", sound, "root", "dictation", "hint", "moles, naïve", "language", "en", "purpose", "question" ) ;
+        assertThat( r.status() ).as( r.raw().body() ).isEqualTo( 200 ) ;
+        assertThat( r.data().at( "/text" ).asString() ).isEqualTo( "word1 word2 word3" ) ;
+        assertThat( r.data().at( "/model" ).asString() ).isEqualTo( "whisper" ) ;
+        assertThat( fake.forms.getFirst() ).contains( "name=\"prompt\"", "moles, na", "name=\"language\"\r\n\r\nen\r\n" ) ;
+
+        long id = r.data().at( "/id" ).asLong() ;
+        assertThat( ok( "GET", "/Audit/Job/" + id, null ).at( "/attempts/0/audioMs" ).asLong() ).isBetween( 3000L, 3010L ) ;
+        JsonNode request = mapper.readTree( ok( "GET", "/Audit/Content/" + id, null ).at( "/request" ).asString() ) ;
+        assertThat( request.at( "/audio/type" ).asString() ).isEqualTo( "audio/wav" ) ;
+        String hash = request.at( "/audio/data" ).asString().substring( "sha256:".length() ) ;
+        HttpResponse<byte[]> kept = client.send( HttpRequest.newBuilder( URI.create( url( "/Audit/Content/" + id + "/Image/" + hash ) ) )
+                .header( "X-Aster-User-Id", "1" ).header( "X-Aster-User", "tester" ).header( "X-Aster-Roles", "auditor" ).build(), HttpResponse.BodyHandlers.ofByteArray() ) ;
+        assertThat( kept.body() ).isEqualTo( sound ) ;
+        String today = LocalDate.now().toString() ;
+        assertThat( ok( "GET", "/Usage/Report?from=" + today + "&to=" + today, null ).at( "/lines" ).valueStream()
+                .filter( l -> l.at( "/model" ).asString().equals( "whisper" ) ).mapToLong( l -> l.at( "/audioMs" ).asLong() ).sum() ).isGreaterThanOrEqualTo( 3000 ) ;
+    }
+
+    @Test
+    void writesDownInOpenAisFormat() throws Exception {
+        speechApp() ;
+        Reply r = upload( "/v1/audio/transcriptions", key, "file", wav( speech( 2 ) ), "model", "dictation", "temperature", "0" ) ;
+        assertThat( r.body().at( "/text" ).asString() ).isEqualTo( "word1 word2" ) ;
+        assertThat( upload( "/v1/audio/transcriptions", "wrong", "file", wav( speech( 2 ) ), "model", "dictation" ).body().at( "/error/code" ).asInt() ).isEqualTo( 401 ) ;
+    }
+
+    @Test
+    void refusesWhatIsNoSpeech() throws Exception {
+        speechApp() ;
+        assertThat( upload( "/v1/Transcribe", key, "audio", "Hello, I am only text".getBytes(), "root", "dictation" ).message() ).contains( "'audio' must be a WAV" ) ;
+        assertThat( upload( "/v1/Transcribe", key, "audio", null, "root", "dictation" ).message() ).contains( "'audio' is missing" ) ;
+        assertThat( upload( "/v1/Transcribe", key, "audio", wav( speech( 1 ) ), "root", "dictation", "hnt", "x" ).message() ).contains( "'hnt'" ) ;
+        assertThat( upload( "/v1/Transcribe", key, "audio", new byte[ 20_500_000 ], "root", "dictation" ).status() ).isEqualTo( 413 ) ;
+        assertThat( upload( "/v1/Transcribe", key, "audio", wav( speech( 1 ) ), "root", "default" ).message() ).contains( "can be used for speech" ) ;
+        assertThat( ask( Map.of( "root", "dictation", "prompt", "Hi" ) ).message() ).contains( "can be used for text" ) ;
+        assertThat( fake.asked ).isEmpty() ;
+    }
+
+    /** A browser of another site, which has only the ticket. */
+    private static class Speaker implements WebSocket.Listener {
+        final BlockingQueue<JsonNode> heard = new LinkedBlockingQueue<>() ;
+        final CompletableFuture<Integer> closed = new CompletableFuture<>() ;
+        private final StringBuilder text = new StringBuilder() ;
+        private final ObjectMapper mapper ;
+        Speaker( ObjectMapper mapper ) { this.mapper = mapper ; }
+        @Override public CompletionStage<?> onText( WebSocket ws, CharSequence data, boolean last ) {
+            text.append( data ) ;
+            if( last ) {
+                heard.add( mapper.readTree( text.toString() ) ) ;
+                text.setLength( 0 ) ;
+            }
+            ws.request( 1 ) ;
+            return null ;
+        }
+        @Override public CompletionStage<?> onClose( WebSocket ws, int code, String reason ) { closed.complete( code ) ; return null ; }
+        JsonNode next() throws Exception {
+            JsonNode n = heard.poll( 10, TimeUnit.SECONDS ) ;
+            assertThat( n ).isNotNull() ;
+            return n ;
+        }
+    }
+
+    private WebSocket connect( Speaker speaker ) throws Exception {
+        return client.newWebSocketBuilder().header( "Origin", "https://elsewhere.example.com" )
+                     .buildAsync( URI.create( "ws://127.0.0.1:" + port + "/v1/Dictation/Live" ), speaker ).get( 5, TimeUnit.SECONDS ) ;
+    }
+
+    private static void speak( WebSocket ws, byte[] samples ) throws Exception {
+        for( int i = 0 ; i < samples.length ; i += 3200 ) ws.sendBinary( ByteBuffer.wrap( samples, i, 3200 ), true ).get( 5, TimeUnit.SECONDS ) ;
+    }
+
+    @Test
+    void writesWhileSomebodySpeaks() throws Exception {
+        speechApp() ;
+        String ticket = call( null, "POST", "/v1/Dictation", Map.of( "root", "dictation", "hint", "aniline", "ref", "q7" ), key ).data().at( "/ticket" ).asString() ;
+        Speaker s = new Speaker( mapper ) ;
+        WebSocket ws = connect( s ) ;
+        ws.sendText( "{\"ticket\":\"" + ticket + "\"}", true ).get( 5, TimeUnit.SECONDS ) ;
+        assertThat( s.next().at( "/state" ).asString() ).isEqualTo( "ready" ) ;
+        speak( ws, speech( 2 ) ) ;
+        JsonNode first = s.next() ;
+        while( !first.at( "/newest" ).asString().contains( "word2" ) ) first = s.next() ;
+        speak( ws, speech( 2 ) ) ;
+        JsonNode second = s.next() ;
+        while( !second.toString().contains( "word4" ) ) second = s.next() ;
+        assertThat( second.at( "/settled" ).asString() ).startsWith( "word1 word2" ) ;
+        ws.sendText( "{\"end\":true}", true ).get( 5, TimeUnit.SECONDS ) ;
+        JsonNode last = s.next() ;
+        while( last.at( "/state" ).asString().equals( "hears" ) ) last = s.next() ;
+        assertThat( last.at( "/state" ).asString() ).as( last.toString() ).isEqualTo( "done" ) ;
+        assertThat( last.at( "/text" ).asString() ).isEqualTo( "word1 word2 word3 word4" ) ;
+        assertThat( s.closed.get( 5, TimeUnit.SECONDS ) ).isEqualTo( 1000 ) ;
+        assertThat( fake.forms ).allMatch( f -> f.contains( "aniline" ) ) ;
+
+        // One job, however often it was written down
+        assertThat( ok( "GET", "/Audit/Job?app=" + app, null ).at( "/total" ).asInt() ).isEqualTo( 1 ) ;
+        assertThat( ok( "GET", "/Audit/Job/" + last.at( "/job" ).asLong(), null ).at( "/job/ref" ).asString() ).isEqualTo( "q7" ) ;
+
+        Speaker again = new Speaker( mapper ) ;
+        connect( again ).sendText( "{\"ticket\":\"" + ticket + "\"}", true ) ;
+        assertThat( again.next().at( "/reason" ).asString() ).contains( "ticket" ) ;
+    }
+
+    @Test
+    void keepsWhatWasSaidAlthoughTheBrowserIsGone() throws Exception {
+        speechApp() ;
+        for( String end : List.of( "gone", "cancel", "silence" ) ) {
+            String ticket = ok( "POST", "/Control/Dictation/" + app, null ).at( "/ticket" ).asString() ;
+            Speaker s = new Speaker( mapper ) ;
+            WebSocket ws = connect( s ) ;
+            ws.sendText( "{\"ticket\":\"" + ticket + "\"}", true ).get( 5, TimeUnit.SECONDS ) ;
+            s.next() ;
+            speak( ws, end.equals( "silence" ) ? new byte[ 64000 ] : speech( 2 ) ) ;
+            switch( end ) {
+                case "gone" -> ws.sendClose( 1000, "" ) ;
+                case "cancel" -> ws.sendText( "{\"cancel\":true}", true ) ;
+                default -> {
+                    ws.sendText( "{\"end\":true}", true ) ;
+                    JsonNode done = s.next() ;
+                    assertThat( done.at( "/state" ).asString() + done.at( "/text" ).asString() ).isEqualTo( "done" ) ;
+                }
+            }
+            until( () -> ok( "GET", "/Audit/Job?app=" + app + "&state=DONE", null ).at( "/total" ).asInt() == 1 ) ;
+        }
+        Thread.sleep( 300 ) ;
+        assertThat( ok( "GET", "/Audit/Job?app=" + app, null ).at( "/total" ).asInt() ).isEqualTo( 1 ) ;
+    }
+
+    @Test
+    void tellsIfSpeechCantBeWrittenDown() throws Exception {
+        assertThat( call( "operator", "POST", "/Control/Dictation/" + app, null, null ).message() ).contains( "no root for speech" ) ;
+        assertThat( call( null, "POST", "/v1/Dictation", Map.of( "root", "default" ), key ).message() ).contains( "can be used for speech" ) ;
+        assertThat( call( null, "POST", "/v1/Dictation", Map.of( "root", "default" ), "wrong" ).status() ).isEqualTo( 401 ) ;
+        speechApp() ;
+        fake.models.put( "whisper", Behaviour.fails( 400 ) ) ;
+        String ticket = ok( "POST", "/Control/Dictation/" + app, null ).at( "/ticket" ).asString() ;
+        Speaker s = new Speaker( mapper ) ;
+        WebSocket ws = connect( s ) ;
+        ws.sendText( "{\"ticket\":\"" + ticket + "\"}", true ).get( 5, TimeUnit.SECONDS ) ;
+        s.next() ;
+        speak( ws, speech( 1 ) ) ;
+        ws.sendText( "{\"end\":true}", true ).get( 5, TimeUnit.SECONDS ) ;
+        assertThat( s.next().toString() ).contains( "failed", "broken" ) ;
+        assertThat( ok( "POST", "/Setup/GatewayTest?gateway=speech", null ).at( "/problem" ).isNull() ).isTrue() ;
     }
 
     // ---- Money ----

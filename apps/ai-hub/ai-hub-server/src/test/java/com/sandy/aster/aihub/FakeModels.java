@@ -13,8 +13,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
-/** Stands in for an Ollama server and for OpenRouter. What a model does is set for each by its ID. */
+/** Stands in for an Ollama server, for OpenRouter and for Whisper. What a model does is set for each by its ID. */
 final class FakeModels {
 
     /** @param text What it answers. Null for an error */
@@ -28,6 +30,8 @@ final class FakeModels {
     final Map<String, Behaviour> models = new ConcurrentHashMap<>() ;
     final List<String> asked = new CopyOnWriteArrayList<>() ;
     final List<JsonNode> bodies = new CopyOnWriteArrayList<>() ;
+    /** What Whisper got. */
+    final List<String> forms = new CopyOnWriteArrayList<>() ;
     volatile String authorization ;
 
     private final ObjectMapper mapper = JsonMapper.builder().build() ;
@@ -50,6 +54,24 @@ final class FakeModels {
             x.getResponseBody().write( reply ) ;
             x.close() ;
         } ) ;
+        server.createContext( "/inference", x -> {
+            String form = new String( x.getRequestBody().readAllBytes(), StandardCharsets.ISO_8859_1 ) ;
+            asked.add( "whisper" ) ;
+            forms.add( form ) ;
+            // One word for each second, as somebody would speak slowly
+            double seconds = form.substring( form.indexOf( "RIFF" ), form.lastIndexOf( "\r\n--" ) ).length() / 32000.0 ;
+            ObjectNode n = mapper.createObjectNode() ;
+            if( models.containsKey( "whisper" ) ) n.put( "error", "broken" ) ;
+            else n.put( "text", IntStream.rangeClosed( 1, (int)seconds ).mapToObj( i -> " word" + i ).collect( Collectors.joining( "\n" ) ) + "\n" ).put( "duration", seconds ) ;
+            byte[] reply = mapper.writeValueAsBytes( n ) ;
+            x.sendResponseHeaders( models.containsKey( "whisper" ) ? models.get( "whisper" ).status() : 200, reply.length ) ;
+            x.getResponseBody().write( reply ) ;
+            x.close() ;
+        } ) ;
+        server.createContext( "/health", x -> {
+            x.sendResponseHeaders( 200, -1 ) ;
+            x.close() ;
+        } ) ;
         server.start() ;
     }
 
@@ -61,6 +83,7 @@ final class FakeModels {
         models.clear() ;
         asked.clear() ;
         bodies.clear() ;
+        forms.clear() ;
     }
 
     private ObjectNode ollama( Behaviour b ) {

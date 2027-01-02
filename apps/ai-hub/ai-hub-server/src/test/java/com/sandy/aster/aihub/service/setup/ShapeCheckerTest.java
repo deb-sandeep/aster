@@ -45,7 +45,7 @@ class ShapeCheckerTest {
     @Test
     void findsEveryMistake() {
         assertThat( central( "{ \"gateways\": { \"studio\": { \"type\": \"LLAMA\", \"enabled\": \"yes\", \"rpm\": 1.5, \"url\": 7 } } }" ) ).containsExactly(
-                "gateways.studio.type must be \"OLLAMA\" or \"OPENROUTER\"", "gateways.studio.url must be a text in double quotes",
+                "gateways.studio.type must be \"OLLAMA\" or \"OPENROUTER\" or \"WHISPER\"", "gateways.studio.url must be a text in double quotes",
                 "gateways.studio.enabled must be true or false, without quotes", "gateways.studio.rpm must be a whole number, without quotes",
                 "gateways.studio lacks the setting \"cloud\"", "gateways.studio lacks the setting \"connectTimeoutSeconds\"",
                 "gateways.studio lacks the setting \"cooldownSeconds\"", "gateways.studio lacks the setting \"maxParallel\"",

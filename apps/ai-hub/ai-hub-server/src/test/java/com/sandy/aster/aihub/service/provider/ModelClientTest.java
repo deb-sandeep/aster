@@ -47,7 +47,8 @@ class ModelClientTest {
         server.createContext( "/", x -> {
             path = x.getRequestURI().getPath() ;
             authorization = x.getRequestHeaders().getFirst( "Authorization" ) ;
-            asked = mapper.readTree( x.getRequestBody().readAllBytes() ) ;
+            byte[] body = x.getRequestBody().readAllBytes() ;
+            asked = path.endsWith( "/inference" ) ? null : mapper.readTree( body ) ;
             replyHeaders.forEach( x.getResponseHeaders()::add ) ;
             byte[] bytes = reply.getBytes( StandardCharsets.UTF_8 ) ;
             // The headers at once, and the rest later, as OpenRouter does
@@ -69,7 +70,7 @@ class ModelClientTest {
         return new ModelCall( gateway, "secret-key", model, "m:1", use,
                 List.of( new Message( Role.SYSTEM, "Be brief", null ),
                          new Message( Role.USER, "What?", List.of( new Image( "image/png", "abc", "QUJD" ) ) ) ),
-                mapper.readTree( "{\"type\":\"object\"}" ) ) ;
+                mapper.readTree( "{\"type\":\"object\"}" ), null ) ;
     }
 
     private Answer ask( GatewayType type ) throws Exception {
@@ -111,9 +112,30 @@ class ModelClientTest {
 
     @Test
     void theAuditGetsNeitherKeysNorImages() {
-        for( GatewayType type : GatewayType.values() ) {
+        for( GatewayType type : List.of( GatewayType.OLLAMA, GatewayType.OPENROUTER ) ) {
             assertThat( client.describe( call( type, 1 ) ) ).contains( "sha256:abc" ).doesNotContain( "QUJD", "secret-key" ) ;
         }
+        assertThat( client.describe( speech() ) ).contains( "sha256:def", "moles" ).doesNotContain( "secret-key" ) ;
+    }
+
+    private ModelCall speech() {
+        ModelCall c = call( GatewayType.WHISPER, server.getAddress().getPort() ) ;
+        return new ModelCall( c.gateway(), null, c.model(), c.modelId(), c.use(), List.of(), null,
+                              new Recording( "audio/wav", "def", new byte[] { 1, 2 }, "moles", null ) ) ;
+    }
+
+    @Test
+    void whisper() throws Exception {
+        reply = "{ \"text\": \" One\\n two.\\n\", \"duration\": 2.5 }" ;
+        assertThat( client.read( speech(), client.await( speech(), client.start( speech() ) ) ) )
+                .isEqualTo( new Answer( "One two.", null, Answer.Usage.ofSpeech( 2500 ) ) ) ;
+        assertThat( path ).isEqualTo( "/base/inference" ) ;
+        status = 500 ;
+        reply = "{ \"error\": \"FFmpeg conversion failed.\" }" ;
+        ModelCall call = speech() ;
+        CallFailedException e = catchThrowableOfType( CallFailedException.class, () -> client.read( call, client.await( call, client.start( call ) ) ) ) ;
+        // It would fail again
+        assertThat( e.getKind() ).isEqualTo( FailureKind.OTHER ) ;
     }
 
     @Test
