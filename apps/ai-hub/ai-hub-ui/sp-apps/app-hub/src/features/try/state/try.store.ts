@@ -1,4 +1,5 @@
-import { computed, Injectable, signal } from '@angular/core' ;
+import { computed, Injectable, OnDestroy, signal } from '@angular/core' ;
+import '../../../shared/dictation/aster-dictation' ;
 import { Application, JobAnswer, JobDetail } from '../../../shared/entities/hub' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
 
@@ -8,8 +9,14 @@ interface Picture {
   name:string ;
 }
 
+/** What was heard so far. The newest words can still change. */
+interface Heard {
+  settled:string ;
+  newest:string ;
+}
+
 @Injectable()
-export class TryStore extends BaseStore {
+export class TryStore extends BaseStore implements OnDestroy {
 
   readonly apps = signal<Application[]>( [] ) ;
   readonly appId = signal<number | null>( null ) ;
@@ -21,6 +28,12 @@ export class TryStore extends BaseStore {
   readonly isAsking = signal( false ) ;
   readonly answer = signal<JobAnswer | null>( null ) ;
   readonly detail = signal<JobDetail | null>( null ) ;
+
+  // Null unless somebody dictates
+  readonly heard = signal<Heard | null>( null ) ;
+  readonly level = signal( 0 ) ;
+  readonly isFinishing = signal( false ) ;
+  private dictation:AsterDictation | null = null ;
 
   readonly roots = computed( () => {
     const app = this.apps().find( a => a.id === this.appId() ) ;
@@ -56,6 +69,53 @@ export class TryStore extends BaseStore {
       } ;
       this.pictures.update( list => [ ...list, picture ] ) ;
     }
+  }
+
+  ngOnDestroy() {
+    this.dictation?.cancel() ;
+  }
+
+  /** Has to be called directly by a tap, or an iPad doesn't listen. */
+  dictate() {
+    const app = this.appId() ;
+    if( app === null || this.heard() ) return ;
+    this.isFinishing.set( false ) ;
+    this.level.set( 0 ) ;
+    this.heard.set( {
+      settled: '',
+      newest: '',
+    } ) ;
+    this.dictation = new AsterDictation( {
+      url: this.api.dictationUrl(),
+      getTicket: () => this.api.getTicket( app ),
+      onText: ( settled, newest ) => this.heard.set( {
+        settled,
+        newest,
+      } ),
+      onLevel: level => this.level.set( level ),
+      onDone: text => this.keep( text ),
+      onFailed: reason => {
+        // Better than nothing
+        this.keep( `${this.heard()?.settled ?? ''} ${this.heard()?.newest ?? ''}` ) ;
+        this.alerts.error( reason ) ;
+      },
+    } ) ;
+    this.dictation.start() ;
+  }
+
+  stopDictation() {
+    this.isFinishing.set( true ) ;
+    this.dictation?.stop() ;
+  }
+
+  cancelDictation() {
+    this.dictation?.cancel() ;
+    this.heard.set( null ) ;
+  }
+
+  private keep( text:string ) {
+    this.heard.set( null ) ;
+    this.prompt.update( p => `${p.trim()} ${text.trim()}`.trim() ) ;
   }
 
   async ask() {

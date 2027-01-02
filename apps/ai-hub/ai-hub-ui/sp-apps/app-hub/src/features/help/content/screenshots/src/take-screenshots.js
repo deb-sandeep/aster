@@ -16,7 +16,7 @@ async page => {
 
   // ---------------- Configuration ----------------
 
-  const QWEN = 'qwen4:35b', GEMMA = 'gemma4:12b', FREE = 'nvidia/nemotron-vl:free', PAID = 'deepseek/deepseek-flash' ;
+  const QWEN = 'qwen4:35b', GEMMA = 'gemma4:12b', FREE = 'nvidia/nemotron-vl:free', SPEECH = 'whisper-large', PAID = 'deepseek/deepseek-flash' ;
   const gateway = values => ( { type: 'OLLAMA', url: 'http://localhost:11434', enabled: true, cloud: false, connectTimeoutSeconds: 5,
                                 cooldownSeconds: 60, maxParallel: 3, rpm: 0, rpd: 0, ...values } ) ;
   const model = values => ( { modelId: null, enabled: true, cloud: false, maxParallel: 0, rpm: 0, rpd: 0, contextTokens: null, price: null,
@@ -27,18 +27,20 @@ async page => {
       gateways: {
         Studio: gateway( {} ),
         OpenRouter: gateway( { type: 'OPENROUTER', url: 'https://openrouter.ai/api/v1', cloud: true, maxParallel: 4, cooldownSeconds: 300 } ),
+        Whisper: gateway( { type: 'WHISPER', url: 'http://localhost:8178', maxParallel: 1 } ),
       },
       models: {
         [ QWEN ]: model( { gateway: 'Studio', displayName: 'Qwen large', maxParallel: 2, contextTokens: 32768 } ),
         [ GEMMA ]: model( { gateway: 'Studio', displayName: 'Gemma small', contextTokens: 16384 } ),
         [ FREE ]: model( { gateway: 'OpenRouter', displayName: 'Nemotron free', rpm: 20, rpd: 1000, price: { input: 0, output: 0 } } ),
         [ PAID ]: model( { gateway: 'OpenRouter', displayName: 'DeepSeek', price: { input: 0.3, output: 1.2 }, images: false } ),
+        [ SPEECH ]: model( { gateway: 'Whisper', displayName: 'Whisper', images: false, schema: false } ),
         'mistral-nano:latest': model( { gateway: 'Studio', displayName: 'Mistral nano', enabled: false } ),
       },
       aliases: { 'local-large': QWEN, 'free-vision': FREE, 'local-tiny': 'mistral-nano:latest' },
     },
     gatewaysWithKey: [ 'OpenRouter' ],
-    tiers: { [ QWEN ]: 'LOCAL', [ GEMMA ]: 'LOCAL', [ FREE ]: 'FREE', [ PAID ]: 'PAID', 'mistral-nano:latest': 'LOCAL' },
+    tiers: { [ QWEN ]: 'LOCAL', [ GEMMA ]: 'LOCAL', [ FREE ]: 'FREE', [ PAID ]: 'PAID', [ SPEECH ]: 'LOCAL', 'mistral-nano:latest': 'LOCAL' },
   } ;
   const use = values => ( { enabled: true, maxParallel: 2, timeoutSeconds: 180, retries: 1, reasoning: false, reasoningEffort: null,
                             maxOutputTokens: null, sampler: null, schema: true, promptCaching: false, rpm: 0, rpd: 0, fallback: {}, ...values } ) ;
@@ -53,12 +55,13 @@ async page => {
   const apps = [
     app( 1, 'Finance', [ 'LOCAL' ], 0, 0, [ 0, 0 ], { news: root( [ QWEN ], true ) }, { [ QWEN ]: use( {} ) } ),
     app( 2, 'Flashcards', [ 'LOCAL', 'FREE', 'PAID' ], 0.5, 5, [ 0.0412, 1.37 ],
-         { default: root( [ QWEN ] ), explain: root( [ QWEN, GEMMA ], false, 168 ), quiz: root( [ QWEN ] ) },
+         { default: root( [ QWEN ] ), explain: root( [ QWEN, GEMMA ], false, 168 ), quiz: root( [ QWEN ] ), dictation: root( [ SPEECH ] ) },
          { [ QWEN ]: use( { fallback: { default: [ FREE ], badReply: [ PAID ] } } ),
            [ GEMMA ]: use( { timeoutSeconds: 60, fallback: { default: [ QWEN, 'local-tiny' ] } } ),
            'local-tiny': use( {} ),
            [ FREE ]: use( { fallback: { default: [ PAID ] } } ),
-           [ PAID ]: use( { retries: 0, maxOutputTokens: 2000 } ) } ),
+           [ PAID ]: use( { retries: 0, maxOutputTokens: 2000 } ),
+           [ SPEECH ]: use( {} ) } ),
     app( 3, 'Palette', [ 'LOCAL', 'FREE' ], 0, 0, [ 0, 0 ], { default: root( [ GEMMA ] ) },
          { [ GEMMA ]: use( { fallback: { default: [ FREE ] } } ), [ FREE ]: use( {} ) } ),
   ] ;
@@ -125,7 +128,7 @@ async page => {
   ] ;
   const attempt = ( number, m, reason, seconds, elapsedMs, tokensIn, tokensOut, values = {} ) => ( {
     number, model: m, modelId: m, gateway: central.setup.models[ m ].gateway, tier: central.tiers[ m ], reason, outcome: 'OK', failureKind: null,
-    failure: null, startedAt: ago( seconds ), elapsedMs, tokensIn, tokensCached: 0, tokensOut, tokensReasoning: 0, cost: 0, costSource: null, ...values } ) ;
+    failure: null, startedAt: ago( seconds ), elapsedMs, tokensIn, tokensCached: 0, tokensOut, tokensReasoning: 0, cost: 0, costSource: null, audioMs: null, ...values } ) ;
   const badReply = { outcome: 'FAILED', failureKind: 'BAD_REPLY', failure: 'The reply doesn\'t follow the schema: $.questions: must have at least 3 items' } ;
   const paidAttempts = [
     attempt( 1, QWEN, 'in its root', 30, 8900, 640, 410, badReply ),
@@ -152,12 +155,14 @@ async page => {
     const day = new Date( `${from}T12:00:00` ) ;
     for( let i = 0 ; day <= new Date( `${to}T23:00:00` ) ; i++, day.setDate( day.getDate() + 1 ) ) {
       const weekend = day.getDay() % 6 === 0 ? 0.5 : 1 ;
-      const line = ( name, purpose, m, requests, failures, tokensIn, tokensOut, cost = 0 ) => lines.push( {
+      const line = ( name, purpose, m, requests, failures, tokensIn, tokensOut, cost = 0, audioMs = 0 ) => lines.push( {
         day: day.toLocaleDateString( 'sv' ), app: name, root: 'default', purpose, model: m, tier: central.tiers[ m ], requests: Math.round( requests * weekend ),
-        failures, tokensIn: Math.round( tokensIn * requests * weekend ), tokensOut: Math.round( tokensOut * requests * weekend ), cost: cost * weekend } ) ;
+        failures, tokensIn: Math.round( tokensIn * requests * weekend ), tokensOut: Math.round( tokensOut * requests * weekend ), cost: cost * weekend,
+        audioMs: audioMs * weekend } ) ;
       line( 'Flashcards', 'explain-term', QWEN, 150 + ( i * 37 ) % 70, i % 3, 420, 210 ) ;
       line( 'Flashcards', 'quiz', QWEN, 60 + ( i * 23 ) % 40, 4 + i % 5, 640, 400 ) ;
       line( 'Flashcards', 'quiz', PAID, 8 + ( i * 5 ) % 9, 0, 650, 380, 0.02 + ( i % 7 ) * 0.008 ) ;
+      line( 'Flashcards', 'question', SPEECH, 6 + ( i * 5 ) % 9, 0, 0, 0, 0, ( 6 + ( i * 5 ) % 9 ) * 14_000 ) ;
       line( 'Finance', 'news-summary', QWEN, 40 + ( i * 11 ) % 20, i % 2, 4200, 600 ) ;
       line( 'Palette', 'name-colour', GEMMA, 70 + ( i * 29 ) % 60, 0, 390, 40 ) ;
       line( 'Palette', 'name-colour', FREE, 12 + ( i * 7 ) % 15, i % 4 === 0 ? 2 : 0, 390, 40 ) ;
@@ -228,6 +233,7 @@ async page => {
     [ 'GET /Audit/Content/1842', () => content ],
     [ 'GET /Audit/Storage', () => storage ],
     [ 'POST /Prune/Preview', () => ( { name: '', bytes: 4.8 * GB, count: 12936 } ) ],
+    [ 'POST /Control/Dictation/2', () => ( { ticket: 'example', validSeconds: 60, maxSeconds: 120 } ) ],
     [ 'POST /Control/Try/2', () => 1842 ],
     [ 'GET /Control/Try/2/1842', () => ( { id: 1842, state: 'DONE', text: JSON.stringify( questions, null, 2 ), json: questions, model: PAID, tier: 'paid',
                                            attempts: 3, fromCache: false, cost: 0.0024, elapsedMs: 21400 } ) ],
@@ -261,6 +267,20 @@ async page => {
   // No live reload: each picture that is saved would close the dialog of the next
   await p.routeWebSocket( /.*/, () => {} ) ;
   await p.routeWebSocket( /\/api\/ai-hub\/Live/, socket => socket.send( JSON.stringify( live ) ) ) ;
+  await p.routeWebSocket( /\/Dictation\/Live/, socket => socket.onMessage( () => {
+    socket.send( JSON.stringify( { state: 'ready' } ) ) ;
+    socket.send( JSON.stringify( { state: 'hears', settled: 'Write three questions about osmosis, and explain why', newest: 'the answers are' } ) ) ;
+  } ) ) ;
+  // A microphone that hears a hum
+  await p.addInitScript( () => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const c = new AudioContext(), hum = c.createOscillator(), quieter = c.createGain(), out = c.createMediaStreamDestination() ;
+      quieter.gain.value = 0.12 ;
+      hum.connect( quieter ).connect( out ) ;
+      hum.start() ;
+      return out.stream ;
+    } ;
+  } ) ;
 
   // ---------------- The pictures ----------------
 
@@ -320,6 +340,13 @@ async page => {
   await heading( 'How it got there' ).waitFor() ;
   await p.locator( 'reply-view' ).waitFor() ;
   await whole( 'try', 1200 ) ;
+  await open( 'try' ) ;
+  await p.locator( 'select' ).nth( 0 ).selectOption( { label: 'Flashcards' } ) ;
+  await button( 'Dictate the prompt' ).click() ;
+  await p.getByText( 'the answers are' ).waitFor() ;
+  await p.waitForTimeout( 400 ) ;
+  await part( 'try-dictation', p.locator( 'label', { has: p.locator( 'textarea' ) } ).first(), p.locator( '.dictation' ) ) ;
+  await button( 'Cancel' ).click() ;
 
   await open( 'audit' ) ;
   await whole( 'audit' ) ;

@@ -20,8 +20,11 @@ Each request must contain the key in a header: `Authorization: Bearer <key>`. St
 | `POST /Job` | Submits a background job and returns its ID immediately |
 | `GET /Job/{id}?wait=30` | Returns the state of a job, and its result if it has ended. The call waits up to the given number of seconds for the job to end. The maximum is 60 |
 | `DELETE /Job/{id}` | Cancels a job |
+| `POST /Transcribe` | Converts a recording to text. See [Speech](#speech) |
+| `POST /Dictation` | Returns a ticket for a live dictation. See [Live dictation](#live-dictation) |
 | `GET /Usage` | Returns the usage of the application and its remaining budget |
 | `POST /chat/completions` | Same function as `Ask`, in the [OpenAI format](#openai-format) |
+| `POST /audio/transcriptions` | Same function as `Transcribe`, in the OpenAI format |
 
 ## Sending a request
 
@@ -153,6 +156,82 @@ Many libraries and tools support the interface of OpenAI. They can use the hub w
 - Images must be included in the request as data URLs. The hub does not download images from the internet.
 - The hub rejects requests with `stream`, with `tools`, or with a value of `n` above 1.
 - The hub ignores `temperature`, `max_tokens` and similar fields. You configure these values for the application in the hub.
+
+## Speech
+
+The hub converts speech to text in two ways. The application needs a root that starts on a [speech model](pages.md#speech-models).
+
+| Situation | Use |
+|---|---|
+| A person speaks and wants to see the text immediately | [Live dictation](#live-dictation) |
+| The program already has a recording | [Recordings](#recordings) |
+
+In both cases, the hub stores the recording and the text in the audit.
+
+### Recordings
+
+The call `Transcribe` sends a recording and waits for its text.
+
+```bash
+curl http://aster.example.com/ai/v1/Transcribe \
+     -H "Authorization: Bearer $AI_HUB_KEY" \
+     -F "root=dictation" \
+     -F "hint=moles, stoichiometry, sp3" \
+     -F "audio=@question.m4a"
+```
+
+The response has the same structure as for `Ask`. The field `data.text` contains the text.
+
+| Field | Description |
+|---|---|
+| `audio` | The recording. The formats WAV, MP3, MP4 (M4A), Ogg, FLAC and WebM are supported. The maximum size is 20 MB |
+| `root` | The name of a root that starts on a speech model |
+| `hint` | Optional. Words that probably occur, such as technical terms and names. The model then recognizes them more reliably |
+| `language` | Optional. The language of the speech as a code with two letters, for example `en` |
+| `purpose`, `ref`, `id`, `fresh` | Optional. They have the same meaning as in the [fields of a request](#fields-of-a-request) |
+
+A speech model can write a short text such as "Thank you." for a recording that contains only silence.
+
+### Live dictation
+
+In a live dictation, the browser sends the sound directly to the hub while the person is speaking. The hub returns the text at the same time.
+
+The key of the application must never be in the browser. Therefore, the browser uses a ticket. A ticket is valid for one dictation, and must be used within 60 seconds.
+
+1. The page asks its own server for a ticket.
+2. The server of the application sends `POST /Dictation` with its key. It returns the `ticket` from the response to the page.
+3. The page connects to the hub with the ticket, and sends the sound of the microphone.
+4. The hub sends the text. At the end, it sends the final text and the ID of the job.
+
+The request for a ticket:
+
+```bash
+curl http://localhost/ai/v1/Dictation \
+     -H "Authorization: Bearer $AI_HUB_KEY" \
+     -H "Content-Type: application/json" \
+     -d '{ "root": "dictation", "hint": "moles, stoichiometry, sp3", "purpose": "question" }'
+```
+
+The fields `hint`, `language`, `purpose`, `ref` and `id` are optional.
+
+The file `aster-dictation.js` performs all steps in the browser. It does not require a library. Copy it from the source code of the hub, from the folder `shared/dictation`. Example:
+
+```javascript
+var dictation = new AsterDictation( {
+    url:       'wss://aster.example.com/ai/v1/Dictation/Live',
+    getTicket: function() { return askMyServerForTicket() ; },
+    onText:    function( settled, newest ) { show( settled, newest ) ; },
+    onDone:    function( text, job ) { use( text ) ; },
+    onFailed:  function( reason ) { showError( reason ) ; }
+} ) ;
+```
+
+Call `dictation.start()` directly when the user selects a button. Call `dictation.stop()` to finish, and `dictation.cancel()` to discard the dictation. Create a new object for each dictation.
+
+- **The page must use HTTPS.** Browsers do not permit the use of the microphone on other pages. The only exception is `localhost`.
+- **The device must trust the certificate of Aster**, because the browser connects to the hub over HTTPS.
+- The text in `newest` can still change. Display it in a lighter color.
+- A dictation can take up to 2 minutes. Up to 20 dictations can take place at the same time.
 
 ## Error codes
 

@@ -17,3 +17,37 @@ pre {
     background-color: white;
     white-space: pre-wrap;
 }
+
+.dictation {
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    background-color: white;
+}
+
+.dictation .line {
+    align-items: center;
+}
+
+.dictation p {
+    min-height: 1.5em;
+    margin: 0;
+    font-size: 16px;
+}
+
+/* Grows with the voice, so that the speaker sees that they are heard */
+.listening {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--failed);
+    color: white;
+    box-shadow: 0 0 0 calc( var(--level) * 12px ) rgb( 220 60 61 / 25% );
+}
+
+.newest {
+    color: var(--quiet-foreground);
+}

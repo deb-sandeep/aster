@@ -3,7 +3,7 @@ export type Tier = 'LOCAL' | 'FREE' | 'PAID' ;
 // ---------------- Configuration ----------------
 
 export interface Gateway {
-  type:'OLLAMA' | 'OPENROUTER' ;
+  type:'OLLAMA' | 'OPENROUTER' | 'WHISPER' ;
   url:string ;
   enabled:boolean ;
   cloud:boolean ;
@@ -295,6 +295,8 @@ export interface Attempt {
   tokensReasoning:number | null ;
   cost:number | null ;
   costSource:string | null ;
+  // How much speech was written down. Null for other requests
+  audioMs:number | null ;
 }
 
 export interface JobDetail {
@@ -423,6 +425,7 @@ export interface UsageLine {
   tokensIn:number ;
   tokensOut:number ;
   cost:number ;
+  audioMs:number ;
 }
 
 export interface UsageReport {

@@ -859,6 +859,52 @@ The answer is in `data.text` or, if the request had a JSON schema in `schema`, i
 
 All fields are described in the repository, in `api-changes.md` of the hub's feature records.
 
+### Speech to text
+
+The AI hub also writes down what somebody says, live or from a recording.
+
+The root must start on a speech model. An admin adds both on the hub's pages.
+
+**A recording** goes to the hub as a form. The text is in `data.text`:
+
+```bash
+curl http://<server>/ai/v1/Transcribe \
+  -H "Authorization: Bearer $AI_HUB_KEY" \
+  -F "root=dictation" \
+  -F "hint=moles, stoichiometry" \
+  -F "audio=@question.m4a"
+```
+
+**Live dictation** shows the text while somebody speaks. The page sends its sound to the hub directly, but the key must never reach a browser. So your server gets a
+ticket with the key, and gives the page only that:
+
+```bash
+curl http://localhost/ai/v1/Dictation \
+  -H "Authorization: Bearer $AI_HUB_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "root": "dictation", "purpose": "question" }'
+```
+
+For the page, copy `aster-dictation.js`, and for TypeScript also `aster-dictation.d.ts`, from `shared/dictation/` of `apps/ai-hub`. They need no library:
+
+```typescript
+this.dictation = new AsterDictation( {
+  url: 'wss://<server>/ai/v1/Dictation/Live',
+  getTicket: () => this.api.getTicket(),
+  onText: ( settled, newest ) => this.heard.set( { settled, newest } ),
+  onDone: text => this.keep( text ),
+  onFailed: reason => this.alerts.error( reason ),
+} ) ;
+this.dictation.start() ;
+```
+
+- **Call `start()` directly in the handler of a tap.** Otherwise an iPad stays silent.
+- **The page must be on HTTPS**, or on `localhost`. Browsers give the microphone to no other.
+- **`newest` can still change.** Show it in grey.
+- **Let the speaker check the text** before you send it on with `Ask`.
+- **Give a `hint`** with the terms and names of the topic. They are then recognized more often.
+- **Recordings are stored**, like everything that is sent to the hub.
+
 ### Running other programs
 
 How a job uses programs such as `restic` or `rsync`, without surprises when they hang or the server stops.

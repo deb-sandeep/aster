@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core' ;
+import { computed, inject, Injectable, OnDestroy, signal } from '@angular/core' ;
 import { PageTitleService } from '@aster/client-core' ;
 import { JobDetail } from '../../../shared/entities/hub' ;
 import { pretty } from '../../../shared/entities/json' ;
@@ -42,10 +42,10 @@ function section( id:string, title:string, text:string, isOpen = false, note = '
   } ;
 }
 
-/** What the model wrote, without what its gateway wraps around it: Ollama, or else OpenRouter. */
+/** What the model wrote, without what its gateway wraps around it: Ollama, OpenRouter or Whisper. */
 function replyIn( body:string ):string | null {
   const reply = parsed( body ) ;
-  const text = ( reply?.message ?? reply?.choices?.[ 0 ]?.message )?.content ;
+  const text = ( reply?.message ?? reply?.choices?.[ 0 ]?.message )?.content ?? reply?.text ;
   return typeof text === 'string' && text !== '' ? text : null ;
 }
 
@@ -89,7 +89,7 @@ function sectionsOf( content:Record<string, string> ):Section[] {
 }
 
 @Injectable()
-export class JobStore extends BaseStore {
+export class JobStore extends BaseStore implements OnDestroy {
 
   private title = inject( PageTitleService ) ;
 
@@ -98,21 +98,43 @@ export class JobStore extends BaseStore {
 
   readonly sections = computed( () => sectionsOf( this.content() ) ) ;
 
+  /** What was said, if the job was to write it down. In memory, since Safari plays nothing from a server that only sends whole files. */
+  readonly recording = signal<string | null>( null ) ;
+
   readonly images = computed( () => {
+    if( this.audioHash() ) return [] ;
     const hashes = [ ...( this.content()[ 'request' ] ?? '' ).matchAll( IMAGE ) ].map( m => m[ 1 ] ) ;
     return [ ...new Set( hashes ) ].map( h => this.api.imageUrl( this.detail()!.job.id, h ) ) ;
   } ) ;
 
   readonly zipUrl = computed( () => this.api.zipUrl( this.detail()?.job.id ?? 0 ) ) ;
 
+  ngOnDestroy() {
+    this.forgetRecording() ;
+  }
+
   load( id:number ):Promise<boolean> {
     return this.attempt( async () => {
       this.content.set( {} ) ;
+      this.forgetRecording() ;
       this.detail.set( await this.api.getJob( id ) ) ;
       this.title.setTitle( ` ${id}` ) ;
       if( this.isAuditor && this.detail()!.job.prunedAt === null ) {
         this.content.set( await this.api.getContent( id ) ) ;
+        const hash = this.audioHash() ;
+        if( hash ) this.recording.set( URL.createObjectURL( await this.api.getFile( id, hash ) ) ) ;
       }
     } ) ;
+  }
+
+  private audioHash():string | null {
+    const audio = parsed( this.content()[ 'request' ] ?? '' )?.audio ;
+    return typeof audio?.data === 'string' ? audio.data.replace( 'sha256:', '' ) : null ;
+  }
+
+  private forgetRecording() {
+    const url = this.recording() ;
+    if( url ) URL.revokeObjectURL( url ) ;
+    this.recording.set( null ) ;
   }
 }

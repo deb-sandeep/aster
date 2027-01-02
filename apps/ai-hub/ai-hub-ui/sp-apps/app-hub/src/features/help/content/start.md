@@ -33,6 +33,7 @@ In addition to routing, the hub provides the following functions:
 | **Cost control** | You can configure local and free models as the first choice. Paid models are used only if you permit them. Their use is limited by a [budget](routing.md#budgets) |
 | **Limits** | The hub limits the number of parallel requests, requests per minute and requests per day. You can set limits for each gateway, model and application |
 | **Audit** | The hub stores every request and every reply in the [audit](pages.md#audit). If the hub cannot store a request, it does not send it |
+| **Speech to text** | The hub converts speech to text, from a recording or while a person is speaking. See [Speech](calling.md#speech) |
 | **Monitoring** | The page [Live](pages.md#live) shows current activity. The page [Usage and cost](pages.md#usage-and-cost) shows past activity |
 
 The hub has two limitations:
@@ -46,7 +47,7 @@ This topic defines the terms that are used in the hub and in this manual.
 
 | Term | Definition |
 |---|---|
-| **Gateway** | A service that hosts AI models. Examples are an Ollama server on your network, and OpenRouter. This term does not refer to the gateway of Aster |
+| **Gateway** | A service that hosts AI models. Examples are an Ollama server on your network, OpenRouter, and a Whisper server for speech. This term does not refer to the gateway of Aster |
 | **Model** | An AI model that is available through a gateway |
 | **Alias** | An alternative name for a model. You can assign the alias to a different model later. Applications that use the alias then use the new model |
 | **Tier** | The cost category of a model: local, free or paid. See [Tiers](routing.md#tiers) |
@@ -58,6 +59,7 @@ This topic defines the terms that are used in the hub and in this manual.
 | **Fallback** | An alternative model. The hub uses it if the previous model fails or is unavailable |
 | **Held back** | The state of a model that the hub temporarily does not use. For example, a model is held back when it has reached its daily limit |
 | **Token** | The unit in which AI models measure text. A token is a short piece of text, often part of a word. Providers charge by the number of tokens |
+| **Dictation** | Speech that the hub converts to text while the person is speaking |
 | **Schema** | A formal description of the structure of a JSON reply. An application can require that a reply follows a schema |
 
 ## Roles and permissions
@@ -67,7 +69,7 @@ The hub has three roles. An administrator of Aster assigns them on the page Admi
 | Role | Permissions |
 |---|---|
 | `viewer` | Open the hub. View Live, the list of jobs, Usage and cost, Storage, and this manual |
-| `auditor` | Read the prompts, replies and images in the audit. The hub records each access |
+| `auditor` | Read the prompts, replies and images in the audit, and listen to the recordings. The hub records each access |
 | `operator` | Change gateways, models, applications, keys and settings. Delete audit data. Use Try it, and the buttons on Live |
 
 - **Every user needs the role `viewer`.** A user without this role cannot open the hub, even if the user has another role.
@@ -90,7 +92,8 @@ Perform the steps in the order shown. A new application receives its initial rou
 4. **Add the models.** Select :bi-plus-circle: next to the heading **Models** for each model that you want to use. Copy the exact name from the test result into the field **Its name at the gateway**. For a
    cloud model, also enter its price. The hub treats a cloud model without a price as a paid model.
 5. **Add an application.** Follow the procedure in [Connecting an application](#connecting-an-application).
-6. **Send a test request.** Open [:bi-chat-dots: Try it](/try) and send a request.
+6. Optional: **add a model for speech.** Follow the procedure in [Speech models](pages.md#speech-models).
+7. **Send a test request.** Open [:bi-chat-dots: Try it](/try) and send a request.
 
 ## Connecting an application
 

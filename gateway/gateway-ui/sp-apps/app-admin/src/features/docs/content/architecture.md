@@ -227,6 +227,8 @@ One place through which every program at home uses AI models, whether it runs on
   budget, and are never used only because others are busy.
 - **Everything is recorded:** each request and reply, as it was sent, with tokens, cost and the reason for choosing the model. If that can't be stored, nothing is
   sent. Nothing is deleted by itself: the hub's Storage page shows how long there is space, and prunes.
+- **Speech to text.** Whisper runs on the server as a service of its own, `local.whisper`, and only the hub calls it. For live dictation, a page connects to the hub
+  with a ticket that its application got with its key. Caddy drops `Origin` and `Cookie` from calls to `/ai/v1/`, so that pages from other addresses can connect.
 - **Live view.** A page shows what is running and waiting at this moment, and lets an operator step in.
 
 The audit files are in `data/ai-hub/traffic/`, and **not in any backup**. The key that encrypts the providers' keys is `config/ai-hub/gateway.key`.

@@ -126,6 +126,12 @@ export class HubApiService extends RemoteService {
     return this.postPromise( `/Control/Try/${app}`, request ) ;
   }
 
+  /** @return A ticket for one dictation, as this application would get it */
+  async getTicket( app:number ):Promise<string> {
+    const ticket = await this.postPromise<{ ticket:string }>( `/Control/Dictation/${app}` ) ;
+    return ticket.ticket ;
+  }
+
   getAnswer( app:number, job:number ):Promise<JobAnswer> {
     return this.getPromise( `/Control/Try/${app}/${job}?wait=20` ) ;
   }
@@ -152,6 +158,13 @@ export class HubApiService extends RemoteService {
   /** The files of a job, by their part, such as 'a1.sent'. */
   getContent( id:number ):Promise<Record<string, string>> {
     return this.getPromise( `/Audit/Content/${id}` ) ;
+  }
+
+  /** An image or a recording of a job, as it was sent. */
+  async getFile( job:number, hash:string ):Promise<Blob> {
+    const response = await fetch( this.imageUrl( job, hash ) ) ;
+    if( !response.ok ) throw new Error( `The recording can't be read: HTTP ${response.status}` ) ;
+    return response.blob() ;
   }
 
   imageUrl( job:number, hash:string ):string {
@@ -183,6 +196,14 @@ export class HubApiService extends RemoteService {
   }
 
   liveUrl():string {
-    return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${this.apiRoot}/Live` ;
+    return this.socketUrl( '/Live' ) ;
+  }
+
+  dictationUrl():string {
+    return this.socketUrl( '/v1/Dictation/Live' ) ;
+  }
+
+  private socketUrl( path:string ):string {
+    return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${this.apiRoot}${path}` ;
   }
 }

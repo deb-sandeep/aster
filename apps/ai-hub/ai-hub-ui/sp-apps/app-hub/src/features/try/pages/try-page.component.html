@@ -50,6 +50,48 @@
               [value]="store.prompt()"
               (input)="store.prompt.set( textOf( $event ) )"></textarea>
   </label>
+
+  @if( store.heard(); as h ) {
+    <div class="dictation">
+      <div class="line">
+        <span class="listening"
+              [style.--level]="store.level()">
+          <i class="bi bi-mic-fill"></i>
+        </span>
+        @if( store.isFinishing() ) {
+          <span>Finishing…</span>
+        }
+        @else {
+          <span>Speak now</span>
+          <button type="button"
+                  class="btn btn-sm btn-primary"
+                  (click)="store.stopDictation()">
+            Done
+          </button>
+        }
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                (click)="store.cancelDictation()">
+          Cancel
+        </button>
+      </div>
+      <p aria-live="polite">
+        {{ h.settled }}
+        <span class="newest">{{ h.newest }}</span>
+      </p>
+    </div>
+  }
+  @else {
+    <p>
+      <button type="button"
+              class="btn btn-sm btn-outline-primary"
+              [disabled]="store.appId() === null"
+              (click)="store.dictate()">
+        <i class="bi bi-mic"></i>
+        Dictate the prompt
+      </button>
+    </p>
+  }
   <label class="wide">
     JSON schema for the reply, if you want one
     <textarea class="form-control form-control-sm json"
@@ -60,7 +102,7 @@
   </label>
   <button type="button"
           class="btn btn-sm btn-primary"
-          [disabled]="store.isAsking() || !store.prompt().trim() || !store.root()"
+          [disabled]="store.isAsking() || store.heard() !== null || !store.prompt().trim() || !store.root()"
           (click)="store.ask()">
     {{ store.isAsking() ? 'Waiting for the answer…' : 'Ask' }}
   </button>

@@ -94,6 +94,9 @@
                   <i class="bi bi-exclamation-octagon"></i>
                   {{ t.problem }}
                 }
+                @else if( t.models.length === 0 ) {
+                  It works
+                }
                 @else {
                   <details>
                     <summary>It works, and offers {{ t.models.length }} models</summary>

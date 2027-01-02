@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router' ;
 import { AlertsDisplayComponent, ColumnHeaderComponent, Columns, numberColumn,
          PageTitleComponent, TableView, textColumn } from '@aster/client-core' ;
 import { TierChartComponent } from '../../../shared/components/tier-chart.component' ;
-import { count, dollars, textOf } from '../../../shared/entities/words' ;
+import { count, dollars, seconds, textOf } from '../../../shared/entities/words' ;
 import { Total, UsageStore } from '../state/usage.store' ;
 
 const TOTALS:Columns<Total> = {
@@ -13,6 +13,7 @@ const TOTALS:Columns<Total> = {
   failures: numberColumn( t => t.failures ),
   in: numberColumn( t => t.tokensIn ),
   out: numberColumn( t => t.tokensOut ),
+  speech: numberColumn( t => t.audioMs, 'seconds', 1000 ),
   cost: numberColumn( t => t.cost, 'dollars' ),
 } ;
 
@@ -41,6 +42,7 @@ export class UsagePageComponent implements OnInit {
 
   protected readonly count = count ;
   protected readonly dollars = dollars ;
+  protected readonly seconds = seconds ;
   protected readonly textOf = textOf ;
 
   ngOnInit() {

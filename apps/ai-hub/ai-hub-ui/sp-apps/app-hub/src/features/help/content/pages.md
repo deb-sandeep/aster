@@ -147,8 +147,8 @@ A gateway is a service that hosts models. This topic describes its settings and 
 | Setting | Description |
 |---|---|
 | **Name** | The name of the gateway in the hub. You cannot change it later |
-| **Type** | The type of the service: Ollama or OpenRouter |
-| **Address** | The address of the service. For Ollama on the same server, enter `http://localhost:11434`. For OpenRouter, enter `https://openrouter.ai/api/v1` |
+| **Type** | The type of the service: Ollama, OpenRouter or Whisper. A Whisper server converts speech to text |
+| **Address** | The address of the service. For Ollama on the same server, enter `http://localhost:11434`. For OpenRouter, enter `https://openrouter.ai/api/v1`. For Whisper, enter the address of its server, for example `http://localhost:8178` |
 | **In use** | If this option is off, the hub does not use any model of this gateway |
 | **In the cloud** | Select this option if the service runs outside your home network. The hub then treats its models as free or paid models, and never as local models. **This option protects private data. Make sure that it is correct** |
 | **Requests at the same time** | The maximum number of parallel requests to all models of this gateway. If other programs also use the server, select a lower value |
@@ -161,7 +161,8 @@ For the limits, the value 0 means that there is no limit.
 
 The following actions are available:
 
-- **Test** requests the list of models from the gateway. It does not send a request to a model. Open the list to copy the name of a model.
+- **Test** requests the list of models from the gateway. It does not send a request to a model. Open the list to copy the name of a model. A Whisper server has only one model
+  and no list. In this case, the test only checks that the server is ready.
 - **Key** stores the access key for the gateway. The hub encrypts the key and does not display it again. To remove the key, save an empty field.
 - **Edit** opens the settings.
 - **Remove** deletes the gateway. This is possible only if no model uses the gateway.
@@ -189,6 +190,22 @@ This topic describes the settings of a model. Only the models on this page can b
 | **Limits** | The same limits as for a gateway, but only for this model. If both have a limit, the lower one applies |
 
 If you may need a model again, switch it off instead of removing it. In both cases, its past jobs remain in the audit.
+
+### Speech models
+
+A speech model converts speech to text. This topic explains how to add one, and how applications use it.
+
+Each model of a gateway with the type **Whisper** is a speech model. It converts speech to text, and cannot do anything else. The column **Can do** shows "Speech" for such a model.
+
+1. Select :bi-plus-circle: next to the heading **Gateways**. Select the type **Whisper** and enter the address of the server.
+2. Set **Requests at the same time** to 1. A Whisper server processes one recording at a time.
+3. Select :bi-plus-circle: next to the heading **Models**. Select the new gateway and enter a name, for example `whisper-large`.
+4. Open the page of the application that needs speech. Add the model to its models.
+5. Add a root, for example `dictation`, that starts on this model.
+
+If a local speech model exists, a new application receives the root `dictation` automatically.
+
+You cannot combine speech models and other models in one root. A speech model also cannot be the fallback of another type of model. The hub rejects such a configuration.
 
 ### Aliases
 
@@ -385,7 +402,7 @@ The page Try it sends a test request. It shows the answer, and how the hub selec
 
 1. Select an **application** and a **root**. The hub uses the routing, the permissions and the budget of this application.
 2. Optional: select **images**. The formats PNG, JPEG, WebP and GIF are supported.
-3. Enter the **prompt**.
+3. Enter the **prompt**. You can also dictate it. See [Dictating a prompt](#dictating-a-prompt).
 4. Optional: enter a **JSON schema**. The reply must then follow this schema.
 5. Select **Ask**.
 
@@ -412,6 +429,25 @@ To test a fallback, perform these steps:
 1. On the page Live, select **Pass through** for the first model.
 2. Send a test request on this page.
 3. On the page Live, select **Use again**.
+
+### Dictating a prompt
+
+You can speak a prompt instead of typing it. The text appears while you are speaking.
+
+The application needs a root that starts on a [speech model](#speech-models). The browser must be connected to Aster over HTTPS.
+
+1. Select :bi-mic: **Dictate the prompt**. The browser asks for permission to use the microphone. Select **Allow**.
+2. Speak. The circle around the microphone grows with the volume of your voice.
+3. Select **Done**. The hub processes the complete recording once more, and adds the final text to the prompt.
+4. Read the text, and correct it if necessary. Then select **Ask**.
+
+![A dictation in progress](screenshots/try-dictation.png)
+
+- **The newest words are grey.** They can still change, because the hub understands a word better when it has heard the following words.
+- **The final text can be slightly different** from the text that you saw while speaking.
+- **A dictation can take up to 2 minutes.** It then ends automatically.
+- **Cancel** discards the dictation. The hub does not store it.
+- The hub stores each completed dictation as a job in the audit, with the recording.
 
 ## :bi-list-check: Audit
 
@@ -468,11 +504,12 @@ Select the number of a job to open its page. The page has three sections.
 - **Summary.** This section shows the application, the root, the purpose, the times and the result. If the job is a follow-up request, **Follows** contains a link to the earlier job.
 - **Attempts.** This table lists each attempt, with its model, the reason for the selection, the outcome, the duration, the tokens and the cost. The word "estimated" means that the
   gateway did not report the cost. The hub then calculates it from the price of the model.
-- **Content.** This section is visible only to auditors. It begins with the request of the application and the answer. Below them are the details of each
+- **Content.** This section is visible only to auditors. It begins with the request of the application and the answer. If the job converted
+  speech to text, a player for the recording appears first. Below them are the details of each
   attempt: the data that was sent, the text that the model wrote, and everything that the gateway returned. Select a title to open or close its text. Each text can be displayed as Markdown,
   JSON or raw text, as on the page [Try it](#try-it).
 
-Select **Download all as ZIP** to save the content and the images as files.
+Select **Download all as ZIP** to save the content, the images and the recordings as files.
 
 - The hub records each access to the content, with the name of the user.
 - The audit never contains access keys.
@@ -536,6 +573,7 @@ Select a period. You can also select one application. The page initially shows a
 | **Paid** | The total cost of paid models |
 | **Requests to models** | The number of attempts. If a job required two attempts, both are counted |
 | **Tokens** | The total number of tokens that were sent and received |
+| **Speech written down** | The total duration of the speech that was converted to text. Speech models do not use tokens. This figure is displayed only if there was speech in the period |
 | **Answers from the cache** | The number of jobs that were answered from the cache, without a model |
 | **Saved** | An estimate of the amount that you saved. It is the cost of all local, free and cached answers, calculated with the price of one paid model. You select this model on the page [Settings](#settings) |
 

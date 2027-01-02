@@ -45,6 +45,13 @@
         Tokens
       </div>
 
+      @if( store.all()?.audioMs; as ms ) {
+        <div class="stat">
+          <strong>{{ seconds( ms ) }}</strong>
+          Speech written down
+        </div>
+      }
+
       @if( store.app() === '' ) {
         <div class="stat">
           <strong>{{ count( r.cached.jobs ) }}</strong>
@@ -140,6 +147,13 @@
                       class="amount"
                       label="Tokens out"
                       [table]="t.table"></th>
+
+                  @if( store.all()?.audioMs ) {
+                    <th column="speech"
+                        class="amount"
+                        label="Speech"
+                        [table]="t.table"></th>
+                  }
                   <th column="cost"
                       class="amount"
                       label="Cost"
@@ -160,12 +174,16 @@
                     <td class="amount">{{ count( x.failures ) }}</td>
                     <td class="amount">{{ count( x.tokensIn ) }}</td>
                     <td class="amount">{{ count( x.tokensOut ) }}</td>
+
+                    @if( store.all()?.audioMs ) {
+                      <td class="amount">{{ x.audioMs ? seconds( x.audioMs ) : '' }}</td>
+                    }
                     <td class="amount">{{ dollars( x.cost ) }}</td>
                   </tr>
                 }
                 @empty {
                   <tr>
-                    <td colspan="7">{{ t.table.isFiltered() ? 'Nothing matches the filters' : 'Nothing in this period' }}</td>
+                    <td colspan="8">{{ t.table.isFiltered() ? 'Nothing matches the filters' : 'Nothing in this period' }}</td>
                   </tr>
                 }
               </tbody>

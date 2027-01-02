@@ -50,6 +50,10 @@
         <a [href]="store.zipUrl()"
            download>Download all as ZIP</a>
       </p>
+      @if( store.recording(); as url ) {
+        <audio controls
+               [src]="url"></audio>
+      }
       @for( url of store.images(); track url ) {
         <img alt="Sent with the request"
              [src]="url">

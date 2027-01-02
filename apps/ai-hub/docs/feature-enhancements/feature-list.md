@@ -5,6 +5,7 @@
 | Feature | What it does |
 |---------|--------------|
 | [Hub](#hub) | One place through which every application at home uses AI models |
+| [Speech](#speech) | Writes down what somebody says, while they speak or from a recording |
 | [Help](#help) | A manual in the hub itself |
 | [Tables](#tables) | Sorting and filtering in the column headers |
 
@@ -21,6 +22,14 @@ Gateways, models, applications with keys, routing, audit, costs and the live das
 | 2027-01-01 | **Audit: search, pages and deleting**, ai-hub 1.1.0. What people did moved there from the settings. Both lists have a search over all columns and pages of 50. Entries can be selected and deleted. | [feature-design](2027-01-01/table-controls/feature-design.md) |
 | 2027-01-02 | **Gateways and models: those not in use**, ai-hub 1.2.0. They are grey, and a button in the toolbar hides them. Remembered for each user. Every reference to one of them has the badge **not active**. | None |
 | 2027-01-02 | **A button that copies a new key**, ai-hub 1.2.1. "I have it" is now "Hide the key", since it copies nothing. | None |
+
+## Speech
+
+Speech to text with Whisper, for applications with a microphone.
+
+| Date | Enhancement | Files |
+|------|-------------|-------|
+| 2027-01-02 | **Whisper as a gateway, recordings and live dictation**, ai-hub 1.3.0. A microphone on Try it, and a small script that other applications copy. Recordings are kept in the audit. Needs gateway 1.5.5. | [feature-design](2027-01-02/dictation/feature-design.md), [api-changes](2027-01-02/dictation/api-changes.md), [deploy-notes](2027-01-02/dictation/deploy-notes.md) |
 
 ## Help
 

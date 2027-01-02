@@ -62,6 +62,12 @@ const LIMITS:Field[] = [
   },
 ] ;
 
+const GATEWAY_TYPES:Record<Gateway['type'], string> = {
+  OLLAMA: 'Ollama',
+  OPENROUTER: 'OpenRouter',
+  WHISPER: 'Whisper',
+} ;
+
 const GATEWAY_FIELDS:Field[] = [
   {
     name: 'type',
@@ -70,6 +76,7 @@ const GATEWAY_FIELDS:Field[] = [
     options: [
       { id: 'OLLAMA', label: 'Ollama' },
       { id: 'OPENROUTER', label: 'OpenRouter' },
+      { id: 'WHISPER', label: 'Whisper: writes speech down' },
     ],
   },
   {
@@ -209,10 +216,11 @@ export class ModelsPageComponent implements OnInit {
   }
 
   protected kindOf( g:Gateway ):string {
-    return `${g.type === 'OLLAMA' ? 'Ollama' : 'OpenRouter'}, ${g.cloud ? 'cloud' : 'local'}` ;
+    return `${GATEWAY_TYPES[ g.type ]}, ${g.cloud ? 'cloud' : 'local'}` ;
   }
 
   protected abilitiesOf( m:Model ):string {
+    if( this.store.setup().gateways[ m.gateway ]?.type === 'WHISPER' ) return 'Speech' ;
     return `Text${m.images ? ', images' : ''}${m.schema ? ', schema' : ''}` ;
   }
 
@@ -298,6 +306,7 @@ export class ModelsPageComponent implements OnInit {
           label: 'Gateway',
           type: 'select',
           options: gateways,
+          hint: 'Models of a Whisper gateway write speech down, and nothing else. What is set below for text and images has no effect on them',
         },
         {
           name: 'modelId',

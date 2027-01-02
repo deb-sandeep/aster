@@ -12,6 +12,7 @@ export interface Total {
   failures:number ;
   tokensIn:number ;
   tokensOut:number ;
+  audioMs:number ;
   cost:number ;
 }
 
@@ -27,6 +28,7 @@ function totals( lines:UsageLine[], nameOf:( line:UsageLine ) => string, withTie
       failures: 0,
       tokensIn: 0,
       tokensOut: 0,
+      audioMs: 0,
       cost: 0,
     } ;
     t.requests += l.requests ;
@@ -34,6 +36,7 @@ function totals( lines:UsageLine[], nameOf:( line:UsageLine ) => string, withTie
     t.failures += l.failures ;
     t.tokensIn += l.tokensIn ;
     t.tokensOut += l.tokensOut ;
+    t.audioMs += l.audioMs ;
     t.cost += l.cost ;
     byName.set( name, t ) ;
   }

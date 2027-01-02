@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core' ;
+import { Component, computed, input } from '@angular/core' ;
 import { choiceColumn, ColumnHeaderComponent, numberColumn, TableView, textColumn } from '@aster/client-core' ;
 import { Attempt } from '../entities/hub' ;
 import { count, dollars, seconds, TIER_NAMES, timeText } from '../entities/words' ;
@@ -43,6 +43,12 @@ import { TierBadgeComponent } from './tier-badge.component' ;
                 class="amount"
                 label="Out"
                 [table]="table"></th>
+            @if( hasSpeech() ) {
+              <th column="speech"
+                  class="amount"
+                  label="Speech"
+                  [table]="table"></th>
+            }
             <th column="cost"
                 class="amount"
                 label="Cost"
@@ -73,6 +79,9 @@ import { TierBadgeComponent } from './tier-badge.component' ;
                   <div class="hint">{{ count( a.tokensReasoning ) }} reasoning</div>
                 }
               </td>
+              @if( hasSpeech() ) {
+                <td class="amount">{{ seconds( a.audioMs ) }}</td>
+              }
               <td class="amount">
                 {{ dollars( a.cost ) }}
                 @if( a.costSource === 'ESTIMATED' && a.cost ) {
@@ -83,7 +92,7 @@ import { TierBadgeComponent } from './tier-badge.component' ;
           }
           @empty {
             <tr>
-              <td colspan="10">{{ table.isFiltered() ? 'Nothing matches the filters' : 'No model was asked' }}</td>
+              <td colspan="11">{{ table.isFiltered() ? 'Nothing matches the filters' : 'No model was asked' }}</td>
             </tr>
           }
         </tbody>
@@ -105,8 +114,11 @@ export class AttemptsTableComponent {
     took: numberColumn( a => a.elapsedMs, 'seconds', 1000 ),
     in: numberColumn( a => a.tokensIn ),
     out: numberColumn( a => a.tokensOut ),
+    speech: numberColumn( a => a.audioMs, 'seconds', 1000 ),
     cost: numberColumn( a => a.cost, 'dollars' ),
   } ) ;
+
+  protected hasSpeech = computed( () => this.attempts().some( a => a.audioMs !== null ) ) ;
 
   protected readonly count = count ;
   protected readonly dollars = dollars ;
