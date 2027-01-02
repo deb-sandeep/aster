@@ -290,11 +290,24 @@
     @if( store.validKeys() > 1 ) {
       The old key works until you revoke it.
     }
-    <code>{{ store.newKey() }}</code>
+    <div class="key">
+      <code>{{ store.newKey() }}</code>
+      <button type="button"
+              class="copy"
+              title="Copy the key"
+              aria-label="Copy the key"
+              (click)="store.copyKey()">
+        <i class="bi"
+           [class.bi-copy]="!store.isCopied()"
+           [class.bi-check-lg]="store.isCopied()"></i>
+      </button>
+      <span class="hint"
+            role="status">{{ store.isCopied() ? 'Copied' : '' }}</span>
+    </div>
     <button type="button"
             class="btn btn-sm btn-outline-secondary"
             (click)="closeKey()">
-      I have it
+      Hide the key
     </button>
   </div>
 </ng-template>

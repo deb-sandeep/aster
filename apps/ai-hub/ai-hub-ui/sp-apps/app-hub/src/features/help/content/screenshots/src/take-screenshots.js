@@ -388,7 +388,7 @@ async page => {
   taken.push( 'application-fallbacks' ) ;
   await open( 'applications/2' ) ;
   await button( 'Replace' ).click() ;
-  await button( 'I have it' ).waitFor() ;
+  await button( 'Hide the key' ).waitFor() ;
   await part( 'application-key', heading( 'Keys' ), p.locator( '.new-key + table' ) ) ;
 
   await open( 'storage' ) ;

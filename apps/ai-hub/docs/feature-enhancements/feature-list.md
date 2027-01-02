@@ -20,6 +20,7 @@ Gateways, models, applications with keys, routing, audit, costs and the live das
 | 2027-01-01 | **Formatted answers** on Try it and in the audit, ai-hub 1.1.0. Markdown, JSON or raw, with the format recognized. Nothing in a reply is trusted: no HTML, no pictures. | None. See `reply-view` |
 | 2027-01-01 | **Audit: search, pages and deleting**, ai-hub 1.1.0. What people did moved there from the settings. Both lists have a search over all columns and pages of 50. Entries can be selected and deleted. | [feature-design](2027-01-01/table-controls/feature-design.md) |
 | 2027-01-02 | **Gateways and models: those not in use**, ai-hub 1.2.0. They are grey, and a button in the toolbar hides them. Remembered for each user. Every reference to one of them has the badge **not active**. | None |
+| 2027-01-02 | **A button that copies a new key**, ai-hub 1.2.1. "I have it" is now "Hide the key", since it copies nothing. | None |
 
 ## Help
 

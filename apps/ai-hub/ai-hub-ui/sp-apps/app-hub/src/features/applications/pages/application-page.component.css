@@ -21,9 +21,23 @@ dd {
     background-color: white;
 }
 
-.new-key code {
-    display: block;
+.new-key .key {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin: 6px 0;
+}
+
+.new-key .copy {
+    padding: 0 3px;
+    border: 0;
+    background: none;
+    color: var(--bs-primary);
+    font-size: 17px;
+    line-height: 1;
+}
+
+.new-key code {
     user-select: all;
     word-break: break-all;
 }

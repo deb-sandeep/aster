@@ -15,6 +15,8 @@ export class ApplicationStore extends BaseStore {
   readonly versions = signal<Version[] | null>( null ) ;
   // Shown once, and then gone
   readonly newKey = signal<string | null>( null ) ;
+  private copiedKey = signal<string | null>( null ) ;
+  readonly isCopied = computed( () => this.newKey() !== null && this.copiedKey() === this.newKey() ) ;
   readonly validKeys = computed( () => this.keys().filter( k => k.revokedAt === null ).length ) ;
   private central = signal<Central | null>( null ) ;
 
@@ -87,6 +89,17 @@ export class ApplicationStore extends BaseStore {
       this.newKey.set( await this.api.addKey( app.id ) ) ;
       this.keys.set( await this.api.getKeys( app.id ) ) ;
     } ) ;
+  }
+
+  async copyKey():Promise<void> {
+    const key = this.newKey()! ;
+    try {
+      await navigator.clipboard.writeText( key ) ;
+      this.copiedKey.set( key ) ;
+    }
+    catch {
+      this.alerts.error( 'The browser didn\'t copy the key. Select it, and copy it yourself' ) ;
+    }
   }
 
   revokeKey( key:number ):Promise<boolean> {

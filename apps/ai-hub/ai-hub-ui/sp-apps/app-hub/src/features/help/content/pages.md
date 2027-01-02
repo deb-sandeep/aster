@@ -352,7 +352,9 @@ A key identifies an application to the hub. The application must send it with ea
 
 The hub creates the first key when you add an application. It displays the key at the top of the page of the application.
 
-The hub displays each key only once. It does not store the key itself, and cannot show it again. Therefore, copy a new key immediately. If a key is lost, replace it.
+The hub displays each key only once. It does not store the key itself, and cannot show it again. Therefore, copy a new key immediately. To copy it to the clipboard, select :bi-copy: next to the key. If a key is lost, replace it.
+
+**Hide the key** only removes the key from the page. It does not copy the key.
 
 - **To create a key**, select :bi-plus-circle: next to the heading **Keys**.
 - **To replace a key**, select **Replace**. The hub creates a second key. The old key remains valid until you revoke it.
