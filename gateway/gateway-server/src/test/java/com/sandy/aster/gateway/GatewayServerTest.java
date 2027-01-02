@@ -22,6 +22,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.InputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -174,6 +175,20 @@ class GatewayServerTest {
                 .POST( BodyPublishers.ofByteArrays( () -> java.util.Collections.nCopies( 300, chunk ).iterator() ) )
                 .build() ;
         assertThat( client.send( upload, BodyHandlers.ofString() ).body() ).contains( "bytes 314572800\n" ) ;
+    }
+
+    /** The gateway reads such forms for its own mail API. Those of applications are none of its business. */
+    @Test
+    void formsWithFilesArriveWhole() throws Exception {
+        byte[] file = new byte[ 3_000_000 ] ;
+        ByteArrayOutputStream form = new ByteArrayOutputStream() ;
+        form.writeBytes( "--XX\r\nContent-Disposition: form-data; name=\"audio\"; filename=\"a\"\r\n\r\n".getBytes() ) ;
+        form.writeBytes( file ) ;
+        form.writeBytes( "\r\n--XX--\r\n".getBytes() ) ;
+        HttpResponse<String> r = client.send( HttpRequest.newBuilder( URI.create( "http://127.0.0.1:" + port + "/api/demo/Open/x" ) )
+                .header( "Content-Type", "multipart/form-data; boundary=XX" )
+                .POST( HttpRequest.BodyPublishers.ofByteArray( form.toByteArray() ) ).build(), HttpResponse.BodyHandlers.ofString() ) ;
+        assertThat( r.body() ).contains( "bytes " + form.size() + "\n", "boundary=XX" ) ;
     }
 
     @Test

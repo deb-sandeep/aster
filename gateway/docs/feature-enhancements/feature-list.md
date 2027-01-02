@@ -24,6 +24,7 @@ Finds applications, checks access, forwards requests, serves SPAs and shows them
 | 2027-01-02 | **WebSockets of pages on HTTPS**, gateway 1.5.4. They were refused, so the Live page of the AI hub never connected on the server. | [feature-design](2026-12-24/login-and-users/feature-design.md) |
 | 2027-01-01 | **How a request came**, gateway 1.5.1. Applications get the address and scheme from Caddy. | [feature-design](2027-01-01/forwarded-headers/feature-design.md) |
 | 2027-01-01 | **Aster Services**, gateway 1.5.2. A section for what serves other applications: Mail, moved from "Aster Platform", and the AI hub. | [feature-design](2026-12-25/platform-tiles/feature-design.md) |
+| 2027-01-02 | **Uploads reach applications**, gateway 1.5.5. The gateway read forms with files itself, so an application got an empty request, and more than 1 MB was refused. | None |
 
 ## Login and users
 
