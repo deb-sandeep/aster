@@ -5,7 +5,8 @@ import { AlertsDisplayComponent, choiceColumn, ColumnHeaderComponent, dateColumn
          numberColumn, PageTitleComponent, PageToolbarComponent, TableView, textColumn,
          ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
-import { Field, FormDialogComponent, FormValue } from '../../../shared/components/form-dialog.component' ;
+import { Field, FormDialogComponent, FormValue, Option } from '../../../shared/components/form-dialog.component' ;
+import { ReferenceNameComponent } from '../../../shared/components/reference-name.component' ;
 import { VersionsDialogComponent } from '../../../shared/components/versions-dialog.component' ;
 import { AppKey, AppSetup, ModelUse, Root, Sampler } from '../../../shared/entities/hub' ;
 import { parseJson, pretty, saveAsFile } from '../../../shared/entities/json' ;
@@ -72,7 +73,7 @@ const NEW_USE:ModelUse = {
 @Component( {
   selector: 'application-page',
   imports: [ AlertsDisplayComponent, ColumnHeaderComponent, ConfirmDialogComponent, FormDialogComponent, NgTemplateOutlet,
-             PageTitleComponent, PageToolbarComponent, RouterLink, ToolbarActionComponent, VersionsDialogComponent ],
+             PageTitleComponent, PageToolbarComponent, ReferenceNameComponent, RouterLink, ToolbarActionComponent, VersionsDialogComponent ],
   templateUrl: './application-page.component.html',
   styleUrl: './application-page.component.css'
 } )
@@ -99,7 +100,7 @@ export class ApplicationPageComponent implements OnInit {
     name: textColumn( m => m.name ),
     state: choiceColumn( m => m.value.enabled ? 'In use' : 'Off' ),
     tries: numberColumn( m => m.value.retries + 1 ),
-    fallbacks: textColumn( m => this.guardsOf( m.value ).map( g => `${g.label}: ${g.models}` ).join( ' ' ) ),
+    fallbacks: textColumn( m => this.guardsOf( m.value ).map( g => `${g.label}: ${g.models.join( ' ' )}` ).join( ' ' ) ),
   } ) ;
   protected keyTable = new TableView<AppKey>( () => this.store.keys(), {
     made: dateColumn( k => k.createdAt ),
@@ -128,11 +129,11 @@ export class ApplicationPageComponent implements OnInit {
     }
   }
 
-  protected guardsOf( use:ModelUse ):{ label:string ; models:string }[] {
+  protected guardsOf( use:ModelUse ):{ label:string ; models:string[] }[] {
     return GUARDS.filter( g => use.fallback[ g.id ] !== undefined )
                  .map( g => ( {
                    label: g.label,
-                   models: use.fallback[ g.id ].join( ', then ' ) || 'none',
+                   models: use.fallback[ g.id ],
                  } ) ) ;
   }
 
@@ -174,7 +175,7 @@ export class ApplicationPageComponent implements OnInit {
           name: 'models',
           label: 'Models it starts on',
           type: 'names',
-          options: this.options( Object.keys( this.setup().models ) ),
+          options: this.options( Object.keys( this.setup().models ), root.models ),
           hint: 'They share the work. After a failure, the fallbacks of the model count',
         },
         {
@@ -220,7 +221,7 @@ export class ApplicationPageComponent implements OnInit {
       name: `after:${g.id}`,
       label: g.label,
       type: 'names',
-      options: this.options( others ),
+      options: this.options( others, use.fallback[ g.id ] ),
       heading: i === 0 ? 'Where a job goes after a failure' : undefined,
     } ) ) ;
     this.form.set( {
@@ -406,10 +407,12 @@ export class ApplicationPageComponent implements OnInit {
     } ) ;
   }
 
-  private options( names:string[] ):{ id:string ; label:string }[] {
-    return names.map( id => ( {
+  // Those chosen can go by another name than in the list: an alias, or the model itself
+  private options( names:string[], chosen:string[] = [] ):Option[] {
+    return [ ...new Set( [ ...names, ...chosen ] ) ].map( id => ( {
       id,
       label: id,
+      inactive: this.store.whyHere( id ),
     } ) ) ;
   }
 

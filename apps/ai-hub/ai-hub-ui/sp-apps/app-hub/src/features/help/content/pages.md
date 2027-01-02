@@ -133,6 +133,9 @@ Rows with a grey background are not in use:
 
 To hide these rows, select :bi-eye-slash: **Hide not in use** in the toolbar. To display them again, select :bi-eye: **Show not in use**. The hub remembers your choice.
 
+The badge **not active** marks each reference to something that is not in use. For example, an alias can refer to a model that is switched off. To see the reason, move the mouse over
+the badge. In selection lists, the text "(not active)" follows the name. The page of an application uses the same badge for its roots, models and fallbacks.
+
 Changes take effect immediately. A restart is not necessary. Requests that are in progress are completed with the previous settings.
 
 ### Gateways
@@ -292,6 +295,9 @@ the model of `quiz` at any time, and you do not need to change the application.
 ### Models of an application
 
 This section of the application page lists the models that the application uses, with their settings. You must add a model here before you can use it in a root or as a fallback.
+
+The badge **not active** means that the hub does not use the model at present. Either the model or its gateway is switched off for all applications, or this application has switched off the
+model. The hub ignores such a model in roots and fallbacks. When you switch it on again, the hub uses it without further changes.
 
 ![The form of a model that an application uses](screenshots/application-model.png)
 

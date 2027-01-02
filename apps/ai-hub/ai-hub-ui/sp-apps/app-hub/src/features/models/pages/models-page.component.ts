@@ -4,8 +4,10 @@ import { AlertsDisplayComponent, choiceColumn, ColumnHeaderComponent, numberColu
          ToolbarActionComponent } from '@aster/client-core' ;
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component' ;
 import { Field, FormDialogComponent, FormValue } from '../../../shared/components/form-dialog.component' ;
+import { ReferenceNameComponent } from '../../../shared/components/reference-name.component' ;
 import { TierBadgeComponent } from '../../../shared/components/tier-badge.component' ;
 import { VersionsDialogComponent } from '../../../shared/components/versions-dialog.component' ;
+import { whyGatewayInactive, whyInactive } from '../../../shared/entities/activity' ;
 import { CentralSetup, Gateway, Model } from '../../../shared/entities/hub' ;
 import { parseJson, pretty, saveAsFile } from '../../../shared/entities/json' ;
 import { named, TIER_NAMES } from '../../../shared/entities/words' ;
@@ -134,7 +136,7 @@ const NEW_MODEL:FormValue = {
 @Component( {
   selector: 'models-page',
   imports: [ AlertsDisplayComponent, ColumnHeaderComponent, ConfirmDialogComponent, FormDialogComponent, PageTitleComponent,
-             PageToolbarComponent, TierBadgeComponent, ToolbarActionComponent, VersionsDialogComponent ],
+             PageToolbarComponent, ReferenceNameComponent, TierBadgeComponent, ToolbarActionComponent, VersionsDialogComponent ],
   templateUrl: './models-page.component.html'
 } )
 export class ModelsPageComponent implements OnInit {
@@ -165,7 +167,7 @@ export class ModelsPageComponent implements OnInit {
     price: numberColumn( m => m.value.price?.input, 'dollars in' ),
     limits: textColumn( m => this.limits( m.value ) ),
   } ) ;
-  protected aliasTable = new TableView( () => this.shown( this.aliases(), a => this.standsForUsed( a.value ) ), {
+  protected aliasTable = new TableView( () => this.shown( this.aliases(), a => this.why( a.value ) === null ), {
     name: textColumn( a => a.name ),
     model: textColumn( a => a.value ),
   } ) ;
@@ -186,12 +188,15 @@ export class ModelsPageComponent implements OnInit {
   // A model can't be used without its gateway
   protected stateOf( m:Model ):string {
     if( !m.enabled ) return 'Off' ;
-    return this.store.setup().gateways[ m.gateway ]?.enabled ? 'In use' : 'Gateway off' ;
+    return this.whyGateway( m.gateway ) === null ? 'In use' : 'Gateway off' ;
   }
 
-  protected standsForUsed( model:string ):boolean {
-    const m = this.store.setup().models[ model ] ;
-    return m !== undefined && this.isUsed( m ) ;
+  protected why( model:string ):string | null {
+    return whyInactive( this.store.setup(), model ) ;
+  }
+
+  protected whyGateway( name:string ):string | null {
+    return whyGatewayInactive( this.store.setup(), name ) ;
   }
 
   protected whyEmpty( table:{ isFiltered():boolean }, all:unknown[] ):string {
@@ -279,6 +284,7 @@ export class ModelsPageComponent implements OnInit {
     const gateways = this.gateways().map( g => ( {
       id: g.name,
       label: g.name,
+      inactive: this.whyGateway( g.name ),
     } ) ) ;
     this.form.set( {
       title: name ?? 'New model',
@@ -395,6 +401,7 @@ export class ModelsPageComponent implements OnInit {
           options: this.models().map( m => ( {
             id: m.name,
             label: m.name,
+            inactive: this.why( m.name ),
           } ) ),
         },
       ],

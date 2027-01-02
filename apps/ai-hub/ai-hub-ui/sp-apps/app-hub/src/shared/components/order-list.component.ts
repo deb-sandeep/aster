@@ -1,13 +1,18 @@
 import { Component, computed, input, output } from '@angular/core' ;
 import { textOf } from '../entities/words' ;
+import { Option } from './form-dialog.component' ;
+import { ReferenceNameComponent } from './reference-name.component' ;
 
 /** Names in an order that matters, such as the fallbacks of a model. */
 @Component( {
   selector: 'order-list',
+  imports: [ ReferenceNameComponent ],
   template: `
     @for( name of names(); track name ) {
       <span class="name">
-        {{ $index + 1 }}. {{ name }}
+        {{ $index + 1 }}.
+        <reference-name [name]="name"
+                        [inactive]="reasons()[ name ] ?? null"></reference-name>
         @if( $index > 0 ) {
           <button type="button"
                   title="Earlier"
@@ -29,8 +34,8 @@ import { textOf } from '../entities/words' ;
               [attr.aria-label]="'Add to ' + label()"
               (change)="add( $event )">
         <option value="">Add…</option>
-        @for( name of left(); track name ) {
-          <option [value]="name">{{ name }}</option>
+        @for( o of left(); track o.id ) {
+          <option [value]="o.id">{{ o.label }}{{ o.inactive ? ' (not active)' : '' }}</option>
         }
       </select>
     }
@@ -63,11 +68,13 @@ export class OrderListComponent {
 
   label = input.required<string>() ;
   names = input.required<string[]>() ;
-  options = input.required<string[]>() ;
+  options = input.required<Option[]>() ;
 
   changed = output<string[]>() ;
 
-  protected left = computed( () => this.options().filter( o => !this.names().includes( o ) ) ) ;
+  protected left = computed( () => this.options().filter( o => !this.names().includes( o.id ) ) ) ;
+  protected reasons = computed<Record<string, string | null | undefined>>(
+    () => Object.fromEntries( this.options().map( o => [ o.id, o.inactive ] ) ) ) ;
 
   protected add( event:Event ) {
     const name = textOf( event ) ;

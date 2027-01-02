@@ -29,7 +29,13 @@
       <dt>State</dt>
       <dd>{{ a.enabled ? 'In use' : 'Off. Its requests are refused' }}</dd>
       <dt>Models</dt>
-      <dd>{{ tiers() || 'None' }}{{ a.bounds.models ? ', only ' + a.bounds.models.join( ', ' ) : '' }}</dd>
+      <dd>
+        {{ tiers() || 'None' }}{{ a.bounds.models ? ', only' : '' }}
+        @for( m of a.bounds.models ?? []; track m ) {
+          <reference-name [name]="m"
+                          [inactive]="store.why( m )"></reference-name>{{ $last ? '' : ',' }}
+        }
+      </dd>
       <dt>Paid today</dt>
       <dd>{{ dollars( a.budget.spentToday ) }} of {{ dollars( a.budget.dailyBudget ) }}</dd>
       <dt>Paid this month</dt>
@@ -88,7 +94,12 @@
             <td>
               <strong>{{ name }}</strong>
             </td>
-            <td>{{ r.models.join( ', ' ) }}</td>
+            <td>
+              @for( m of r.models; track m ) {
+                <reference-name [name]="m"
+                                [inactive]="store.whyHere( m )"></reference-name>{{ $last ? '' : ',' }}
+              }
+            </td>
             <td>{{ r.localOnly ? 'Never' : 'Permitted' }}</td>
             <td>{{ r.cacheHours > 0 ? r.cacheHours + ' h' : 'Off' }}</td>
             <td class="amount">
@@ -148,7 +159,10 @@
             @let m = entry.value ;
 
             <tr>
-              <td>{{ name }}</td>
+              <td>
+                <reference-name [name]="name"
+                                [inactive]="store.why( name )"></reference-name>
+              </td>
               <td>{{ m.enabled ? 'In use' : 'Off' }}</td>
               <td>
                 {{ m.retries + 1 }}, each {{ m.timeoutSeconds }} s at most
@@ -157,8 +171,14 @@
               <td>
                 @for( g of guardsOf( m ); track g.label ) {
                   <div>
-                    <span class="hint">{{ g.label }}:</span>
-                    {{ g.models }}
+                    <span class="hint">{{ g.label }}:&ngsp;</span>
+                    @for( m of g.models; track m ) {
+                      <reference-name [name]="m"
+                                      [inactive]="store.whyHere( m )"></reference-name>{{ $last ? '' : ', then' }}
+                    }
+                    @empty {
+                      none
+                    }
                   </div>
                 }
                 @empty {

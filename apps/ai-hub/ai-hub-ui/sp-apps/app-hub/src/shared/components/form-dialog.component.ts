@@ -3,6 +3,13 @@ import { ModalDialogComponent, RemoteError } from '@aster/client-core' ;
 import { isChecked, textOf } from '../entities/words' ;
 import { OrderListComponent } from './order-list.component' ;
 
+export interface Option {
+  id:string ;
+  label:string ;
+  // Why it can't be used now, if that is so
+  inactive?:string | null ;
+}
+
 /** One field of a form. A number that isn't required is null when it is empty. */
 export interface Field {
   name:string ;
@@ -10,7 +17,7 @@ export interface Field {
   type:'text' | 'password' | 'number' | 'check' | 'select' | 'names' | 'json' ;
   hint?:string ;
   required?:boolean ;
-  options?:{ id:string ; label:string }[] ;
+  options?:Option[] ;
   // Begins a part of the form
   heading?:string ;
 }
@@ -45,7 +52,6 @@ export class FormDialogComponent implements OnInit {
   protected messages = signal<string[]>( [] ) ;
   protected current = signal<FormValue>( {} ) ;
   protected names = computed( () => ( field:Field ) => ( this.current()[ field.name ] as string[] | null ) ?? [] ) ;
-  protected optionNames = computed( () => ( field:Field ) => ( field.options ?? [] ).map( o => o.id ) ) ;
   private isSaving = false ;
 
   protected readonly textOf = textOf ;

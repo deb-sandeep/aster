@@ -168,7 +168,10 @@
               {{ name }}
               <div class="hint">{{ m.displayName }}</div>
             </td>
-            <td>{{ m.gateway }}</td>
+            <td>
+              <reference-name [name]="m.gateway"
+                              [inactive]="whyGateway( m.gateway )"></reference-name>
+            </td>
             <td>
               @for( alias of aliasesOf( name ); track alias ) {
                 <div>{{ alias }}</div>
@@ -235,9 +238,12 @@
         @let name = entry.name ;
         @let model = entry.value ;
 
-        <tr [class.off]="!standsForUsed( model )">
+        <tr [class.off]="why( model ) !== null">
           <td>{{ name }}</td>
-          <td>{{ model }}</td>
+          <td>
+            <reference-name [name]="model"
+                            [inactive]="why( model )"></reference-name>
+          </td>
           <td class="amount">
             <button type="button"
                     class="btn btn-sm btn-outline-secondary"

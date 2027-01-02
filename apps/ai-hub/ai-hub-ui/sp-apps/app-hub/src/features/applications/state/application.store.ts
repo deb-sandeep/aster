@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core' ;
 import { PageTitleService } from '@aster/client-core' ;
 import { AppKey, Application, AppSetup, Bounds, Central, Version } from '../../../shared/entities/hub' ;
+import { whyInactive, whyInactiveFor } from '../../../shared/entities/activity' ;
 import { BaseStore } from '../../../shared/state/base.store' ;
 
 /** One application. Each change is saved at once. */
@@ -31,6 +32,19 @@ export class ApplicationStore extends BaseStore {
       ...Object.keys( aliases ).filter( a => isAllowed( aliases[ a ] ) ),
     ] ;
   } ) ;
+
+  /** Why a model or alias can't be used by any application, or null. */
+  why( name:string ):string | null {
+    const central = this.central() ;
+    return central ? whyInactive( central.setup, name ) : null ;
+  }
+
+  /** The same for this application, which can switch off a model for itself. */
+  whyHere( name:string ):string | null {
+    const central = this.central() ;
+    const app = this.app() ;
+    return central && app ? whyInactiveFor( app.setup, central.setup, name ) : null ;
+  }
 
   load( id:number ):Promise<boolean> {
     return this.attempt( async () => {

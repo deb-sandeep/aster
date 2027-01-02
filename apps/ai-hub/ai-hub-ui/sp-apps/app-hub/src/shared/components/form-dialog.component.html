@@ -27,7 +27,7 @@
                     (change)="set( f.name, textOf( $event ) || null )">
               @for( o of f.options; track o.id ) {
                 <option [value]="o.id"
-                        [selected]="( current()[ f.name ] ?? '' ) === o.id">{{ o.label }}</option>
+                        [selected]="( current()[ f.name ] ?? '' ) === o.id">{{ o.label }}{{ o.inactive ? ' (not active)' : '' }}</option>
               }
             </select>
           </label>
@@ -37,7 +37,7 @@
             {{ f.label }}
             <order-list [label]="f.label"
                         [names]="names()( f )"
-                        [options]="optionNames()( f )"
+                        [options]="f.options ?? []"
                         (changed)="set( f.name, $event )"></order-list>
           </div>
         }
